@@ -17,14 +17,33 @@ module.exports = [
     },
   },
   {
-    files: ["app.js"],
+    files: ["app.js", "guide.js"],
     languageOptions: {
+      sourceType: "script",
       globals: {
         ...globals.browser,
+        ChompPlan: "readonly",
+        RecipeManager: "readonly",
+        showError: "readonly",
+        showToast: "readonly",
+        updateFavoriteButton: "readonly",
+        encodeSharePayload: "readonly",
+        decodeSharePayload: "readonly",
+        submitGuide: "readonly",
       },
     },
     rules: {
       "no-unused-vars": "off", // Functions called from HTML are detected as unused
+    },
+  },
+  {
+    files: ["plan.js"],
+    languageOptions: {
+      sourceType: "script",
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+      },
     },
   },
   {

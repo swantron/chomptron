@@ -413,6 +413,202 @@ assert(
   "theme follows the operating system when no choice is saved",
 );
 
+console.log("\nCook chart tests:");
+const {
+  normalizeChart,
+  stepStatus,
+  dueNudges,
+  activeTip,
+  activeCues,
+  axisTick,
+  shiftRemaining,
+  spanMinutes,
+  suggestedStart,
+  formatDuration,
+} = require("./plan");
+
+const dinner = normalizeChart({
+  title: "Dinner",
+  serveAt: "16:00",
+  servings: 8,
+  products: ["turkey", "onion", "onion"],
+  steps: [
+    {
+      id: "turkey",
+      lane: "Oven",
+      name: "Roast turkey",
+      startMinute: 0,
+      durationMinutes: 195,
+      doneTest: "165 F in the thigh",
+      nudge: "Turkey in.",
+      tip: "Use a thermometer.",
+      handsOn: true,
+    },
+    {
+      id: "water",
+      lane: "Pot",
+      name: "Potato water",
+      startMinute: 150,
+      durationMinutes: 18,
+      doneTest: "Rolling boil",
+      nudge: "Potato water on.",
+      tip: "",
+      handsOn: true,
+    },
+    {
+      id: "onion",
+      lane: "Hands",
+      name: "Dice onion",
+      startMinute: 150,
+      durationMinutes: 6,
+      doneTest: "Quarter inch",
+      nudge: "Dice the onion.",
+      tip: "Keep the pieces even.",
+      handsOn: true,
+    },
+    {
+      id: "rest",
+      lane: "Oven",
+      name: "Rest",
+      startMinute: 195,
+      durationMinutes: 40,
+      doneTest: "40 minutes elapsed",
+      nudge: "Let the turkey rest.",
+      tip: "",
+      handsOn: false,
+    },
+  ],
+});
+
+assert(dinner.products.length === 2, "duplicate products collapse");
+assert(spanMinutes(dinner) === 235, "span runs through the rest");
+assert(
+  stepStatus(dinner.steps[0], -1, undefined) === "waiting",
+  "future step waits",
+);
+assert(
+  stepStatus(dinner.steps[0], 0, undefined) === "due",
+  "a step is due at its start",
+);
+assert(
+  stepStatus(dinner.steps[0], 10, "running") === "running",
+  "a started step is running",
+);
+assert(
+  stepStatus(dinner.steps[0], 200, "running") === "late",
+  "a step past its duration is late",
+);
+assert(stepStatus(dinner.steps[0], 200, "done") === "done", "done stays done");
+const parallel = dueNudges(dinner, 150, { turkey: "done" });
+assert(
+  parallel.includes("Potato water on."),
+  "water nudge fires with the onion",
+);
+assert(
+  parallel.includes("Dice the onion."),
+  "onion nudge fires with the water",
+);
+assert(
+  activeTip(dinner, 151, {
+    turkey: "done",
+    onion: "running",
+    water: "running",
+  }) === "Keep the pieces even.",
+  "the tip hangs on the hands step",
+);
+assert(
+  activeTip(dinner, 20, { turkey: "running" }) === "",
+  "a long roast stays quiet while it runs",
+);
+assert(
+  activeTip(dinner, 190, { turkey: "running" }) === "Use a thermometer.",
+  "the tip returns when the done test is close",
+);
+const egg = normalizeChart({
+  title: "Fried egg",
+  steps: [
+    {
+      id: "thaw",
+      name: "Thaw the turkey",
+      startMinute: 0,
+      durationMinutes: 4 * 1440,
+      doneTest: "No ice in the cavity",
+      nudge: "Turkey in the fridge.",
+      handsOn: true,
+    },
+    {
+      id: "egg",
+      name: "Fry the egg",
+      startMinute: 4 * 1440,
+      durationMinutes: 3,
+      doneTest: "Yolk still loose",
+      nudge: "Egg in the pan.",
+      cues: [
+        { afterMinutes: 1.5, text: "Flip. The white is set." },
+        { afterMinutes: 9, text: "This cue is clamped." },
+      ],
+    },
+  ],
+});
+assert(formatDuration(4 * 1440) === "4 days", "a thaw reads in days");
+assert(
+  egg.steps[1].cues[0].afterMinutes === 1.5,
+  "a flip keeps its half minute",
+);
+assert(egg.steps[1].cues[1].afterMinutes === 3, "a cue stays inside its step");
+assert(
+  activeCues(egg, 4 * 1440 + 1.4, { egg: "running" }).length === 0,
+  "a flip stays quiet before its moment",
+);
+assert(
+  activeCues(egg, 4 * 1440 + 1.5, { egg: "running" })[0] ===
+    "Flip. The white is set.",
+  "a flip is spoken when its moment arrives",
+);
+assert(
+  activeCues(egg, 4 * 1440 + 1.5, {}).length === 0,
+  "a flip waits until the step is started",
+);
+assert(axisTick(4 * 1440) === 1440, "a multi-day chart ticks by day");
+assert(axisTick(235) === 60, "a dinner chart ticks by hour");
+const slipped = shiftRemaining(dinner, 210, { turkey: "running" });
+assert(
+  slipped.steps.find((step) => step.id === "rest").startMinute === 210,
+  "a late turkey pushes the rest",
+);
+assert(
+  slipped.steps.find((step) => step.id === "water").startMinute === 150,
+  "a step already on the clock does not move",
+);
+const kept = shiftRemaining(dinner, 210, { turkey: "done", rest: "done" });
+assert(
+  kept.steps.find((step) => step.id === "rest").startMinute === 195,
+  "a finished bar stays put",
+);
+const morning = new Date(2026, 10, 26, 9, 0, 0);
+const start = suggestedStart(dinner, morning);
+assert(start.getHours() === 12, "a 4:00 plate starts at noon");
+assert(start.getMinutes() === 5, "noon start includes the 3 hr 55 min span");
+assert(
+  formatDuration(195) === "3 hr 15 min",
+  "durations read in hours and minutes",
+);
+assert(
+  serverCode.includes('app.post("/api/plan/build"'),
+  "a goal can be built into a chart",
+);
+assert(
+  serverCode.includes('app.post("/api/plan/translate"'),
+  "a recipe post can be translated into a chart",
+);
+assert(
+  serverCode.includes('app.post("/api/plan/shift"'),
+  "a late cook can shift the remaining bars",
+);
+assert(html.includes('id="timeChart"'), "the page has a time chart");
+assert(html.includes('id="nudgeText"'), "the cook screen has a nudge");
+assert(html.includes("Guide me through it"), "guide mode is a separate start");
+
 // Node.js version check
 console.log("\nEnvironment Tests:");
 const nodeVersion = parseInt(process.version.slice(1).split(".")[0]);

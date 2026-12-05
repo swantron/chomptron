@@ -210,121 +210,56 @@
           <h1 class="title-background">chomp tron dot com</h1>
           <img src="/chomptron.png" alt="" class="logo" />
         </div>
-        <p class="tagline">Turn Your Ingredients Into Delicious Recipes</p>
+        <p class="tagline">Plan the cook. Then run it.</p>
       </header>
 
       <main>
-        <div class="input-section">
-          <label for="ingredients" class="input-heading"
-            >What's in Your Kitchen?</label
+        <section id="startPanel" class="input-section">
+          <div class="mode-row" role="group" aria-label="How to start">
+            <button
+              type="button"
+              id="modeBuild"
+              class="mode-btn is-active"
+              aria-pressed="true"
+              onclick="setMode('build')"
+            >
+              New cook
+            </button>
+            <button
+              type="button"
+              id="modePlan"
+              class="mode-btn"
+              aria-pressed="false"
+              onclick="setMode('plan')"
+            >
+              Make a plan
+            </button>
+            <button
+              type="button"
+              id="modeGuide"
+              class="mode-btn"
+              aria-pressed="false"
+              onclick="setMode('guide')"
+            >
+              Guide me through it
+            </button>
+          </div>
+          <label id="sourceLabel" for="ingredients" class="input-heading"
+            >What do you want to cook?</label
           >
           <textarea
             id="ingredients"
             aria-describedby="ingredients-hint"
-            placeholder="Enter your ingredients (e.g., chicken, tomatoes, garlic, pasta, olive oil)"
+            placeholder="Thanksgiving dinner at home for 8, on the table at 4:00"
             rows="5"
           ></textarea>
           <p class="textarea-hint" id="ingredients-hint">
-            Ctrl + Enter to generate
+            Ctrl + Enter to build the chart
           </p>
-
-          <!-- Dietary Preferences Dropdown -->
-          <div class="dietary-dropdown">
-            <button
-              type="button"
-              class="dietary-toggle"
-              onclick="toggleDietaryDropdown()"
-              aria-expanded="false"
-              aria-controls="dietaryOptions"
-            >
-              Dietary preferences
-              <span id="dietaryCount">Optional</span>
-              <span class="dropdown-arrow" aria-hidden="true">▼</span>
-            </button>
-            <div id="dietaryOptions" class="dietary-options hidden">
-              <div class="dietary-checkboxes">
-                <label
-                  ><input
-                    type="checkbox"
-                    id="diet-vegan"
-                    value="vegan"
-                    onchange="onDietChange(event)"
-                  />
-                  Vegan</label
-                >
-                <label
-                  ><input
-                    type="checkbox"
-                    id="diet-vegetarian"
-                    value="vegetarian"
-                    onchange="onDietChange(event)"
-                  />
-                  Vegetarian</label
-                >
-                <label
-                  ><input
-                    type="checkbox"
-                    id="diet-glutenFree"
-                    value="glutenFree"
-                    onchange="onDietChange(event)"
-                  />
-                  Gluten-free</label
-                >
-                <label
-                  ><input
-                    type="checkbox"
-                    id="diet-dairyFree"
-                    value="dairyFree"
-                    onchange="onDietChange(event)"
-                  />
-                  Dairy-free</label
-                >
-                <label
-                  ><input
-                    type="checkbox"
-                    id="diet-nutFree"
-                    value="nutFree"
-                    onchange="onDietChange(event)"
-                  />
-                  Nut-free</label
-                >
-                <label
-                  ><input
-                    type="checkbox"
-                    id="diet-shellfishFree"
-                    value="shellfishFree"
-                    onchange="onDietChange(event)"
-                  />
-                  Shellfish-free</label
-                >
-                <label
-                  ><input
-                    type="checkbox"
-                    id="diet-eggFree"
-                    value="eggFree"
-                    onchange="onDietChange(event)"
-                  />
-                  Egg-free</label
-                >
-                <label
-                  ><input
-                    type="checkbox"
-                    id="diet-soyFree"
-                    value="soyFree"
-                    onchange="onDietChange(event)"
-                  />
-                  Soy-free</label
-                >
-              </div>
-            </div>
-          </div>
-
-          <p id="dietConflict" class="diet-conflict" role="status" hidden></p>
-
-          <button id="generateBtn" onclick="generateRecipe()">
-            Generate Recipe ✨
+          <button id="generateBtn" type="button" onclick="submitGuide()">
+            Build the chart
           </button>
-        </div>
+        </section>
 
         <div
           id="loadingIndicator"
@@ -333,12 +268,14 @@
           aria-live="polite"
         >
           <div class="spinner"></div>
-          <p>Cooking up something delicious...</p>
+          <p>Building the chart…</p>
         </div>
 
-        <div id="recipeOutput" class="recipe-output hidden">
+        <div id="errorMessage" class="error hidden" role="alert"></div>
+
+        <section id="chartPanel" class="chart-panel hidden">
           <div class="recipe-header">
-            <h2 id="recipeTitle">Your Recipe</h2>
+            <h2 id="chartTitle">Plan</h2>
             <div class="recipe-header-actions">
               <button
                 type="button"
@@ -348,103 +285,66 @@
               >
                 ☆ Favorite
               </button>
-              <button type="button" onclick="printRecipe()" class="print-btn">
-                Print
-              </button>
-              <button type="button" onclick="shareRecipe()" class="share-btn">
+              <button type="button" class="share-btn" onclick="shareChart()">
                 Share
               </button>
             </div>
           </div>
+          <p id="chartSummary" class="chart-summary"></p>
+          <p id="chartClock" class="chart-clock"></p>
 
-          <!-- Recipe Scaling -->
-          <div class="recipe-scaling">
-            <span class="serving-label" id="servingLabel">Servings</span>
-            <button
-              type="button"
-              id="servingDown"
-              onclick="adjustServings(-0.5)"
-              class="scale-btn"
-              aria-label="Fewer servings"
-            >
-              −
-            </button>
-            <span id="servingCount" class="serving-count">—</span>
-            <button
-              type="button"
-              id="servingUp"
-              onclick="adjustServings(0.5)"
-              class="scale-btn"
-              aria-label="More servings"
-            >
-              +
-            </button>
+          <div id="nudgeCard" class="nudge-card hidden">
+            <p id="liveStatus"></p>
+            <p id="nudgeText"></p>
+            <p id="tipText" class="tip-text"></p>
           </div>
 
-          <!-- Recipe Rating -->
-          <div class="recipe-rating">
-            <span id="ratingLabel">Rate this recipe</span>
-            <div class="stars" role="group" aria-labelledby="ratingLabel">
-              <button
-                type="button"
-                onclick="rateRecipe(1)"
-                class="star"
-                aria-label="1 star"
-                aria-pressed="false"
-              >
-                ☆
-              </button>
-              <button
-                type="button"
-                onclick="rateRecipe(2)"
-                class="star"
-                aria-label="2 stars"
-                aria-pressed="false"
-              >
-                ☆
-              </button>
-              <button
-                type="button"
-                onclick="rateRecipe(3)"
-                class="star"
-                aria-label="3 stars"
-                aria-pressed="false"
-              >
-                ☆
-              </button>
-              <button
-                type="button"
-                onclick="rateRecipe(4)"
-                class="star"
-                aria-label="4 stars"
-                aria-pressed="false"
-              >
-                ☆
-              </button>
-              <button
-                type="button"
-                onclick="rateRecipe(5)"
-                class="star"
-                aria-label="5 stars"
-                aria-pressed="false"
-              >
-                ☆
-              </button>
+          <div
+            id="timeChart"
+            class="time-chart"
+            role="img"
+            aria-label="Cooking time chart"
+          ></div>
+          <div id="stepList" class="step-list"></div>
+
+          <div id="needPanel" class="need-panel hidden">
+            <h3>Before you start</h3>
+            <div class="need-fields">
+              <label for="servingInput"
+                >Servings
+                <input
+                  id="servingInput"
+                  type="number"
+                  min="1"
+                  max="40"
+                  value="2"
+                />
+              </label>
+              <label for="startInput"
+                >Start
+                <input id="startInput" type="datetime-local" />
+              </label>
             </div>
+            <p id="plateNote"></p>
+            <div id="productList" class="product-list"></div>
+            <p id="buyLine"></p>
           </div>
 
-          <div id="recipeContent" class="recipe-content-structured"></div>
           <div class="recipe-actions">
-            <button type="button" onclick="copyRecipe(event)">
-              Copy recipe
+            <button id="primaryAction" type="button">Cook this</button>
+            <button
+              id="shiftBtn"
+              type="button"
+              class="btn-secondary hidden"
+              onclick="shiftChart()"
+            >
+              Shift the rest
             </button>
-            <button type="button" class="btn-secondary" onclick="clearRecipe()">
+            <button type="button" class="btn-secondary" onclick="backToStart()">
               Start over
             </button>
           </div>
-        </div>
-
-        <div id="errorMessage" class="error hidden" role="alert"></div>
+        </section>
       </main>
 
       <footer>
@@ -460,6 +360,8 @@
       </footer>
     </div>
 
+    <script src="plan.js" defer></script>
     <script src="app.js" defer></script>
+    <script src="guide.js" defer></script>
   </body>
 </html>

@@ -10,6 +10,7 @@ const {
 } = require("@modelcontextprotocol/node");
 const { z } = require("zod");
 const fs = require("fs");
+const { normalizeChart, mergeShift } = require("./plan");
 
 const app = express();
 // Stamp synthetic run ids from watchtron probes onto the server span.
@@ -151,12 +152,21 @@ const isQuotaError = (error) => {
 };
 
 // Helper function to generate content with retry logic
-const generateContentWithRetry = async (prompt, maxRetries = 3) => {
+const generateContentWithRetry = async (
+  prompt,
+  maxRetries = 3,
+  generationConfig,
+) => {
   let lastError;
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
-      const result = await model.generateContent(prompt);
+      const result = generationConfig
+        ? await model.generateContent({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig,
+          })
+        : await model.generateContent(prompt);
       const response = await result.response;
       return response.text();
     } catch (error) {
@@ -411,6 +421,208 @@ function checkRestBudget(req) {
   }
   rec.count++;
 }
+
+const CHART_SHAPE = `Return one JSON object and nothing else:
+{
+  "title": "short name",
+  "summary": "one sentence",
+  "serveAt": "16:00 or null if the cook is not pinned to a clock time",
+  "servings": 4,
+  "products": ["short ingredient names"],
+  "steps": [
+    {
+      "id": "stable-slug",
+      "lane": "Oven",
+      "name": "Roast turkey",
+      "startMinute": 0,
+      "durationMinutes": 195,
+      "doneTest": "165 F in the thigh",
+      "nudge": "Put the turkey in the oven.",
+      "tip": "Pull it when the thigh hits 165, not when the skin looks brown.",
+      "handsOn": true,
+      "cues": [
+        { "afterMinutes": 180, "text": "Check the thigh. You are close to 165 F." }
+      ]
+    }
+  ]
+}
+startMinute is minutes after the cook starts. Steps that run together share a startMinute. durationMinutes is a positive integer. doneTest is a check a person can make. nudge is one imperative sentence for the moment the step comes due. tip is one sentence for while their hands are on the step, or an empty string if it only sits. cues are moments inside the step, each with afterMinutes from that step's start and one short sentence. handsOn is false only when nobody has to act. Lanes are short stations such as Oven, Pot, Pan, Hands. Use 4 to 12 steps.
+Timing clues belong on the chart at both scales. A lead of hours or days is its own step: thawing a whole turkey, soaking beans, proofing dough. A moment inside the work is a cue, not a new step: when to flip a fried egg, when to turn a steak, when to pull pasta. Do not drop a clue because it is days early or only a few seconds long.`;
+
+function parseModelJson(text) {
+  const trimmed = String(text || "")
+    .trim()
+    .replace(/^```json\s*/i, "")
+    .replace(/^```\s*/, "")
+    .replace(/```$/, "");
+  const start = trimmed.indexOf("{");
+  const end = trimmed.lastIndexOf("}");
+  if (start === -1 || end === -1) {
+    throw new Error("The model did not return a plan.");
+  }
+  return JSON.parse(trimmed.slice(start, end + 1));
+}
+
+async function generateJson(prompt) {
+  try {
+    return await generateContentWithRetry(prompt, 2, {
+      responseMimeType: "application/json",
+    });
+  } catch (error) {
+    if (isQuotaError(error)) throw error;
+    return generateContentWithRetry(
+      `${prompt}\n\nRespond with the JSON object only.`,
+      1,
+    );
+  }
+}
+
+function sendModelError(res, error) {
+  console.error("Error:", error);
+  if (isQuotaError(error)) {
+    usageStats.quotaErrors++;
+    const retryDelay = extractRetryDelay(error);
+    const retrySeconds = retryDelay ? Math.ceil(retryDelay / 1000) : null;
+    let errorMessage = "API quota exceeded. ";
+    if (retrySeconds) {
+      errorMessage += `Please try again in ${retrySeconds} seconds. `;
+    }
+    errorMessage += `Current model: ${GEMINI_MODEL}. `;
+    return res.status(429).json({
+      success: false,
+      error: errorMessage,
+      retryAfter: retrySeconds,
+      quotaExceeded: true,
+      model: GEMINI_MODEL,
+    });
+  }
+  usageStats.otherErrors++;
+  const status = error.status || 500;
+  res.status(status).json({
+    success: false,
+    error: error.message || "The plan could not be built.",
+  });
+}
+
+async function chartFromPrompt(prompt, source) {
+  if (!process.env.GEMINI_API_KEY) {
+    const err = new Error(
+      "The cooking model is not configured on this server.",
+    );
+    err.status = 503;
+    throw err;
+  }
+  usageStats.totalRequests++;
+  usageStats.lastRequestTime = new Date().toISOString();
+  const text = await generateJson(prompt);
+  const chart = normalizeChart({ ...parseModelJson(text), source });
+  if (!chart.steps.length) {
+    throw new Error("The plan came back without steps.");
+  }
+  usageStats.successfulRequests++;
+  return chart;
+}
+
+app.post("/api/plan/build", async (req, res) => {
+  try {
+    const goal = String((req.body && req.body.goal) || "").trim();
+    if (!goal) {
+      return res
+        .status(400)
+        .json({ success: false, error: "Say what you want to cook." });
+    }
+    if (goal.length > 4000) {
+      return res
+        .status(400)
+        .json({ success: false, error: "That goal is too long." });
+    }
+    checkRestBudget(req);
+    const chart = await chartFromPrompt(
+      `You plan a home cook as a time chart. The cook starts at minute 0.
+If the person names a clock time for the meal, set serveAt to that 24-hour time and place the steps so the last step ends at that time. startMinute values stay offsets from the first action.
+Break the meal into technical steps a person can run. Overlap work that can share a minute, such as heating water while something is chopped.
+A refrigerator thaw, when the dish needs one, is the first bar. A flip or a turn stays a cue on its step.
+Goal: ${goal}
+
+${CHART_SHAPE}`,
+      "build",
+    );
+    res.json({ success: true, chart });
+  } catch (error) {
+    sendModelError(res, error);
+  }
+});
+
+app.post("/api/plan/translate", async (req, res) => {
+  try {
+    const recipe = String((req.body && req.body.recipe) || "").trim();
+    if (!recipe) {
+      return res
+        .status(400)
+        .json({ success: false, error: "Paste a recipe first." });
+    }
+    if (recipe.length > 24000) {
+      return res.status(400).json({
+        success: false,
+        error: "That recipe is too long to translate.",
+      });
+    }
+    checkRestBudget(req);
+    const chart = await chartFromPrompt(
+      `Translate this recipe post into a time chart. Stay with the dishes, amounts of time, and "until" checks in the post. Do not add a dish the post does not cook. Turn "meanwhile" and "while" into steps that share a startMinute. When the post gives no duration, estimate one and keep the done test from the post. Keep a thaw, a rest, or a preheat as its own step when the post includes it. Keep a flip, a turn, or a pull as a cue on the step it happens in.
+Leave serveAt null unless the post names a clock time. The chart is a relative clock that starts at minute 0.
+
+Recipe:
+${recipe}
+
+${CHART_SHAPE}`,
+      "translate",
+    );
+    res.json({ success: true, chart });
+  } catch (error) {
+    sendModelError(res, error);
+  }
+});
+
+app.post("/api/plan/shift", async (req, res) => {
+  try {
+    const original = normalizeChart(req.body && req.body.chart);
+    const marks =
+      req.body && req.body.marks && typeof req.body.marks === "object"
+        ? req.body.marks
+        : {};
+    const nowMinute = Math.max(
+      0,
+      Math.round(Number(req.body && req.body.nowMinute) || 0),
+    );
+    if (!original.steps.length) {
+      return res
+        .status(400)
+        .json({ success: false, error: "There is no chart to shift." });
+    }
+    checkRestBudget(req);
+    if (!process.env.GEMINI_API_KEY) {
+      return res.status(503).json({
+        success: false,
+        error: "The cooking model is not configured on this server.",
+      });
+    }
+    usageStats.totalRequests++;
+    usageStats.lastRequestTime = new Date().toISOString();
+    const text = await generateJson(
+      `A cook is running long. Move only the steps that have not been started so the rest of the chart still lines up. Keep every id. Do not change startMinute or durationMinutes for a step whose mark is "done" or "running". Now is minute ${nowMinute}.
+Marks: ${JSON.stringify(marks)}
+Chart: ${JSON.stringify(original)}
+
+${CHART_SHAPE}`,
+    );
+    const chart = mergeShift(original, parseModelJson(text), marks);
+    usageStats.successfulRequests++;
+    res.json({ success: true, chart });
+  } catch (error) {
+    sendModelError(res, error);
+  }
+});
 
 const mcpServer = new McpServer({ name: "chomptron", version: "1.0.0" });
 

@@ -654,7 +654,7 @@ function renderHistory(searchQuery = "") {
                   : "No recipes yet";
         const hint = document.createElement("p");
         hint.style.fontSize = "0.9em";
-        hint.textContent = "Generate recipes to see them here!";
+        hint.textContent = "Plans you keep show up here.";
         empty.append(title, hint);
         historyList.append(empty);
         return;
@@ -725,8 +725,9 @@ function deleteHistoryRecipe(id) {
     if (RecipeManager.currentRecipeId === id) {
         RecipeManager.currentRecipeId = null;
         currentRecipeData = null;
-        document.getElementById("recipeOutput").classList.add("hidden");
         document.body.classList.remove("has-recipe");
+        const output = document.getElementById("recipeOutput");
+        if (output) output.classList.add("hidden");
         updateFavoriteButton();
     }
     renderHistory(document.getElementById("historySearch").value);
@@ -765,6 +766,15 @@ function showAllHistory() {
 function loadRecipe(id) {
     const recipes = RecipeManager.getRecipes();
     const recipe = recipes.find((r) => r.id === id);
+    if (recipe && typeof showStoredChart === "function") {
+        RecipeManager.currentRecipeId = id;
+        showStoredChart(recipe);
+        updateFavoriteButton();
+        if (document.getElementById("historyPanel").classList.contains("open")) {
+            toggleHistory();
+        }
+        return;
+    }
     if (recipe) {
         RecipeManager.currentRecipeId = id;
         document.getElementById("ingredients").value = recipe.ingredients;
@@ -810,6 +820,7 @@ function toggleFavorite() {
 
 function updateFavoriteButton() {
     const btn = document.getElementById("favoriteBtn");
+    if (!btn) return;
     if (!RecipeManager.currentRecipeId) {
         btn.classList.remove("favorited");
         btn.innerHTML = "☆ Favorite";
@@ -1187,14 +1198,19 @@ function fallbackCopy(text, btn, originalText) {
     }
 }
 
-document.getElementById("ingredients").addEventListener("keydown", function (e) {
-    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        generateRecipe();
-    }
-});
-
-document.getElementById("ingredients").addEventListener("input", updateDietConflict);
+const sourceField = document.getElementById("ingredients");
+if (sourceField) {
+    sourceField.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+            e.preventDefault();
+            if (typeof submitGuide === "function") submitGuide();
+            else generateRecipe();
+        }
+    });
+    sourceField.addEventListener("input", () => {
+        if (document.getElementById("dietConflict")) updateDietConflict();
+    });
+}
 
 document.addEventListener("keydown", function (e) {
     const panel = document.getElementById("historyPanel");
