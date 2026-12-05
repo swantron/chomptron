@@ -403,7 +403,7 @@ assert(
   "Enter in the ingredient box does not submit",
 );
 assert(
-  html.includes('aria-label="Recipe history"'),
+  /class="history-toggle"[\s\S]{0,200}Your plans/.test(html),
   "history button has a name",
 );
 assert(html.includes("<h1"), "page has an h1");
@@ -427,6 +427,10 @@ const {
   formatDuration,
   prepAt,
   serveDate,
+  statusIn,
+  blockedBy,
+  normalizeKitchen,
+  describeKitchen,
 } = require("./plan");
 
 const dinner = normalizeChart({
@@ -730,7 +734,10 @@ assert(
   "a late cook can shift the remaining bars",
 );
 assert(
-  html.includes('id="mealAtInput"') && html.includes('id="haveInput"'),
+  html.includes('id="mealDayInput"') &&
+    html.includes('id="mealTimeInput"') &&
+    html.includes('id="haveInput"') &&
+    !html.includes('type="datetime-local"'),
   "the start screen asks when, who and what's on hand",
 );
 assert(html.includes('id="prepPanel"'), "the plan has a before-the-day list");
@@ -740,8 +747,112 @@ assert(
   "the planner prompt handles allergies",
 );
 assert(html.includes('id="timeChart"'), "the page has a time chart");
-assert(html.includes('id="nudgeText"'), "the cook screen has a nudge");
-assert(html.includes("Guide me through it"), "guide mode is a separate start");
+assert(html.includes('id="liveSteps"'), "the cook screen lists what needs you");
+assert(
+  html.includes("Describe a meal") && html.includes("Paste a recipe"),
+  "the start screen offers two labelled choices",
+);
+assert(
+  !html.includes("Guide me through it"),
+  "the duplicate guide mode is gone",
+);
+assert(html.includes("sous chef"), "the intro says what chomptron is");
+assert(!/We'll|we'll/.test(html), "the page speaks as chomptron, not 'we'");
+assert(
+  html.includes('id="kitchenList"'),
+  "the start screen asks about the kitchen",
+);
+assert(
+  serverCode.includes("Kitchen:") &&
+    serverCode.includes("Dishes finish together") &&
+    serverCode.includes('never "a clean side"') &&
+    serverCode.includes("never leave a gap".replace("never", "Never")),
+  "the planner prompt covers kitchen, timing, cross-contact and named gaps",
+);
+
+// A step on a station waits for the step before it on that station.
+const curry = normalizeChart({
+  title: "Curry",
+  steps: [
+    {
+      id: "rice",
+      lane: "Pot",
+      name: "Cook rice",
+      startMinute: 0,
+      durationMinutes: 20,
+    },
+    {
+      id: "brown",
+      lane: "Pot",
+      name: "Brown chicken",
+      startMinute: 0,
+      durationMinutes: 10,
+    },
+    {
+      id: "aromatics",
+      lane: "Pot",
+      name: "Cook aromatics",
+      startMinute: 10,
+      durationMinutes: 7,
+    },
+    {
+      id: "simmer",
+      lane: "Pot",
+      name: "Simmer",
+      startMinute: 17,
+      durationMinutes: 15,
+    },
+  ],
+});
+const simmer = curry.steps[3];
+assert(
+  statusIn(curry, simmer, 25, { rice: "done", brown: "done" }) === "waiting" &&
+    blockedBy(curry, simmer, { rice: "done", brown: "done" }).id ===
+      "aromatics",
+  "the simmer waits while the aromatics aren't done",
+);
+assert(
+  statusIn(curry, simmer, 25, { brown: "done", aromatics: "done" }) === "due",
+  "an overlapping step on the same station doesn't block (two pots)",
+);
+const wedges = normalizeChart({
+  steps: [
+    {
+      id: "cut",
+      lane: "Hands",
+      name: "Cut",
+      startMinute: 0,
+      durationMinutes: 15,
+    },
+    {
+      id: "roast",
+      lane: "Oven",
+      name: "Roast",
+      startMinute: 15,
+      durationMinutes: 45,
+      after: ["cut", "nope", "roast"],
+    },
+  ],
+});
+assert(
+  wedges.steps[1].after.join() === "cut" &&
+    statusIn(wedges, wedges.steps[1], 20, {}) === "waiting" &&
+    statusIn(wedges, wedges.steps[1], 20, { cut: "done" }) === "due",
+  "a step waits for the steps it names in after, on any station",
+);
+assert(
+  normalizeKitchen({
+    items: ["oven", "smoker", "jetpack"],
+    burners: 12,
+  }).items.join() === "oven,smoker" &&
+    normalizeKitchen({ items: [], burners: 12 }).burners === 8,
+  "the kitchen keeps known gear and a sane burner count",
+);
+assert(
+  describeKitchen({ items: ["stovetop", "air-fryer"], burners: 2 }) ===
+    "stovetop with 2 burners, air fryer",
+  "the kitchen reads as a plain list for the planner",
+);
 
 // Installable app (PWA)
 console.log("\nPWA Tests:");

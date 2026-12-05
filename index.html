@@ -7,11 +7,11 @@
     <meta name="theme-color" content="#f97316" />
 
     <!-- Primary Meta Tags -->
-    <title>Chomptron - AI-Powered Recipe Generator</title>
-    <meta name="title" content="Chomptron - AI-Powered Recipe Generator" />
+    <title>Chomptron - Plan the cook. Then run it.</title>
+    <meta name="title" content="Chomptron - Plan the cook. Then run it." />
     <meta
       name="description"
-      content="Turn your ingredients into delicious recipes with AI. Chomptron uses Google Gemini AI to create personalized recipes from whatever you have in your kitchen. Built by Joseph Swanson."
+      content="Chomptron is your sous chef. Tell it what you're making and when you eat; it builds the shopping list, the days-before prep, and a timed cooking-day plan that tells you what to do next."
     />
     <meta
       name="keywords"
@@ -30,11 +30,11 @@
     <meta property="og:url" content="https://chomptron.com" />
     <meta
       property="og:title"
-      content="Chomptron - AI-Powered Recipe Generator"
+      content="Chomptron - Plan the cook. Then run it."
     />
     <meta
       property="og:description"
-      content="Turn your ingredients into delicious recipes with AI. Chomptron uses Google Gemini AI to create personalized recipes from whatever you have in your kitchen."
+      content="Chomptron is your sous chef. Tell it what you're making and when you eat; it builds the shopping list, the days-before prep, and a timed cooking-day plan that tells you what to do next."
     />
     <meta
       property="og:image"
@@ -47,11 +47,11 @@
     <meta property="twitter:url" content="https://chomptron.com" />
     <meta
       property="twitter:title"
-      content="Chomptron - AI-Powered Recipe Generator"
+      content="Chomptron - Plan the cook. Then run it."
     />
     <meta
       property="twitter:description"
-      content="Turn your ingredients into delicious recipes with AI. Chomptron uses Google Gemini AI to create personalized recipes from whatever you have in your kitchen."
+      content="Chomptron is your sous chef. Tell it what you're making and when you eat; it builds the shopping list, the days-before prep, and a timed cooking-day plan that tells you what to do next."
     />
     <meta
       property="twitter:image"
@@ -80,7 +80,7 @@
         "@type": "WebApplication",
         "name": "Chomptron",
         "url": "https://chomptron.com",
-        "description": "AI-Powered Recipe Generator using Google Gemini AI",
+        "description": "Meal planner that builds a shopping list, prep schedule and timed cooking plan",
         "applicationCategory": "LifestyleApplication",
         "operatingSystem": "Any",
         "offers": {
@@ -102,26 +102,6 @@
   </head>
 
   <body>
-    <!-- Theme Toggle Button -->
-    <button
-      class="theme-toggle"
-      onclick="toggleTheme()"
-      aria-label="Switch to dark mode"
-    >
-      🌙
-    </button>
-
-    <!-- History Toggle Button -->
-    <button
-      class="history-toggle"
-      onclick="toggleHistory()"
-      aria-label="Recipe history"
-      aria-expanded="false"
-      aria-controls="historyPanel"
-    >
-      📋
-    </button>
-
     <!-- History Backdrop -->
     <div
       id="historyBackdrop"
@@ -140,25 +120,23 @@
       inert
     >
       <div class="history-header">
-        <h3 id="historyHeading">Recipe History</h3>
+        <h3 id="historyHeading">Your plans</h3>
         <button
           class="close-history"
           onclick="toggleHistory()"
-          aria-label="Close recipe history"
+          aria-label="Close your plans"
         >
           ✕
         </button>
       </div>
       <div class="history-controls">
-        <p class="history-note">
-          Recipes stay in this browser only, up to 100.
-        </p>
+        <p class="history-note">Plans stay in this browser only, up to 100.</p>
         <input
           type="text"
           id="historySearch"
           class="history-search"
-          placeholder="Search recipes..."
-          aria-label="Search recipes"
+          placeholder="Search plans..."
+          aria-label="Search plans"
           oninput="filterHistory()"
         />
         <div class="history-buttons">
@@ -207,63 +185,109 @@
     </div>
 
     <div class="container">
-      <header>
-        <div class="header-wrapper">
-          <h1 class="title-background">chomp tron dot com</h1>
-          <img src="/chomptron.png" alt="" class="logo" />
+      <header class="site-header">
+        <a class="brand" href="/">
+          <img
+            src="/chomptron_192x192.png"
+            alt=""
+            class="brand-logo"
+            width="36"
+            height="36"
+          />
+          <span class="brand-name">chomptron</span>
+        </a>
+        <div class="header-actions">
+          <button
+            type="button"
+            class="history-toggle"
+            onclick="toggleHistory()"
+            aria-expanded="false"
+            aria-controls="historyPanel"
+          >
+            Your plans
+          </button>
+          <button
+            type="button"
+            class="theme-toggle"
+            onclick="toggleTheme()"
+            aria-label="Switch to dark mode"
+          >
+            🌙
+          </button>
         </div>
-        <p class="tagline">Plan the cook. Then run it.</p>
       </header>
 
       <main>
+        <section id="intro" class="intro">
+          <h1>Plan the cook. Then run it.</h1>
+          <p class="intro-lead">Chomptron is your sous chef.</p>
+          <p>
+            Tell it what you're making and when you eat. Chomptron writes the
+            shopping list and the days-before prep, then stands by at the stove
+            and tells you what's next.
+          </p>
+        </section>
+
         <section id="startPanel" class="input-section">
-          <div class="mode-row" role="group" aria-label="How to start">
-            <button
-              type="button"
-              id="modeBuild"
-              class="mode-btn is-active"
-              aria-pressed="true"
-              onclick="setMode('build')"
-            >
-              New cook
-            </button>
-            <button
-              type="button"
-              id="modePlan"
-              class="mode-btn"
-              aria-pressed="false"
-              onclick="setMode('plan')"
-            >
-              Make a plan
-            </button>
-            <button
-              type="button"
-              id="modeGuide"
-              class="mode-btn"
-              aria-pressed="false"
-              onclick="setMode('guide')"
-            >
-              Guide me through it
-            </button>
-          </div>
+          <fieldset class="mode-choice">
+            <legend class="visually-hidden">How do you want to start?</legend>
+            <label class="mode-option">
+              <input
+                type="radio"
+                name="startMode"
+                id="modeBuild"
+                value="build"
+                checked
+                onchange="setMode('build')"
+              />
+              <span class="mode-title">Describe a meal</span>
+              <span class="mode-desc"
+                >Chomptron plans the shopping, prep and timing.</span
+              >
+            </label>
+            <label class="mode-option">
+              <input
+                type="radio"
+                name="startMode"
+                id="modePaste"
+                value="paste"
+                onchange="setMode('paste')"
+              />
+              <span class="mode-title">Paste a recipe</span>
+              <span class="mode-desc"
+                >Chomptron turns it into a timed plan.</span
+              >
+            </label>
+          </fieldset>
           <label id="sourceLabel" for="ingredients" class="input-heading"
-            >What do you want to cook?</label
+            >What are you making?</label
           >
           <textarea
             id="ingredients"
             aria-describedby="ingredients-hint"
-            placeholder="Thanksgiving dinner: turkey, stuffing, mashed potatoes, gravy"
-            rows="5"
+            placeholder="Burgers and fries for 7. Thanksgiving dinner. Tacos tonight."
+            rows="4"
           ></textarea>
           <p class="textarea-hint" id="ingredients-hint">
-            Ctrl + Enter to build the plan
+            Ctrl + Enter builds the plan
           </p>
           <fieldset class="details-grid">
-            <legend>Details (optional)</legend>
-            <label for="mealAtInput"
-              >When do you eat?
-              <input id="mealAtInput" type="datetime-local" />
-            </label>
+            <legend>Optional details</legend>
+            <div class="details-when">
+              <span id="whenLabel" class="field-label">When do you eat?</span>
+              <div class="when-row">
+                <select
+                  id="mealDayInput"
+                  aria-labelledby="whenLabel"
+                  data-time="mealTimeInput"
+                ></select>
+                <select
+                  id="mealTimeInput"
+                  aria-label="Time you eat"
+                  disabled
+                ></select>
+              </div>
+            </div>
             <label for="peopleInput"
               >How many people?
               <input
@@ -293,10 +317,34 @@
                 placeholder="Buns, frozen ground beef, a bag of potatoes"
               />
             </label>
+            <details id="kitchenBox" class="kitchen-box details-wide">
+              <summary>
+                <span class="field-label">Your kitchen</span>
+                <span id="kitchenSummary" class="kitchen-summary"></span>
+              </summary>
+              <p class="kitchen-hint">
+                Chomptron only plans with what you have. This device remembers
+                it.
+              </p>
+              <div id="kitchenList" class="kitchen-list"></div>
+              <label for="burnerInput" class="burner-row"
+                >Stovetop burners
+                <select id="burnerInput">
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="8">8</option>
+                </select>
+              </label>
+            </details>
           </fieldset>
           <button id="generateBtn" type="button" onclick="submitGuide()">
             Build the plan
           </button>
+          <div id="errorMessage" class="error hidden" role="alert"></div>
         </section>
 
         <div
@@ -305,11 +353,9 @@
           role="status"
           aria-live="polite"
         >
-          <div class="spinner"></div>
-          <p>Building the chart…</p>
+          <img src="/chomptron_192x192.png" alt="" class="loading-bot" />
+          <p>Chomptron is planning…</p>
         </div>
-
-        <div id="errorMessage" class="error hidden" role="alert"></div>
 
         <section id="chartPanel" class="chart-panel hidden">
           <div class="recipe-header">
@@ -323,27 +369,82 @@
               >
                 ☆ Favorite
               </button>
-              <button type="button" class="share-btn" onclick="shareChart()">
+              <button
+                type="button"
+                id="shareBtn"
+                class="share-btn"
+                onclick="shareChart()"
+              >
                 Share
               </button>
             </div>
           </div>
           <p id="chartSummary" class="chart-summary"></p>
           <p id="chartClock" class="chart-clock"></p>
+          <button
+            type="button"
+            id="changeWhenBtn"
+            class="link-btn hidden"
+            onclick="openWhenPanel()"
+          >
+            Change when you eat
+          </button>
+
+          <div id="whenPanel" class="when-panel hidden">
+            <p id="whenNote" class="when-note"></p>
+            <span id="planWhenLabel" class="field-label">When do you eat?</span>
+            <div class="when-row">
+              <select
+                id="planDayInput"
+                aria-labelledby="planWhenLabel"
+                data-time="planTimeInput"
+              ></select>
+              <select
+                id="planTimeInput"
+                aria-label="Time you eat"
+                disabled
+              ></select>
+            </div>
+            <button
+              type="button"
+              class="btn-secondary when-save"
+              onclick="saveWhen()"
+            >
+              Set the day
+            </button>
+          </div>
 
           <div id="dietBanner" class="diet-banner hidden" role="note">
             <h3>Allergies and diets</h3>
             <ul id="dietList"></ul>
           </div>
+
+          <div id="nudgeCard" class="nudge-card hidden">
+            <div class="live-head">
+              <img
+                src="/chomptron_192x192.png"
+                alt="Chomptron"
+                class="bot-avatar"
+                width="40"
+                height="40"
+              />
+              <p id="liveStatus" aria-live="polite"></p>
+              <button
+                type="button"
+                id="soundBtn"
+                class="link-btn"
+                onclick="toggleSound()"
+              >
+                Sound on
+              </button>
+            </div>
+            <ul id="liveSteps" class="live-steps"></ul>
+            <p id="tipText" class="tip-text"></p>
+          </div>
+
           <div id="assumptionPanel" class="assumption-panel hidden">
             <h3>Check these</h3>
             <ul id="assumptionList"></ul>
-          </div>
-
-          <div id="nudgeCard" class="nudge-card hidden">
-            <p id="liveStatus"></p>
-            <p id="nudgeText"></p>
-            <p id="tipText" class="tip-text"></p>
           </div>
 
           <section id="prepPanel" class="prep-panel hidden">
@@ -351,25 +452,7 @@
             <ol id="prepList" class="prep-list"></ol>
           </section>
 
-          <div id="needPanel" class="need-panel hidden">
-            <h3>Before you start</h3>
-            <div class="need-fields">
-              <label for="servingInput"
-                >Servings
-                <input
-                  id="servingInput"
-                  type="number"
-                  min="1"
-                  max="40"
-                  value="2"
-                />
-              </label>
-              <label for="startInput"
-                >Start cooking at
-                <input id="startInput" type="datetime-local" />
-              </label>
-            </div>
-            <p id="plateNote"></p>
+          <section id="needPanel" class="need-panel hidden">
             <h3>Shopping list</h3>
             <p class="product-hint">Tick what you already have.</p>
             <div id="productList" class="product-list"></div>
@@ -382,7 +465,7 @@
             >
               Copy shopping list
             </button>
-          </div>
+          </section>
 
           <h3 id="dayHeading" class="day-heading hidden">Cooking day</h3>
           <div
@@ -394,7 +477,7 @@
           <div id="stepList" class="step-list"></div>
 
           <div class="recipe-actions">
-            <button id="primaryAction" type="button">Cook this</button>
+            <button id="primaryAction" type="button">Start cooking now</button>
             <button
               id="shiftBtn"
               type="button"
@@ -403,10 +486,14 @@
             >
               Shift the rest
             </button>
-            <button type="button" class="btn-secondary" onclick="backToStart()">
-              Start over
-            </button>
           </div>
+          <button
+            type="button"
+            class="link-btn new-plan"
+            onclick="backToStart()"
+          >
+            Start a new plan
+          </button>
         </section>
       </main>
 

@@ -71,7 +71,7 @@ const RecipeManager = {
     clearAll() {
         if (
             confirm(
-                "Are you sure you want to clear all recipe history? This cannot be undone.",
+                "Delete every saved plan from this browser? This cannot be undone.",
             )
         ) {
             localStorage.removeItem(this.storageKey);
@@ -569,28 +569,14 @@ function loadRecipeFromURL() {
     }
 }
 
+// Share links from the old recipe generator still open, as plain text. Opening one doesn't
+// add anything to Your plans.
 function showSharedRecipe(recipeData) {
-    const ingredients = recipeData.ingredients || "";
-    document.getElementById("ingredients").value = ingredients;
     const parsed = parseRecipe(recipeData.recipe);
-    currentRecipeData = {
+    showStoredChart({
+        recipeName: parsed.name || "Shared recipe",
         recipe: recipeData.recipe,
-        parsed: parsed,
-    };
-    currentServingMultiplier = 1;
-
-    const existing = RecipeManager.getRecipes().find(
-        (r) => r.recipe === recipeData.recipe && r.ingredients === ingredients,
-    );
-    if (existing) {
-        RecipeManager.currentRecipeId = existing.id;
-    } else {
-        RecipeManager.saveRecipe(ingredients, recipeData.recipe, {});
-    }
-
-    displayRecipe(recipeData.recipe, parsed);
-    updateFavoriteButton();
-    updateRecipeUI();
+    });
 }
 
 function setHistoryOpen(open) {
@@ -648,10 +634,10 @@ function renderHistory(searchQuery = "") {
         const title = document.createElement("p");
         title.textContent =
             historyFilter === "favorites"
-                ? "No favorite recipes yet"
+                ? "No favorite plans yet"
                 : searchQuery
-                  ? "No recipes found"
-                  : "No recipes yet";
+                  ? "No plans found"
+                  : "No plans yet";
         const hint = document.createElement("p");
         hint.style.fontSize = "0.9em";
         hint.textContent = "Plans you keep show up here.";
@@ -703,7 +689,15 @@ function renderHistory(searchQuery = "") {
 
         const time = document.createElement("div");
         time.className = "recipe-timestamp";
-        time.textContent = new Date(r.timestamp).toLocaleString();
+        const status = planStatus(r);
+        const badge = document.createElement("span");
+        badge.className = `plan-status is-${status.kind}`;
+        badge.textContent = status.label;
+        const saved = new Date(r.timestamp).toLocaleDateString([], {
+            month: "short",
+            day: "numeric",
+        });
+        time.append(badge, ` Saved ${saved}`);
 
         const preview = document.createElement("div");
         preview.className = "recipe-ingredients-preview";
@@ -713,6 +707,28 @@ function renderHistory(searchQuery = "") {
         item.append(header, time, preview);
         historyList.append(item);
     });
+}
+
+// Where a saved plan stands: planned (with the meal day if it has one), cooking, or cooked.
+function planStatus(record) {
+    const chart = record.chart;
+    if (!chart || !Array.isArray(chart.steps)) return { kind: "recipe", label: "Recipe" };
+    const marks = record.marks || {};
+    if (record.guideStage === "cook" && record.startedAt) {
+        const span = chart.steps.reduce(
+            (max, step) => Math.max(max, (step.startMinute || 0) + (step.durationMinutes || 0)),
+            0,
+        );
+        const allDone = chart.steps.length && chart.steps.every((step) => marks[step.id] === "done");
+        const longOver = Date.now() - record.startedAt > (span + 180) * 60000;
+        if (allDone || longOver) return { kind: "cooked", label: "Cooked" };
+        return { kind: "cooking", label: "Cooking now" };
+    }
+    const meal = ChompPlan.mealDate(chart);
+    if (meal && meal > new Date()) {
+        return { kind: "planned", label: `Planned for ${dayTimeLabel(meal)}` };
+    }
+    return { kind: "planned", label: "Planned" };
 }
 
 function deleteHistoryRecipe(id) {
@@ -1080,6 +1096,7 @@ function showError(message) {
     const errorMessage = document.getElementById("errorMessage");
     errorMessage.textContent = message;
     errorMessage.classList.remove("hidden");
+    errorMessage.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 function showQuotaError(message, retryAfter) {

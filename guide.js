@@ -1,39 +1,27 @@
-// Three ways in, one chart, one runner.
-// build: a goal becomes a chart, then you cook it.
-// plan: a recipe post becomes a chart you can stop and look at.
-// guide: a recipe post becomes a chart and opens the runner.
+// Two ways in, one plan, one runner.
+// build: a meal you describe becomes a plan.
+// paste: a recipe post becomes a plan.
+// The plan has the shopping list, the days-before prep and the cooking-day chart. Starting the
+// cook hands you to chomptron, which tells you what to do next and chimes when a step comes up.
 
 const MODES = {
   build: {
-    label: "What do you want to cook?",
-    placeholder:
-      "Thanksgiving dinner: turkey, stuffing, mashed potatoes, gravy",
-    hint: "Ctrl + Enter to build the plan",
+    label: "What are you making?",
+    placeholder: "Burgers and fries for 7. Thanksgiving dinner. Tacos tonight.",
     action: "Build the plan",
     endpoint: "/api/plan/build",
     field: "goal",
-    empty: "Say what you want to cook.",
-    stage: "need",
+    empty: "Tell chomptron what you're making.",
+    loading: "Chomptron is planning…",
   },
-  plan: {
+  paste: {
     label: "Paste the recipe",
-    placeholder: "Paste the post, including the ingredient list and the steps",
-    hint: "Ctrl + Enter to make the plan",
+    placeholder: "Paste the whole post: the ingredient list and the steps.",
     action: "Make the plan",
     endpoint: "/api/plan/translate",
     field: "recipe",
     empty: "Paste a recipe first.",
-    stage: "plan",
-  },
-  guide: {
-    label: "Paste the recipe",
-    placeholder: "Paste the post, including the ingredient list and the steps",
-    hint: "Ctrl + Enter to start the guide",
-    action: "Guide me through it",
-    endpoint: "/api/plan/translate",
-    field: "recipe",
-    empty: "Paste a recipe first.",
-    stage: "need",
+    loading: "Chomptron is reading the recipe…",
   },
 };
 
@@ -48,6 +36,9 @@ const session = {
   timer: null,
   signature: "",
   shifting: false,
+  whenOpen: false,
+  alerted: new Set(),
+  alertReady: false,
 };
 
 function $(id) {
@@ -57,18 +48,19 @@ function $(id) {
 function setMode(mode) {
   if (!MODES[mode]) return;
   session.mode = mode;
-  Object.keys(MODES).forEach((key) => {
-    const button = $("mode" + key.charAt(0).toUpperCase() + key.slice(1));
-    if (!button) return;
-    const on = key === mode;
-    button.classList.toggle("is-active", on);
-    button.setAttribute("aria-pressed", on ? "true" : "false");
-  });
+  const radio = $("mode" + mode.charAt(0).toUpperCase() + mode.slice(1));
+  if (radio) radio.checked = true;
   const copy = MODES[mode];
   $("sourceLabel").textContent = copy.label;
   $("ingredients").placeholder = copy.placeholder;
-  $("ingredients-hint").textContent = copy.hint;
+  $("ingredients").rows = mode === "paste" ? 8 : 4;
+  $("ingredients-hint").textContent =
+    `${submitKeys()} + Enter ${copy.action.toLowerCase().replace(/^\w+/, (verb) => verb + "s")}`;
   $("generateBtn").textContent = copy.action;
+}
+
+function submitKeys() {
+  return /Mac|iPhone|iPad/.test(navigator.platform || "") ? "⌘" : "Ctrl";
 }
 
 function hideError() {
@@ -76,23 +68,113 @@ function hideError() {
   if (error) error.classList.add("hidden");
 }
 
-function localInputValue(date) {
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+function pad(n) {
+  return String(n).padStart(2, "0");
 }
 
-function readStartInput() {
-  const value = $("startInput").value;
-  if (!value) return new Date();
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? new Date() : date;
+function localDay(date) {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function timeLabel(clock) {
+  return new Date(`2000-01-01T${clock}`).toLocaleTimeString([], {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+// When you eat, as two plain dropdowns: a day (today, tomorrow, the next two weeks) and a
+// half-hour time. The time stays off until there's a day.
+function fillWhen(dayId, value) {
+  const daySelect = $(dayId);
+  const timeSelect = $(daySelect.dataset.time);
+  const [pickedDay, pickedTime] = value ? value.split("T") : ["", "18:00"];
+  const today = new Date();
+  const days = [{ value: "", label: "Not set" }];
+  for (let offset = 0; offset < 14; offset++) {
+    const date = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate() + offset,
+    );
+    const label =
+      offset === 0
+        ? "Today"
+        : offset === 1
+          ? "Tomorrow"
+          : date.toLocaleDateString([], {
+              weekday: "short",
+              month: "short",
+              day: "numeric",
+            });
+    days.push({ value: localDay(date), label });
+  }
+  if (pickedDay && !days.some((day) => day.value === pickedDay)) {
+    const [y, m, d] = pickedDay.split("-").map(Number);
+    days.push({
+      value: pickedDay,
+      label: new Date(y, m - 1, d).toLocaleDateString([], {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      }),
+    });
+  }
+  daySelect.replaceChildren(
+    ...days.map((day) => new Option(day.label, day.value)),
+  );
+  daySelect.value = pickedDay;
+
+  const times = [];
+  for (let minute = 6 * 60; minute < 24 * 60; minute += 30) {
+    times.push(`${pad(Math.floor(minute / 60))}:${pad(minute % 60)}`);
+  }
+  if (pickedTime && !times.includes(pickedTime)) {
+    times.push(pickedTime);
+    times.sort();
+  }
+  timeSelect.replaceChildren(
+    ...times.map((clock) => new Option(timeLabel(clock), clock)),
+  );
+  timeSelect.value = pickedTime || "18:00";
+  timeSelect.disabled = !pickedDay;
+}
+
+function whenDayChanged(daySelect) {
+  const timeSelect = $(daySelect.dataset.time);
+  timeSelect.disabled = !daySelect.value;
+  // Today with a time already gone: move to the next half hour that's still ahead.
+  if (daySelect.value === localDay(new Date())) {
+    const now = new Date();
+    const passed = (clock) => {
+      const [h, m] = clock.split(":").map(Number);
+      return h * 60 + m <= now.getHours() * 60 + now.getMinutes();
+    };
+    if (passed(timeSelect.value)) {
+      const next = [...timeSelect.options].find(
+        (option) => !passed(option.value),
+      );
+      if (next) timeSelect.value = next.value;
+    }
+  }
+}
+
+function readWhen(dayId) {
+  const daySelect = $(dayId);
+  if (!daySelect.value) return null;
+  return ChompPlan.parseMealAt(
+    `${daySelect.value}T${$(daySelect.dataset.time).value}`,
+  );
+}
+
+function suggestedFrom(chart) {
+  return ChompPlan.suggestedStart(chart, new Date());
 }
 
 function viewStart() {
   if (session.stage === "cook" && session.startedAt)
     return new Date(session.startedAt);
-  if ($("startInput") && $("startInput").value) return readStartInput();
-  return ChompPlan.suggestedStart(session.chart, new Date());
+  return suggestedFrom(session.chart);
 }
 
 function nowMinute() {
@@ -132,22 +214,93 @@ function dayTimeLabel(date) {
 function startDetails() {
   const people = Math.round(Number($("peopleInput").value) || 0);
   return {
-    mealAt: ChompPlan.parseMealAt($("mealAtInput").value),
-    now: localInputValue(new Date()),
+    mealAt: readWhen("mealDayInput"),
+    now: `${localDay(new Date())}T${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`,
     people: people >= 1 && people <= 40 ? people : null,
     diet: $("dietInput").value.trim(),
     have: $("haveInput").value.trim(),
+    kitchen: readKitchen(),
   };
+}
+
+// The kitchen is set once and kept on this device: it rarely changes between meals.
+function readKitchen() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("chomptron_kitchen"));
+    return (
+      ChompPlan.normalizeKitchen(saved) || { ...ChompPlan.DEFAULT_KITCHEN }
+    );
+  } catch (error) {
+    return { ...ChompPlan.DEFAULT_KITCHEN };
+  }
+}
+
+function saveKitchen() {
+  const items = [...$("kitchenList").querySelectorAll("input:checked")].map(
+    (box) => box.value,
+  );
+  const kitchen = ChompPlan.normalizeKitchen({
+    items,
+    burners: $("burnerInput").value,
+  });
+  localStorage.setItem("chomptron_kitchen", JSON.stringify(kitchen));
+  renderKitchenSummary(kitchen);
+}
+
+function renderKitchenSummary(kitchen) {
+  const names = kitchen.items.map(
+    (id) => ChompPlan.KITCHEN.find((item) => item.id === id).label,
+  );
+  $("kitchenSummary").textContent = names.length
+    ? names.length > 3
+      ? `${names.slice(0, 3).join(", ")} +${names.length - 3} more`
+      : names.join(", ")
+    : "Nothing ticked";
+  $("burnerInput").closest("label").hidden =
+    !kitchen.items.includes("stovetop");
+}
+
+function setupKitchen() {
+  const kitchen = readKitchen();
+  $("kitchenList").replaceChildren(
+    ...ChompPlan.KITCHEN.map((item) => {
+      const chip = document.createElement("label");
+      chip.className = "kitchen-chip";
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.value = item.id;
+      box.checked = kitchen.items.includes(item.id);
+      box.addEventListener("change", saveKitchen);
+      chip.append(box, document.createTextNode(item.label));
+      return chip;
+    }),
+  );
+  $("burnerInput").value = String(kitchen.burners);
+  $("burnerInput").addEventListener("change", saveKitchen);
+  renderKitchenSummary(kitchen);
 }
 
 function statusOf(step) {
   const minute = nowMinute();
   if (minute === null) return "waiting";
-  return ChompPlan.stepStatus(step, minute, session.marks[step.id]);
+  return ChompPlan.statusIn(session.chart, step, minute, session.marks);
 }
 
 function atMinute(start, minute) {
   return new Date(start.getTime() + minute * 60000);
+}
+
+function finished() {
+  return (
+    session.stage === "cook" &&
+    session.chart &&
+    session.chart.steps.every((step) => statusOf(step) === "done")
+  );
+}
+
+// A plan with work on earlier days needs a date before those days mean anything.
+function needsDay(chart) {
+  return !chart.mealAt && chart.prep.some((item) => item.daysBefore >= 1);
 }
 
 function rememberChart() {
@@ -168,71 +321,89 @@ function rememberChart() {
     marks: session.marks,
     recipeName: chart.title,
   });
+  RecipeManager.currentRecipeId = session.id;
   updateFavoriteButton();
 }
 
 function showChartPanel(show) {
   $("chartPanel").classList.toggle("hidden", !show);
   $("startPanel").classList.toggle("hidden", show);
+  $("intro").classList.toggle("hidden", show);
   document.body.classList.toggle("has-recipe", show);
 }
 
-function receiveChart(chart, stage) {
+function openPlan(chart, stage, startedAt, marks) {
   session.chart = ChompPlan.normalizeChart(chart);
-  session.stage = stage || "plan";
-  session.marks = {};
-  session.startedAt = null;
+  session.stage = stage === "cook" && startedAt ? "cook" : "plan";
+  session.startedAt = session.stage === "cook" ? startedAt : null;
+  session.marks = marks && typeof marks === "object" ? { ...marks } : {};
   session.signature = "";
+  session.whenOpen = false;
+  session.alerted = new Set();
+  session.alertReady = false;
   stopClock();
   hideError();
   $("loadingIndicator").classList.add("hidden");
+  $("favoriteBtn").hidden = false;
+  $("shareBtn").hidden = false;
   showChartPanel(true);
-  const start = ChompPlan.suggestedStart(session.chart, new Date());
-  $("startInput").value = localInputValue(start);
-  $("servingInput").value = String(session.chart.servings);
   render();
+  if (session.stage === "cook") startClock();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function receiveChart(chart) {
+  openPlan(chart, "plan");
   rememberChart();
-  $("chartPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function hidePlanParts() {
+  [
+    "nudgeCard",
+    "whenPanel",
+    "changeWhenBtn",
+    "dietBanner",
+    "assumptionPanel",
+    "prepPanel",
+    "needPanel",
+    "dayHeading",
+    "primaryAction",
+    "shiftBtn",
+  ].forEach((id) => $(id).classList.add("hidden"));
+  $("stepList").replaceChildren();
 }
 
 function showStoredChart(record) {
   if (record && record.chart && record.chart.steps) {
-    session.chart = ChompPlan.normalizeChart(record.chart);
-    session.stage =
-      record.guideStage === "cook" && record.startedAt ? "cook" : "plan";
-    session.marks =
-      record.marks && typeof record.marks === "object"
-        ? { ...record.marks }
-        : {};
-    session.startedAt = record.startedAt || null;
+    openPlan(record.chart, record.guideStage, record.startedAt, record.marks);
     session.id = record.id;
     session.sourceText = record.ingredients || "";
-    session.signature = "";
-    hideError();
-    $("loadingIndicator").classList.add("hidden");
-    showChartPanel(true);
-    const start = session.startedAt
-      ? new Date(session.startedAt)
-      : ChompPlan.suggestedStart(session.chart, new Date());
-    $("startInput").value = localInputValue(start);
-    $("servingInput").value = String(session.chart.servings);
-    render();
-    if (session.stage === "cook") startClock();
+    updateFavoriteButton();
     return;
   }
+  // A recipe from before plans existed, or an old share link: show it as text.
+  stopClock();
+  session.chart = null;
+  session.stage = "start";
+  session.id = record.id || null;
   showChartPanel(true);
-  $("chartTitle").textContent = record.recipeName || "Saved recipe";
+  hidePlanParts();
+  $("favoriteBtn").hidden = !record.id;
+  $("shareBtn").hidden = true;
+  $("chartTitle").textContent = cleanRecipeName(
+    record.recipeName || "Saved recipe",
+  );
   $("chartSummary").textContent = "";
   $("chartClock").textContent = "";
-  $("nudgeCard").classList.add("hidden");
-  $("timeChart").replaceChildren();
-  $("stepList").replaceChildren();
-  $("needPanel").classList.add("hidden");
   const note = document.createElement("p");
-  note.textContent = record.recipe || "";
-  $("timeChart").append(note);
-  $("primaryAction").classList.add("hidden");
-  $("shiftBtn").classList.add("hidden");
+  note.className = "saved-text";
+  note.textContent = String(record.recipe || "")
+    .split("\n")
+    .map(stripMarkdown)
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  $("timeChart").replaceChildren(note);
 }
 
 async function submitGuide() {
@@ -245,14 +416,13 @@ async function submitGuide() {
   }
   const details = startDetails();
   if (details.mealAt && ChompPlan.mealDate(details) <= new Date()) {
-    showError("That meal time has already passed. Pick a later one.");
-    $("mealAtInput").focus();
+    showError("That time has already passed. Pick a later one.");
+    $("mealTimeInput").focus();
     return;
   }
   hideError();
   $("loadingIndicator").classList.remove("hidden");
-  $("loadingIndicator").querySelector("p").textContent =
-    session.mode === "build" ? "Building the plan…" : "Translating the recipe…";
+  $("loadingIndicator").querySelector("p").textContent = copy.loading;
   $("generateBtn").disabled = true;
   session.sourceText = text;
   session.id = null;
@@ -266,7 +436,7 @@ async function submitGuide() {
     if (!response.ok || !data.success) {
       throw new Error(data.error || "The plan could not be built.");
     }
-    receiveChart(data.chart, copy.stage);
+    receiveChart(data.chart);
   } catch (error) {
     $("loadingIndicator").classList.add("hidden");
     showError(error.message || "The plan could not be built.");
@@ -275,53 +445,69 @@ async function submitGuide() {
   }
 }
 
-function cookThis() {
-  if (!session.chart) return;
-  session.stage = "need";
+function openWhenPanel() {
+  session.whenOpen = true;
   render();
+  $("planDayInput").focus();
 }
 
-function syncNeedEdits() {
+function saveWhen() {
   if (!session.chart) return;
-  const servings = Math.max(
-    1,
-    Math.min(
-      40,
-      Math.round(Number($("servingInput").value) || session.chart.servings),
-    ),
-  );
-  session.chart.servings = servings;
-  const boxes = $("productList").querySelectorAll("input[type='checkbox']");
-  boxes.forEach((box) => {
-    const product = session.chart.products.find(
-      (item) => item.name === box.value,
-    );
-    if (product) product.have = box.checked;
-  });
+  const value = readWhen("planDayInput");
+  if (!value) {
+    showToast("Pick a day first.");
+    return;
+  }
+  if (ChompPlan.mealDate({ mealAt: value }) <= new Date()) {
+    showToast("That time has already passed.");
+    return;
+  }
+  session.chart.mealAt = value;
+  session.chart.serveAt = value.slice(11);
+  session.whenOpen = false;
+  session.signature = "";
+  rememberChart();
+  render();
 }
 
 function beginCook() {
   if (!session.chart) return;
-  syncNeedEdits();
-  session.startedAt = readStartInput().getTime();
+  const planned = suggestedFrom(session.chart);
+  if (planned - Date.now() > 2 * 3600000) {
+    const go = confirm(
+      `This plan starts ${dayTimeLabel(planned)}. Start the clock now anyway?`,
+    );
+    if (!go) return;
+  }
+  unlockAudio();
+  session.startedAt = Date.now();
   session.stage = "cook";
   session.marks = {};
   session.signature = "";
+  session.alerted = new Set();
+  session.alertReady = false;
   rememberChart();
   render();
   startClock();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function markRunning(id) {
+  unlockAudio();
   session.marks[id] = "running";
   rememberChart();
   render();
 }
 
 function markDone(id) {
+  unlockAudio();
   session.marks[id] = "done";
   rememberChart();
   render();
+  if (finished()) {
+    stopClock();
+    rememberChart();
+  }
 }
 
 async function shiftChart() {
@@ -330,7 +516,6 @@ async function shiftChart() {
   if (minute === null) return;
   session.shifting = true;
   $("shiftBtn").disabled = true;
-  hideError();
   try {
     const response = await fetch("/api/plan/shift", {
       method: "POST",
@@ -355,7 +540,7 @@ async function shiftChart() {
       minute,
       session.marks,
     );
-    showToast("Shifted the remaining bars on this phone.");
+    showToast("Shifted the remaining steps on this phone.");
     console.error(error);
   } finally {
     session.shifting = false;
@@ -381,12 +566,8 @@ function shareChart() {
 }
 
 function backToStart() {
-  const finished =
-    session.chart &&
-    session.stage === "cook" &&
-    session.chart.steps.every((step) => statusOf(step) === "done");
-  if (session.stage === "cook" && !finished) {
-    const leave = confirm("Leave this cook? It stays in history.");
+  if (session.stage === "cook" && !finished()) {
+    const leave = confirm("Leave this cook? It stays in Your plans.");
     if (!leave) return;
   }
   stopClock();
@@ -395,8 +576,12 @@ function backToStart() {
   session.startedAt = null;
   session.marks = {};
   session.id = null;
+  session.whenOpen = false;
+  RecipeManager.currentRecipeId = null;
   showChartPanel(false);
   hideError();
+  if (location.hash) history.replaceState(null, "", location.pathname);
+  window.scrollTo({ top: 0 });
   $("ingredients").focus();
 }
 
@@ -405,11 +590,13 @@ function stopClock() {
     clearInterval(session.timer);
     session.timer = null;
   }
+  letSleep();
 }
 
 function startClock() {
   stopClock();
   session.timer = setInterval(tick, 1000);
+  keepAwake();
 }
 
 function tick() {
@@ -436,6 +623,110 @@ function tick() {
   render();
 }
 
+// Keeping the screen on while cooking; the browser drops the lock when the tab hides.
+let wakeLock = null;
+
+async function keepAwake() {
+  if (!("wakeLock" in navigator) || wakeLock || session.stage !== "cook")
+    return;
+  try {
+    wakeLock = await navigator.wakeLock.request("screen");
+    wakeLock.addEventListener("release", () => {
+      wakeLock = null;
+    });
+  } catch (error) {
+    wakeLock = null;
+  }
+}
+
+function letSleep() {
+  if (wakeLock) {
+    wakeLock.release().catch(() => {});
+    wakeLock = null;
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && session.timer) keepAwake();
+});
+
+// One soft two-note chime and a short buzz when a step comes up. Nothing repeats.
+let audio = null;
+
+function soundOn() {
+  return localStorage.getItem("chomptron_sound") !== "off";
+}
+
+function unlockAudio() {
+  try {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) return;
+    audio = audio || new Context();
+    if (audio.state === "suspended") audio.resume();
+  } catch (error) {
+    audio = null;
+  }
+}
+
+function chime() {
+  if (soundOn() && audio && audio.state === "running") {
+    const start = audio.currentTime;
+    [660, 880].forEach((frequency, index) => {
+      const tone = audio.createOscillator();
+      const gain = audio.createGain();
+      const at = start + index * 0.18;
+      tone.type = "sine";
+      tone.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.18, at + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.3);
+      tone.connect(gain).connect(audio.destination);
+      tone.start(at);
+      tone.stop(at + 0.32);
+    });
+  }
+  if (soundOn() && navigator.vibrate) navigator.vibrate([120, 80, 120]);
+  const card = $("nudgeCard");
+  card.classList.remove("is-new");
+  void card.offsetWidth;
+  card.classList.add("is-new");
+}
+
+function toggleSound() {
+  localStorage.setItem("chomptron_sound", soundOn() ? "off" : "on");
+  if (soundOn()) unlockAudio();
+  renderLive();
+}
+
+// Things worth a chime: a step coming due, running late, or a cue inside a running step.
+function alertKeys() {
+  const minute = nowMinute();
+  const exact = exactMinute();
+  const keys = [];
+  if (minute === null || minute < 0) return keys;
+  session.chart.steps.forEach((step) => {
+    const status = statusOf(step);
+    if (status === "due" || status === "late")
+      keys.push(`${status}:${step.id}`);
+    if (status === "running" || status === "late") {
+      step.cues.forEach((cue, index) => {
+        if (exact - step.startMinute >= cue.afterMinutes)
+          keys.push(`cue:${step.id}:${index}`);
+      });
+    }
+  });
+  return keys;
+}
+
+function announce() {
+  if (session.stage !== "cook") return;
+  const fresh = alertKeys().filter((key) => !session.alerted.has(key));
+  fresh.forEach((key) => session.alerted.add(key));
+  // What's already up when the cook opens doesn't chime; only what changes after.
+  if (fresh.length && session.alertReady) chime();
+  session.alertReady = true;
+}
+
 function buyNames() {
   return session.chart.products
     .filter((item) => !item.have)
@@ -447,13 +738,16 @@ function render() {
   if (!chart) return;
   $("chartTitle").textContent = chart.title;
   $("chartSummary").textContent = chart.summary;
+  $("chartSummary").hidden = session.stage === "cook";
   renderClockLine();
+  renderWhen();
   renderNotes();
   renderPrep();
-  renderChart();
   renderNeed();
+  renderChart();
   renderLive();
   renderActions();
+  announce();
 }
 
 function fillList(listId, lines) {
@@ -465,6 +759,25 @@ function fillList(listId, lines) {
       return item;
     }),
   );
+}
+
+function renderWhen() {
+  const chart = session.chart;
+  const planning = session.stage === "plan";
+  const open = planning && (session.whenOpen || needsDay(chart));
+  const panel = $("whenPanel");
+  const wasHidden = panel.classList.contains("hidden");
+  panel.classList.toggle("hidden", !open);
+  $("changeWhenBtn").classList.toggle("hidden", !planning || open);
+  $("changeWhenBtn").textContent = chart.mealAt
+    ? "Change when you eat"
+    : "Pick when you eat";
+  if (!open) return;
+  const lead = Math.max(0, ...chart.prep.map((item) => item.daysBefore));
+  $("whenNote").textContent = needsDay(chart)
+    ? `This plan starts ${lead === 1 ? "the day" : `${lead} days`} before you eat. Pick the day and chomptron will date every step.`
+    : "Pick when you eat and chomptron times the plan to it.";
+  if (wasHidden) fillWhen("planDayInput", chart.mealAt);
 }
 
 // The allergy banner stays up through the cook. When the model wrote no notes, the
@@ -479,7 +792,7 @@ function renderNotes() {
   $("dietBanner").classList.toggle("hidden", diet.length === 0);
   fillList("dietList", diet);
   const showAssumptions =
-    session.stage !== "cook" && chart.assumptions.length > 0;
+    session.stage === "plan" && chart.assumptions.length > 0;
   $("assumptionPanel").classList.toggle("hidden", !showAssumptions);
   fillList("assumptionList", chart.assumptions);
 }
@@ -487,12 +800,7 @@ function renderNotes() {
 function prepWhen(item) {
   const when = ChompPlan.prepAt(session.chart, item);
   if (when) return dayTimeLabel(when);
-  const time = item.time
-    ? new Date(`2000-01-01T${item.time}`).toLocaleTimeString([], {
-        hour: "numeric",
-        minute: "2-digit",
-      })
-    : "";
+  const time = item.time ? timeLabel(item.time) : "";
   const day =
     item.daysBefore === 0
       ? "Meal day"
@@ -504,9 +812,8 @@ function prepWhen(item) {
 
 function renderPrep() {
   const chart = session.chart;
-  const show = session.stage !== "cook" && chart.prep.length > 0;
+  const show = session.stage === "plan" && chart.prep.length > 0;
   $("prepPanel").classList.toggle("hidden", !show);
-  $("dayHeading").classList.toggle("hidden", !show);
   const list = $("prepList");
   list.replaceChildren();
   if (!show) return;
@@ -539,34 +846,54 @@ function renderPrep() {
 
 function renderClockLine() {
   const chart = session.chart;
-  const start = viewStart();
   const span = ChompPlan.spanMinutes(chart);
-  const plate = atMinute(start, span);
-  const parts = [
-    `${ChompPlan.formatDuration(span)} on the clock`,
-    `plate around ${dayTimeLabel(plate)}`,
-  ];
-  // Only worth saying when the start time no longer lands the meal where it was aimed.
-  const serve = ChompPlan.serveDate(chart, start);
-  if (serve && Math.abs(serve - plate) > 5 * 60000) {
-    parts.push(`aimed at ${dayTimeLabel(serve)}`);
-  }
+  const parts = [`${chart.servings} servings`];
   if (session.stage === "cook") {
+    const start = new Date(session.startedAt);
     const minute = nowMinute();
-    parts.unshift(
+    const plate = atMinute(start, span);
+    parts.push(
       minute < 0
-        ? `Starts in ${ChompPlan.formatDuration(-minute)}`
+        ? `starts ${dayTimeLabel(start)}`
         : `${ChompPlan.formatDuration(minute)} in`,
+      `eat around ${dayTimeLabel(plate)}`,
     );
+    const serve = ChompPlan.serveDate(chart, start);
+    if (chart.mealAt && serve && Math.abs(serve - plate) > 5 * 60000) {
+      parts.push(`planned for ${dayTimeLabel(serve)}`);
+    }
+  } else {
+    parts.push(`${ChompPlan.formatDuration(span)} of cooking`);
+    if (needsDay(chart)) {
+      if (chart.serveAt)
+        parts.push(`eat at ${timeLabel(chart.serveAt)} on the day`);
+    } else {
+      const now = new Date();
+      const serve = ChompPlan.serveDate(chart, now);
+      if (serve) {
+        const start = suggestedFrom(chart);
+        if (start < now - 60000) {
+          parts.push(
+            "start now",
+            `eat around ${dayTimeLabel(atMinute(now, span))}`,
+          );
+        } else {
+          parts.push(
+            `start ${dayTimeLabel(start)}`,
+            `eat ${dayTimeLabel(serve)}`,
+          );
+        }
+      }
+    }
   }
-  $("chartClock").textContent =
-    `${chart.servings} servings · ${parts.join(" · ")}`;
+  $("chartClock").textContent = parts.join(" · ");
 }
 
 function renderChart() {
   const chart = session.chart;
   const root = $("timeChart");
   root.replaceChildren();
+  $("dayHeading").classList.toggle("hidden", session.stage !== "plan");
   const span = Math.max(ChompPlan.spanMinutes(chart), 1);
   const start = viewStart();
   const minute = nowMinute();
@@ -576,7 +903,9 @@ function renderChart() {
   const tick = ChompPlan.axisTick(span);
   for (let mark = 0; mark <= span; mark += tick) {
     const label = document.createElement("span");
-    label.style.left = `${(mark / span) * 100}%`;
+    const at = mark / span;
+    label.style.left = `${at * 100}%`;
+    if (at > 0.85) label.className = "at-end";
     label.textContent = clockLabel(atMinute(start, mark));
     axis.append(label);
   }
@@ -609,14 +938,8 @@ function renderChart() {
       name.textContent = step.name;
       const test = document.createElement("div");
       test.className = "step-test";
-      test.textContent = step.doneTest;
+      test.textContent = `Done when ${step.doneTest.charAt(0).toLowerCase()}${step.doneTest.slice(1)}`;
       copy.append(name, test);
-      if (step.cues.length) {
-        const clue = document.createElement("div");
-        clue.className = "step-test";
-        clue.textContent = step.cues.map((cue) => cue.text).join(" ");
-        copy.append(clue);
-      }
 
       const track = document.createElement("div");
       track.className = "track";
@@ -625,7 +948,7 @@ function renderChart() {
       bar.className = `bar ${status}`;
       bar.style.left = `${(step.startMinute / span) * 100}%`;
       bar.style.width = `${Math.max((step.durationMinutes / span) * 100, 1.2)}%`;
-      bar.title = `${step.name}. ${step.doneTest}. ${ChompPlan.formatDuration(step.durationMinutes)}.`;
+      bar.title = `${step.name}. ${ChompPlan.formatDuration(step.durationMinutes)}.`;
       track.append(bar);
       step.cues.forEach((cue) => {
         const clue = document.createElement("div");
@@ -649,6 +972,13 @@ function renderChart() {
   renderStepList();
 }
 
+function waitingNote(step) {
+  const blocker = ChompPlan.blockedBy(session.chart, step, session.marks);
+  if (blocker && nowMinute() >= step.startMinute)
+    return `after ${blocker.name}`;
+  return `at ${clockLabel(atMinute(new Date(session.startedAt), step.startMinute))}`;
+}
+
 function renderStepList() {
   const list = $("stepList");
   list.replaceChildren();
@@ -660,43 +990,29 @@ function renderStepList() {
       const status = statusOf(step);
       const row = document.createElement("div");
       row.className = `cook-step is-${status}`;
-      const label = document.createElement("div");
       const name = document.createElement("strong");
       name.textContent = step.name;
       const meta = document.createElement("span");
-      meta.textContent = ` ${statusWord(status)} · ${step.doneTest}`;
-      label.append(name, meta);
-      row.append(label);
-      if (status === "due") {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "step-action";
-        button.textContent = "Start";
-        button.addEventListener("click", () => markRunning(step.id));
-        row.append(button);
-      } else if (status === "running" || status === "late") {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "step-action";
-        button.textContent = "Done";
-        button.addEventListener("click", () => markDone(step.id));
-        row.append(button);
-      }
+      meta.textContent =
+        status === "waiting"
+          ? `Waiting, ${waitingNote(step)}`
+          : statusWord(status);
+      row.append(name, meta);
       list.append(row);
     });
 }
 
 function statusWord(status) {
-  if (status === "due") return "Due";
-  if (status === "running") return "Running";
-  if (status === "late") return "Late";
+  if (status === "due") return "Up now";
+  if (status === "running") return "Going";
+  if (status === "late") return "Past its time";
   if (status === "done") return "Done";
   return "Waiting";
 }
 
 function renderNeed() {
   const panel = $("needPanel");
-  const show = session.stage === "need";
+  const show = session.stage === "plan" && session.chart.products.length > 0;
   panel.classList.toggle("hidden", !show);
   if (!show) return;
   const list = $("productList");
@@ -735,10 +1051,6 @@ function renderNeed() {
     list.append(label);
   });
   renderBuyLine();
-  const start = readStartInput();
-  const plate = atMinute(start, ChompPlan.spanMinutes(session.chart));
-  $("plateNote").textContent =
-    `Starting then, you plate around ${dayTimeLabel(plate)}.`;
 }
 
 function renderBuyLine() {
@@ -778,86 +1090,121 @@ function copyShoppingList() {
   }
 }
 
+function lowerFirst(text) {
+  return text ? text.charAt(0).toLowerCase() + text.slice(1) : "";
+}
+
+// What chomptron says right now: one card per step that needs you, each with its own button.
+function liveItem(step, status, minute, exact) {
+  const item = document.createElement("li");
+  item.className = `live-step is-${status}`;
+  const copy = document.createElement("div");
+  const meta = document.createElement("span");
+  meta.className = "live-meta";
+  const name = document.createElement("strong");
+  name.textContent = step.name;
+  const say = document.createElement("p");
+  let action = null;
+  if (status === "due") {
+    meta.textContent = `${step.lane} · Up now`;
+    say.textContent = step.nudge;
+    action = ["Start", () => markRunning(step.id)];
+  } else if (status === "running" || status === "late") {
+    const left = step.startMinute + step.durationMinutes - minute;
+    meta.textContent =
+      status === "late"
+        ? `${step.lane} · Past its time`
+        : `${step.lane} · ${ChompPlan.formatDuration(left)} left`;
+    const reached = step.cues.filter(
+      (cue) => exact - step.startMinute >= cue.afterMinutes,
+    );
+    say.textContent = reached.length
+      ? reached[reached.length - 1].text
+      : `Done when ${lowerFirst(step.doneTest)}.`;
+    action = ["Done", () => markDone(step.id)];
+  } else {
+    meta.textContent = `${step.lane} · Next, ${waitingNote(step)}`;
+    say.textContent = step.nudge;
+  }
+  copy.append(meta, name, say);
+  item.append(copy);
+  if (action) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "step-action";
+    button.textContent = action[0];
+    button.setAttribute("aria-label", `${action[0]} ${step.name}`);
+    button.addEventListener("click", action[1]);
+    item.append(button);
+  }
+  return item;
+}
+
 function renderLive() {
   const card = $("nudgeCard");
   const cooking = session.stage === "cook";
   card.classList.toggle("hidden", !cooking);
   if (!cooking) return;
   const minute = nowMinute();
-  const nudges = ChompPlan.dueNudges(session.chart, minute, session.marks);
-  const cues =
-    exactMinute() === null
-      ? []
-      : ChompPlan.activeCues(session.chart, exactMinute(), session.marks);
-  const spoken = nudges.concat(cues);
-  const tip = ChompPlan.activeTip(session.chart, minute, session.marks);
-  $("liveStatus").textContent = liveLine(minute);
-  $("nudgeText").textContent = spoken.join(" ");
-  $("tipText").textContent = tip;
-  $("nudgeText").hidden = spoken.length === 0;
-  $("tipText").hidden = !tip;
-}
-
-function liveLine(minute) {
-  if (minute < 0)
-    return `The clock starts at ${clockLabel(new Date(session.startedAt))}.`;
+  const exact = exactMinute();
   const steps = session.chart.steps;
-  if (steps.every((step) => statusOf(step) === "done"))
-    return "Plated. This cook is in history.";
-  const due = steps.filter((step) => statusOf(step) === "due");
-  if (due.length)
-    return due.length === 1
-      ? "One step is due."
-      : `${due.length} steps are due.`;
-  const late = steps.filter((step) => statusOf(step) === "late");
-  if (late.length) return `${late[0].name} is past its time.`;
-  const running = steps
-    .filter((step) => statusOf(step) === "running")
+  const order = { due: 0, late: 1, running: 2 };
+  const active = steps
+    .map((step) => ({ step, status: statusOf(step) }))
+    .filter((entry) => entry.status in order)
     .sort(
       (a, b) =>
-        a.startMinute + a.durationMinutes - (b.startMinute + b.durationMinutes),
+        order[a.status] - order[b.status] ||
+        a.step.startMinute - b.step.startMinute,
     );
-  if (running.length) {
-    const step = running[0];
-    const left = step.startMinute + step.durationMinutes - minute;
-    return `${step.name} is running. ${ChompPlan.formatDuration(left)} left.`;
+  const items = active.map(({ step, status }) =>
+    liveItem(step, status, minute, exact),
+  );
+  const needsYou = active.some((entry) => entry.status !== "running");
+  if (!needsYou && minute >= 0) {
+    const next = steps
+      .filter((step) => statusOf(step) === "waiting")
+      .sort((a, b) => a.startMinute - b.startMinute)[0];
+    if (next) items.push(liveItem(next, "waiting", minute, exact));
   }
-  const waiting = steps
-    .filter((step) => statusOf(step) === "waiting")
-    .sort((a, b) => a.startMinute - b.startMinute);
-  if (waiting.length) {
-    return `Next is ${waiting[0].name} at ${clockLabel(atMinute(new Date(session.startedAt), waiting[0].startMinute))}.`;
-  }
-  return "The chart is quiet.";
+  $("liveSteps").replaceChildren(...items);
+  $("liveStatus").textContent = liveLine(minute, active);
+  const tip = ChompPlan.activeTip(session.chart, minute, session.marks);
+  $("tipText").textContent = tip ? `Tip: ${tip}` : "";
+  $("tipText").hidden = !tip;
+  const sound = soundOn();
+  $("soundBtn").textContent = sound ? "Sound on" : "Sound off";
+  $("soundBtn").setAttribute("aria-pressed", sound ? "true" : "false");
+}
+
+function liveLine(minute, active) {
+  if (minute < 0)
+    return `I'll start the clock at ${dayTimeLabel(new Date(session.startedAt))}.`;
+  if (finished()) return "That's everything. Enjoy the meal.";
+  const due = active.filter((entry) => entry.status === "due").length;
+  const late = active.filter((entry) => entry.status === "late").length;
+  if (due > 1) return "These need you now.";
+  if (due === 1) return "Time for this one.";
+  if (late)
+    return "This is past its time. Tap Done when it's done, or shift the rest.";
+  const heads = soundOn() ? "I'll chime" : "I'll flag it here";
+  return active.length
+    ? `Nothing to do right now. ${heads} when the next step is up.`
+    : `${heads} when the next step is up.`;
 }
 
 function renderActions() {
   const primary = $("primaryAction");
   const shift = $("shiftBtn");
-  const minute = nowMinute();
+  const cooking = session.stage === "cook";
   const late =
-    minute !== null &&
-    session.chart.steps.some((step) => statusOf(step) === "late");
+    cooking && session.chart.steps.some((step) => statusOf(step) === "late");
   shift.classList.toggle("hidden", !late);
-  if (session.stage === "plan") {
-    primary.classList.remove("hidden");
-    primary.textContent = "Cook this";
-    primary.onclick = cookThis;
-  } else if (session.stage === "need") {
-    primary.classList.remove("hidden");
-    primary.textContent = "Start cooking";
-    primary.onclick = beginCook;
-  } else if (
-    session.stage === "cook" &&
-    session.chart.steps.every((step) => statusOf(step) === "done")
-  ) {
-    primary.classList.remove("hidden");
-    primary.textContent = "Start over";
-    primary.onclick = backToStart;
-  } else {
-    primary.classList.add("hidden");
-    primary.onclick = null;
-  }
+  primary.classList.toggle("hidden", cooking);
+  primary.textContent = "Start cooking now";
+  primary.onclick = cooking ? null : beginCook;
+  document.querySelector(".new-plan").textContent =
+    cooking && !finished() ? "Leave this cook" : "Start a new plan";
 }
 
 function moveNowLine() {
@@ -874,34 +1221,19 @@ function openSharedPlan() {
   if (!match) return;
   try {
     const chart = decodeSharePayload(decodeURIComponent(match[1]));
-    if (chart && chart.steps) receiveChart(chart, "plan");
+    if (chart && chart.steps) receiveChart(chart);
+    else throw new Error("No plan in the link.");
   } catch (error) {
     showError("That share link could not be read.");
   }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  const startInput = $("startInput");
-  if (startInput) {
-    startInput.addEventListener("change", () => {
-      if (session.stage === "need") {
-        renderClockLine();
-        renderChart();
-        renderNeed();
-      }
-    });
-  }
-  const servings = $("servingInput");
-  if (servings) {
-    servings.addEventListener("input", () => {
-      if (!session.chart) return;
-      const count = Math.max(
-        1,
-        Math.min(40, Math.round(Number(servings.value) || 1)),
-      );
-      session.chart.servings = count;
-      renderClockLine();
-    });
-  }
+  ["mealDayInput", "planDayInput"].forEach((id) => {
+    $(id).addEventListener("change", (event) => whenDayChanged(event.target));
+  });
+  fillWhen("mealDayInput", null);
+  setupKitchen();
+  setMode("build");
   openSharedPlan();
 });

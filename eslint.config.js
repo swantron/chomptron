@@ -31,6 +31,9 @@ module.exports = [
         decodeSharePayload: "readonly",
         submitGuide: "readonly",
         showStoredChart: "readonly",
+        dayTimeLabel: "readonly",
+        cleanRecipeName: "readonly",
+        stripMarkdown: "readonly",
       },
     },
     rules: {

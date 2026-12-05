@@ -94,6 +94,55 @@ function normalizeProducts(raw) {
   return products;
 }
 
+// The gear a kitchen can have. The planner only schedules what's ticked, and never more burners
+// or ovens at once than the kitchen has.
+const KITCHEN = [
+  { id: "oven", label: "Oven" },
+  { id: "second-oven", label: "Second oven" },
+  { id: "stovetop", label: "Stovetop" },
+  { id: "microwave", label: "Microwave" },
+  { id: "grill", label: "Grill" },
+  { id: "griddle", label: "Flat-top griddle (Blackstone)" },
+  { id: "smoker", label: "Smoker" },
+  { id: "air-fryer", label: "Air fryer" },
+  { id: "sous-vide", label: "Sous vide" },
+  { id: "slow-cooker", label: "Slow cooker" },
+  { id: "pressure-cooker", label: "Pressure cooker" },
+  { id: "stand-mixer", label: "Stand mixer" },
+  { id: "cast-iron", label: "Cast iron skillet" },
+  { id: "nonstick", label: "Nonstick pan" },
+  { id: "dutch-oven", label: "Dutch oven" },
+  { id: "sheet-pans", label: "Sheet pans" },
+];
+
+const DEFAULT_KITCHEN = {
+  items: ["oven", "stovetop", "microwave", "nonstick", "sheet-pans"],
+  burners: 4,
+};
+
+function normalizeKitchen(raw) {
+  if (!raw || typeof raw !== "object" || !Array.isArray(raw.items)) return null;
+  const known = new Set(KITCHEN.map((item) => item.id));
+  const items = [...new Set(raw.items.filter((id) => known.has(id)))];
+  const burners = Math.round(Number(raw.burners) || 4);
+  return {
+    items,
+    burners: Math.max(1, Math.min(8, burners)),
+  };
+}
+
+// "oven, stovetop with 4 burners, air fryer" for the planner and the summary line.
+function describeKitchen(kitchen) {
+  return kitchen.items
+    .map((id) => {
+      const label = KITCHEN.find((item) => item.id === id).label.toLowerCase();
+      return id === "stovetop"
+        ? `${label} with ${kitchen.burners} burners`
+        : label;
+    })
+    .join(", ");
+}
+
 const PREP_KINDS = ["thaw", "shop", "ahead", "other"];
 
 // Work on days before the cooking day: a thaw, the shopping trip, a brine, a make-ahead dish.
@@ -168,6 +217,10 @@ function normalizeChart(raw) {
       tip: cleanLine(step.tip, 180),
       handsOn: step.handsOn !== false,
       cues: normalizeCues(step.cues, durationMinutes),
+      after: (Array.isArray(step.after) ? step.after : [])
+        .map((other) => slug(other, ""))
+        .filter(Boolean)
+        .slice(0, 4),
     });
     if (steps.length >= 16) return;
   });
@@ -176,6 +229,18 @@ function normalizeChart(raw) {
     1,
     Math.min(40, Math.round(Number(raw && raw.servings) || 0) || 2),
   );
+
+  // "after" only keeps steps that exist and start earlier, so it can't loop.
+  steps.forEach((step) => {
+    step.after = step.after.filter((id) =>
+      steps.some(
+        (other) =>
+          other.id === id &&
+          other !== step &&
+          other.startMinute <= step.startMinute,
+      ),
+    );
+  });
 
   const mealAt = parseMealAt(raw && raw.mealAt);
   return {
@@ -241,10 +306,38 @@ function stepStatus(step, nowMinute, mark) {
   return "running";
 }
 
+// The step before this one on the same station that isn't done yet: the simmer can't start
+// while the aromatics are still in that pot, whatever the clock says. Steps that overlap on a
+// station (rice and chicken in two pots) don't block each other.
+// A step can also name steps it needs first on other stations (roast after the cutting).
+function blockedBy(chart, step, marks) {
+  const needs = step.after || [];
+  return (
+    chart.steps
+      .filter(
+        (other) =>
+          other !== step &&
+          marks[other.id] !== "done" &&
+          (needs.includes(other.id) ||
+            (other.lane === step.lane &&
+              other.startMinute < step.startMinute &&
+              other.startMinute + other.durationMinutes <= step.startMinute)),
+      )
+      .sort((a, b) => b.startMinute - a.startMinute)[0] || null
+  );
+}
+
+// stepStatus with the station order applied: a due step behind an unfinished one waits.
+function statusIn(chart, step, nowMinute, marks) {
+  const status = stepStatus(step, nowMinute, marks[step.id]);
+  if (status === "due" && blockedBy(chart, step, marks)) return "waiting";
+  return status;
+}
+
 function dueNudges(chart, nowMinute, marks) {
   return chart.steps
     .filter((step) => {
-      const status = stepStatus(step, nowMinute, marks[step.id]);
+      const status = statusIn(chart, step, nowMinute, marks);
       return status === "due" || status === "late";
     })
     .map((step) => step.nudge);
@@ -381,6 +474,8 @@ const ChompPlan = {
   normalizeChart,
   spanMinutes,
   stepStatus,
+  statusIn,
+  blockedBy,
   dueNudges,
   activeTip,
   activeCues,
@@ -396,6 +491,10 @@ const ChompPlan = {
   mealDate,
   prepAt,
   SECTIONS,
+  KITCHEN,
+  DEFAULT_KITCHEN,
+  normalizeKitchen,
+  describeKitchen,
 };
 
 if (typeof module === "object" && module.exports) {
