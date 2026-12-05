@@ -295,6 +295,124 @@ assert(
   "App limits history to 100 recipes",
 );
 
+// Parser, scaling, and share-link behavior
+console.log("\nRecipe behavior tests:");
+const vm = require("vm");
+const domNode = () => ({
+  value: "",
+  textContent: "",
+  disabled: false,
+  checked: false,
+  classList: {
+    add() {},
+    remove() {},
+    toggle() {},
+    contains() {
+      return false;
+    },
+  },
+  setAttribute() {},
+  addEventListener() {},
+  focus() {},
+});
+const recipeSandbox = {
+  console,
+  localStorage: {
+    getItem() {
+      return null;
+    },
+    setItem() {},
+    removeItem() {},
+  },
+  document: {
+    body: domNode(),
+    querySelector: () => domNode(),
+    querySelectorAll: () => [],
+    getElementById: () => domNode(),
+    addEventListener() {},
+  },
+  window: {
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    addEventListener() {},
+    location: { origin: "https://chomptron.com", pathname: "/" },
+  },
+  navigator: {},
+  TextEncoder,
+  TextDecoder,
+  btoa,
+  atob,
+  setTimeout,
+  clearTimeout,
+};
+vm.createContext(recipeSandbox);
+vm.runInContext(js, recipeSandbox, { filename: "app.js" });
+
+const sampleRecipe = `**Recipe Name:** Rustic Garlic-Tomato Braised Chicken
+
+**Serving Size:** 2 servings
+
+**Prep Time:** 10 minutes
+
+**Ingredients:**
+- 2 medium chicken breasts (or 4 boneless thighs)
+- 1/2 yellow onion, finely diced
+
+**Instructions:**
+1. **Prep the chicken:** Pat dry.
+2. **Sear:** Heat the oil for 4–5 minutes.
+
+**Tips:**
+- Add a kick: red pepper.
+`;
+const parsedRecipe = recipeSandbox.parseRecipe(sampleRecipe);
+assert(
+  parsedRecipe.name === "Rustic Garlic-Tomato Braised Chicken",
+  "parser drops the Recipe Name label",
+);
+assert(parsedRecipe.servingSize === 2, "parser reads a bold serving size");
+assert(
+  parsedRecipe.ingredients.length === 2,
+  "parser reads a bold Ingredients header",
+);
+assert(
+  parsedRecipe.instructions.length === 2,
+  "parser reads numbered steps under a bold header",
+);
+assert(parsedRecipe.tips.length === 1, "parser keeps tips as separate lines");
+assert(
+  recipeSandbox
+    .scaleIngredientText(parsedRecipe.ingredients[0], 1.5)
+    .startsWith("3 medium"),
+  "1.5x scales the chicken amount",
+);
+assert(
+  recipeSandbox.scaleIngredientText("1/2 yellow onion", 1.5) ===
+    "3/4 yellow onion",
+  "1.5x scales a fraction",
+);
+const shared = recipeSandbox.decodeSharePayload(
+  recipeSandbox.encodeSharePayload({
+    name: parsedRecipe.name,
+    ingredients: "chicken",
+    recipe: sampleRecipe,
+  }),
+);
+assert(shared.recipe.includes("4–5"), "share links round-trip an en dash");
+assert(
+  !js.includes('e.key === "Enter" && !e.shiftKey'),
+  "Enter in the ingredient box does not submit",
+);
+assert(
+  html.includes('aria-label="Recipe history"'),
+  "history button has a name",
+);
+assert(html.includes("<h1"), "page has an h1");
+assert(html.includes("inert"), "closed history panel is inert");
+assert(
+  js.includes("prefers-color-scheme: dark"),
+  "theme follows the operating system when no choice is saved",
+);
+
 // Node.js version check
 console.log("\nEnvironment Tests:");
 const nodeVersion = parseInt(process.version.slice(1).split(".")[0]);

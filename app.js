@@ -31,6 +31,7 @@ const RecipeManager = {
         // Keep only last 100 recipes
         if (recipes.length > 100) {
             recipes.pop();
+            showToast("Oldest recipe removed. This browser keeps 100.");
         }
 
         localStorage.setItem(this.storageKey, JSON.stringify(recipes));
@@ -48,18 +49,7 @@ const RecipeManager = {
     },
 
     extractRecipeName(recipe) {
-        // Try to extract recipe name from first line or heading
-        const lines = recipe.split("\n");
-        for (let line of lines) {
-            const cleaned = line
-                .replace(/\*\*/g, "")
-                .replace(/^#+\s*/, "")
-                .trim();
-            if (cleaned && cleaned.length > 3 && cleaned.length < 100) {
-                return cleaned;
-            }
-        }
-        return "Untitled Recipe";
+        return cleanRecipeName(parseRecipe(recipe).name);
     },
 
     toggleFavorite(id) {
@@ -132,25 +122,68 @@ let currentServingMultiplier = 1;
 let currentRecipeData = null;
 
 // Theme Management
+function applyTheme(theme) {
+    const isDark = theme === "dark";
+    document.body.classList.toggle("dark-mode", isDark);
+    const btn = document.querySelector(".theme-toggle");
+    btn.textContent = isDark ? "☀️" : "🌙";
+    btn.setAttribute(
+        "aria-label",
+        isDark ? "Switch to light mode" : "Switch to dark mode",
+    );
+}
+
 function initTheme() {
-    const savedTheme = localStorage.getItem("chomptron_theme") || "light";
-    if (savedTheme === "dark") {
-        document.body.classList.add("dark-mode");
-        document.querySelector(".theme-toggle").textContent = "☀️";
+    const savedTheme = localStorage.getItem("chomptron_theme");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyTheme(savedTheme || (prefersDark ? "dark" : "light"));
+
+    if (!savedTheme) {
+        window
+            .matchMedia("(prefers-color-scheme: dark)")
+            .addEventListener("change", (event) => {
+                if (!localStorage.getItem("chomptron_theme")) {
+                    applyTheme(event.matches ? "dark" : "light");
+                }
+            });
     }
 }
 
 function toggleTheme() {
-    document.body.classList.toggle("dark-mode");
-    const isDark = document.body.classList.contains("dark-mode");
-    document.querySelector(".theme-toggle").textContent = isDark ? "☀️" : "🌙";
-    localStorage.setItem("chomptron_theme", isDark ? "dark" : "light");
+    const next = document.body.classList.contains("dark-mode") ? "light" : "dark";
+    localStorage.setItem("chomptron_theme", next);
+    applyTheme(next);
 }
 
 // Initialize theme on load
 initTheme();
 
-// Recipe Parsing
+function stripMarkdown(line) {
+    return String(line || "")
+        .replace(/\*\*/g, "")
+        .replace(/^#+\s*/, "")
+        .trim();
+}
+
+function cleanRecipeName(name) {
+    const cleaned = stripMarkdown(name).replace(/^recipe name\s*:\s*/i, "").trim();
+    return cleaned || "Untitled Recipe";
+}
+
+function escapeHtml(text) {
+    return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function sectionName(line) {
+    return stripMarkdown(line).replace(/:$/, "").trim().toLowerCase();
+}
+
+// Recipe Parsing. Gemini wraps labels in **bold**, so headers are matched
+// after the markdown is stripped.
 function parseRecipe(recipeText) {
     const parsed = {
         name: "",
@@ -160,102 +193,146 @@ function parseRecipe(recipeText) {
         totalTime: null,
         ingredients: [],
         instructions: [],
-        tips: "",
-        raw: recipeText
+        tips: [],
+        raw: recipeText,
     };
 
-    const lines = recipeText.split("\n").map(l => l.trim()).filter(l => l);
-
+    const lines = String(recipeText || "").split("\n");
     let currentSection = null;
+
     for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
+        const rawLine = lines[i].trim();
+        if (!rawLine) continue;
+        const plain = stripMarkdown(rawLine);
 
-        // Recipe Name
-        if (line.match(/^[*]*Recipe Name[:*]/i) || (!parsed.name && i < 3 && line.length < 100)) {
-            parsed.name = line.replace(/^[*]*Recipe Name[:*]\s*/i, "").replace(/\*\*/g, "").trim();
-            if (!parsed.name && i < 3) parsed.name = line;
+        if (/^recipe name\b/i.test(plain)) {
+            parsed.name = plain.replace(/^recipe name\s*:\s*/i, "").trim();
+            currentSection = null;
             continue;
         }
 
-        // Serving Size
-        const servingMatch = line.match(/Serving Size[:*]\s*(\d+)/i);
+        const servingMatch = plain.match(/^serving size\s*:\s*(\d+(?:\.\d+)?)/i);
         if (servingMatch) {
-            parsed.servingSize = parseInt(servingMatch[1]);
+            parsed.servingSize = parseFloat(servingMatch[1]);
+            currentSection = null;
             continue;
         }
 
-        // Times
-        const prepMatch = line.match(/Prep Time[:*]\s*(\d+)/i);
-        if (prepMatch) parsed.prepTime = prepMatch[1];
+        const prepMatch = plain.match(/^prep time\s*:\s*(\d+)/i);
+        if (prepMatch) {
+            parsed.prepTime = prepMatch[1];
+            currentSection = null;
+            continue;
+        }
+        const cookMatch = plain.match(/^cook time\s*:\s*(\d+)/i);
+        if (cookMatch) {
+            parsed.cookTime = cookMatch[1];
+            currentSection = null;
+            continue;
+        }
+        const totalMatch = plain.match(/^total time\s*:\s*(\d+)/i);
+        if (totalMatch) {
+            parsed.totalTime = totalMatch[1];
+            currentSection = null;
+            continue;
+        }
 
-        const cookMatch = line.match(/Cook Time[:*]\s*(\d+)/i);
-        if (cookMatch) parsed.cookTime = cookMatch[1];
-
-        const totalMatch = line.match(/Total Time[:*]\s*(\d+)/i);
-        if (totalMatch) parsed.totalTime = totalMatch[1];
-
-        // Ingredients
-        if (line.match(/^Ingredients?:/i)) {
+        const header = sectionName(rawLine);
+        if (header === "ingredients" || header === "ingredient") {
             currentSection = "ingredients";
             continue;
         }
-
-        // Instructions
-        if (line.match(/^Instructions?:/i) || line.match(/^Steps?:/i)) {
+        if (
+            header === "instructions" ||
+            header === "instruction" ||
+            header === "steps" ||
+            header === "step" ||
+            header === "directions" ||
+            header === "method"
+        ) {
             currentSection = "instructions";
             continue;
         }
-
-        // Tips
-        if (line.match(/^Tips?:/i)) {
+        if (header === "tips" || header === "tip" || header === "notes") {
             currentSection = "tips";
             continue;
         }
 
-        // Collect items
-        if (currentSection === "ingredients" && (line.startsWith("-") || line.match(/^\d+\./))) {
-            parsed.ingredients.push(line.replace(/^[-•]\s*/, "").replace(/^\d+\.\s*/, ""));
-        } else if (currentSection === "instructions" && (line.match(/^\d+\./) || line.startsWith("-"))) {
-            parsed.instructions.push(line.replace(/^\d+\.\s*/, "").replace(/^[-•]\s*/, ""));
+        if (currentSection === "ingredients") {
+            const item = plain.replace(/^[-*•]\s*/, "").replace(/^\d+\.\s*/, "").trim();
+            if (item) parsed.ingredients.push(item);
+        } else if (currentSection === "instructions") {
+            const step = plain.replace(/^\d+\.\s*/, "").replace(/^[-*•]\s*/, "").trim();
+            if (step) parsed.instructions.push(step);
         } else if (currentSection === "tips") {
-            parsed.tips += line + " ";
+            const tip = plain.replace(/^[-*•]\s*/, "").trim();
+            if (tip) parsed.tips.push(tip);
+        } else if (!parsed.name && plain.length > 3 && plain.length < 100 && !plain.includes(":")) {
+            parsed.name = plain;
         }
     }
 
-    // Fallback: if no structured parsing worked, try to extract name from first line
-    if (!parsed.name && lines.length > 0) {
-        parsed.name = lines[0].replace(/\*\*/g, "").trim();
+    parsed.name = cleanRecipeName(parsed.name);
+    return parsed;
+}
+
+const MIN_SERVING_MULTIPLIER = 0.5;
+const MAX_SERVING_MULTIPLIER = 4;
+
+function scaledServingCount(parsed) {
+    if (!parsed || !parsed.servingSize) return null;
+    return Math.max(1, Math.round(parsed.servingSize * currentServingMultiplier));
+}
+
+function updateServingControls() {
+    const down = document.getElementById("servingDown");
+    const up = document.getElementById("servingUp");
+    const countEl = document.getElementById("servingCount");
+    if (!down || !up || !countEl) return;
+
+    const parsed = currentRecipeData && currentRecipeData.parsed;
+    const count = scaledServingCount(parsed);
+    if (count) {
+        countEl.textContent = String(count);
+        countEl.setAttribute(
+            "aria-label",
+            `${count} serving${count === 1 ? "" : "s"}`,
+        );
+    } else {
+        countEl.textContent = "—";
+        countEl.removeAttribute("aria-label");
     }
 
-    return parsed;
+    down.disabled = currentServingMultiplier <= MIN_SERVING_MULTIPLIER;
+    up.disabled = currentServingMultiplier >= MAX_SERVING_MULTIPLIER;
 }
 
 // Recipe Scaling
 function adjustServings(delta) {
-    currentServingMultiplier = Math.max(0.5, Math.min(4, currentServingMultiplier + delta));
-    document.getElementById("servingMultiplier").textContent = currentServingMultiplier + "x";
+    const next = Math.round((currentServingMultiplier + delta) * 2) / 2;
+    currentServingMultiplier = Math.max(
+        MIN_SERVING_MULTIPLIER,
+        Math.min(MAX_SERVING_MULTIPLIER, next),
+    );
     updateScaledRecipe();
 }
 
 function updateScaledRecipe() {
-    if (!currentRecipeData || !currentRecipeData.parsed) return;
-
-    const parsed = currentRecipeData.parsed;
-    const multiplier = currentServingMultiplier;
-
-    // Update serving count display
-    if (parsed.servingSize) {
-        const scaledServings = Math.round(parsed.servingSize * multiplier);
-        document.getElementById("servingCount").textContent = `(${scaledServings} servings)`;
+    if (!currentRecipeData || !currentRecipeData.parsed) {
+        updateServingControls();
+        return;
     }
 
-    // Scale ingredients
-    const scaledIngredients = parsed.ingredients.map(ing => {
-        return scaleIngredientText(ing, multiplier);
+    const scaledIngredients = currentRecipeData.parsed.ingredients.map((ing) => {
+        return scaleIngredientText(ing, currentServingMultiplier);
     });
 
-    // Re-render recipe with scaled ingredients
-    displayRecipe(currentRecipeData.recipe, currentRecipeData.parsed, scaledIngredients);
+    displayRecipe(
+        currentRecipeData.recipe,
+        currentRecipeData.parsed,
+        scaledIngredients,
+        { animate: false },
+    );
 }
 
 // Recipe Rating
@@ -264,35 +341,142 @@ function rateRecipe(rating) {
 
     RecipeManager.updateRecipe(RecipeManager.currentRecipeId, { rating });
 
-    // Update star display
+    paintStars(rating);
+}
+
+function paintStars(rating) {
     const stars = document.querySelectorAll(".recipe-rating .star");
     stars.forEach((star, index) => {
-        if (index < rating) {
-            star.textContent = "⭐";
-            star.classList.add("filled");
-        } else {
-            star.textContent = "☆";
-            star.classList.remove("filled");
-        }
+        const filled = index < rating;
+        star.textContent = filled ? "★" : "☆";
+        star.classList.toggle("filled", filled);
+        star.setAttribute("aria-pressed", filled ? "true" : "false");
     });
 }
+
+const DIET_LABELS = {
+    vegan: "Vegan",
+    vegetarian: "Vegetarian",
+    glutenFree: "Gluten-free",
+    dairyFree: "Dairy-free",
+    nutFree: "Nut-free",
+    shellfishFree: "Shellfish-free",
+    eggFree: "Egg-free",
+    soyFree: "Soy-free",
+};
+
+const DIET_CONFLICTS = {
+    vegan: ["chicken", "beef", "pork", "bacon", "ham", "turkey", "lamb", "steak", "sausage", "fish", "salmon", "tuna", "shrimp", "prawn", "anchovy", "egg", "eggs", "milk", "cheese", "butter", "yogurt", "cream", "honey"],
+    vegetarian: ["chicken", "beef", "pork", "bacon", "ham", "turkey", "lamb", "steak", "sausage", "fish", "salmon", "tuna", "shrimp", "prawn", "anchovy"],
+    glutenFree: ["pasta", "bread", "flour", "wheat", "noodle", "noodles", "barley", "couscous", "tortilla"],
+    dairyFree: ["milk", "cheese", "butter", "cream", "yogurt"],
+    nutFree: ["peanut", "peanuts", "almond", "almonds", "cashew", "cashews", "walnut", "walnuts", "pecan", "pecans", "pistachio", "pistachios", "hazelnut", "hazelnuts"],
+    shellfishFree: ["shrimp", "prawn", "crab", "lobster", "clam", "clams", "mussel", "mussels", "oyster", "oysters", "scallop", "scallops"],
+    eggFree: ["egg", "eggs"],
+    soyFree: ["soy", "tofu", "edamame", "miso", "tempeh"],
+};
 
 // Dietary Preferences Dropdown
 function toggleDietaryDropdown() {
     const options = document.getElementById("dietaryOptions");
     const toggle = document.querySelector(".dietary-toggle");
-    options.classList.toggle("hidden");
-    toggle.classList.toggle("open");
+    const open = options.classList.contains("hidden");
+    options.classList.toggle("hidden", !open);
+    toggle.classList.toggle("open", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+}
+
+function onDietChange(event) {
+    const vegan = document.getElementById("diet-vegan");
+    const vegetarian = document.getElementById("diet-vegetarian");
+    if (event && event.target === vegan && vegan.checked) {
+        vegetarian.checked = true;
+    }
+    if (event && event.target === vegetarian && !vegetarian.checked) {
+        vegan.checked = false;
+    }
+    vegetarian.disabled = vegan.checked;
+    updateDietaryCount();
+    updateDietConflict();
 }
 
 function updateDietaryCount() {
     const checkboxes = document.querySelectorAll(".dietary-checkboxes input[type='checkbox']");
-    const checked = Array.from(checkboxes).filter(cb => cb.checked).length;
+    const checked = Array.from(checkboxes).filter((cb) => cb.checked);
     const countEl = document.getElementById("dietaryCount");
-    if (checked > 0) {
-        countEl.textContent = `(${checked} selected)`;
-    } else {
-        countEl.textContent = "(Optional)";
+    if (checked.length === 0) {
+        countEl.textContent = "Optional";
+        return;
+    }
+    const names = checked.map((cb) => DIET_LABELS[cb.value] || cb.value);
+    countEl.textContent =
+        names.length <= 2 ? names.join(", ") : `${names.slice(0, 2).join(", ")} +${names.length - 2}`;
+}
+
+function updateDietConflict() {
+    const notice = document.getElementById("dietConflict");
+    if (!notice) return;
+    const text = document.getElementById("ingredients").value.toLowerCase();
+    const messages = [];
+    const reported = new Set();
+
+    Object.keys(DIET_CONFLICTS).forEach((key) => {
+        const box = document.getElementById("diet-" + key);
+        if (!box || !box.checked) return;
+        const hits = DIET_CONFLICTS[key].filter((word) => {
+            if (reported.has(word)) return false;
+            return new RegExp(`\\b${word}\\b`, "i").test(text);
+        });
+        hits.forEach((word) => reported.add(word));
+        if (hits.length) {
+            messages.push(
+                `${[...new Set(hits)].join(", ")} conflicts with ${DIET_LABELS[key].toLowerCase()}`,
+            );
+        }
+    });
+
+    if (messages.length === 0) {
+        notice.hidden = true;
+        notice.textContent = "";
+        return;
+    }
+    notice.hidden = false;
+    notice.textContent =
+        messages.join(". ") +
+        (messages.length === 1
+            ? ". The recipe will leave it out."
+            : ". The recipe will leave them out.");
+}
+
+function encodeSharePayload(data) {
+    const bytes = new TextEncoder().encode(JSON.stringify(data));
+    let binary = "";
+    for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary);
+}
+
+function decodeSharePayload(encoded) {
+    const binary = atob(encoded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+    }
+    return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+function decodeShareParam(encoded) {
+    try {
+        const data = decodeSharePayload(encoded);
+        if (data && typeof data === "object" && data.recipe) return data;
+    } catch (e) {
+        /* Older links percent-encoded the JSON before base64. */
+    }
+    try {
+        return JSON.parse(decodeURIComponent(atob(encoded)));
+    } catch (e) {
+        return null;
     }
 }
 
@@ -300,33 +484,45 @@ function updateDietaryCount() {
 function shareRecipe() {
     if (!currentRecipeData) return;
 
-    const recipe = RecipeManager.getRecipes().find(r => r.id === RecipeManager.currentRecipeId);
-    if (!recipe) return;
+    const recipe = RecipeManager.getRecipes().find((r) => r.id === RecipeManager.currentRecipeId);
+    const ingredients = recipe
+        ? recipe.ingredients
+        : document.getElementById("ingredients").value.trim();
+    const recipeText = currentRecipeData.recipe;
+    if (!recipeText) return;
 
-    // Create shareable URL
     const shareData = {
-        name: recipe.recipeName,
-        ingredients: recipe.ingredients,
-        recipe: recipe.recipe.substring(0, 500) // Limit size
+        name: cleanRecipeName((recipe && recipe.recipeName) || currentRecipeData.parsed.name),
+        ingredients: ingredients,
+        recipe: recipeText,
     };
 
-    const encoded = btoa(encodeURIComponent(JSON.stringify(shareData)));
-    const shareUrl = `${window.location.origin}${window.location.pathname}?recipe=${encoded}`;
+    let shareUrl;
+    try {
+        const encoded = encodeSharePayload(shareData);
+        shareUrl = `${window.location.origin}${window.location.pathname}?recipe=${encodeURIComponent(encoded)}`;
+    } catch (e) {
+        showToast("Couldn't create a share link.");
+        return;
+    }
 
-    // Try Web Share API, fallback to clipboard
+    const title = shareData.name;
     if (navigator.share) {
-        navigator.share({
-            title: recipe.recipeName,
-            text: `Check out this recipe: ${recipe.recipeName}`,
-            url: shareUrl
-        }).then(() => {
-            showToast("Recipe shared!");
-        }).catch((err) => {
-            if (err.name !== 'AbortError') {
-                copyToClipboard(shareUrl);
-                showToast("Recipe link copied to clipboard!");
-            }
-        });
+        navigator
+            .share({
+                title: title,
+                text: title,
+                url: shareUrl,
+            })
+            .then(() => {
+                showToast("Recipe shared!");
+            })
+            .catch((err) => {
+                if (err.name !== "AbortError") {
+                    copyToClipboard(shareUrl);
+                    showToast("Recipe link copied to clipboard!");
+                }
+            });
     } else {
         copyToClipboard(shareUrl);
         showToast("Recipe link copied to clipboard!");
@@ -364,26 +560,61 @@ function loadRecipeFromURL() {
     // Check for full recipe parameter (from share link)
     const recipeParam = params.get("recipe");
     if (recipeParam) {
-        try {
-            const recipeData = JSON.parse(decodeURIComponent(atob(recipeParam)));
-            document.getElementById("ingredients").value = recipeData.ingredients;
-            // Generate recipe with these ingredients
-            generateRecipe();
-        } catch (e) {
-            console.error("Failed to load recipe from URL", e);
+        const recipeData = decodeShareParam(recipeParam);
+        if (recipeData && recipeData.recipe) {
+            showSharedRecipe(recipeData);
+        } else {
+            showError("That share link could not be read.");
         }
+    }
+}
+
+function showSharedRecipe(recipeData) {
+    const ingredients = recipeData.ingredients || "";
+    document.getElementById("ingredients").value = ingredients;
+    const parsed = parseRecipe(recipeData.recipe);
+    currentRecipeData = {
+        recipe: recipeData.recipe,
+        parsed: parsed,
+    };
+    currentServingMultiplier = 1;
+
+    const existing = RecipeManager.getRecipes().find(
+        (r) => r.recipe === recipeData.recipe && r.ingredients === ingredients,
+    );
+    if (existing) {
+        RecipeManager.currentRecipeId = existing.id;
+    } else {
+        RecipeManager.saveRecipe(ingredients, recipeData.recipe, {});
+    }
+
+    displayRecipe(recipeData.recipe, parsed);
+    updateFavoriteButton();
+    updateRecipeUI();
+}
+
+function setHistoryOpen(open) {
+    const panel = document.getElementById("historyPanel");
+    const backdrop = document.getElementById("historyBackdrop");
+    const toggleBtn = document.querySelector(".history-toggle");
+    panel.classList.toggle("open", open);
+    backdrop.classList.toggle("show", open);
+    toggleBtn.classList.toggle("panel-open", open);
+    toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    panel.inert = !open;
+    panel.setAttribute("aria-hidden", open ? "false" : "true");
+    if (open) {
+        renderHistory(document.getElementById("historySearch").value);
+        document.getElementById("historySearch").focus();
     }
 }
 
 function toggleHistory() {
     const panel = document.getElementById("historyPanel");
-    const backdrop = document.getElementById("historyBackdrop");
-    const toggleBtn = document.querySelector(".history-toggle");
-    panel.classList.toggle("open");
-    backdrop.classList.toggle("show");
-    toggleBtn.classList.toggle("panel-open", panel.classList.contains("open"));
-    if (panel.classList.contains("open")) {
-        renderHistory();
+    const open = !panel.classList.contains("open");
+    setHistoryOpen(open);
+    if (!open) {
+        document.querySelector(".history-toggle").focus();
     }
 }
 
@@ -409,32 +640,107 @@ function renderHistory(searchQuery = "") {
         );
     }
 
+    historyList.replaceChildren();
+
     if (filtered.length === 0) {
-        historyList.innerHTML = `
-        <div class="empty-history">
-          <p>${historyFilter === "favorites" ? "No favorite recipes yet" : searchQuery ? "No recipes found" : "No recipes yet"}</p>
-          <p style="font-size: 0.9em;">Generate recipes to see them here!</p>
-        </div>
-      `;
+        const empty = document.createElement("div");
+        empty.className = "empty-history";
+        const title = document.createElement("p");
+        title.textContent =
+            historyFilter === "favorites"
+                ? "No favorite recipes yet"
+                : searchQuery
+                  ? "No recipes found"
+                  : "No recipes yet";
+        const hint = document.createElement("p");
+        hint.style.fontSize = "0.9em";
+        hint.textContent = "Generate recipes to see them here!";
+        empty.append(title, hint);
+        historyList.append(empty);
         return;
     }
 
-    historyList.innerHTML = filtered
-        .map(
-            (r) => `
-      <div class="recipe-item" onclick="loadRecipe('${r.id}')">
-        <div class="recipe-item-header">
-          <div class="recipe-name">${r.recipeName}</div>
-          <button class="favorite-btn" onclick="event.stopPropagation(); toggleRecipeFavorite('${r.id}')">
-            ${r.favorite ? "⭐" : "☆"}
-          </button>
-        </div>
-        <div class="recipe-timestamp">${new Date(r.timestamp).toLocaleString()}</div>
-        <div class="recipe-ingredients-preview">${r.ingredients.substring(0, 60)}${r.ingredients.length > 60 ? "..." : ""}</div>
-      </div>
-    `,
-        )
-        .join("");
+    filtered.forEach((r) => {
+        const item = document.createElement("div");
+        item.className = "recipe-item";
+
+        const header = document.createElement("div");
+        header.className = "recipe-item-header";
+
+        const name = document.createElement("button");
+        name.type = "button";
+        name.className = "recipe-name";
+        name.textContent = cleanRecipeName(r.recipeName);
+        name.addEventListener("click", () => loadRecipe(r.id));
+
+        const actions = document.createElement("div");
+        actions.className = "recipe-item-actions";
+
+        const favorite = document.createElement("button");
+        favorite.type = "button";
+        favorite.className = "favorite-btn";
+        favorite.textContent = r.favorite ? "★" : "☆";
+        favorite.setAttribute(
+            "aria-label",
+            r.favorite ? "Remove from favorites" : "Add to favorites",
+        );
+        favorite.addEventListener("click", (event) => {
+            event.stopPropagation();
+            toggleRecipeFavorite(r.id);
+        });
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "item-delete";
+        remove.textContent = "Delete";
+        remove.addEventListener("click", (event) => {
+            event.stopPropagation();
+            deleteHistoryRecipe(r.id);
+        });
+
+        actions.append(favorite, remove);
+        header.append(name, actions);
+
+        const time = document.createElement("div");
+        time.className = "recipe-timestamp";
+        time.textContent = new Date(r.timestamp).toLocaleString();
+
+        const preview = document.createElement("div");
+        preview.className = "recipe-ingredients-preview";
+        const source = r.ingredients || "";
+        preview.textContent = source.length > 60 ? source.substring(0, 60) + "..." : source;
+
+        item.append(header, time, preview);
+        historyList.append(item);
+    });
+}
+
+function deleteHistoryRecipe(id) {
+    const recipes = RecipeManager.getRecipes();
+    const recipe = recipes.find((r) => r.id === id);
+    const name = recipe ? cleanRecipeName(recipe.recipeName) : "this recipe";
+    if (!confirm(`Delete ${name} from this browser?`)) return;
+
+    RecipeManager.deleteRecipe(id);
+    if (RecipeManager.currentRecipeId === id) {
+        RecipeManager.currentRecipeId = null;
+        currentRecipeData = null;
+        document.getElementById("recipeOutput").classList.add("hidden");
+        document.body.classList.remove("has-recipe");
+        updateFavoriteButton();
+    }
+    renderHistory(document.getElementById("historySearch").value);
+}
+
+function updateHistoryFilterButtons() {
+    const favorites = document.getElementById("favoritesFilterBtn");
+    const all = document.getElementById("allFilterBtn");
+    if (!favorites || !all) return;
+    const showingFavorites = historyFilter === "favorites";
+    favorites.setAttribute("aria-pressed", showingFavorites ? "true" : "false");
+    all.setAttribute("aria-pressed", showingFavorites ? "false" : "true");
+    favorites.classList.toggle("is-active", showingFavorites);
+    all.classList.toggle("is-active", !showingFavorites);
 }
 
 function filterHistory() {
@@ -445,12 +751,14 @@ function filterHistory() {
 function showFavorites() {
     historyFilter = "favorites";
     document.getElementById("historySearch").value = "";
+    updateHistoryFilterButtons();
     renderHistory();
 }
 
 function showAllHistory() {
     historyFilter = "all";
     document.getElementById("historySearch").value = "";
+    updateHistoryFilterButtons();
     renderHistory();
 }
 
@@ -470,7 +778,6 @@ function loadRecipe(id) {
 
         // Reset scaling
         currentServingMultiplier = 1;
-        document.getElementById("servingMultiplier").textContent = "1x";
 
         displayRecipe(recipe.recipe, parsed);
         updateFavoriteButton();
@@ -554,10 +861,10 @@ async function generateRecipe() {
     const generateBtn = document.getElementById("generateBtn");
 
     errorMessage.classList.add("hidden");
-    recipeOutput.classList.add("hidden");
 
     if (!ingredients) {
         showError("Please enter some ingredients!");
+        document.getElementById("ingredients").focus();
         return;
     }
 
@@ -583,6 +890,8 @@ async function generateRecipe() {
     }
     lastRequestTime = now;
 
+    recipeOutput.classList.add("hidden");
+    document.body.classList.remove("has-recipe");
     loadingIndicator.classList.remove("hidden");
     generateBtn.disabled = true;
 
@@ -615,7 +924,6 @@ async function generateRecipe() {
 
             // Reset scaling
             currentServingMultiplier = 1;
-            document.getElementById("servingMultiplier").textContent = "1x";
 
             // Display recipe
             displayRecipe(data.recipe, parsed);
@@ -639,96 +947,104 @@ async function generateRecipe() {
     }
 }
 
-function displayRecipe(recipe, parsed = null, scaledIngredients = null) {
+function formatRawRecipe(recipe) {
+    const escaped = escapeHtml(recipe);
+    return (
+        "<p>" +
+        escaped
+            .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+            .replace(/\n\n/g, "</p><p>")
+            .replace(/\n/g, "<br>") +
+        "</p>"
+    );
+}
+
+function displayRecipe(recipe, parsed = null, scaledIngredients = null, options = {}) {
+    const animate = options.animate !== false;
     const recipeContent = document.getElementById("recipeContent");
     const recipeOutput = document.getElementById("recipeOutput");
+    const title = document.getElementById("recipeTitle");
 
-    // If we have parsed data, display in structured format
-    if (parsed && (parsed.ingredients.length > 0 || parsed.instructions.length > 0)) {
-        const multiplier = currentServingMultiplier;
-        const ingredients = scaledIngredients || parsed.ingredients;
+    document.body.classList.add("has-recipe");
+    if (title) {
+        title.textContent = parsed && parsed.name ? parsed.name : "Your Recipe";
+    }
 
-        let html = '';
+    const ingredients = scaledIngredients || (parsed ? parsed.ingredients : []);
+    const hasStructure =
+        parsed &&
+        (ingredients.length > 0 || parsed.instructions.length > 0 || parsed.tips.length > 0);
 
-        // Recipe Name
-        if (parsed.name) {
-            html += `<div class="recipe-section"><h3>${parsed.name}</h3></div>`;
-        }
+    if (hasStructure) {
+        let html = "";
 
-        // Meta Information
         if (parsed.servingSize || parsed.prepTime || parsed.cookTime || parsed.totalTime) {
             html += '<div class="recipe-meta">';
             if (parsed.servingSize) {
-                const servings = Math.round(parsed.servingSize * multiplier);
+                const servings = scaledServingCount(parsed);
                 html += `<div class="recipe-meta-item"><span class="recipe-meta-label">Servings</span><span class="recipe-meta-value">${servings}</span></div>`;
             }
             if (parsed.prepTime) {
-                html += `<div class="recipe-meta-item"><span class="recipe-meta-label">Prep Time</span><span class="recipe-meta-value">${parsed.prepTime} min</span></div>`;
+                html += `<div class="recipe-meta-item"><span class="recipe-meta-label">Prep</span><span class="recipe-meta-value">${escapeHtml(parsed.prepTime)} min</span></div>`;
             }
             if (parsed.cookTime) {
-                html += `<div class="recipe-meta-item"><span class="recipe-meta-label">Cook Time</span><span class="recipe-meta-value">${parsed.cookTime} min</span></div>`;
+                html += `<div class="recipe-meta-item"><span class="recipe-meta-label">Cook</span><span class="recipe-meta-value">${escapeHtml(parsed.cookTime)} min</span></div>`;
             }
             if (parsed.totalTime) {
-                html += `<div class="recipe-meta-item"><span class="recipe-meta-label">Total Time</span><span class="recipe-meta-value">${parsed.totalTime} min</span></div>`;
+                html += `<div class="recipe-meta-item"><span class="recipe-meta-label">Total</span><span class="recipe-meta-value">${escapeHtml(parsed.totalTime)} min</span></div>`;
             }
-            html += '</div>';
+            html += "</div>";
         }
 
-        // Ingredients
         if (ingredients.length > 0) {
             html += '<div class="recipe-section"><h3>Ingredients</h3><ul>';
-            ingredients.forEach(ing => {
-                html += `<li>${ing.replace(/\*\*/g, "")}</li>`;
+            ingredients.forEach((ing) => {
+                html += `<li>${escapeHtml(stripMarkdown(ing))}</li>`;
             });
-            html += '</ul></div>';
+            html += "</ul></div>";
         }
 
-        // Instructions
         if (parsed.instructions.length > 0) {
             html += '<div class="recipe-section"><h3>Instructions</h3><ol>';
-            parsed.instructions.forEach(step => {
-                html += `<li>${step.replace(/\*\*/g, "")}</li>`;
+            parsed.instructions.forEach((step) => {
+                html += `<li>${escapeHtml(stripMarkdown(step))}</li>`;
             });
-            html += '</ol></div>';
+            html += "</ol></div>";
         }
 
-        // Tips
-        if (parsed.tips) {
-            html += `<div class="recipe-section"><h3>Tips</h3><p>${parsed.tips.trim()}</p></div>`;
-        }
-
-        // Fallback: if structured parsing didn't work well, show raw recipe
-        if (!parsed.name && ingredients.length === 0 && parsed.instructions.length === 0) {
-            const formattedRecipe = recipe
-                .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-                .replace(/\n\n/g, "</p><p>")
-                .replace(/\n/g, "<br>");
-            html = "<p>" + formattedRecipe + "</p>";
+        if (parsed.tips.length > 0) {
+            html += '<div class="recipe-section"><h3>Tips</h3><ul>';
+            parsed.tips.forEach((tip) => {
+                html += `<li>${escapeHtml(tip)}</li>`;
+            });
+            html += "</ul></div>";
         }
 
         recipeContent.innerHTML = html;
     } else {
-        // Fallback to simple formatting
-        const formattedRecipe = recipe
-            .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-            .replace(/\n\n/g, "</p><p>")
-            .replace(/\n/g, "<br>");
-        recipeContent.innerHTML = "<p>" + formattedRecipe + "</p>";
+        recipeContent.innerHTML = formatRawRecipe(recipe);
     }
 
-    recipeOutput.classList.add("hidden");
+    updateServingControls();
 
-    // Use setTimeout to ensure the browser registers the removal/addition for animation re-trigger
-    setTimeout(() => {
+    const reveal = () => {
         recipeOutput.classList.remove("hidden");
-
-        // Stagger children entrance
-        const children = recipeContent.children;
-        for (let i = 0; i < children.length; i++) {
-            children[i].style.animationDelay = `${i * 0.1}s`;
-            children[i].classList.add("slide-up-item");
+        if (animate) {
+            const children = recipeContent.children;
+            for (let i = 0; i < children.length; i++) {
+                children[i].style.animationDelay = `${i * 0.1}s`;
+                children[i].classList.add("slide-up-item");
+            }
+            recipeOutput.scrollIntoView({ behavior: "smooth", block: "start" });
         }
-    }, 10);
+    };
+
+    if (animate) {
+        recipeOutput.classList.add("hidden");
+        setTimeout(reveal, 10);
+    } else {
+        reveal();
+    }
 }
 
 function updateRecipeUI() {
@@ -739,19 +1055,9 @@ function updateRecipeUI() {
 
     // Update rating
     if (recipe.rating) {
-        rateRecipe(recipe.rating);
+        paintStars(recipe.rating);
     } else {
-        // Reset stars
-        document.querySelectorAll(".recipe-rating .star").forEach(star => {
-            star.textContent = "☆";
-            star.classList.remove("filled");
-        });
-    }
-
-    // Update serving count
-    if (recipe.servingSize) {
-        const scaledServings = Math.round(recipe.servingSize * currentServingMultiplier);
-        document.getElementById("servingCount").textContent = `(${scaledServings} servings)`;
+        paintStars(0);
     }
 }
 
@@ -781,33 +1087,39 @@ function showQuotaError(message, retryAfter) {
 }
 
 function clearRecipe() {
+    if (
+        !confirm(
+            "Start over? This clears the recipe on screen. It stays in history.",
+        )
+    ) {
+        return;
+    }
+
     document.getElementById("recipeOutput").classList.add("hidden");
+    document.body.classList.remove("has-recipe");
     document.getElementById("ingredients").value = "";
     document.getElementById("ingredients").focus();
     RecipeManager.currentRecipeId = null;
     currentRecipeData = null;
     currentServingMultiplier = 1;
-    document.getElementById("servingMultiplier").textContent = "1x";
-    document.getElementById("servingCount").textContent = "";
+    const title = document.getElementById("recipeTitle");
+    if (title) title.textContent = "Your Recipe";
+    updateServingControls();
+    paintStars(0);
 
-    // Reset stars
-    document.querySelectorAll(".recipe-rating .star").forEach(star => {
-        star.textContent = "☆";
-        star.classList.remove("filled");
-    });
-
-    // Reset dietary checkboxes
-    document.querySelectorAll(".dietary-checkboxes input[type='checkbox']").forEach(cb => {
+    document.querySelectorAll(".dietary-checkboxes input[type='checkbox']").forEach((cb) => {
         cb.checked = false;
+        cb.disabled = false;
     });
     updateDietaryCount();
+    updateDietConflict();
 
-    // Close dietary dropdown if open
     const options = document.getElementById("dietaryOptions");
     const toggle = document.querySelector(".dietary-toggle");
     if (!options.classList.contains("hidden")) {
         options.classList.add("hidden");
         toggle.classList.remove("open");
+        toggle.setAttribute("aria-expanded", "false");
     }
 
     updateFavoriteButton();
@@ -875,14 +1187,22 @@ function fallbackCopy(text, btn, originalText) {
     }
 }
 
-document
-    .getElementById("ingredients")
-    .addEventListener("keydown", function (e) {
-        if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
-            generateRecipe();
-        }
-    });
+document.getElementById("ingredients").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        generateRecipe();
+    }
+});
+
+document.getElementById("ingredients").addEventListener("input", updateDietConflict);
+
+document.addEventListener("keydown", function (e) {
+    const panel = document.getElementById("historyPanel");
+    if (e.key === "Escape" && panel && panel.classList.contains("open")) {
+        setHistoryOpen(false);
+        document.querySelector(".history-toggle").focus();
+    }
+});
 
 // Advanced Scaling Helpers
 function scaleIngredientText(text, multiplier) {
@@ -968,6 +1288,8 @@ function showToast(message, duration = 3000) {
 
     const toast = document.createElement('div');
     toast.className = 'toast';
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
     toast.textContent = message;
     document.body.appendChild(toast);
 
