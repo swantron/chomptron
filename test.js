@@ -432,6 +432,8 @@ const {
   blockedBy,
   normalizeKitchen,
   describeKitchen,
+  saysWhen,
+  saysPeople,
 } = require("./plan");
 
 const dinner = normalizeChart({
@@ -868,6 +870,62 @@ assert(
   describeKitchen({ items: ["stovetop", "air-fryer"], burners: 2 }) ===
     "stovetop with 2 burners, air fryer",
   "the kitchen reads as a plain list for the planner",
+);
+
+// Minimal input: no invented day, time or headcount
+console.log("\nMinimal input Tests:");
+assert(
+  !saysWhen("pulled pork sandwiches with tater tots") &&
+    !saysPeople("pulled pork sandwiches with tater tots"),
+  "a bare meal names no day, time or headcount",
+);
+assert(
+  [
+    "tacos tonight",
+    "burgers Sunday at 5:30",
+    "dinner at 6",
+    "lunch tomorrow",
+    "ribs 7pm",
+    "Thanksgiving dinner",
+    "party on 12/20",
+    "brunch Dec 14",
+  ].every(saysWhen),
+  "days and times are recognized in plain words",
+);
+assert(
+  [
+    "burgers for 7",
+    "feeds 12",
+    "8 people",
+    "dinner for two",
+    "family of four",
+    "6 guests",
+  ].every(saysPeople),
+  "headcounts are recognized in plain words",
+);
+assert(
+  !saysWhen("sunflower seed bread") &&
+    !saysWhen("a wedding cake") &&
+    !saysWhen("sun-dried tomato pasta"),
+  "words that only contain a day name don't count",
+);
+const queued = normalizeChart({
+  serveAt: "18:00",
+  ask: { when: true, people: true },
+  steps: [{ id: "a", startMinute: 0, durationMinutes: 30 }],
+});
+assert(
+  queued.ask.when && queued.ask.people,
+  "a plan keeps what chomptron still has to ask",
+);
+assert(
+  !normalizeChart({ mealAt: "2026-12-20T18:00", ask: { when: true } }).ask.when,
+  "a picked day answers the when question",
+);
+assert(
+  serverCode.includes("serveAt: named ? parsed.serveAt : null") &&
+    serverCode.includes("Never invent a day, a time or a headcount"),
+  "the server drops a day or time the person didn't give",
 );
 
 // Reading a recipe link

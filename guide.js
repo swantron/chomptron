@@ -24,6 +24,7 @@ const session = {
   signature: "",
   shifting: false,
   whenOpen: false,
+  request: null,
   alerted: new Set(),
   alertReady: false,
 };
@@ -345,6 +346,7 @@ function rememberChart() {
     startedAt: session.startedAt,
     marks: session.marks,
     recipeName: chart.title,
+    request: session.request,
   });
   RecipeManager.currentRecipeId = session.id;
   updateFavoriteButton();
@@ -403,6 +405,7 @@ function showStoredChart(record) {
     openPlan(record.chart, record.guideStage, record.startedAt, record.marks);
     session.id = record.id;
     session.sourceText = record.ingredients || "";
+    session.request = record.request || null;
     updateFavoriteButton();
     return;
   }
@@ -452,6 +455,7 @@ async function submitGuide() {
     loading = "Reading the recipe. Stand by.";
   }
   const details = startDetails();
+  session.request = { endpoint, payload };
   hideError();
   $("loadingIndicator").classList.remove("hidden");
   $("loadingIndicator").querySelector("p").textContent = loading;
@@ -483,23 +487,74 @@ function openWhenPanel() {
   $("planDayInput").focus();
 }
 
-function saveWhen() {
-  if (!session.chart) return;
-  const value = readWhen("planDayInput");
-  if (!value) {
-    showToast("Pick a day first.");
+// Answers to chomptron's follow-up. A day only re-dates the plan; a different headcount
+// re-plans it so the amounts and timings scale.
+async function saveWhen() {
+  const chart = session.chart;
+  if (!chart) return;
+  const when = $("askWhen").hidden ? null : readWhen("planDayInput");
+  const people = $("askPeople").hidden
+    ? 0
+    : Math.round(Number($("askPeopleInput").value) || 0);
+  if (!when && !people) {
+    showToast("Give me a day or a headcount.");
     return;
   }
-  if (ChompPlan.mealDate({ mealAt: value }) <= new Date()) {
+  if (when && ChompPlan.mealDate({ mealAt: when }) <= new Date()) {
     showToast("That time has already passed.");
     return;
   }
-  session.chart.mealAt = value;
-  session.chart.serveAt = value.slice(11);
+  if (people && (people < 1 || people > 40)) {
+    showToast("1 to 40 people.");
+    return;
+  }
+  if (people && people !== chart.servings && session.request) {
+    await replan(people, when || chart.mealAt);
+    return;
+  }
+  if (people) {
+    chart.servings = people;
+    chart.ask.people = false;
+  }
+  if (when) {
+    chart.mealAt = when;
+    chart.serveAt = when.slice(11);
+    chart.ask.when = false;
+  }
   session.whenOpen = false;
   session.signature = "";
   rememberChart();
   render();
+}
+
+async function replan(people, mealAt) {
+  const button = $("whenSaveBtn");
+  button.disabled = true;
+  $("whenNote").textContent = `Re-planning for ${people}. Stand by.`;
+  try {
+    const response = await fetch(session.request.endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...session.request.payload,
+        ...startDetails(),
+        people,
+        ...(mealAt ? { mealAt } : {}),
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "The plan could not be rebuilt.");
+    }
+    openPlan(data.chart, "plan");
+    rememberChart();
+    showToast(`Re-planned for ${people}.`);
+  } catch (error) {
+    showToast(error.message || "The plan could not be rebuilt.");
+    renderWhen();
+  } finally {
+    button.disabled = false;
+  }
 }
 
 function beginCook() {
@@ -609,6 +664,7 @@ function backToStart() {
   session.marks = {};
   session.id = null;
   session.whenOpen = false;
+  session.request = null;
   RecipeManager.currentRecipeId = null;
   showChartPanel(false);
   hideError();
@@ -799,23 +855,39 @@ function fillList(listId, lines) {
   );
 }
 
+// Chomptron's follow-up: what it still needs to know. Nothing here is guessed for the person.
 function renderWhen() {
   const chart = session.chart;
   const planning = session.stage === "plan";
-  const open = planning && (session.whenOpen || needsDay(chart));
+  const askWhen = !chart.mealAt && (chart.ask.when || needsDay(chart));
+  const askPeople = chart.ask.people;
+  const open = planning && (session.whenOpen || askWhen || askPeople);
   const panel = $("whenPanel");
   const wasHidden = panel.classList.contains("hidden");
   panel.classList.toggle("hidden", !open);
   $("changeWhenBtn").classList.toggle("hidden", !planning || open);
-  $("changeWhenBtn").textContent = chart.mealAt
-    ? "Change when you eat"
-    : "Pick when you eat";
   if (!open) return;
+  $("askWhen").hidden = !(session.whenOpen || askWhen);
+  $("askPeople").hidden = !(session.whenOpen || askPeople);
   const lead = Math.max(0, ...chart.prep.map((item) => item.daysBefore));
-  $("whenNote").textContent = needsDay(chart)
-    ? `This plan starts ${lead === 1 ? "a day" : `${lead} days`} out. Give me the day you eat and I'll date every step.`
-    : "Give me the day and time you eat. I'll time the plan to it.";
-  if (wasHidden) fillWhen("planDayInput", chart.mealAt, chart.serveAt);
+  let note = "Give me the day you eat and the headcount. I'll adjust the plan.";
+  if (needsDay(chart) && askPeople) {
+    note = `Plan queued. It starts ${lead === 1 ? "a day" : `${lead} days`} out, so I need the day you eat, and how many people.`;
+  } else if (needsDay(chart)) {
+    note = `Plan queued. It starts ${lead === 1 ? "a day" : `${lead} days`} out. Give me the day you eat and I'll date every step.`;
+  } else if (askWhen && askPeople) {
+    note = `Plan queued for ${chart.servings}. Two answers and I'll lock in the timing and the amounts: when you eat, and how many people.`;
+  } else if (askWhen) {
+    note = "Plan queued. When do you eat? I'll time every step to it.";
+  } else if (askPeople) {
+    note = `Plan queued for ${chart.servings}. How many people are eating?`;
+  }
+  $("whenNote").textContent = note;
+  if (wasHidden) {
+    fillWhen("planDayInput", chart.mealAt, chart.serveAt);
+    $("askPeopleInput").value = askPeople ? "" : String(chart.servings);
+    $("askPeopleInput").placeholder = String(chart.servings);
+  }
 }
 
 // The allergy banner stays up through the cook. When the model wrote no notes, the
@@ -885,7 +957,9 @@ function renderPrep() {
 function renderClockLine() {
   const chart = session.chart;
   const span = ChompPlan.spanMinutes(chart);
-  const parts = [`${chart.servings} servings`];
+  const parts = [
+    `${chart.servings} servings${chart.ask.people ? " (assumed)" : ""}`,
+  ];
   if (session.stage === "cook") {
     const start = new Date(session.startedAt);
     const minute = nowMinute();
@@ -1257,6 +1331,7 @@ function openSharedPlan() {
   if (!match) return;
   try {
     const chart = decodeSharePayload(decodeURIComponent(match[1]));
+    session.request = null;
     if (chart && chart.steps) receiveChart(chart);
     else throw new Error("No plan in the link.");
   } catch (error) {

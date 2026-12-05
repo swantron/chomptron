@@ -17,6 +17,8 @@ const {
   parseMealAt,
   normalizeKitchen,
   describeKitchen,
+  saysWhen,
+  saysPeople,
 } = require("./plan");
 
 const app = express();
@@ -503,6 +505,7 @@ const CHART_SHAPE = `Return one JSON object and nothing else:
     }
   ]
 }
+Never invent a day, a time or a headcount. When the person names no day or time, mealAt and serveAt are null; when they don't say how many are eating, plan for 4 (chomptron asks them afterward). Don't write assumptions about either.
 Read the details from the person's own words: when they eat, how many people, allergies or diets, and what they already have. Resolve a day such as "Sunday", "tomorrow", or "tonight" against the current date and time given below and write it as mealAt; leave mealAt null when they name no day. Set serveAt to the time they eat. Set servings to the number of people. Copy allergies and diets into diet. Mark what they already have as have true.
 startMinute is minutes after the cook starts. Steps that run together share a startMinute. durationMinutes is a positive integer. doneTest is a check a person can make. nudge is one imperative sentence for the moment the step comes due. tip is one sentence for while their hands are on the step, or an empty string if it only sits. cues are moments inside the step, each with afterMinutes from that step's start and one short sentence. handsOn is false only when nobody has to act. after lists the ids of earlier steps that must be finished before this one can start, such as cutting before roasting; leave it empty when nothing has to come first. Lanes are short stations such as Oven, Pot, Pan, Hands. Use 4 to 12 steps.
 Steps are the cooking day only, ending when the food is served. Work that belongs on an earlier day goes in prep, not steps: a refrigerator thaw, the shopping trip, a brine, an overnight soak or marinade, a dish made ahead. daysBefore counts back from the day of the meal (0 is the meal's own day, before the first step); time is a 24-hour clock time. kind is thaw, shop, ahead, or other. A cooking-day lead of a few hours, such as proofing dough or a turkey's roast, stays a step. A moment inside the work is a cue, not a new step: when to flip a fried egg, when to turn a steak, when to pull pasta. Do not drop a timing clue because it is days early or only a few seconds long.
@@ -674,16 +677,24 @@ async function chartFromPrompt(prompt, source, context = {}) {
   const text = await generateJson(prompt);
   const parsed = parseModelJson(text);
   // A day the model read from the person's words counts only when it's still ahead.
+  // The model's day and time count only when the person's words named one.
+  const words = context.words || "";
+  const named = Boolean(context.mealAt) || saysWhen(words);
   const read = wallClock(parsed.mealAt);
   const readMealAt =
-    read && context.nowMs && read.ms > context.nowMs ? read.text : null;
+    named && read && context.nowMs && read.ms > context.nowMs
+      ? read.text
+      : null;
+  const knowsPeople = Boolean(context.people) || saysPeople(words);
   const chart = normalizeChart({
     ...parsed,
+    serveAt: named ? parsed.serveAt : null,
     source,
     mealAt: context.mealAt || readMealAt,
     diet: context.diet || parsed.diet || "",
     sourceUrl: context.sourceUrl || null,
     servings: context.people || parsed.servings,
+    ask: { when: !named, people: !knowsPeople },
   });
   if (!chart.steps.length) {
     throw new Error("The plan came back without steps.");
@@ -723,7 +734,7 @@ Goal: ${goal}
 ${context.text}
 ${CHART_SHAPE}`,
       "build",
-      context,
+      { ...context, words: goal },
     );
     res.json({ success: true, chart });
   } catch (error) {
@@ -767,7 +778,7 @@ ${recipe}
 
 ${CHART_SHAPE}`,
       "translate",
-      { ...context, sourceUrl: page ? page.url : null },
+      { ...context, words: notes, sourceUrl: page ? page.url : null },
     );
     res.json({ success: true, chart });
   } catch (error) {

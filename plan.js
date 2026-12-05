@@ -149,6 +149,21 @@ function describeKitchen(kitchen) {
     .join(", ");
 }
 
+// Whether the person's own words say when they eat or how many are eating. A plan never
+// carries a day, a time or a headcount the person didn't give: chomptron asks instead.
+const WHEN_WORDS =
+  /\b(today|tonight|tomorrow|this (morning|afternoon|evening|weekend)|noon|midnight|thanksgiving|christmas|easter|new year'?s)\b|\b(mon|tues?|wed(nes)?|thu(rs)?|fri|sat(ur)?|sun)(day)?\b(?!-)|\b\d{1,2}(:\d{2})?\s*(am|pm|a\.m\.|p\.m\.)|\bat \d{1,2}(:\d{2})?\b|\b\d{1,2}\/\d{1,2}\b|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}\b/i;
+const PEOPLE_WORDS =
+  /\b(for|feeds?|serves?|serving)\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|a dozen)\b|\b\d+\s*(people|persons|guests|adults|kids|of us|servings|portions|folks)\b|\bfamily of \w+|\bjust (me|us two)\b/i;
+
+function saysWhen(text) {
+  return WHEN_WORDS.test(String(text || ""));
+}
+
+function saysPeople(text) {
+  return PEOPLE_WORDS.test(String(text || ""));
+}
+
 const PREP_KINDS = ["thaw", "shop", "ahead", "other"];
 
 // Work on days before the cooking day: a thaw, the shopping trip, a brine, a make-ahead dish.
@@ -256,6 +271,11 @@ function normalizeChart(raw) {
     serveAt: mealAt ? mealAt.slice(11) : parseClock(raw && raw.serveAt),
     mealAt,
     sourceUrl: cleanUrl(raw && raw.sourceUrl),
+    // What chomptron still has to ask: the person gave no day or time, or no headcount.
+    ask: {
+      when: Boolean(raw && raw.ask && raw.ask.when) && !mealAt,
+      people: Boolean(raw && raw.ask && raw.ask.people),
+    },
     diet: cleanLine(raw && raw.diet, 300),
     servings,
     products: normalizeProducts(raw && raw.products),
@@ -505,6 +525,8 @@ const ChompPlan = {
   DEFAULT_KITCHEN,
   normalizeKitchen,
   describeKitchen,
+  saysWhen,
+  saysPeople,
 };
 
 if (typeof module === "object" && module.exports) {

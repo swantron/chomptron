@@ -2162,3 +2162,40 @@ button.kind-pill.is-on {
         margin-right: 2px;
     }
 }
+
+/* ---- Chomptron's follow-up questions on a plan ---- */
+.ask-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.ask-head .when-note {
+    margin: 0;
+    font-weight: 600;
+}
+
+#askWhen[hidden],
+.ask-people[hidden] {
+    display: none;
+}
+
+.ask-people {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    font-weight: 600;
+    color: var(--primary-text);
+}
+
+.ask-people input {
+    width: 90px;
+    font: inherit;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--control-bg);
+    color: var(--primary-text);
+}
