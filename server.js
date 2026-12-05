@@ -10,6 +10,7 @@ const {
 } = require("@modelcontextprotocol/node");
 const { z } = require("zod");
 const fs = require("fs");
+const { fetchRecipePage } = require("./recipe-page");
 const {
   normalizeChart,
   mergeShift,
@@ -681,6 +682,7 @@ async function chartFromPrompt(prompt, source, context = {}) {
     source,
     mealAt: context.mealAt || readMealAt,
     diet: context.diet || parsed.diet || "",
+    sourceUrl: context.sourceUrl || null,
     servings: context.people || parsed.servings,
   });
   if (!chart.steps.length) {
@@ -697,6 +699,14 @@ app.post("/api/plan/build", async (req, res) => {
       return res
         .status(400)
         .json({ success: false, error: "Give chomptron something to cook." });
+    }
+    // A link has to be read, not guessed from its words: the planner would invent a recipe.
+    if (/https?:\/\/\S+/i.test(goal)) {
+      return res.status(400).json({
+        success: false,
+        error:
+          "That's a link. Reload chomptron and drop it in again so it reads the page.",
+      });
     }
     if (goal.length > 4000) {
       return res
@@ -723,7 +733,17 @@ ${CHART_SHAPE}`,
 
 app.post("/api/plan/translate", async (req, res) => {
   try {
-    const recipe = String((req.body && req.body.recipe) || "").trim();
+    const link = String((req.body && req.body.url) || "").trim();
+    const notes = String((req.body && req.body.notes) || "")
+      .trim()
+      .slice(0, 1000);
+    let recipe = String((req.body && req.body.recipe) || "").trim();
+    let page = null;
+    if (link) {
+      checkRestBudget(req);
+      page = await fetchRecipePage(link);
+      recipe = page.text;
+    }
     if (!recipe) {
       return res
         .status(400)
@@ -736,18 +756,18 @@ app.post("/api/plan/translate", async (req, res) => {
       });
     }
     const context = planContext(req.body);
-    checkRestBudget(req);
+    if (!page) checkRestBudget(req);
     const chart = await chartFromPrompt(
       `Translate this recipe post into a time chart. Stay with the dishes, amounts of time, and "until" checks in the post. Do not add a dish the post does not cook. Turn "meanwhile" and "while" into steps that share a startMinute. When the post gives no duration, estimate one and keep the done test from the post. Keep a rest or a preheat as its own step when the post includes it; work the post puts on an earlier day (an overnight marinade, a thaw) goes in prep. Keep a flip, a turn, or a pull as a cue on the step it happens in.
 Take the products and their amounts from the post's ingredient list, scaled when the number of people differs from the post's yield. When a restriction conflicts with the post, keep the post's dishes, put a safe swap in products, and say what changed in dietNotes.
 Leave serveAt null unless the post or the details below name a clock time. The chart is a relative clock that starts at minute 0.
-${context.text}
+${context.text}${notes ? `The person's own words about this cook: ${notes}\n` : ""}
 Recipe:
 ${recipe}
 
 ${CHART_SHAPE}`,
       "translate",
-      context,
+      { ...context, sourceUrl: page ? page.url : null },
     );
     res.json({ success: true, chart });
   } catch (error) {

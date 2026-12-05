@@ -28,6 +28,12 @@ function parseClock(value) {
   return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
 }
 
+// The page a plan was read from. Only http(s), so it's safe to show as a link.
+function cleanUrl(value) {
+  const text = String(value || "").trim();
+  return /^https?:\/\/[^\s]+$/i.test(text) && text.length <= 500 ? text : null;
+}
+
 // A meal time the person picked, as the datetime-local input gives it: "2026-12-06T17:30".
 function parseMealAt(value) {
   const match = String(value || "")
@@ -249,6 +255,7 @@ function normalizeChart(raw) {
     // A picked meal time decides the clock; the model's serveAt only matters without one.
     serveAt: mealAt ? mealAt.slice(11) : parseClock(raw && raw.serveAt),
     mealAt,
+    sourceUrl: cleanUrl(raw && raw.sourceUrl),
     diet: cleanLine(raw && raw.diet, 300),
     servings,
     products: normalizeProducts(raw && raw.products),

@@ -32,6 +32,64 @@ function $(id) {
   return document.getElementById(id);
 }
 
+// What's in the box: a link to read, a pasted recipe, or a meal in the person's words.
+// A link can carry notes around it ("for 6 on Sunday https://...").
+function readInput(text) {
+  const match = text.match(/https?:\/\/[^\s<>"']+/i);
+  if (match) {
+    const url = match[0].replace(/[).,;!?]+$/, "");
+    return {
+      kind: "link",
+      url,
+      notes: text.replace(match[0], " ").replace(/\s+/g, " ").trim(),
+    };
+  }
+  if (!text.trim()) return { kind: "empty" };
+  return { kind: looksLikeRecipe(text) ? "paste" : "describe" };
+}
+
+function siteOf(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch (error) {
+    return "that site";
+  }
+}
+
+const KIND_EXAMPLES = {
+  link: "https://… paste a recipe link. Add notes like “for 6, Sunday at 5:30” if you want.",
+  paste: "Paste the whole recipe: the ingredient list and the steps.",
+  describe:
+    "Burgers for 7, Sunday at 5:30. One guest can't have gluten. I have buns, frozen beef and potatoes.",
+};
+
+function renderInputKind() {
+  const input = readInput($("ingredients").value);
+  document.querySelectorAll(".kind-pill").forEach((pill) => {
+    const on = pill.dataset.kind === input.kind;
+    pill.classList.toggle("is-on", on);
+    pill.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  let line = "I read links, pasted recipes and plain descriptions.";
+  let action = "Plan it";
+  if (input.kind === "link") {
+    line = `Link to ${siteOf(input.url)}. I'll read the recipe from that page${input.notes ? " and use your notes" : ""}.`;
+    action = "Read the recipe";
+  } else if (input.kind === "paste") {
+    line = "Pasted recipe. I'll turn it into a timed plan.";
+    action = "Plan this recipe";
+  } else if (input.kind === "describe") {
+    line = "A meal in your words. I'll plan it from scratch.";
+  }
+  $("ingredients-hint").textContent = line;
+  $("generateBtn").textContent = action;
+}
+
+function pickKind(kind) {
+  $("ingredients").placeholder = KIND_EXAMPLES[kind];
+  $("ingredients").focus();
+}
+
 function hideError() {
   const error = $("errorMessage");
   if (error) error.classList.add("hidden");
@@ -326,6 +384,7 @@ function receiveChart(chart) {
 function hidePlanParts() {
   [
     "nudgeCard",
+    "sourceLine",
     "whenPanel",
     "changeWhenBtn",
     "dietBanner",
@@ -379,24 +438,31 @@ async function submitGuide() {
     $("ingredients").focus();
     return;
   }
-  const recipe = looksLikeRecipe(text);
-  const copy = recipe
-    ? { endpoint: "/api/plan/translate", field: "recipe" }
-    : { endpoint: "/api/plan/build", field: "goal" };
+  const input = readInput(text);
+  let endpoint = "/api/plan/build";
+  let payload = { goal: text };
+  let loading = "Planning. Stand by.";
+  if (input.kind === "link") {
+    endpoint = "/api/plan/translate";
+    payload = { url: input.url, notes: input.notes };
+    loading = `Reading ${siteOf(input.url)}. Stand by.`;
+  } else if (input.kind === "paste") {
+    endpoint = "/api/plan/translate";
+    payload = { recipe: text };
+    loading = "Reading the recipe. Stand by.";
+  }
   const details = startDetails();
   hideError();
   $("loadingIndicator").classList.remove("hidden");
-  $("loadingIndicator").querySelector("p").textContent = recipe
-    ? "Reading the recipe. Stand by."
-    : "Planning. Stand by.";
+  $("loadingIndicator").querySelector("p").textContent = loading;
   $("generateBtn").disabled = true;
   session.sourceText = text;
   session.id = null;
   try {
-    const response = await fetch(copy.endpoint, {
+    const response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ [copy.field]: text, ...details }),
+      body: JSON.stringify({ ...payload, ...details }),
     });
     const data = await response.json();
     if (!response.ok || !data.success) {
@@ -705,6 +771,12 @@ function render() {
   $("chartTitle").textContent = chart.title;
   $("chartSummary").textContent = chart.summary;
   $("chartSummary").hidden = session.stage === "cook";
+  const source = session.stage !== "cook" && chart.sourceUrl;
+  $("sourceLine").classList.toggle("hidden", !source);
+  if (source) {
+    $("sourceLink").href = chart.sourceUrl;
+    $("sourceLink").textContent = siteOf(chart.sourceUrl);
+  }
   renderClockLine();
   renderWhen();
   renderNotes();
@@ -1197,5 +1269,12 @@ document.addEventListener("DOMContentLoaded", () => {
     whenDayChanged(event.target),
   );
   setupKitchen();
+  $("ingredients").addEventListener("input", renderInputKind);
+  document
+    .querySelectorAll(".kind-pill")
+    .forEach((pill) =>
+      pill.addEventListener("click", () => pickKind(pill.dataset.kind)),
+    );
+  renderInputKind();
   openSharedPlan();
 });

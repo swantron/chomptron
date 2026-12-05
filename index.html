@@ -224,23 +224,38 @@
             <div class="bot-bubble">
               <p class="bot-name">Chomptron · sous chef</p>
               <p id="sourceLabel">
-                What's on the menu? Tell me the meal, the headcount, when you
-                eat, any allergies, and what you already have. I'll handle the
-                shopping, the prep and the timing.
+                Drop in a recipe link, paste a recipe, or tell me the meal. Add
+                who's eating, when, any allergies, and what you have. I'll
+                handle the rest.
               </p>
             </div>
           </div>
+          <div
+            class="input-kinds"
+            role="group"
+            aria-label="What chomptron reads"
+          >
+            <button type="button" class="kind-pill" data-kind="link">
+              <span aria-hidden="true">🔗</span> Recipe link
+            </button>
+            <button type="button" class="kind-pill" data-kind="paste">
+              <span aria-hidden="true">📄</span> Recipe text
+            </button>
+            <button type="button" class="kind-pill" data-kind="describe">
+              <span aria-hidden="true">💬</span> Describe
+            </button>
+          </div>
           <label for="ingredients" class="visually-hidden"
-            >The meal, or a recipe to paste</label
+            >A recipe link, a pasted recipe, or the meal in your words</label
           >
           <textarea
             id="ingredients"
             aria-describedby="ingredients-hint"
-            placeholder="Burgers and fries for 7, Sunday at 5:30. One guest can't have gluten. I have buns, frozen beef and a bag of potatoes."
+            placeholder="https://… a recipe link&#10;or: Burgers for 7, Sunday at 5:30. One guest can't have gluten. I have buns, frozen beef and potatoes."
             rows="4"
           ></textarea>
-          <p class="textarea-hint" id="ingredients-hint">
-            Pasting a whole recipe works too.
+          <p class="input-read" id="ingredients-hint" aria-live="polite">
+            I read links, pasted recipes and plain descriptions.
           </p>
           <button id="generateBtn" type="button" onclick="submitGuide()">
             Plan it
@@ -305,6 +320,10 @@
             </div>
           </div>
           <p id="chartSummary" class="chart-summary"></p>
+          <p id="sourceLine" class="source-line hidden">
+            Read from
+            <a id="sourceLink" target="_blank" rel="noopener noreferrer"></a>
+          </p>
           <p id="chartClock" class="chart-clock"></p>
           <button
             type="button"

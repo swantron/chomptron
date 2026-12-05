@@ -746,7 +746,7 @@ assert(
   !html.includes('id="mealDayInput"') &&
     !html.includes('id="haveInput"') &&
     !html.includes('type="datetime-local"') &&
-    /the headcount,\s+when you\s+eat,\s+any allergies/.test(html),
+    /who's eating,\s+when,\s+any allergies/.test(html),
   "chomptron asks for the details in one box instead of a form",
 );
 assert(html.includes('id="prepPanel"'), "the plan has a before-the-day list");
@@ -759,8 +759,9 @@ assert(html.includes('id="timeChart"'), "the page has a time chart");
 assert(html.includes('id="liveSteps"'), "the cook screen lists what needs you");
 assert(
   !html.includes('name="startMode"') &&
-    html.includes("Pasting a whole recipe works too"),
-  "one box takes a description or a pasted recipe",
+    html.includes('data-kind="link"') &&
+    html.includes("Drop in a recipe link"),
+  "one box takes a link, a pasted recipe or a description, and says so",
 );
 assert(
   guide.includes("function looksLikeRecipe") &&
@@ -867,6 +868,60 @@ assert(
   describeKitchen({ items: ["stovetop", "air-fryer"], burners: 2 }) ===
     "stovetop with 2 burners, air fryer",
   "the kitchen reads as a plain list for the planner",
+);
+
+// Reading a recipe link
+console.log("\nRecipe link Tests:");
+const {
+  recipeFromHtml,
+  isPrivateAddress,
+  parseLink,
+} = require("./recipe-page");
+const samplePage = `<html><head>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[
+ {"@type":"WebSite","name":"Site"},
+ {"@type":["Recipe"],"name":"Chicken Ramen Bowl &amp; Eggs","recipeYield":["4","4 bowls"],
+  "prepTime":"PT20M","cookTime":"PT1H10M",
+  "recipeIngredient":["2 eggs","4 cups chicken broth","2 (3 ounce) packages ramen noodles"],
+  "recipeInstructions":[{"@type":"HowToSection","name":"Eggs","itemListElement":[{"@type":"HowToStep","text":"Boil the eggs 6 minutes."}]},
+   {"@type":"HowToStep","text":"Simmer the broth 10 minutes."},"Add the noodles."]}
+]}</script></head><body>Story</body></html>`;
+const sample = recipeFromHtml(samplePage);
+assert(
+  sample &&
+    sample.title === "Chicken Ramen Bowl & Eggs" &&
+    sample.text.includes("- 4 cups chicken broth") &&
+    sample.text.includes("Eggs:") &&
+    sample.text.includes("1. Boil the eggs 6 minutes.") &&
+    sample.text.includes("3. Add the noodles.") &&
+    sample.text.includes("Prep 20 minutes. Cook 70 minutes"),
+  "a recipe page's JSON-LD becomes ingredients and numbered steps",
+);
+assert(
+  recipeFromHtml("<html><body>No recipe here</body></html>") === null,
+  "a page without recipe data reads as no recipe, not a guess",
+);
+assert(
+  isPrivateAddress("127.0.0.1") &&
+    isPrivateAddress("10.2.3.4") &&
+    isPrivateAddress("169.254.169.254") &&
+    isPrivateAddress("192.168.1.5") &&
+    isPrivateAddress("::1") &&
+    isPrivateAddress("::ffff:10.0.0.1") &&
+    !isPrivateAddress("151.101.1.1"),
+  "links can't reach private or metadata addresses",
+);
+let rejected = false;
+try {
+  parseLink("file:///etc/passwd");
+} catch (error) {
+  rejected = error.status === 400;
+}
+assert(rejected, "only http and https links are read");
+assert(
+  /That's a link/.test(serverCode) &&
+    serverCode.includes("fetchRecipePage(link)"),
+  "a link is read from the page, never planned from its words",
 );
 
 // Installable app (PWA)
