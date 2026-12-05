@@ -252,14 +252,50 @@
           <textarea
             id="ingredients"
             aria-describedby="ingredients-hint"
-            placeholder="Thanksgiving dinner at home for 8, on the table at 4:00"
+            placeholder="Thanksgiving dinner: turkey, stuffing, mashed potatoes, gravy"
             rows="5"
           ></textarea>
           <p class="textarea-hint" id="ingredients-hint">
-            Ctrl + Enter to build the chart
+            Ctrl + Enter to build the plan
           </p>
+          <fieldset class="details-grid">
+            <legend>Details (optional)</legend>
+            <label for="mealAtInput"
+              >When do you eat?
+              <input id="mealAtInput" type="datetime-local" />
+            </label>
+            <label for="peopleInput"
+              >How many people?
+              <input
+                id="peopleInput"
+                type="number"
+                min="1"
+                max="40"
+                inputmode="numeric"
+                placeholder="4"
+              />
+            </label>
+            <label for="dietInput" class="details-wide"
+              >Allergies or diets
+              <input
+                id="dietInput"
+                type="text"
+                maxlength="300"
+                placeholder="One guest is allergic to gluten"
+              />
+            </label>
+            <label for="haveInput" class="details-wide"
+              >What you already have
+              <input
+                id="haveInput"
+                type="text"
+                maxlength="1000"
+                placeholder="Buns, frozen ground beef, a bag of potatoes"
+              />
+            </label>
+          </fieldset>
           <button id="generateBtn" type="button" onclick="submitGuide()">
-            Build the chart
+            Build the plan
           </button>
         </section>
 
@@ -295,19 +331,25 @@
           <p id="chartSummary" class="chart-summary"></p>
           <p id="chartClock" class="chart-clock"></p>
 
+          <div id="dietBanner" class="diet-banner hidden" role="note">
+            <h3>Allergies and diets</h3>
+            <ul id="dietList"></ul>
+          </div>
+          <div id="assumptionPanel" class="assumption-panel hidden">
+            <h3>Check these</h3>
+            <ul id="assumptionList"></ul>
+          </div>
+
           <div id="nudgeCard" class="nudge-card hidden">
             <p id="liveStatus"></p>
             <p id="nudgeText"></p>
             <p id="tipText" class="tip-text"></p>
           </div>
 
-          <div
-            id="timeChart"
-            class="time-chart"
-            role="img"
-            aria-label="Cooking time chart"
-          ></div>
-          <div id="stepList" class="step-list"></div>
+          <section id="prepPanel" class="prep-panel hidden">
+            <h3>Before the day</h3>
+            <ol id="prepList" class="prep-list"></ol>
+          </section>
 
           <div id="needPanel" class="need-panel hidden">
             <h3>Before you start</h3>
@@ -323,14 +365,33 @@
                 />
               </label>
               <label for="startInput"
-                >Start
+                >Start cooking at
                 <input id="startInput" type="datetime-local" />
               </label>
             </div>
             <p id="plateNote"></p>
+            <h3>Shopping list</h3>
+            <p class="product-hint">Tick what you already have.</p>
             <div id="productList" class="product-list"></div>
             <p id="buyLine"></p>
+            <button
+              type="button"
+              id="copyListBtn"
+              class="btn-secondary copy-list-btn"
+              onclick="copyShoppingList()"
+            >
+              Copy shopping list
+            </button>
           </div>
+
+          <h3 id="dayHeading" class="day-heading hidden">Cooking day</h3>
+          <div
+            id="timeChart"
+            class="time-chart"
+            role="img"
+            aria-label="Cooking time chart"
+          ></div>
+          <div id="stepList" class="step-list"></div>
 
           <div class="recipe-actions">
             <button id="primaryAction" type="button">Cook this</button>
@@ -350,15 +411,6 @@
       </main>
 
       <footer>
-        <p>
-          Powered by Google Gemini AI |
-          <a
-            href="https://tronswan.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            >tronswan.com</a
-          >
-        </p>
         <button type="button" id="installBtn" class="install-btn" hidden>
           Install Chomptron
         </button>

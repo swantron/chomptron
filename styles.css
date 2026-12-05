@@ -292,22 +292,16 @@ button:disabled {
     display: none;
 }
 
+/* The footer only holds the install button, so it disappears when there's nothing to install */
 footer {
     text-align: center;
     margin-top: 40px;
     padding-top: 20px;
     border-top: 2px solid var(--border-color);
-    color: var(--secondary-text);
-    opacity: 0.7;
 }
 
-footer a {
-    color: var(--secondary-text);
-    text-decoration: none;
-}
-
-footer a:hover {
-    text-decoration: underline;
+footer:has(#installBtn[hidden]) {
+    display: none;
 }
 
 /* Shown only when the browser offers an install (app.js) */
@@ -1429,6 +1423,166 @@ button.step-action {
     align-items: center;
     gap: 8px;
     color: var(--primary-text);
+}
+
+.product-name {
+    flex: 1;
+}
+
+.product-amount {
+    color: var(--secondary-text);
+    font-size: 0.95em;
+    text-align: right;
+}
+
+.product-hint {
+    margin: 0 0 4px;
+    color: var(--secondary-text);
+    font-size: 0.95em;
+}
+
+button.copy-list-btn {
+    margin-top: 4px;
+}
+
+button.copy-list-btn[hidden] {
+    display: none;
+}
+
+/* Start screen details */
+.details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 16px;
+    margin: 18px 0 20px;
+    padding: 0;
+    border: 0;
+}
+
+.details-grid legend {
+    padding: 0;
+    margin-bottom: 10px;
+    font-weight: 700;
+    color: var(--secondary-text);
+}
+
+.details-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--primary-text);
+    min-width: 0;
+}
+
+.details-grid .details-wide {
+    grid-column: 1 / -1;
+}
+
+.details-grid input {
+    font: inherit;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--control-bg);
+    color: var(--primary-text);
+}
+
+/* Plan sections */
+.diet-banner,
+.assumption-panel {
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+}
+
+.diet-banner {
+    border: 2px solid var(--accent-color);
+    background: rgba(249, 115, 22, 0.08);
+}
+
+.assumption-panel {
+    border: 1px solid var(--border-color);
+    background: var(--control-bg);
+}
+
+.diet-banner h3,
+.assumption-panel h3,
+.prep-panel h3,
+.day-heading {
+    margin: 0 0 8px;
+    color: var(--primary-text);
+    font-size: 1.05rem;
+}
+
+.diet-banner ul,
+.assumption-panel ul {
+    margin: 0;
+    padding-left: 20px;
+    color: var(--primary-text);
+}
+
+.diet-banner li + li,
+.assumption-panel li + li {
+    margin-top: 6px;
+}
+
+.prep-panel {
+    margin-bottom: 22px;
+}
+
+.prep-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.prep-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: var(--control-bg);
+    color: var(--primary-text);
+}
+
+.prep-item p {
+    margin: 4px 0 0;
+    color: var(--secondary-text);
+}
+
+.prep-when {
+    color: var(--accent-color);
+    font-weight: 700;
+    font-size: 0.9em;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.prep-item.is-past {
+    border-color: var(--error-color);
+}
+
+.prep-late {
+    color: var(--error-color);
+    font-weight: 600;
+}
+
+.day-heading {
+    margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 600px) {

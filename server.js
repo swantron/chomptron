@@ -10,7 +10,7 @@ const {
 } = require("@modelcontextprotocol/node");
 const { z } = require("zod");
 const fs = require("fs");
-const { normalizeChart, mergeShift } = require("./plan");
+const { normalizeChart, mergeShift, parseMealAt } = require("./plan");
 
 const app = express();
 // Stamp synthetic run ids from watchtron probes onto the server span.
@@ -462,7 +462,21 @@ const CHART_SHAPE = `Return one JSON object and nothing else:
   "summary": "one sentence",
   "serveAt": "16:00 or null if the cook is not pinned to a clock time",
   "servings": 4,
-  "products": ["short ingredient names"],
+  "products": [
+    { "name": "whole turkey", "amount": "one 14 lb bird", "section": "Meat", "have": true },
+    { "name": "celery", "amount": "1 bunch", "section": "Produce", "have": false }
+  ],
+  "prep": [
+    {
+      "name": "Move the turkey to the fridge",
+      "detail": "Set it on a sheet pan on the bottom shelf. A 14 lb bird needs about 3 days.",
+      "daysBefore": 3,
+      "time": "20:00",
+      "kind": "thaw"
+    }
+  ],
+  "dietNotes": ["One sentence per allergy or diet on how this plan handles it"],
+  "assumptions": ["One sentence per guess the cook should check"],
   "steps": [
     {
       "id": "stable-slug",
@@ -481,7 +495,10 @@ const CHART_SHAPE = `Return one JSON object and nothing else:
   ]
 }
 startMinute is minutes after the cook starts. Steps that run together share a startMinute. durationMinutes is a positive integer. doneTest is a check a person can make. nudge is one imperative sentence for the moment the step comes due. tip is one sentence for while their hands are on the step, or an empty string if it only sits. cues are moments inside the step, each with afterMinutes from that step's start and one short sentence. handsOn is false only when nobody has to act. Lanes are short stations such as Oven, Pot, Pan, Hands. Use 4 to 12 steps.
-Timing clues belong on the chart at both scales. A lead of hours or days is its own step: thawing a whole turkey, soaking beans, proofing dough. A moment inside the work is a cue, not a new step: when to flip a fried egg, when to turn a steak, when to pull pasta. Do not drop a clue because it is days early or only a few seconds long.`;
+Steps are the cooking day only, ending when the food is served. Work that belongs on an earlier day goes in prep, not steps: a refrigerator thaw, the shopping trip, a brine, an overnight soak or marinade, a dish made ahead. daysBefore counts back from the day of the meal (0 is the meal's own day, before the first step); time is a 24-hour clock time. kind is thaw, shop, ahead, or other. A cooking-day lead of a few hours, such as proofing dough or a turkey's roast, stays a step. A moment inside the work is a cue, not a new step: when to flip a fried egg, when to turn a steak, when to pull pasta. Do not drop a timing clue because it is days early or only a few seconds long.
+A refrigerator thaw takes about a day per 4 to 5 pounds for a whole bird and about a day for a pound or two of ground meat. Thawed ground meat and poultry keep 1 to 2 days in the fridge, so start a thaw late enough that the meat is not held longer than that. If there is not enough time before the meal, use a cold-water thaw and say so in assumptions.
+products lists everything the meal uses, each with an amount for the number of people and a store section: Produce, Meat, Seafood, Dairy, Bakery, Frozen, Pantry, or Other. have is true only for what the person said is on hand, plus salt, pepper, cooking oil, and water; everything else is false so it lands on the shopping list. When an on-hand item's quantity is unknown, give the amount the meal needs and add an assumption telling the cook to check it. When anything has to be bought, add one prep item of kind shop no earlier than 2 days before the meal, so fresh produce keeps.
+An allergy is strict. No ingredient that contains the allergen. When an on-hand item contains it (regular buns for a gluten allergy), add a labelled safe substitute to products with have false, and tell the cook to check labels on sauces and seasoning blends. Handle cross-contact in the steps: prepare the safe portion first or separately, with clean tools and surfaces, and keep it apart at serving, as tips or cues on the steps where it matters. A diet or preference changes the food but not the tools. Write one dietNotes sentence per allergy or diet saying how the plan handles it; leave dietNotes empty when there are none.`;
 
 function parseModelJson(text) {
   const trimmed = String(text || "")
@@ -538,7 +555,77 @@ function sendModelError(res, error) {
   });
 }
 
-async function chartFromPrompt(prompt, source) {
+// The details the person gave on the start screen, checked, plus the prompt lines that carry
+// them. mealAt and now are the browser's local wall-clock times ("2026-12-06T17:30"), so the
+// gap between them is right without knowing the time zone.
+const DAY_NAMES = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+
+function wallClock(value) {
+  const text = parseMealAt(value);
+  if (!text) return null;
+  const [day, time] = text.split("T");
+  const [y, mo, d] = day.split("-").map(Number);
+  const [h, mi] = time.split(":").map(Number);
+  return {
+    text,
+    ms: Date.UTC(y, mo - 1, d, h, mi),
+    weekday: new Date(Date.UTC(y, mo - 1, d)).getUTCDay(),
+    time,
+  };
+}
+
+function describeGap(minutes) {
+  if (minutes < 90)
+    return `${Math.max(0, Math.round(minutes))} minutes from now`;
+  if (minutes < 36 * 60)
+    return `about ${Math.round(minutes / 60)} hours from now`;
+  return `about ${Math.round(minutes / 1440)} days from now`;
+}
+
+function planContext(body) {
+  const input = body || {};
+  const meal = wallClock(input.mealAt);
+  const now = wallClock(input.now);
+  const people = Math.round(Number(input.people) || 0);
+  const diet = String(input.diet || "")
+    .trim()
+    .slice(0, 300);
+  const have = String(input.have || "")
+    .trim()
+    .slice(0, 1000);
+  const lines = [];
+  if (meal && now) {
+    if (meal.ms <= now.ms) {
+      const err = new Error("That meal time has already passed.");
+      err.status = 400;
+      throw err;
+    }
+    lines.push(
+      `It is now ${DAY_NAMES[now.weekday]} ${now.text.slice(0, 10)} at ${now.time}. The meal is served ${DAY_NAMES[meal.weekday]} ${meal.text.slice(0, 10)} at ${meal.time}, ${describeGap((meal.ms - now.ms) / 60000)}. Set serveAt to ${meal.time}.`,
+    );
+  }
+  if (people >= 1 && people <= 40) {
+    lines.push(`People eating: ${people}. Set servings to ${people}.`);
+  }
+  if (diet) lines.push(`Allergies and diets: ${diet}`);
+  if (have) lines.push(`Already on hand: ${have}`);
+  return {
+    text: lines.length ? `\n${lines.join("\n")}\n` : "",
+    mealAt: meal && now ? meal.text : null,
+    people: people >= 1 && people <= 40 ? people : null,
+    diet,
+  };
+}
+
+async function chartFromPrompt(prompt, source, context = {}) {
   if (!process.env.GEMINI_API_KEY) {
     const err = new Error(
       "The cooking model is not configured on this server.",
@@ -549,7 +636,14 @@ async function chartFromPrompt(prompt, source) {
   usageStats.totalRequests++;
   usageStats.lastRequestTime = new Date().toISOString();
   const text = await generateJson(prompt);
-  const chart = normalizeChart({ ...parseModelJson(text), source });
+  const parsed = parseModelJson(text);
+  const chart = normalizeChart({
+    ...parsed,
+    source,
+    mealAt: context.mealAt || null,
+    diet: context.diet || "",
+    servings: context.people || parsed.servings,
+  });
   if (!chart.steps.length) {
     throw new Error("The plan came back without steps.");
   }
@@ -570,16 +664,17 @@ app.post("/api/plan/build", async (req, res) => {
         .status(400)
         .json({ success: false, error: "That goal is too long." });
     }
+    const context = planContext(req.body);
     checkRestBudget(req);
     const chart = await chartFromPrompt(
-      `You plan a home cook as a time chart. The cook starts at minute 0.
-If the person names a clock time for the meal, set serveAt to that 24-hour time and place the steps so the last step ends at that time. startMinute values stay offsets from the first action.
-Break the meal into technical steps a person can run. Overlap work that can share a minute, such as heating water while something is chopped.
-A refrigerator thaw, when the dish needs one, is the first bar. A flip or a turn stays a cue on its step.
+      `You plan a home cook: the work on earlier days, the shopping, and a time chart for the cooking day.
+If the person names a clock time for the meal, set serveAt to that 24-hour time and place the steps so the last step ends at that time. startMinute values stay offsets from the first cooking-day action.
+Break the cooking day into technical steps a person can run. Overlap work that can share a minute, such as heating water while something is chopped. A flip or a turn stays a cue on its step.
 Goal: ${goal}
-
+${context.text}
 ${CHART_SHAPE}`,
       "build",
+      context,
     );
     res.json({ success: true, chart });
   } catch (error) {
@@ -601,16 +696,19 @@ app.post("/api/plan/translate", async (req, res) => {
         error: "That recipe is too long to translate.",
       });
     }
+    const context = planContext(req.body);
     checkRestBudget(req);
     const chart = await chartFromPrompt(
-      `Translate this recipe post into a time chart. Stay with the dishes, amounts of time, and "until" checks in the post. Do not add a dish the post does not cook. Turn "meanwhile" and "while" into steps that share a startMinute. When the post gives no duration, estimate one and keep the done test from the post. Keep a thaw, a rest, or a preheat as its own step when the post includes it. Keep a flip, a turn, or a pull as a cue on the step it happens in.
-Leave serveAt null unless the post names a clock time. The chart is a relative clock that starts at minute 0.
-
+      `Translate this recipe post into a time chart. Stay with the dishes, amounts of time, and "until" checks in the post. Do not add a dish the post does not cook. Turn "meanwhile" and "while" into steps that share a startMinute. When the post gives no duration, estimate one and keep the done test from the post. Keep a rest or a preheat as its own step when the post includes it; work the post puts on an earlier day (an overnight marinade, a thaw) goes in prep. Keep a flip, a turn, or a pull as a cue on the step it happens in.
+Take the products and their amounts from the post's ingredient list, scaled when the number of people differs from the post's yield. When a restriction conflicts with the post, keep the post's dishes, put a safe swap in products, and say what changed in dietNotes.
+Leave serveAt null unless the post or the details below name a clock time. The chart is a relative clock that starts at minute 0.
+${context.text}
 Recipe:
 ${recipe}
 
 ${CHART_SHAPE}`,
       "translate",
+      context,
     );
     res.json({ success: true, chart });
   } catch (error) {

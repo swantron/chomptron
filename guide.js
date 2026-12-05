@@ -6,9 +6,10 @@
 const MODES = {
   build: {
     label: "What do you want to cook?",
-    placeholder: "Thanksgiving dinner at home for 8, on the table at 4:00",
-    hint: "Ctrl + Enter to build the chart",
-    action: "Build the chart",
+    placeholder:
+      "Thanksgiving dinner: turkey, stuffing, mashed potatoes, gravy",
+    hint: "Ctrl + Enter to build the plan",
+    action: "Build the plan",
     endpoint: "/api/plan/build",
     field: "goal",
     empty: "Say what you want to cook.",
@@ -110,6 +111,33 @@ function clockLabel(date) {
     return date.toLocaleString([], { weekday: "short", hour: "numeric" });
   }
   return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+// "5:30 PM" today, "Sun 5:30 PM" within the week, "Dec 13, 5:30 PM" further out.
+function dayTimeLabel(date) {
+  const time = date.toLocaleTimeString([], {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  const today = new Date();
+  if (date.toDateString() === today.toDateString()) return time;
+  const days = Math.abs(date - today) / 86400000;
+  const day =
+    days < 6
+      ? date.toLocaleDateString([], { weekday: "short" })
+      : date.toLocaleDateString([], { month: "short", day: "numeric" });
+  return `${day} ${time}`;
+}
+
+function startDetails() {
+  const people = Math.round(Number($("peopleInput").value) || 0);
+  return {
+    mealAt: ChompPlan.parseMealAt($("mealAtInput").value),
+    now: localInputValue(new Date()),
+    people: people >= 1 && people <= 40 ? people : null,
+    diet: $("dietInput").value.trim(),
+    have: $("haveInput").value.trim(),
+  };
 }
 
 function statusOf(step) {
@@ -215,12 +243,16 @@ async function submitGuide() {
     $("ingredients").focus();
     return;
   }
+  const details = startDetails();
+  if (details.mealAt && ChompPlan.mealDate(details) <= new Date()) {
+    showError("That meal time has already passed. Pick a later one.");
+    $("mealAtInput").focus();
+    return;
+  }
   hideError();
   $("loadingIndicator").classList.remove("hidden");
   $("loadingIndicator").querySelector("p").textContent =
-    session.mode === "build"
-      ? "Building the chart…"
-      : "Translating the recipe…";
+    session.mode === "build" ? "Building the plan…" : "Translating the recipe…";
   $("generateBtn").disabled = true;
   session.sourceText = text;
   session.id = null;
@@ -228,7 +260,7 @@ async function submitGuide() {
     const response = await fetch(copy.endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ [copy.field]: text }),
+      body: JSON.stringify({ [copy.field]: text, ...details }),
     });
     const data = await response.json();
     if (!response.ok || !data.success) {
@@ -416,10 +448,93 @@ function render() {
   $("chartTitle").textContent = chart.title;
   $("chartSummary").textContent = chart.summary;
   renderClockLine();
+  renderNotes();
+  renderPrep();
   renderChart();
   renderNeed();
   renderLive();
   renderActions();
+}
+
+function fillList(listId, lines) {
+  const list = $(listId);
+  list.replaceChildren(
+    ...lines.map((line) => {
+      const item = document.createElement("li");
+      item.textContent = line;
+      return item;
+    }),
+  );
+}
+
+// The allergy banner stays up through the cook. When the model wrote no notes, the
+// person's own words still show, so a restriction is never silent.
+function renderNotes() {
+  const chart = session.chart;
+  const diet = chart.dietNotes.length
+    ? chart.dietNotes
+    : chart.diet
+      ? [chart.diet]
+      : [];
+  $("dietBanner").classList.toggle("hidden", diet.length === 0);
+  fillList("dietList", diet);
+  const showAssumptions =
+    session.stage !== "cook" && chart.assumptions.length > 0;
+  $("assumptionPanel").classList.toggle("hidden", !showAssumptions);
+  fillList("assumptionList", chart.assumptions);
+}
+
+function prepWhen(item) {
+  const when = ChompPlan.prepAt(session.chart, item);
+  if (when) return dayTimeLabel(when);
+  const time = item.time
+    ? new Date(`2000-01-01T${item.time}`).toLocaleTimeString([], {
+        hour: "numeric",
+        minute: "2-digit",
+      })
+    : "";
+  const day =
+    item.daysBefore === 0
+      ? "Meal day"
+      : item.daysBefore === 1
+        ? "Day before"
+        : `${item.daysBefore} days before`;
+  return time ? `${day}, ${time}` : day;
+}
+
+function renderPrep() {
+  const chart = session.chart;
+  const show = session.stage !== "cook" && chart.prep.length > 0;
+  $("prepPanel").classList.toggle("hidden", !show);
+  $("dayHeading").classList.toggle("hidden", !show);
+  const list = $("prepList");
+  list.replaceChildren();
+  if (!show) return;
+  const now = new Date();
+  chart.prep.forEach((item) => {
+    const row = document.createElement("li");
+    row.className = `prep-item kind-${item.kind}`;
+    const when = document.createElement("span");
+    when.className = "prep-when";
+    when.textContent = prepWhen(item);
+    const name = document.createElement("strong");
+    name.textContent = item.name;
+    row.append(when, name);
+    const at = ChompPlan.prepAt(chart, item);
+    if (at && at < now) {
+      row.classList.add("is-past");
+      const late = document.createElement("span");
+      late.className = "prep-late";
+      late.textContent = "This time has passed. Do it now.";
+      row.append(late);
+    }
+    if (item.detail) {
+      const detail = document.createElement("p");
+      detail.textContent = item.detail;
+      row.append(detail);
+    }
+    list.append(row);
+  });
 }
 
 function renderClockLine() {
@@ -429,13 +544,12 @@ function renderClockLine() {
   const plate = atMinute(start, span);
   const parts = [
     `${ChompPlan.formatDuration(span)} on the clock`,
-    `plate around ${clockLabel(plate)}`,
+    `plate around ${dayTimeLabel(plate)}`,
   ];
-  if (chart.serveAt) {
-    const [hour, minute] = chart.serveAt.split(":").map(Number);
-    const serve = new Date();
-    serve.setHours(hour, minute, 0, 0);
-    parts.push(`aimed at ${clockLabel(serve)}`);
+  // Only worth saying when the start time no longer lands the meal where it was aimed.
+  const serve = ChompPlan.serveDate(chart, start);
+  if (serve && Math.abs(serve - plate) > 5 * 60000) {
+    parts.push(`aimed at ${dayTimeLabel(serve)}`);
   }
   if (session.stage === "cook") {
     const minute = nowMinute();
@@ -587,32 +701,81 @@ function renderNeed() {
   if (!show) return;
   const list = $("productList");
   list.replaceChildren();
-  session.chart.products.forEach((product) => {
+  // What to buy comes first, grouped by store section; what's on hand follows.
+  const products = session.chart.products
+    .slice()
+    .sort(
+      (a, b) =>
+        Number(a.have) - Number(b.have) ||
+        ChompPlan.SECTIONS.indexOf(a.section) -
+          ChompPlan.SECTIONS.indexOf(b.section),
+    );
+  products.forEach((product) => {
     const label = document.createElement("label");
     label.className = "product-row";
     const box = document.createElement("input");
     box.type = "checkbox";
     box.value = product.name;
-    box.checked = product.have !== false;
+    box.checked = product.have;
     box.addEventListener("change", () => {
       product.have = box.checked;
       renderBuyLine();
+      rememberChart();
     });
-    label.append(box, document.createTextNode(product.name));
+    const name = document.createElement("span");
+    name.className = "product-name";
+    name.textContent = product.name;
+    label.append(box, name);
+    if (product.amount) {
+      const amount = document.createElement("span");
+      amount.className = "product-amount";
+      amount.textContent = product.amount;
+      label.append(amount);
+    }
     list.append(label);
   });
   renderBuyLine();
   const start = readStartInput();
   const plate = atMinute(start, ChompPlan.spanMinutes(session.chart));
   $("plateNote").textContent =
-    `Starting then, you plate around ${clockLabel(plate)}.`;
+    `Starting then, you plate around ${dayTimeLabel(plate)}.`;
 }
 
 function renderBuyLine() {
   const missing = buyNames();
   $("buyLine").textContent = missing.length
-    ? `Buy before you start: ${missing.join(", ")}.`
-    : "You have what this chart uses.";
+    ? `${missing.length} to buy.`
+    : "You have everything this plan uses.";
+  $("copyListBtn").hidden = missing.length === 0;
+}
+
+function shoppingListText() {
+  const chart = session.chart;
+  const lines = [`Shopping list: ${chart.title}`];
+  ChompPlan.SECTIONS.forEach((section) => {
+    const items = chart.products.filter(
+      (item) => !item.have && item.section === section,
+    );
+    if (!items.length) return;
+    lines.push("", section);
+    items.forEach((item) =>
+      lines.push(`- ${item.name}${item.amount ? ` (${item.amount})` : ""}`),
+    );
+  });
+  return lines.join("\n");
+}
+
+function copyShoppingList() {
+  if (!session.chart) return;
+  const text = shoppingListText();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(
+      () => showToast("Shopping list copied."),
+      () => showToast("Copy didn't work. Select the list and copy it."),
+    );
+  } else {
+    showToast("Copy didn't work. Select the list and copy it.");
+  }
 }
 
 function renderLive() {

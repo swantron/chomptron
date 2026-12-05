@@ -28,6 +28,44 @@ function parseClock(value) {
   return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
 }
 
+// A meal time the person picked, as the datetime-local input gives it: "2026-12-06T17:30".
+function parseMealAt(value) {
+  const match = String(value || "")
+    .trim()
+    .match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+  if (!match) return null;
+  const [, , mo, d, h, mi] = match.map(Number);
+  if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59) return null;
+  return match[0];
+}
+
+function mealDate(chart) {
+  const value = parseMealAt(chart && chart.mealAt);
+  if (!value) return null;
+  const [day, time] = value.split("T");
+  const [y, mo, d] = day.split("-").map(Number);
+  const [h, mi] = time.split(":").map(Number);
+  return new Date(y, mo - 1, d, h, mi, 0, 0);
+}
+
+const SECTIONS = [
+  "Produce",
+  "Meat",
+  "Seafood",
+  "Dairy",
+  "Bakery",
+  "Frozen",
+  "Pantry",
+  "Other",
+];
+
+function normalizeSection(value) {
+  const text = cleanLine(value, 20).toLowerCase();
+  return SECTIONS.find((section) => section.toLowerCase() === text) || "Other";
+}
+
+// Strings are charts saved before amounts existed: the person ticked what they had, so they
+// stay "have". An object without have:true is something to buy.
 function normalizeProducts(raw) {
   const list = Array.isArray(raw) ? raw : [];
   const seen = new Set();
@@ -41,12 +79,62 @@ function normalizeProducts(raw) {
     const key = name.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
-    const have =
-      typeof item === "object" && item && item.have === false ? false : true;
-    products.push({ name, have });
-    if (products.length >= 24) break;
+    if (typeof item === "string") {
+      products.push({ name, amount: "", section: "Other", have: true });
+    } else {
+      products.push({
+        name,
+        amount: cleanLine(item.amount, 40),
+        section: normalizeSection(item.section),
+        have: item.have === true,
+      });
+    }
+    if (products.length >= 30) break;
   }
   return products;
+}
+
+const PREP_KINDS = ["thaw", "shop", "ahead", "other"];
+
+// Work on days before the cooking day: a thaw, the shopping trip, a brine, a make-ahead dish.
+// daysBefore counts back from the meal's day (0 is the meal's own day, before the chart starts).
+function normalizePrep(raw) {
+  const list = Array.isArray(raw) ? raw : [];
+  const used = new Set();
+  const prep = [];
+  list.forEach((item, index) => {
+    if (!item || typeof item !== "object" || prep.length >= 8) return;
+    const name = cleanLine(item.name, 80);
+    if (!name) return;
+    let id = slug(item.id || name, `prep-${index + 1}`);
+    while (used.has(id))
+      id = slug(`${id}-${used.size + 1}`, `prep-${index + 1}`);
+    used.add(id);
+    prep.push({
+      id,
+      name,
+      detail: cleanLine(item.detail, 240),
+      daysBefore: Math.max(
+        0,
+        Math.min(14, Math.round(Number(item.daysBefore) || 0)),
+      ),
+      time: parseClock(item.time),
+      kind: PREP_KINDS.includes(item.kind) ? item.kind : "other",
+    });
+  });
+  return prep.sort(
+    (a, b) =>
+      b.daysBefore - a.daysBefore ||
+      String(a.time || "").localeCompare(String(b.time || "")),
+  );
+}
+
+function normalizeNotes(raw, max) {
+  const list = Array.isArray(raw) ? raw : [];
+  return list
+    .map((line) => cleanLine(line, 200))
+    .filter(Boolean)
+    .slice(0, max);
 }
 
 function normalizeChart(raw) {
@@ -89,15 +177,34 @@ function normalizeChart(raw) {
     Math.min(40, Math.round(Number(raw && raw.servings) || 0) || 2),
   );
 
+  const mealAt = parseMealAt(raw && raw.mealAt);
   return {
     title: cleanLine(raw && raw.title, 80) || "Cook",
     summary: cleanLine(raw && raw.summary, 240),
-    serveAt: parseClock(raw && raw.serveAt),
+    // A picked meal time decides the clock; the model's serveAt only matters without one.
+    serveAt: mealAt ? mealAt.slice(11) : parseClock(raw && raw.serveAt),
+    mealAt,
+    diet: cleanLine(raw && raw.diet, 300),
     servings,
     products: normalizeProducts(raw && raw.products),
+    prep: normalizePrep(raw && raw.prep),
+    dietNotes: normalizeNotes(raw && raw.dietNotes, 6),
+    assumptions: normalizeNotes(raw && raw.assumptions, 6),
     steps,
     source,
   };
+}
+
+// When a before-the-day task is due, once the meal has a date. Without a time it's that
+// morning at 9.
+function prepAt(chart, item) {
+  const meal = mealDate(chart);
+  if (!meal || !item) return null;
+  const when = new Date(meal.getTime());
+  when.setDate(when.getDate() - item.daysBefore);
+  const [hour, minute] = (item.time || "09:00").split(":").map(Number);
+  when.setHours(hour, minute, 0, 0);
+  return when;
 }
 
 function normalizeCues(raw, durationMinutes) {
@@ -226,19 +333,31 @@ function mergeShift(original, incoming, marks) {
   return normalizeChart({ ...original, steps, source: original.source });
 }
 
-function suggestedStart(chart, now) {
+// The meal time the chart is aiming at: the picked date and time, or the next time the
+// clock reads serveAt with room left to cook, or null for "whenever you start".
+function serveDate(chart, now) {
+  const meal = mealDate(chart);
+  if (meal) return meal;
+  if (!chart.serveAt) return null;
   const current = now instanceof Date ? new Date(now.getTime()) : new Date();
   current.setSeconds(0, 0);
-  if (!chart.serveAt) return current;
   const [hour, minute] = chart.serveAt.split(":").map(Number);
   const serve = new Date(current.getTime());
   serve.setHours(hour, minute, 0, 0);
-  let start = new Date(serve.getTime() - spanMinutes(chart) * 60000);
-  if (start.getTime() < current.getTime() - 60000) {
+  const span = spanMinutes(chart) * 60000;
+  // A chart can run longer than a day, so one day forward isn't always enough.
+  while (serve.getTime() - span < current.getTime() - 60000) {
     serve.setDate(serve.getDate() + 1);
-    start = new Date(serve.getTime() - spanMinutes(chart) * 60000);
   }
-  return start;
+  return serve;
+}
+
+function suggestedStart(chart, now) {
+  const current = now instanceof Date ? new Date(now.getTime()) : new Date();
+  current.setSeconds(0, 0);
+  const serve = serveDate(chart, current);
+  if (!serve) return current;
+  return new Date(serve.getTime() - spanMinutes(chart) * 60000);
 }
 
 function formatDuration(minutes) {
@@ -270,8 +389,13 @@ const ChompPlan = {
   shiftRemaining,
   mergeShift,
   suggestedStart,
+  serveDate,
   formatDuration,
   parseClock,
+  parseMealAt,
+  mealDate,
+  prepAt,
+  SECTIONS,
 };
 
 if (typeof module === "object" && module.exports) {

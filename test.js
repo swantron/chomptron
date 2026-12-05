@@ -425,6 +425,8 @@ const {
   spanMinutes,
   suggestedStart,
   formatDuration,
+  prepAt,
+  serveDate,
 } = require("./plan");
 
 const dinner = normalizeChart({
@@ -589,6 +591,128 @@ const morning = new Date(2026, 10, 26, 9, 0, 0);
 const start = suggestedStart(dinner, morning);
 assert(start.getHours() === 12, "a 4:00 plate starts at noon");
 assert(start.getMinutes() === 5, "noon start includes the 3 hr 55 min span");
+
+// The burger night: buns, frozen beef and potatoes on hand, seven people, one gluten
+// allergy, three days out.
+const burgers = normalizeChart({
+  title: "Burgers and oven fries for 7",
+  mealAt: "2026-12-07T17:30",
+  serveAt: "12:00",
+  servings: 7,
+  products: [
+    { name: "ground beef", amount: "3 lb", section: "Meat", have: true },
+    { name: "lettuce", amount: "1 head", section: "produce" },
+    {
+      name: "gluten-free buns",
+      amount: "1 pack",
+      section: "Bakery",
+      have: false,
+    },
+    { name: "salt", section: "Spices", have: true },
+  ],
+  prep: [
+    { name: "Shop", daysBefore: 1, time: "10:00", kind: "shop" },
+    {
+      name: "Move the beef to the fridge",
+      daysBefore: 2,
+      time: "20:00",
+      kind: "thaw",
+    },
+    { name: "", daysBefore: 1 },
+  ],
+  dietNotes: ["The gluten-free burger cooks first, on a clean pan."],
+  assumptions: ["Assumes 3 lb of beef. Check the package."],
+  steps: [
+    {
+      id: "fries",
+      name: "Oven fries",
+      startMinute: 0,
+      durationMinutes: 45,
+      doneTest: "Crisp",
+    },
+    {
+      id: "patties",
+      name: "Cook patties",
+      startMinute: 30,
+      durationMinutes: 15,
+      doneTest: "160 F",
+    },
+  ],
+});
+assert(burgers.mealAt === "2026-12-07T17:30", "a picked meal time is kept");
+assert(
+  burgers.serveAt === "17:30",
+  "a picked meal time beats the model's serveAt",
+);
+assert(burgers.products[0].have === true, "on-hand beef is had");
+assert(
+  burgers.products[1].have === false,
+  "a product without have:true is to buy",
+);
+assert(
+  burgers.products[1].section === "Produce",
+  "sections are matched without case",
+);
+assert(
+  burgers.products[3].section === "Other",
+  "an unknown section falls to Other",
+);
+assert(burgers.products[0].amount === "3 lb", "products keep their amounts");
+assert(burgers.prep.length === 2, "a prep item without a name is dropped");
+assert(burgers.prep[0].kind === "thaw", "the earliest prep comes first");
+const thawAt = prepAt(burgers, burgers.prep[0]);
+assert(
+  thawAt.getDate() === 5 && thawAt.getHours() === 20,
+  "the thaw lands two nights before the meal",
+);
+const burgerStart = suggestedStart(burgers, new Date(2026, 11, 4, 22, 8));
+assert(
+  burgerStart.getDate() === 7 &&
+    burgerStart.getHours() === 16 &&
+    burgerStart.getMinutes() === 45,
+  "the cook starts 45 minutes before a dated meal",
+);
+assert(
+  burgers.dietNotes.length === 1 && burgers.assumptions.length === 1,
+  "notes are kept",
+);
+const legacy = normalizeChart({ products: ["onion"], steps: dinner.steps });
+assert(
+  legacy.products[0].have === true,
+  "a saved chart's plain products stay had",
+);
+
+// A chart longer than a day, aimed at 4:00 with no date, never starts in the past.
+const longCook = normalizeChart({
+  serveAt: "16:00",
+  steps: [
+    {
+      id: "thaw",
+      name: "Thaw",
+      startMinute: 0,
+      durationMinutes: 4320,
+      doneTest: "Thawed",
+    },
+    {
+      id: "roast",
+      name: "Roast",
+      startMinute: 4320,
+      durationMinutes: 240,
+      doneTest: "165 F",
+    },
+  ],
+});
+const friday = new Date(2026, 11, 4, 22, 8);
+const longStart = suggestedStart(longCook, friday);
+assert(
+  longStart >= friday,
+  "a multi-day chart starts now or later, not in the past",
+);
+assert(
+  serveDate(longCook, friday) - longStart === (4320 + 240) * 60000,
+  "the start sits a whole chart before the meal",
+);
+
 assert(
   formatDuration(195) === "3 hr 15 min",
   "durations read in hours and minutes",
@@ -604,6 +728,16 @@ assert(
 assert(
   serverCode.includes('app.post("/api/plan/shift"'),
   "a late cook can shift the remaining bars",
+);
+assert(
+  html.includes('id="mealAtInput"') && html.includes('id="haveInput"'),
+  "the start screen asks when, who and what's on hand",
+);
+assert(html.includes('id="prepPanel"'), "the plan has a before-the-day list");
+assert(html.includes('id="dietBanner"'), "the plan shows allergies and diets");
+assert(
+  serverCode.includes("An allergy is strict"),
+  "the planner prompt handles allergies",
 );
 assert(html.includes('id="timeChart"'), "the page has a time chart");
 assert(html.includes('id="nudgeText"'), "the cook screen has a nudge");
