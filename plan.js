@@ -156,6 +156,241 @@ const WHEN_WORDS =
 const PEOPLE_WORDS =
   /\b(for|feeds?|serves?|serving)\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|a dozen)\b|\b\d+\s*(people|persons|guests|adults|kids|of us|servings|portions|folks)\b|\bfamily of \w+|\bjust (me|us two)\b/i;
 
+const TIME_WORDS =
+  /\b\d{1,2}(:\d{2})?\s*(am|pm|a\.m\.|p\.m\.)|\bat \d{1,2}(:\d{2})?\b|\b(noon|midnight)\b|\bo'?clock\b/i;
+const DAY_INDEX = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
+
+// What a step occupies while it runs. The model names it; older plans and stray values fall
+// back to reading the lane, so a "Pan" lane is a burner and a "Prep" lane is the cook's hands.
+const SINGLE_USE = [
+  "air-fryer",
+  "pressure-cooker",
+  "slow-cooker",
+  "microwave",
+  "stand-mixer",
+];
+const USES = [
+  "oven",
+  "burner",
+  "hands",
+  "none",
+  "grill",
+  "griddle",
+  "smoker",
+  "sous-vide",
+  ...SINGLE_USE,
+];
+
+function stepUses(step) {
+  const named = String((step && step.uses) || "")
+    .toLowerCase()
+    .trim();
+  if (USES.includes(named)) return named;
+  const lane = String((step && step.lane) || "").toLowerCase();
+  if (/oven|bake|roast/.test(lane)) return "oven";
+  if (/stove|burner|pan|pot|skillet|wok|sauce|fry(?!er)|boil/.test(lane))
+    return "burner";
+  if (/air.?fry/.test(lane)) return "air-fryer";
+  if (/slow/.test(lane)) return "slow-cooker";
+  if (/pressure|instant/.test(lane)) return "pressure-cooker";
+  if (/micro/.test(lane)) return "microwave";
+  if (/mixer/.test(lane)) return "stand-mixer";
+  if (/smok/.test(lane)) return "smoker";
+  if (/griddle|blackstone|flat/.test(lane)) return "griddle";
+  if (/grill/.test(lane)) return "grill";
+  if (/sous/.test(lane)) return "sous-vide";
+  if (/hand|prep|counter|cook|you/.test(lane)) return "hands";
+  return "none";
+}
+
+function stepOvenF(step) {
+  const given = Math.round(Number(step && step.ovenF));
+  if (given >= 150 && given <= 600) return given;
+  const text = `${(step && step.name) || ""} ${(step && step.nudge) || ""}`;
+  const match = text.match(/\b([1-5]\d{2})\s*°?\s*F\b/);
+  return match ? Number(match[1]) : null;
+}
+
+function spanText(from, to) {
+  return `minute ${from} to ${to}`;
+}
+
+// The busiest stretch for a set of steps: every moment where more of them overlap than allowed.
+function overlaps(steps, allowed, weigh = (live) => live.length) {
+  const points = [
+    ...new Set(
+      steps.flatMap((s) => [s.startMinute, s.startMinute + s.durationMinutes]),
+    ),
+  ].sort((a, b) => a - b);
+  const found = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const at = points[i];
+    const live = steps.filter(
+      (s) => s.startMinute <= at && s.startMinute + s.durationMinutes > at,
+    );
+    if (weigh(live) > allowed) {
+      const key = live.map((s) => s.id).join(",");
+      const last = found[found.length - 1];
+      if (last && last.key === key && last.to === at) last.to = points[i + 1];
+      else found.push({ key, live, from: at, to: points[i + 1] });
+    }
+  }
+  return found;
+}
+
+function stepList(steps) {
+  return steps
+    .map((s) => `"${s.name}"${s.ovenF ? ` at ${s.ovenF} F` : ""}`)
+    .join(", ");
+}
+
+// Checks a plan against the kitchen and the clock: what code can verify and the model gets
+// wrong. Returns plain sentences, empty when the schedule holds. Takes the model's raw plan.
+function checkSchedule(raw, kitchenInput) {
+  const chart = normalizeChart(raw, { keepBrokenAfter: true });
+  const kitchen = normalizeKitchen(kitchenInput) || DEFAULT_KITCHEN;
+  const has = (id) => kitchen.items.includes(id);
+  const steps = chart.steps;
+  const problems = [];
+  const byId = new Map(steps.map((s) => [s.id, s]));
+  const end = (s) => s.startMinute + s.durationMinutes;
+
+  // Order: a step can't start before the steps it waits on are done.
+  steps.forEach((step) => {
+    step.after.forEach((id) => {
+      const before = byId.get(id);
+      if (before && end(before) > step.startMinute + 1) {
+        problems.push(
+          `"${step.name}" starts at minute ${step.startMinute} but waits on "${before.name}", which runs until minute ${end(before)}.`,
+        );
+      }
+    });
+  });
+
+  // Ovens: dishes can share an oven only at the same temperature.
+  const ovens = has("oven") ? (has("second-oven") ? 2 : 1) : 0;
+  const ovenSteps = steps.filter((s) => s.uses === "oven");
+  if (ovenSteps.length && !ovens) {
+    problems.push(
+      `The kitchen has no oven, but ${stepList(ovenSteps)} use one.`,
+    );
+  } else {
+    // A dish with no stated temperature is assumed to fit whatever else is in there.
+    const temps = (live) =>
+      new Set(live.map((s) => s.ovenF).filter(Boolean)).size || 1;
+    overlaps(ovenSteps, ovens, temps).forEach((o) =>
+      problems.push(
+        `From ${spanText(o.from, o.to)} the oven is needed at different temperatures: ${stepList(o.live)}. The kitchen has ${ovens} oven${ovens === 1 ? "" : "s"}.`,
+      ),
+    );
+    overlaps(ovenSteps, ovens * 3).forEach((o) =>
+      problems.push(
+        `From ${spanText(o.from, o.to)} too many dishes are in the oven at once: ${stepList(o.live)}.`,
+      ),
+    );
+  }
+
+  // Burners.
+  const burnerSteps = steps.filter((s) => s.uses === "burner");
+  if (burnerSteps.length && !has("stovetop")) {
+    problems.push(
+      `The kitchen has no stovetop, but ${stepList(burnerSteps)} use a burner.`,
+    );
+  } else {
+    overlaps(burnerSteps, kitchen.burners).forEach((o) =>
+      problems.push(
+        `From ${spanText(o.from, o.to)} ${o.live.length} steps need a burner at once (${stepList(o.live)}), but the stove has ${kitchen.burners}.`,
+      ),
+    );
+  }
+
+  // Other gear: it has to be in the kitchen, and one-at-a-time gear runs one step at a time.
+  const gear = [...new Set(steps.map((s) => s.uses))].filter(
+    (id) => !["oven", "burner", "hands", "none"].includes(id),
+  );
+  gear.forEach((id) => {
+    const using = steps.filter((s) => s.uses === id);
+    const label = (
+      KITCHEN.find((item) => item.id === id) || { label: id }
+    ).label.toLowerCase();
+    if (!has(id)) {
+      problems.push(
+        `The kitchen has no ${label}, but ${stepList(using)} use one.`,
+      );
+    } else if (SINGLE_USE.includes(id)) {
+      overlaps(using, 1).forEach((o) =>
+        problems.push(
+          `From ${spanText(o.from, o.to)} the ${label} is needed for two things at once: ${stepList(o.live)}.`,
+        ),
+      );
+    }
+  });
+
+  // One cook: hands-on steps can't overlap by more than a few minutes.
+  overlaps(
+    steps.filter((s) => s.uses === "hands"),
+    1,
+  ).forEach((o) => {
+    if (o.to - o.from > 5) {
+      problems.push(
+        `From ${spanText(o.from, o.to)} one cook has two hands-on steps at once: ${stepList(o.live)}.`,
+      );
+    }
+  });
+
+  // Dishes finish together: cooked food that nothing else waits on shouldn't be done long
+  // before the meal unless its tip says how to hold it.
+  const finish = Math.max(0, ...steps.map(end));
+  steps.forEach((step) => {
+    const cooked = !["hands", "none", "sous-vide"].includes(step.uses);
+    const waitedOn = steps.some((other) => other.after.includes(step.id));
+    const held =
+      /warm|hot|hold|rest|cover|tent|foil|low oven|200 F|cool|chill|room temp/i.test(
+        `${step.tip} ${step.nudge}`,
+      );
+    if (cooked && !waitedOn && finish - end(step) > 30 && !held) {
+      problems.push(
+        `"${step.name}" is done at minute ${end(step)}, ${finish - end(step)} minutes before the meal at minute ${finish}, and nothing keeps it warm. Move it later or say how to hold it.`,
+      );
+    }
+  });
+
+  return [...new Set(problems)].slice(0, 8);
+}
+
+// Whether the words give a clock time, not just a day.
+function saysTime(text) {
+  return TIME_WORDS.test(String(text || ""));
+}
+
+// The calendar day the words mean, worked out from now ("2026-12-04T22:30"), not left to
+// the model: today/tonight, tomorrow, or the next weekday by name ("next" skips today).
+function resolveDay(text, nowText) {
+  const words = String(text || "").toLowerCase();
+  const now = parseMealAt(nowText);
+  if (!now) return null;
+  const [y, m, d] = now.slice(0, 10).split("-").map(Number);
+  const base = new Date(Date.UTC(y, m - 1, d));
+  let ahead = null;
+  if (/\b(today|tonight|this (morning|afternoon|evening))\b/.test(words)) {
+    ahead = 0;
+  } else if (/\btomorrow\b/.test(words)) {
+    ahead = 1;
+  } else {
+    const match = words.match(
+      /\b(next |this )?(sun|mon|tues?|wed(nes)?|thu(rs)?|fri|sat(ur)?)(day)?\b(?!-)/,
+    );
+    if (match) {
+      const target = DAY_INDEX[match[2].slice(0, 3)];
+      ahead = (target - base.getUTCDay() + 7) % 7;
+      if (ahead === 0 && match[1] === "next ") ahead = 7;
+    }
+  }
+  if (ahead === null) return null;
+  base.setUTCDate(base.getUTCDate() + ahead);
+  return base.toISOString().slice(0, 10);
+}
+
 function saysWhen(text) {
   return WHEN_WORDS.test(String(text || ""));
 }
@@ -207,7 +442,7 @@ function normalizeNotes(raw, max) {
     .slice(0, max);
 }
 
-function normalizeChart(raw) {
+function normalizeChart(raw, options = {}) {
   const source = raw && raw.source === "translate" ? "translate" : "build";
   const incoming = Array.isArray(raw && raw.steps) ? raw.steps : [];
   const used = new Set();
@@ -237,6 +472,8 @@ function normalizeChart(raw) {
         "Start this step.",
       tip: cleanLine(step.tip, 180),
       handsOn: step.handsOn !== false,
+      uses: stepUses(step),
+      ovenF: stepOvenF(step),
       cues: normalizeCues(step.cues, durationMinutes),
       after: (Array.isArray(step.after) ? step.after : [])
         .map((other) => slug(other, ""))
@@ -251,15 +488,18 @@ function normalizeChart(raw) {
     Math.min(40, Math.round(Number(raw && raw.servings) || 0) || 2),
   );
 
-  // "after" only keeps steps that exist and start earlier, so it can't loop.
+  // "after" only keeps steps that exist and finish by the time this one starts: a link the
+  // schedule contradicts (batter "after" a chili that simmers past it) would stall the cook.
   steps.forEach((step) => {
     step.after = step.after.filter((id) =>
-      steps.some(
-        (other) =>
-          other.id === id &&
-          other !== step &&
-          other.startMinute <= step.startMinute,
-      ),
+      options.keepBrokenAfter
+        ? steps.some((other) => other.id === id && other !== step)
+        : steps.some(
+            (other) =>
+              other.id === id &&
+              other !== step &&
+              other.startMinute + other.durationMinutes <= step.startMinute + 1,
+          ),
     );
   });
 
@@ -275,6 +515,12 @@ function normalizeChart(raw) {
     ask: {
       when: Boolean(raw && raw.ask && raw.ask.when) && !mealAt,
       people: Boolean(raw && raw.ask && raw.ask.people),
+      // A day the person named without a time, to prefill the question.
+      day:
+        !mealAt &&
+        /^\d{4}-\d{2}-\d{2}$/.test(String(raw && raw.ask && raw.ask.day))
+          ? raw.ask.day
+          : null,
     },
     diet: cleanLine(raw && raw.diet, 300),
     servings,
@@ -525,6 +771,9 @@ const ChompPlan = {
   DEFAULT_KITCHEN,
   normalizeKitchen,
   describeKitchen,
+  saysTime,
+  resolveDay,
+  checkSchedule,
   saysWhen,
   saysPeople,
 };

@@ -94,7 +94,7 @@ const RecipeManager = {
 
     exportToText() {
         const recipes = this.getRecipes();
-        let text = "CHOMPTRON RECIPE COLLECTION\n";
+        let text = "CHOMPTRON PLANS\n";
         text += "=".repeat(50) + "\n\n";
 
         recipes.forEach((r, index) => {
@@ -103,7 +103,7 @@ const RecipeManager = {
             text += `Ingredients: ${r.ingredients}\n`;
             text += `Favorite: ${r.favorite ? "⭐ Yes" : "No"}\n`;
             text += "-".repeat(50) + "\n";
-            text += r.recipe + "\n";
+            text += (r.chart ? planAsText(r.chart) : r.recipe) + "\n";
             text += "=".repeat(50) + "\n\n";
         });
 
@@ -627,6 +627,12 @@ function renderHistory(searchQuery = "") {
     }
 
     historyList.replaceChildren();
+    const search = document.getElementById("historySearch");
+    search.hidden = recipes.length < 6 && !searchQuery;
+    document.querySelector(".history-footer").hidden = recipes.length === 0;
+    // The All / Favorites switch only matters once something is starred.
+    document.querySelector(".history-buttons").hidden =
+        historyFilter !== "favorites" && !recipes.some((r) => r.favorite);
 
     if (filtered.length === 0) {
         const empty = document.createElement("div");
@@ -707,6 +713,43 @@ function renderHistory(searchQuery = "") {
         item.append(header, time, preview);
         historyList.append(item);
     });
+}
+
+// A saved plan as plain text: the shopping list, the days before, and the cooking day.
+function planAsText(chart) {
+    const lines = [];
+    if (chart.summary) lines.push(chart.summary);
+    const buy = (chart.products || []).filter((item) => !item.have);
+    if (buy.length) {
+        lines.push("", "Shopping list:");
+        buy.forEach((item) =>
+            lines.push(`- ${item.name}${item.amount ? ` (${item.amount})` : ""}`),
+        );
+    }
+    const prep = chart.prep || [];
+    if (prep.length) {
+        lines.push("", "Before the day:");
+        prep.forEach((item) => {
+            const day =
+                item.daysBefore === 0
+                    ? "Meal day"
+                    : item.daysBefore === 1
+                      ? "Day before"
+                      : `${item.daysBefore} days before`;
+            lines.push(`- ${day}${item.time ? ` ${item.time}` : ""}: ${item.name}`);
+        });
+    }
+    lines.push("", "Cooking day:");
+    [...(chart.steps || [])]
+        .sort((a, b) => a.startMinute - b.startMinute)
+        .forEach((step) => {
+            const at = step.startMinute
+                ? `+${ChompPlan.formatDuration(step.startMinute)}`
+                : "Start";
+            const length = ChompPlan.formatDuration(step.durationMinutes);
+            lines.push(`- ${at}: ${step.name} (${length}). Done when ${step.doneTest}.`);
+        });
+    return lines.join("\n");
 }
 
 // Where a saved plan stands: planned (with the meal day if it has one), cooking, or cooked.

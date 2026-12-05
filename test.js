@@ -433,7 +433,10 @@ const {
   normalizeKitchen,
   describeKitchen,
   saysWhen,
+  saysTime,
+  resolveDay,
   saysPeople,
+  checkSchedule,
 } = require("./plan");
 
 const dinner = normalizeChart({
@@ -748,7 +751,8 @@ assert(
   !html.includes('id="mealDayInput"') &&
     !html.includes('id="haveInput"') &&
     !html.includes('type="datetime-local"') &&
-    /who's eating,\s+when,\s+any allergies/.test(html),
+    /What are you cooking\?/.test(html) &&
+    !html.includes("I read links"),
   "chomptron asks for the details in one box instead of a form",
 );
 assert(html.includes('id="prepPanel"'), "the plan has a before-the-day list");
@@ -762,7 +766,8 @@ assert(html.includes('id="liveSteps"'), "the cook screen lists what needs you");
 assert(
   !html.includes('name="startMode"') &&
     html.includes('data-kind="link"') &&
-    html.includes("Drop in a recipe link"),
+    html.includes("Recipe link") &&
+    html.includes("Paste a recipe"),
   "one box takes a link, a pasted recipe or a description, and says so",
 );
 assert(
@@ -773,6 +778,11 @@ assert(
 assert(
   !html.includes("Guide me through it"),
   "the duplicate guide mode is gone",
+);
+assert(
+  serverCode.includes("Kosher changes the food and the tools") &&
+    serverCode.includes("name the dish for what it is now"),
+  "the planner can make a kosher version: no meat with dairy, separate tools, honest title",
 );
 assert(html.includes("sous chef"), "the intro says what chomptron is");
 assert(!/We'll|we'll/.test(html), "the page speaks as chomptron, not 'we'");
@@ -909,6 +919,36 @@ assert(
     !saysWhen("sun-dried tomato pasta"),
   "words that only contain a day name don't count",
 );
+assert(
+  resolveDay("vegan chili next Saturday", "2026-12-04T22:25") ===
+    "2026-12-05" &&
+    resolveDay("tacos tonight", "2026-12-04T15:00") === "2026-12-04" &&
+    resolveDay("brunch tomorrow", "2026-12-31T09:00") === "2027-01-01" &&
+    resolveDay("ribs on friday", "2026-12-04T09:00") === "2026-12-04" &&
+    resolveDay("next friday", "2026-12-04T09:00") === "2026-12-11" &&
+    resolveDay("sun-dried tomato pasta", "2026-12-04T09:00") === null,
+  "days are worked out from the calendar, not by the model",
+);
+assert(
+  saysTime("dinner at 6") && saysTime("ribs 7pm") && !saysTime("next Saturday"),
+  "a named day without a clock time is told apart from a time",
+);
+const late = normalizeChart({
+  steps: [
+    { id: "chili", lane: "Pot", startMinute: 35, durationMinutes: 145 },
+    {
+      id: "batter",
+      lane: "Hands",
+      startMinute: 140,
+      durationMinutes: 15,
+      after: ["chili"],
+    },
+  ],
+});
+assert(
+  late.steps[1].after.length === 0,
+  "an 'after' the schedule contradicts is dropped instead of stalling the cook",
+);
 const queued = normalizeChart({
   serveAt: "18:00",
   ask: { when: true, people: true },
@@ -923,9 +963,154 @@ assert(
   "a picked day answers the when question",
 );
 assert(
-  serverCode.includes("serveAt: named ? parsed.serveAt : null") &&
+  serverCode.includes("const clock = timeNamed ? parsed.serveAt : null") &&
     serverCode.includes("Never invent a day, a time or a headcount"),
   "the server drops a day or time the person didn't give",
+);
+
+// Schedule checker: what code verifies before a plan reaches the cook
+console.log("\nSchedule checker Tests:");
+const oneOven = { items: ["oven", "stovetop"], burners: 2 };
+const step = (id, uses, start, length, extra = {}) => ({
+  id,
+  name: id,
+  lane: uses,
+  uses,
+  startMinute: start,
+  durationMinutes: length,
+  ...extra,
+});
+const clean = checkSchedule(
+  {
+    steps: [
+      step("rub", "hands", 0, 10),
+      step("roast", "oven", 10, 120, { ovenF: 300, after: ["rub"] }),
+      step("tots", "oven", 100, 30, { ovenF: 300 }),
+      step("sauce", "burner", 110, 20),
+    ],
+  },
+  oneOven,
+);
+assert(clean.length === 0, "a plan that fits the kitchen passes");
+const pork = checkSchedule(
+  {
+    steps: [
+      step("roast", "oven", 0, 330, { ovenF: 300, tip: "Keep it covered." }),
+      step("tots", "oven", 300, 30, { ovenF: 425 }),
+    ],
+  },
+  oneOven,
+);
+assert(
+  pork.some(
+    (p) =>
+      /different temperatures/.test(p) && /300 F/.test(p) && /425 F/.test(p),
+  ),
+  "one oven can't be at 300 F and 425 F at once",
+);
+assert(
+  checkSchedule(
+    {
+      steps: [
+        step("roast", "oven", 0, 60, { ovenF: 300 }),
+        step("tots", "oven", 0, 60, { ovenF: 425 }),
+      ],
+    },
+    { items: ["oven", "second-oven"], burners: 4 },
+  ).length === 0,
+  "two ovens can run two temperatures",
+);
+assert(
+  checkSchedule(
+    {
+      steps: [
+        step("pasta", "burner", 0, 20),
+        step("sauce", "burner", 0, 20),
+        step("veg", "burner", 5, 10),
+      ],
+    },
+    oneOven,
+  ).some((p) => /3 steps need a burner/.test(p)),
+  "more pans than burners is caught",
+);
+assert(
+  checkSchedule(
+    { steps: [step("chop", "hands", 0, 20), step("season", "hands", 0, 15)] },
+    oneOven,
+  ).some((p) => /one cook/.test(p)),
+  "one cook can't run two hands-on steps at once",
+);
+assert(
+  checkSchedule(
+    {
+      steps: [
+        step("chili", "burner", 35, 145),
+        step("batter", "hands", 140, 15, { after: ["chili"] }),
+      ],
+    },
+    oneOven,
+  ).some((p) => /waits on "chili"/.test(p)),
+  "a step that waits on unfinished work is caught (the chili and cornbread bug)",
+);
+assert(
+  checkSchedule({ steps: [step("brisket", "smoker", 0, 300)] }, oneOven).some(
+    (p) => /no smoker/.test(p),
+  ),
+  "gear the kitchen doesn't have is caught",
+);
+assert(
+  checkSchedule(
+    {
+      steps: [
+        step("fries", "air-fryer", 0, 20),
+        step("wings", "air-fryer", 10, 20),
+      ],
+    },
+    { items: ["air-fryer"], burners: 4 },
+  ).some((p) => /air fryer is needed for two things/i.test(p)),
+  "one air fryer runs one batch at a time",
+);
+const early = checkSchedule(
+  {
+    steps: [
+      step("rice", "burner", 0, 20),
+      step("roast", "oven", 0, 120, { ovenF: 400 }),
+    ],
+  },
+  oneOven,
+);
+assert(
+  early.some((p) => /"rice" is done at minute 20/.test(p)),
+  "a dish done long before the meal with nothing keeping it warm is caught",
+);
+assert(
+  checkSchedule(
+    {
+      steps: [
+        step("rice", "burner", 0, 20, { tip: "Keep it covered off the heat." }),
+        step("roast", "oven", 0, 120, { ovenF: 400 }),
+      ],
+    },
+    oneOven,
+  ).length === 0,
+  "an early dish with a way to hold it is fine",
+);
+assert(
+  normalizeChart({
+    steps: [
+      { lane: "Pan", name: "Sear" },
+      { lane: "Oven", name: "Bake at 425 F" },
+    ],
+  })
+    .steps.map((s) => `${s.uses}:${s.ovenF}`)
+    .join() === "burner:null,oven:425",
+  "older plans get their equipment and oven temperature from the lane and text",
+);
+assert(
+  serverCode.includes("async function checkedPlan") &&
+    serverCode.includes("It breaks these rules:") &&
+    serverCode.includes("left.length < problems.length"),
+  "a failing plan goes back to the model once, and the fix is kept only if it's better",
 );
 
 // Reading a recipe link

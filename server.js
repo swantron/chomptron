@@ -18,7 +18,11 @@ const {
   normalizeKitchen,
   describeKitchen,
   saysWhen,
+  saysTime,
+  resolveDay,
   saysPeople,
+  checkSchedule,
+  DEFAULT_KITCHEN,
 } = require("./plan");
 
 const app = express();
@@ -45,6 +49,8 @@ let usageStats = {
   successfulRequests: 0,
   quotaErrors: 0,
   otherErrors: 0,
+  scheduleRepairs: 0,
+  scheduleFixed: 0,
   lastRequestTime: null,
   model: GEMINI_MODEL,
 };
@@ -498,6 +504,8 @@ const CHART_SHAPE = `Return one JSON object and nothing else:
       "nudge": "Put the turkey in the oven.",
       "tip": "Pull it when the thigh hits 165, not when the skin looks brown.",
       "handsOn": true,
+      "uses": "oven",
+      "ovenF": 325,
       "after": ["season-turkey"],
       "cues": [
         { "afterMinutes": 180, "text": "Check the thigh. You are close to 165 F." }
@@ -507,16 +515,18 @@ const CHART_SHAPE = `Return one JSON object and nothing else:
 }
 Never invent a day, a time or a headcount. When the person names no day or time, mealAt and serveAt are null; when they don't say how many are eating, plan for 4 (chomptron asks them afterward). Don't write assumptions about either.
 Read the details from the person's own words: when they eat, how many people, allergies or diets, and what they already have. Resolve a day such as "Sunday", "tomorrow", or "tonight" against the current date and time given below and write it as mealAt; leave mealAt null when they name no day. Set serveAt to the time they eat. Set servings to the number of people. Copy allergies and diets into diet. Mark what they already have as have true.
-startMinute is minutes after the cook starts. Steps that run together share a startMinute. durationMinutes is a positive integer. doneTest is a check a person can make. nudge is one imperative sentence for the moment the step comes due. tip is one sentence for while their hands are on the step, or an empty string if it only sits. cues are moments inside the step, each with afterMinutes from that step's start and one short sentence. handsOn is false only when nobody has to act. after lists the ids of earlier steps that must be finished before this one can start, such as cutting before roasting; leave it empty when nothing has to come first. Lanes are short stations such as Oven, Pot, Pan, Hands. Use 4 to 12 steps.
+startMinute is minutes after the cook starts. Steps that run together share a startMinute. durationMinutes is a positive integer. doneTest is a check a person can make. nudge is one imperative sentence for the moment the step comes due. tip is one sentence for while their hands are on the step, or an empty string if it only sits. cues are moments inside the step, each with afterMinutes from that step's start and one short sentence. handsOn is false only when nobody has to act. after lists the ids of earlier steps that must be finished before this one can start, such as cutting before roasting; leave it empty when nothing has to come first. Lanes are short stations such as Oven, Pot, Pan, Hands. uses is what the step occupies while it runs: oven, burner, hands (the cook is busy), none (resting, chilling, marinating), or one of grill, griddle, smoker, air-fryer, sous-vide, slow-cooker, pressure-cooker, microwave, stand-mixer. ovenF is the oven temperature in F for an oven step, otherwise null. There is one cook: hands steps never overlap, so start the next hands step when the last one ends. Dishes share an oven only at the same temperature. Use 4 to 12 steps.
 Steps are the cooking day only, ending when the food is served. Work that belongs on an earlier day goes in prep, not steps: a refrigerator thaw, the shopping trip, a brine, an overnight soak or marinade, a dish made ahead. daysBefore counts back from the day of the meal (0 is the meal's own day, before the first step); time is a 24-hour clock time. kind is thaw, shop, ahead, or other. A cooking-day lead of a few hours, such as proofing dough or a turkey's roast, stays a step. A moment inside the work is a cue, not a new step: when to flip a fried egg, when to turn a steak, when to pull pasta. Do not drop a timing clue because it is days early or only a few seconds long.
 A refrigerator thaw takes about a day per 4 to 5 pounds for a whole bird and about a day for a pound or two of ground meat. Thawed ground meat and poultry keep 1 to 2 days in the fridge, so start a thaw late enough that the meat is not held longer than that. If there is not enough time before the meal, use a cold-water thaw and say so in assumptions.
 products lists everything the meal uses, each with an amount for the number of people and a store section: Produce, Meat, Seafood, Dairy, Bakery, Frozen, Pantry, or Other. have is true only for what the person said is on hand, plus salt, pepper, cooking oil, and water; everything else is false so it lands on the shopping list. When an on-hand item's quantity is unknown, give the amount the meal needs and add an assumption telling the cook to check it. When anything has to be bought, add one prep item of kind shop no earlier than 2 days before the meal, so fresh produce keeps.
 Anything the person says they lack, are out of, or need goes on products with have false as concrete items a store sells: "no produce for toppings" means lettuce, tomato, and onion; "no salad kit" means a bagged salad kit. Never leave a gap the person named off the shopping list.
 Amounts are what a store sells, rounded up: whole items and standard packages, such as "2 yellow onions", "1 head garlic", "2 cans (13.5 oz) coconut milk", "1 bunch cilantro". Never a fraction of an item or an odd weight of a packaged good.
 A large roast (a turkey, a prime rib) rests 20 to 40 minutes before carving; make the rest and the carving steps and use that time for the sides and gravy.
-Assumptions are short facts for the cook to check, such as a quantity on hand or that the meat is thawed. Decide the method yourself; never hedge with "or" or "if available".
+Assumptions are at most 2 short facts that would break the plan if they were wrong, such as an unknown quantity on hand or whether the meat is frozen. Leave assumptions empty when there are none. Never write one about salt, pepper, oil or other staples, about oven or stove size, or about something the plan already handles. Decide the method yourself; never hedge with "or" or "if available".
 Dishes finish together. Time every dish so it is ready within about 5 minutes of the last step; work backward from the slowest part of the plate. If something has to finish early, say how to keep it hot or crisp (a 200 F oven) in its tip.
-An allergy is strict. No ingredient that contains the allergen. When an on-hand item contains it (regular buns for a gluten allergy), add a labelled safe substitute to products with have false, and tell the cook to check labels on sauces and seasoning blends. Handle cross-contact in the steps: the safe food never shares a pan, grill, griddle, oil, toaster, cutting board, or utensil with food that contains the allergen. Cook it in its own clean pan or on clean foil, or cook it first on a freshly washed pan before anything else touches it; never "a clean side" or "a separate area" of a shared surface. Toast safe bread separately, plate it first, and keep it apart at serving. Put this in tips or cues on the steps where it matters. A diet or preference changes the food but not the tools. Write one dietNotes sentence per allergy or diet saying how the plan handles it; leave dietNotes empty when there are none.`;
+An allergy is strict. No ingredient that contains the allergen. When an on-hand item contains it (regular buns for a gluten allergy), add a labelled safe substitute to products with have false, and tell the cook to check labels on sauces and seasoning blends. Handle cross-contact in the steps: the safe food never shares a pan, grill, griddle, oil, toaster, cutting board, or utensil with food that contains the allergen. Cook it in its own clean pan or on clean foil, or cook it first on a freshly washed pan before anything else touches it; never "a clean side" or "a separate area" of a shared surface. Toast safe bread separately, plate it first, and keep it apart at serving. Put this in tips or cues on the steps where it matters.
+Kosher changes the food and the tools. No pork, shellfish or other non-kosher species; meat and poultry are kosher (say "kosher" on those products). Never put meat or poultry and dairy in the same meal: in a meat meal, swap butter, milk, cream and cheese for pareve stand-ins (olive oil, plant butter, oat milk, dairy-free cheese) and name the swap on products. Fish and eggs are pareve, but fish never cooks with meat. Tell the cook in the first step's tip to use their meat set (or dairy set) of pans, boards and utensils. Packaged goods such as broth, sauces, cheese, wine and gelatin need a kosher certification mark; add that to the matching dietNotes sentence.
+When a diet rules out the main ingredient of a dish the person named, swap it for the closest fit and name the dish for what it is now: a kosher pulled pork becomes pulled beef, a vegan chili loses the beef. Other diets and preferences (vegan, vegetarian, low-carb) change the food but not the tools. Write one dietNotes sentence per allergy or diet saying how the plan handles it; leave dietNotes empty when there are none.`;
 
 function parseModelJson(text) {
   const trimmed = String(text || "")
@@ -659,9 +669,42 @@ function planContext(body) {
     text: lines.length ? `\n${lines.join("\n")}\n` : "",
     mealAt: meal && now ? meal.text : null,
     nowMs: now ? now.ms : null,
+    nowText: now ? now.text : null,
+    kitchen: normalizeKitchen(input.kitchen) || DEFAULT_KITCHEN,
     people: people >= 1 && people <= 40 ? people : null,
     diet,
   };
+}
+
+// The model drafts, code checks: oven temperatures, burner counts, one cook's hands, steps
+// that wait on unfinished work, dishes done too early. A plan that fails goes back once with
+// the exact problems; the fix is kept only if it is better.
+async function checkedPlan(prompt, kitchen) {
+  const draft = parseModelJson(await generateJson(prompt));
+  const problems = checkSchedule(draft, kitchen);
+  if (!problems.length) return draft;
+  usageStats.scheduleRepairs++;
+  try {
+    const fixed = parseModelJson(
+      await generateJson(`${prompt}
+
+Here is the plan you returned:
+${JSON.stringify(draft)}
+
+It breaks these rules:
+${problems.map((problem) => `- ${problem}`).join("\n")}
+
+Fix these problems: move steps, reorder them, or change a method so it fits the kitchen. Keep everything else the same, including the dishes, products and prep. Return the whole corrected plan as one JSON object.`),
+    );
+    const left = checkSchedule(fixed, kitchen);
+    if (left.length < problems.length) {
+      if (!left.length) usageStats.scheduleFixed++;
+      return fixed;
+    }
+  } catch (error) {
+    console.error("Schedule repair failed:", error.message);
+  }
+  return draft;
 }
 
 async function chartFromPrompt(prompt, source, context = {}) {
@@ -674,27 +717,39 @@ async function chartFromPrompt(prompt, source, context = {}) {
   }
   usageStats.totalRequests++;
   usageStats.lastRequestTime = new Date().toISOString();
-  const text = await generateJson(prompt);
-  const parsed = parseModelJson(text);
-  // A day the model read from the person's words counts only when it's still ahead.
-  // The model's day and time count only when the person's words named one.
+  const parsed = await checkedPlan(prompt, context.kitchen);
+  // Days and times come from the person's words, never from the model's imagination. The
+  // calendar day is worked out here (the model once read "Saturday" as a Sunday); the model's
+  // date is used only for things like "Dec 14" or "Thanksgiving".
   const words = context.words || "";
-  const named = Boolean(context.mealAt) || saysWhen(words);
+  const timeNamed = saysTime(words);
   const read = wallClock(parsed.mealAt);
-  const readMealAt =
-    named && read && context.nowMs && read.ms > context.nowMs
-      ? read.text
-      : null;
+  const day =
+    resolveDay(words, context.nowText) ||
+    (saysWhen(words) && read ? read.text.slice(0, 10) : null);
+  const clock = timeNamed ? parsed.serveAt : null;
+  let readMealAt = null;
+  if (day && clock) {
+    const meal = wallClock(`${day}T${clock}`);
+    if (meal && context.nowMs && meal.ms > context.nowMs)
+      readMealAt = meal.text;
+  }
+  const mealAt = context.mealAt || readMealAt;
   const knowsPeople = Boolean(context.people) || saysPeople(words);
   const chart = normalizeChart({
     ...parsed,
-    serveAt: named ? parsed.serveAt : null,
+    serveAt: clock,
     source,
-    mealAt: context.mealAt || readMealAt,
+    mealAt,
     diet: context.diet || parsed.diet || "",
     sourceUrl: context.sourceUrl || null,
     servings: context.people || parsed.servings,
-    ask: { when: !named, people: !knowsPeople },
+    // A time with no day ("dinner at 6") means the next 6 o'clock; anything less gets asked.
+    ask: {
+      when: !mealAt && !(clock && !day),
+      people: !knowsPeople,
+      day: mealAt ? null : day,
+    },
   });
   if (!chart.steps.length) {
     throw new Error("The plan came back without steps.");
@@ -729,7 +784,9 @@ app.post("/api/plan/build", async (req, res) => {
     const chart = await chartFromPrompt(
       `You plan a home cook: the work on earlier days, the shopping, and a time chart for the cooking day.
 If the person names a clock time for the meal, set serveAt to that 24-hour time and place the steps so the last step ends at that time. startMinute values stay offsets from the first cooking-day action.
-Break the cooking day into technical steps a person can run. Overlap work that can share a minute, such as heating water while something is chopped. A flip or a turn stays a cue on its step.
+Cook exactly the dishes the person named. Never add a side, a salad, a slaw or a dessert they didn't ask for.
+When the person says they don't have something, are out of it, or have "no" of it, they have to buy it: put it on products with have false as concrete items (no produce for toppings means lettuce, tomato and onion).
+Break the cooking day into technical steps a person can run. Start with the hands-on prep (trimming, seasoning, a rub, chopping) before anything goes into the heat. Overlap work that can share a minute, such as heating water while something is chopped. A flip or a turn stays a cue on its step.
 Goal: ${goal}
 ${context.text}
 ${CHART_SHAPE}`,
@@ -770,7 +827,7 @@ app.post("/api/plan/translate", async (req, res) => {
     if (!page) checkRestBudget(req);
     const chart = await chartFromPrompt(
       `Translate this recipe post into a time chart. Stay with the dishes, amounts of time, and "until" checks in the post. Do not add a dish the post does not cook. Turn "meanwhile" and "while" into steps that share a startMinute. When the post gives no duration, estimate one and keep the done test from the post. Keep a rest or a preheat as its own step when the post includes it; work the post puts on an earlier day (an overnight marinade, a thaw) goes in prep. Keep a flip, a turn, or a pull as a cue on the step it happens in.
-Take the products and their amounts from the post's ingredient list, scaled when the number of people differs from the post's yield. When a restriction conflicts with the post, keep the post's dishes, put a safe swap in products, and say what changed in dietNotes.
+Take the products and their amounts from the post's ingredient list, scaled when the number of people differs from the post's yield. When a restriction conflicts with the post (an allergy, vegan, kosher), keep the post's dishes, put the swap in products, adjust the steps to match, retitle the dish if its main ingredient changed, and say what changed in dietNotes.
 Leave serveAt null unless the post or the details below name a clock time. The chart is a relative clock that starts at minute 0.
 ${context.text}${notes ? `The person's own words about this cook: ${notes}\n` : ""}
 Recipe:

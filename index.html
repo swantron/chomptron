@@ -132,7 +132,7 @@
       <div class="history-controls">
         <p class="history-note">Plans stay in this browser only, up to 100.</p>
         <input
-          type="text"
+          type="search"
           id="historySearch"
           class="history-search"
           placeholder="Search plans..."
@@ -159,29 +159,23 @@
             Favorites
           </button>
         </div>
-        <div class="history-buttons history-export">
-          <button type="button" class="history-btn" onclick="exportText()">
-            Export text
-          </button>
-          <button
-            type="button"
-            class="history-btn history-btn-quiet"
-            onclick="exportJSON()"
-          >
-            Export JSON
-          </button>
-        </div>
-        <div class="history-buttons">
-          <button
-            type="button"
-            class="history-btn history-btn-danger"
-            onclick="clearHistory()"
-          >
-            Clear all
-          </button>
-        </div>
       </div>
       <div id="historyList"></div>
+      <div class="history-footer">
+        <button type="button" class="link-btn" onclick="exportText()">
+          Export as text
+        </button>
+        <button type="button" class="link-btn" onclick="exportJSON()">
+          Export as JSON
+        </button>
+        <button
+          type="button"
+          class="link-btn history-clear"
+          onclick="clearHistory()"
+        >
+          Clear all
+        </button>
+      </div>
     </div>
 
     <div class="container">
@@ -222,11 +216,9 @@
               height="64"
             />
             <div class="bot-bubble">
-              <p class="bot-name">Chomptron · sous chef</p>
               <p id="sourceLabel">
-                Drop in a recipe link, paste a recipe, or tell me the meal. Add
-                who's eating, when, any allergies, and what you have. I'll
-                handle the rest.
+                I'm chomptron, your sous chef. What are you cooking? I'll plan
+                the shopping, the prep and the timing.
               </p>
             </div>
           </div>
@@ -239,10 +231,10 @@
               <span aria-hidden="true">🔗</span> Recipe link
             </button>
             <button type="button" class="kind-pill" data-kind="paste">
-              <span aria-hidden="true">📄</span> Recipe text
+              <span aria-hidden="true">📄</span> Paste a recipe
             </button>
             <button type="button" class="kind-pill" data-kind="describe">
-              <span aria-hidden="true">💬</span> Describe
+              <span aria-hidden="true">💬</span> Name the meal
             </button>
           </div>
           <label for="ingredients" class="visually-hidden"
@@ -251,12 +243,10 @@
           <textarea
             id="ingredients"
             aria-describedby="ingredients-hint"
-            placeholder="https://… a recipe link&#10;or: Burgers for 7, Sunday at 5:30. One guest can't have gluten. I have buns, frozen beef and potatoes."
+            placeholder="Pulled pork sandwiches with tater tots"
             rows="4"
           ></textarea>
-          <p class="input-read" id="ingredients-hint" aria-live="polite">
-            I read links, pasted recipes and plain descriptions.
-          </p>
+          <p class="input-read" id="ingredients-hint" aria-live="polite"></p>
           <button id="generateBtn" type="button" onclick="submitGuide()">
             Plan it
           </button>
@@ -264,7 +254,7 @@
 
           <details id="kitchenBox" class="kitchen-box">
             <summary>
-              <span class="kitchen-label">Kitchen:</span>
+              <span class="kitchen-label">Your kitchen:</span>
               <span id="kitchenSummary" class="kitchen-summary"></span>
               <span class="kitchen-edit">Change</span>
             </summary>
@@ -383,7 +373,7 @@
           </div>
 
           <div id="dietBanner" class="diet-banner hidden" role="note">
-            <h3>Allergies and diets</h3>
+            <h3>Dietary needs</h3>
             <ul id="dietList"></ul>
           </div>
 
@@ -422,6 +412,7 @@
 
           <section id="needPanel" class="need-panel hidden">
             <h3>Shopping list</h3>
+            <p id="shopWhen" class="shop-when" hidden></p>
             <p class="product-hint">Tick what you already have.</p>
             <div id="productList" class="product-list"></div>
             <p id="buyLine"></p>

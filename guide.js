@@ -58,10 +58,9 @@ function siteOf(url) {
 }
 
 const KIND_EXAMPLES = {
-  link: "https://… paste a recipe link. Add notes like “for 6, Sunday at 5:30” if you want.",
-  paste: "Paste the whole recipe: the ingredient list and the steps.",
-  describe:
-    "Burgers for 7, Sunday at 5:30. One guest can't have gluten. I have buns, frozen beef and potatoes.",
+  link: "Paste the link to any recipe page",
+  paste: "Paste the ingredients and the steps",
+  describe: "Pulled pork sandwiches with tater tots",
 };
 
 function renderInputKind() {
@@ -71,16 +70,24 @@ function renderInputKind() {
     pill.classList.toggle("is-on", on);
     pill.setAttribute("aria-pressed", on ? "true" : "false");
   });
-  let line = "I read links, pasted recipes and plain descriptions.";
+  let line = "";
   let action = "Plan it";
   if (input.kind === "link") {
-    line = `Link to ${siteOf(input.url)}. I'll read the recipe from that page${input.notes ? " and use your notes" : ""}.`;
+    line = `Recipe on ${siteOf(input.url)}. I'll read it from the page.`;
     action = "Read the recipe";
   } else if (input.kind === "paste") {
-    line = "Pasted recipe. I'll turn it into a timed plan.";
+    line = "Recipe received. I'll time every step.";
     action = "Plan this recipe";
   } else if (input.kind === "describe") {
-    line = "A meal in your words. I'll plan it from scratch.";
+    const text = $("ingredients").value;
+    const missing = [
+      ChompPlan.saysWhen(text) ? null : "the day",
+      ChompPlan.saysPeople(text) ? null : "the headcount",
+    ].filter(Boolean);
+    const diet = "Add any dietary needs here: vegan, kosher, an allergy.";
+    line = missing.length
+      ? `Enough to plan. ${diet} I'll ask for ${missing.join(" and ")} after.`
+      : `Enough to plan. ${diet}`;
   }
   $("ingredients-hint").textContent = line;
   $("generateBtn").textContent = action;
@@ -273,15 +280,26 @@ function saveKitchen() {
   renderKitchenSummary(kitchen);
 }
 
+// "2 ovens, 4 burners, 9 more tools": the capacity that shapes the timing, then a count.
+function kitchenLine(kitchen, names) {
+  if (!names.length) return "nothing picked yet";
+  const has = (id) => kitchen.items.includes(id);
+  const parts = [];
+  if (has("oven")) parts.push(has("second-oven") ? "2 ovens" : "1 oven");
+  if (has("stovetop")) parts.push(`${kitchen.burners} burners`);
+  const rest = kitchen.items.filter(
+    (id) => !["oven", "second-oven", "stovetop"].includes(id),
+  ).length;
+  if (!parts.length) return names.join(", ");
+  if (rest) parts.push(`${rest} more ${rest === 1 ? "tool" : "tools"}`);
+  return parts.join(", ");
+}
+
 function renderKitchenSummary(kitchen) {
   const names = kitchen.items.map(
     (id) => ChompPlan.KITCHEN.find((item) => item.id === id).label,
   );
-  $("kitchenSummary").textContent = names.length
-    ? names.length > 3
-      ? `${names.slice(0, 3).join(", ")} +${names.length - 3} more`
-      : names.join(", ")
-    : "Nothing ticked";
+  $("kitchenSummary").textContent = kitchenLine(kitchen, names);
   $("burnerInput").closest("label").hidden =
     !kitchen.items.includes("stovetop");
 }
@@ -325,8 +343,32 @@ function finished() {
 }
 
 // A plan with work on earlier days needs a date before those days mean anything.
+// The shopping trip doesn't count: it lives on the shopping list, not as a reason to ask.
 function needsDay(chart) {
-  return !chart.mealAt && chart.prep.some((item) => item.daysBefore >= 1);
+  return !chart.mealAt && leadDays(chart) >= 1;
+}
+
+function leadDays(chart) {
+  return Math.max(
+    0,
+    ...chart.prep
+      .filter((item) => item.kind !== "shop")
+      .map((item) => item.daysBefore),
+  );
+}
+
+function dayName(day) {
+  const [y, m, d] = day.split("-").map(Number);
+  const date = new Date(y, m - 1, d);
+  const today = new Date();
+  if (date.toDateString() === today.toDateString()) return "today";
+  const tomorrow = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate() + 1,
+  );
+  if (date.toDateString() === tomorrow.toDateString()) return "tomorrow";
+  return date.toLocaleDateString([], { weekday: "long" });
 }
 
 function rememberChart() {
@@ -869,12 +911,18 @@ function renderWhen() {
   if (!open) return;
   $("askWhen").hidden = !(session.whenOpen || askWhen);
   $("askPeople").hidden = !(session.whenOpen || askPeople);
-  const lead = Math.max(0, ...chart.prep.map((item) => item.daysBefore));
+  const lead = leadDays(chart);
+  const out = `It starts ${lead === 1 ? "a day" : `${lead} days`} out`;
+  const day = chart.ask.day ? dayName(chart.ask.day) : null;
   let note = "Give me the day you eat and the headcount. I'll adjust the plan.";
-  if (needsDay(chart) && askPeople) {
-    note = `Plan queued. It starts ${lead === 1 ? "a day" : `${lead} days`} out, so I need the day you eat, and how many people.`;
+  if (askWhen && day) {
+    note = askPeople
+      ? `Plan queued for ${day}. What time do you eat, and how many people?`
+      : `Plan queued for ${day}. What time do you eat?`;
   } else if (needsDay(chart)) {
-    note = `Plan queued. It starts ${lead === 1 ? "a day" : `${lead} days`} out. Give me the day you eat and I'll date every step.`;
+    note = askPeople
+      ? `Plan queued. ${out}, so I need the day you eat, and how many people.`
+      : `Plan queued. ${out}. Give me the day you eat and I'll date every step.`;
   } else if (askWhen && askPeople) {
     note = `Plan queued for ${chart.servings}. Two answers and I'll lock in the timing and the amounts: when you eat, and how many people.`;
   } else if (askWhen) {
@@ -884,7 +932,12 @@ function renderWhen() {
   }
   $("whenNote").textContent = note;
   if (wasHidden) {
-    fillWhen("planDayInput", chart.mealAt, chart.serveAt);
+    fillWhen(
+      "planDayInput",
+      chart.mealAt ||
+        (chart.ask.day ? `${chart.ask.day}T${chart.serveAt || "18:00"}` : null),
+      chart.serveAt,
+    );
     $("askPeopleInput").value = askPeople ? "" : String(chart.servings);
     $("askPeopleInput").placeholder = String(chart.servings);
   }
@@ -922,13 +975,14 @@ function prepWhen(item) {
 
 function renderPrep() {
   const chart = session.chart;
-  const show = session.stage === "plan" && chart.prep.length > 0;
+  const items = chart.prep.filter((item) => item.kind !== "shop");
+  const show = session.stage === "plan" && items.length > 0;
   $("prepPanel").classList.toggle("hidden", !show);
   const list = $("prepList");
   list.replaceChildren();
   if (!show) return;
   const now = new Date();
-  chart.prep.forEach((item) => {
+  items.forEach((item) => {
     const row = document.createElement("li");
     row.className = `prep-item kind-${item.kind}`;
     const when = document.createElement("span");
@@ -1163,6 +1217,22 @@ function renderNeed() {
     list.append(label);
   });
   renderBuyLine();
+  const trip = session.chart.prep.find((item) => item.kind === "shop");
+  const at = trip && ChompPlan.prepAt(session.chart, trip);
+  $("shopWhen").hidden = !trip || buyNames().length === 0;
+  if (trip) {
+    const ahead =
+      trip.daysBefore === 0
+        ? "the morning of"
+        : trip.daysBefore === 1
+          ? "the day before"
+          : `${trip.daysBefore} days ahead`;
+    $("shopWhen").textContent = !at
+      ? `Shop ${ahead}.`
+      : at < new Date()
+        ? "Shop now."
+        : `Shop ${dayTimeLabel(at)}.`;
+  }
 }
 
 function renderBuyLine() {
@@ -1332,8 +1402,21 @@ function openSharedPlan() {
   try {
     const chart = decodeSharePayload(decodeURIComponent(match[1]));
     session.request = null;
-    if (chart && chart.steps) receiveChart(chart);
-    else throw new Error("No plan in the link.");
+    if (!chart || !chart.steps) throw new Error("No plan in the link.");
+    const shape = (plan) =>
+      JSON.stringify([
+        plan.title,
+        (plan.steps || []).map((step) => [step.name, step.startMinute]),
+      ]);
+    const saved = RecipeManager.getRecipes().find(
+      (record) => record.chart && shape(record.chart) === shape(chart),
+    );
+    if (saved) {
+      RecipeManager.currentRecipeId = saved.id;
+      showStoredChart(saved);
+    } else {
+      receiveChart(chart);
+    }
   } catch (error) {
     showError("That share link could not be read.");
   }
