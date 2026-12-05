@@ -609,6 +609,38 @@ assert(html.includes('id="timeChart"'), "the page has a time chart");
 assert(html.includes('id="nudgeText"'), "the cook screen has a nudge");
 assert(html.includes("Guide me through it"), "guide mode is a separate start");
 
+// Installable app (PWA)
+console.log("\nPWA Tests:");
+const manifest = JSON.parse(fs.readFileSync("./manifest.json", "utf8"));
+assert(html.includes('rel="manifest"'), "the page links the manifest");
+assert(
+  manifest.id === "/" && manifest.start_url === "/" && manifest.scope === "/",
+  "manifest sets id, start_url and scope",
+);
+assert(manifest.display === "standalone", "manifest opens standalone");
+assert(
+  manifest.icons.some((i) => i.sizes === "192x192") &&
+    manifest.icons.some((i) => i.sizes === "512x512" && i.purpose === "any"),
+  "manifest has 192 and 512 icons",
+);
+assert(
+  manifest.icons.some((i) => i.purpose === "maskable"),
+  "manifest has a maskable icon",
+);
+assert(
+  manifest.icons.every((i) => fs.existsSync("." + i.src)),
+  "every manifest icon file exists",
+);
+assert(
+  fs.existsSync("./icons/apple-touch-icon.png") &&
+    html.includes("/icons/apple-touch-icon.png"),
+  "the page has an opaque apple-touch-icon",
+);
+assert(
+  js.includes('register("/sw.js")'),
+  "app.js registers the service worker",
+);
+
 // Node.js version check
 console.log("\nEnvironment Tests:");
 const nodeVersion = parseInt(process.version.slice(1).split(".")[0]);
@@ -670,19 +702,50 @@ setTimeout(() => {
             assert(false, "/ready endpoint returns valid JSON");
           }
 
-          // Summary
-          console.log(`\n${"=".repeat(50)}`);
-          console.log(`✓ ${passed} passed | ✗ ${failed} failed`);
-          console.log(`${"=".repeat(50)}`);
-
-          server.close();
-
-          if (failed > 0) {
-            process.exit(1);
-          }
-          console.log("\n✓ All Chomptron tests passed!");
+          // The worker is served with its version and shell list filled in
+          const swReq = http.request({ ...options, path: "/sw.js" }, (res) => {
+            let body = "";
+            res.on("data", (chunk) => {
+              body += chunk;
+            });
+            res.on("end", () => {
+              assert(res.statusCode === 200, "/sw.js returns 200");
+              assert(
+                /^const VERSION = "[0-9a-f]{12}";/.test(body),
+                "/sw.js carries a content-hash version",
+              );
+              assert(
+                /const SHELL = \[.*"\/app\.js".*\];/.test(body),
+                "/sw.js lists the app shell",
+              );
+              assert(
+                res.headers["cache-control"] === "no-cache",
+                "/sw.js is never served from HTTP cache",
+              );
+              finish();
+            });
+          });
+          swReq.on("error", () => {
+            assert(false, "/sw.js is accessible");
+            finish();
+          });
+          swReq.end();
         });
       });
+
+      function finish() {
+        // Summary
+        console.log(`\n${"=".repeat(50)}`);
+        console.log(`✓ ${passed} passed | ✗ ${failed} failed`);
+        console.log(`${"=".repeat(50)}`);
+
+        server.close();
+
+        if (failed > 0) {
+          process.exit(1);
+        }
+        console.log("\n✓ All Chomptron tests passed!");
+      }
 
       readyReq.on("error", () => {
         assert(false, "/ready endpoint is accessible");

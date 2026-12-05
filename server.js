@@ -59,6 +59,40 @@ const createCacheKey = (ingredients, dietaryPrefs = {}) => {
 console.log(`Initialized Gemini with model: ${GEMINI_MODEL}`);
 
 app.use(express.json());
+
+// PWA app shell: everything the page needs to open with no signal. The service worker caches
+// these as one version, named by a hash of their contents, so any deploy that changes one of
+// them hands installed apps a new sw.js. Add new page assets here.
+const SHELL_FILES = {
+  "/": "index.html",
+  "/styles.css": "styles.css",
+  "/app.js": "app.js",
+  "/plan.js": "plan.js",
+  "/guide.js": "guide.js",
+  "/manifest.json": "manifest.json",
+  "/favicon.ico": "favicon.ico",
+  "/chomptron.png": "chomptron.png",
+  "/chomptron_192x192.png": "chomptron_192x192.png",
+  "/chomptron_512x512.png": "chomptron_512x512.png",
+  "/icons/maskable-512.png": "icons/maskable-512.png",
+  "/icons/apple-touch-icon.png": "icons/apple-touch-icon.png",
+};
+const shellHash = require("crypto").createHash("sha256");
+for (const file of Object.values(SHELL_FILES).concat("sw.js")) {
+  shellHash.update(fs.readFileSync(`${__dirname}/${file}`));
+}
+const serviceWorker =
+  `const VERSION = ${JSON.stringify(shellHash.digest("hex").slice(0, 12))};\n` +
+  `const SHELL = ${JSON.stringify(Object.keys(SHELL_FILES))};\n` +
+  fs.readFileSync(`${__dirname}/sw.js`, "utf8");
+
+app.get("/sw.js", (req, res) => {
+  res.type("application/javascript");
+  // Browsers check for a new worker on every launch; never let a cache answer for it
+  res.set("Cache-Control", "no-cache");
+  res.send(serviceWorker);
+});
+
 app.use(express.static("."));
 
 // Serve sitemap.xml with correct content type

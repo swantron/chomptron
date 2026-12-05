@@ -30,6 +30,7 @@ module.exports = [
         encodeSharePayload: "readonly",
         decodeSharePayload: "readonly",
         submitGuide: "readonly",
+        showStoredChart: "readonly",
       },
     },
     rules: {
@@ -43,6 +44,15 @@ module.exports = [
       globals: {
         ...globals.browser,
         ...globals.node,
+      },
+    },
+  },
+  {
+    files: ["sw.js"],
+    languageOptions: {
+      sourceType: "script",
+      globals: {
+        ...globals.serviceworker,
       },
     },
   },

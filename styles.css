@@ -310,6 +310,28 @@ footer a:hover {
     text-decoration: underline;
 }
 
+/* Shown only when the browser offers an install (app.js) */
+.install-btn {
+    margin-top: 12px;
+    padding: 8px 16px;
+    border: 2px solid var(--accent-color);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--accent-color);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.install-btn:hover {
+    background: var(--accent-color);
+    color: #ffffff;
+}
+
+.install-btn[hidden] {
+    display: none;
+}
+
 /* Dark/Light Mode Toggle */
 .theme-toggle {
     position: fixed;

@@ -951,7 +951,11 @@ async function generateRecipe() {
             }
         }
     } catch (error) {
-        showError("Network error: " + error.message);
+        showError(
+            navigator.onLine
+                ? "Network error: " + error.message
+                : "You're offline. Saved recipes in History still open; a new recipe needs a connection."
+        );
     } finally {
         loadingIndicator.classList.add("hidden");
         generateBtn.disabled = false;
@@ -1318,3 +1322,35 @@ function showToast(message, duration = 3000) {
         setTimeout(() => toast.remove(), 300);
     }, duration);
 }
+
+// Installable app: the service worker caches the page so it opens with no signal (saved recipes
+// and a cook in progress keep working), and the footer offers a one-tap install where the
+// browser allows it (Chrome, Edge, Android). iOS installs from Safari's Share menu.
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        // Only an update replaces an existing controller; the first install doesn't need a note
+        const hadController = !!navigator.serviceWorker.controller;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+            if (hadController) showToast("Chomptron updated. Reload for the new version.", 6000);
+        });
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+    });
+}
+
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    installPrompt = event;
+    document.getElementById("installBtn").hidden = false;
+});
+window.addEventListener("appinstalled", () => {
+    installPrompt = null;
+    document.getElementById("installBtn").hidden = true;
+});
+document.getElementById("installBtn").addEventListener("click", async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    document.getElementById("installBtn").hidden = true;
+});

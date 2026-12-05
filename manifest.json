@@ -1,28 +1,31 @@
 {
+  "id": "/",
   "short_name": "Chomptron",
   "name": "Chomptron - AI Recipe Generator",
   "description": "Turn your ingredients into delicious recipes with AI",
   "icons": [
     {
-      "src": "favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "/chomptron_192x192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
     },
     {
-      "src": "chomptron_192x192.png",
+      "src": "/chomptron_512x512.png",
       "type": "image/png",
-      "sizes": "192x192"
+      "sizes": "512x512",
+      "purpose": "any"
     },
     {
-      "src": "chomptron_512x512.png",
+      "src": "/icons/maskable-512.png",
       "type": "image/png",
-      "sizes": "512x512"
+      "sizes": "512x512",
+      "purpose": "maskable"
     }
   ],
-  "start_url": ".",
-  "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff",
+  "start_url": "/",
   "scope": "/",
-  "orientation": "portrait-primary"
+  "display": "standalone",
+  "theme_color": "#f97316",
+  "background_color": "#ffffff"
 }
