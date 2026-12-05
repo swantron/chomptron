@@ -450,7 +450,10 @@ function suggestedStart(chart, now) {
   current.setSeconds(0, 0);
   const serve = serveDate(chart, current);
   if (!serve) return current;
-  return new Date(serve.getTime() - spanMinutes(chart) * 60000);
+  // A 4 hr 1 min chart starts at 11:55, not 11:59: a start reads better on a round 5 minutes.
+  const start = new Date(serve.getTime() - spanMinutes(chart) * 60000);
+  start.setMinutes(Math.floor(start.getMinutes() / 5) * 5, 0, 0);
+  return start;
 }
 
 function formatDuration(minutes) {

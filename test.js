@@ -58,6 +58,7 @@ assert(
 // Server code validation
 console.log("\nServer Code Tests:");
 const serverCode = fs.readFileSync("./server.js", "utf8");
+const guide = fs.readFileSync("./guide.js", "utf8");
 assert(
   serverCode.includes("/api/generate-recipe"),
   "server has recipe generation endpoint",
@@ -717,6 +718,14 @@ assert(
   "the start sits a whole chart before the meal",
 );
 
+const oddSpan = normalizeChart({
+  mealAt: "2026-12-10T16:00",
+  steps: [{ id: "roast", lane: "Oven", startMinute: 0, durationMinutes: 241 }],
+});
+assert(
+  suggestedStart(oddSpan, new Date(2026, 11, 5, 9, 0)).getMinutes() === 55,
+  "a start lands on a round 5 minutes (11:55, not 11:59)",
+);
 assert(
   formatDuration(195) === "3 hr 15 min",
   "durations read in hours and minutes",
@@ -734,11 +743,11 @@ assert(
   "a late cook can shift the remaining bars",
 );
 assert(
-  html.includes('id="mealDayInput"') &&
-    html.includes('id="mealTimeInput"') &&
-    html.includes('id="haveInput"') &&
-    !html.includes('type="datetime-local"'),
-  "the start screen asks when, who and what's on hand",
+  !html.includes('id="mealDayInput"') &&
+    !html.includes('id="haveInput"') &&
+    !html.includes('type="datetime-local"') &&
+    /the headcount,\s+when you\s+eat,\s+any allergies/.test(html),
+  "chomptron asks for the details in one box instead of a form",
 );
 assert(html.includes('id="prepPanel"'), "the plan has a before-the-day list");
 assert(html.includes('id="dietBanner"'), "the plan shows allergies and diets");
@@ -749,8 +758,14 @@ assert(
 assert(html.includes('id="timeChart"'), "the page has a time chart");
 assert(html.includes('id="liveSteps"'), "the cook screen lists what needs you");
 assert(
-  html.includes("Describe a meal") && html.includes("Paste a recipe"),
-  "the start screen offers two labelled choices",
+  !html.includes('name="startMode"') &&
+    html.includes("Pasting a whole recipe works too"),
+  "one box takes a description or a pasted recipe",
+);
+assert(
+  guide.includes("function looksLikeRecipe") &&
+    serverCode.includes("Read the details from the person's own words"),
+  "a pasted recipe is detected, and the planner reads details from free text",
 );
 assert(
   !html.includes("Guide me through it"),

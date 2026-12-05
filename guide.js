@@ -1,32 +1,19 @@
-// Two ways in, one plan, one runner.
-// build: a meal you describe becomes a plan.
-// paste: a recipe post becomes a plan.
-// The plan has the shopping list, the days-before prep and the cooking-day chart. Starting the
-// cook hands you to chomptron, which tells you what to do next and chimes when a step comes up.
+// One box in, one plan, one runner.
+// The person describes the meal in their own words (or pastes a recipe post) and chomptron
+// reads out the day, the headcount, the allergies and what's on hand. The plan has the
+// shopping list, the days-before prep and the cooking-day chart. Starting the cook hands you
+// to chomptron, which says what to do next and chimes when a step comes up.
 
-const MODES = {
-  build: {
-    label: "What are you making?",
-    placeholder: "Burgers and fries for 7. Thanksgiving dinner. Tacos tonight.",
-    action: "Build the plan",
-    endpoint: "/api/plan/build",
-    field: "goal",
-    empty: "Tell chomptron what you're making.",
-    loading: "Chomptron is planning…",
-  },
-  paste: {
-    label: "Paste the recipe",
-    placeholder: "Paste the whole post: the ingredient list and the steps.",
-    action: "Make the plan",
-    endpoint: "/api/plan/translate",
-    field: "recipe",
-    empty: "Paste a recipe first.",
-    loading: "Chomptron is reading the recipe…",
-  },
-};
+// A pasted post has an ingredient list and numbered steps; a description doesn't.
+function looksLikeRecipe(text) {
+  const lines = text.split("\n").filter((line) => line.trim());
+  const listed = lines.filter((line) =>
+    /^\s*([-*•]|\d+[.)]|step \d)/i.test(line),
+  ).length;
+  return lines.length >= 8 && (listed >= 4 || /ingredients/i.test(text));
+}
 
 const session = {
-  mode: "build",
   stage: "start",
   chart: null,
   startedAt: null,
@@ -43,24 +30,6 @@ const session = {
 
 function $(id) {
   return document.getElementById(id);
-}
-
-function setMode(mode) {
-  if (!MODES[mode]) return;
-  session.mode = mode;
-  const radio = $("mode" + mode.charAt(0).toUpperCase() + mode.slice(1));
-  if (radio) radio.checked = true;
-  const copy = MODES[mode];
-  $("sourceLabel").textContent = copy.label;
-  $("ingredients").placeholder = copy.placeholder;
-  $("ingredients").rows = mode === "paste" ? 8 : 4;
-  $("ingredients-hint").textContent =
-    `${submitKeys()} + Enter ${copy.action.toLowerCase().replace(/^\w+/, (verb) => verb + "s")}`;
-  $("generateBtn").textContent = copy.action;
-}
-
-function submitKeys() {
-  return /Mac|iPhone|iPad/.test(navigator.platform || "") ? "⌘" : "Ctrl";
 }
 
 function hideError() {
@@ -85,10 +54,12 @@ function timeLabel(clock) {
 
 // When you eat, as two plain dropdowns: a day (today, tomorrow, the next two weeks) and a
 // half-hour time. The time stays off until there's a day.
-function fillWhen(dayId, value) {
+function fillWhen(dayId, value, fallbackTime) {
   const daySelect = $(dayId);
   const timeSelect = $(daySelect.dataset.time);
-  const [pickedDay, pickedTime] = value ? value.split("T") : ["", "18:00"];
+  const [pickedDay, pickedTime] = value
+    ? value.split("T")
+    : ["", fallbackTime || "18:00"];
   const today = new Date();
   const days = [{ value: "", label: "Not set" }];
   for (let offset = 0; offset < 14; offset++) {
@@ -212,13 +183,9 @@ function dayTimeLabel(date) {
 }
 
 function startDetails() {
-  const people = Math.round(Number($("peopleInput").value) || 0);
+  const now = new Date();
   return {
-    mealAt: readWhen("mealDayInput"),
-    now: `${localDay(new Date())}T${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`,
-    people: people >= 1 && people <= 40 ? people : null,
-    diet: $("dietInput").value.trim(),
-    have: $("haveInput").value.trim(),
+    now: `${localDay(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`,
     kitchen: readKitchen(),
   };
 }
@@ -328,7 +295,6 @@ function rememberChart() {
 function showChartPanel(show) {
   $("chartPanel").classList.toggle("hidden", !show);
   $("startPanel").classList.toggle("hidden", show);
-  $("intro").classList.toggle("hidden", show);
   document.body.classList.toggle("has-recipe", show);
 }
 
@@ -407,22 +373,22 @@ function showStoredChart(record) {
 }
 
 async function submitGuide() {
-  const copy = MODES[session.mode];
   const text = $("ingredients").value.trim();
   if (!text) {
-    showError(copy.empty);
+    showError("Give me something to cook.");
     $("ingredients").focus();
     return;
   }
+  const recipe = looksLikeRecipe(text);
+  const copy = recipe
+    ? { endpoint: "/api/plan/translate", field: "recipe" }
+    : { endpoint: "/api/plan/build", field: "goal" };
   const details = startDetails();
-  if (details.mealAt && ChompPlan.mealDate(details) <= new Date()) {
-    showError("That time has already passed. Pick a later one.");
-    $("mealTimeInput").focus();
-    return;
-  }
   hideError();
   $("loadingIndicator").classList.remove("hidden");
-  $("loadingIndicator").querySelector("p").textContent = copy.loading;
+  $("loadingIndicator").querySelector("p").textContent = recipe
+    ? "Reading the recipe. Stand by."
+    : "Planning. Stand by.";
   $("generateBtn").disabled = true;
   session.sourceText = text;
   session.id = null;
@@ -775,9 +741,9 @@ function renderWhen() {
   if (!open) return;
   const lead = Math.max(0, ...chart.prep.map((item) => item.daysBefore));
   $("whenNote").textContent = needsDay(chart)
-    ? `This plan starts ${lead === 1 ? "the day" : `${lead} days`} before you eat. Pick the day and chomptron will date every step.`
-    : "Pick when you eat and chomptron times the plan to it.";
-  if (wasHidden) fillWhen("planDayInput", chart.mealAt);
+    ? `This plan starts ${lead === 1 ? "a day" : `${lead} days`} out. Give me the day you eat and I'll date every step.`
+    : "Give me the day and time you eat. I'll time the plan to it.";
+  if (wasHidden) fillWhen("planDayInput", chart.mealAt, chart.serveAt);
 }
 
 // The allergy banner stays up through the cook. When the model wrote no notes, the
@@ -1179,18 +1145,16 @@ function renderLive() {
 
 function liveLine(minute, active) {
   if (minute < 0)
-    return `I'll start the clock at ${dayTimeLabel(new Date(session.startedAt))}.`;
-  if (finished()) return "That's everything. Enjoy the meal.";
+    return `Clock starts ${dayTimeLabel(new Date(session.startedAt))}.`;
+  if (finished()) return "Cook complete. Plates up.";
   const due = active.filter((entry) => entry.status === "due").length;
   const late = active.filter((entry) => entry.status === "late").length;
-  if (due > 1) return "These need you now.";
-  if (due === 1) return "Time for this one.";
+  if (due > 1) return `${due} steps. Start them now.`;
+  if (due === 1) return "Your move. Start this now.";
   if (late)
-    return "This is past its time. Tap Done when it's done, or shift the rest.";
+    return "Over time. Tap Done when it's done, or I'll shift the rest.";
   const heads = soundOn() ? "I'll chime" : "I'll flag it here";
-  return active.length
-    ? `Nothing to do right now. ${heads} when the next step is up.`
-    : `${heads} when the next step is up.`;
+  return `On schedule. ${heads} when you're needed.`;
 }
 
 function renderActions() {
@@ -1229,11 +1193,9 @@ function openSharedPlan() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  ["mealDayInput", "planDayInput"].forEach((id) => {
-    $(id).addEventListener("change", (event) => whenDayChanged(event.target));
-  });
-  fillWhen("mealDayInput", null);
+  $("planDayInput").addEventListener("change", (event) =>
+    whenDayChanged(event.target),
+  );
   setupKitchen();
-  setMode("build");
   openSharedPlan();
 });

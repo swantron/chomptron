@@ -1348,7 +1348,13 @@ if ("serviceWorker" in navigator) {
         // Only an update replaces an existing controller; the first install doesn't need a note
         const hadController = !!navigator.serviceWorker.controller;
         navigator.serviceWorker.addEventListener("controllerchange", () => {
-            if (hadController) showToast("Chomptron updated. Reload for the new version.", 6000);
+            if (!hadController) return;
+            // Nothing typed and no plan open: just load the new version. Otherwise ask.
+            const idle =
+                !document.body.classList.contains("has-recipe") &&
+                !document.getElementById("ingredients").value.trim();
+            if (idle) window.location.reload();
+            else showToast("Chomptron updated. Reload for the new version.", 6000);
         });
         navigator.serviceWorker.register("/sw.js").catch(() => {});
     });

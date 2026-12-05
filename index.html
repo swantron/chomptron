@@ -187,13 +187,6 @@
     <div class="container">
       <header class="site-header">
         <a class="brand" href="/">
-          <img
-            src="/chomptron_192x192.png"
-            alt=""
-            class="brand-logo"
-            width="36"
-            height="36"
-          />
           <span class="brand-name">chomptron</span>
         </a>
         <div class="header-actions">
@@ -218,133 +211,65 @@
       </header>
 
       <main>
-        <section id="intro" class="intro">
-          <h1>Plan the cook. Then run it.</h1>
-          <p class="intro-lead">Chomptron is your sous chef.</p>
-          <p>
-            Tell it what you're making and when you eat. Chomptron writes the
-            shopping list and the days-before prep, then stands by at the stove
-            and tells you what's next.
-          </p>
-        </section>
-
         <section id="startPanel" class="input-section">
-          <fieldset class="mode-choice">
-            <legend class="visually-hidden">How do you want to start?</legend>
-            <label class="mode-option">
-              <input
-                type="radio"
-                name="startMode"
-                id="modeBuild"
-                value="build"
-                checked
-                onchange="setMode('build')"
-              />
-              <span class="mode-title">Describe a meal</span>
-              <span class="mode-desc"
-                >Chomptron plans the shopping, prep and timing.</span
-              >
-            </label>
-            <label class="mode-option">
-              <input
-                type="radio"
-                name="startMode"
-                id="modePaste"
-                value="paste"
-                onchange="setMode('paste')"
-              />
-              <span class="mode-title">Paste a recipe</span>
-              <span class="mode-desc"
-                >Chomptron turns it into a timed plan.</span
-              >
-            </label>
-          </fieldset>
-          <label id="sourceLabel" for="ingredients" class="input-heading"
-            >What are you making?</label
+          <h1 class="visually-hidden">Chomptron: plan the cook, then run it</h1>
+          <div class="bot-say">
+            <img
+              src="/chomptron_192x192.png"
+              alt=""
+              class="bot-face"
+              width="64"
+              height="64"
+            />
+            <div class="bot-bubble">
+              <p class="bot-name">Chomptron · sous chef</p>
+              <p id="sourceLabel">
+                What's on the menu? Tell me the meal, the headcount, when you
+                eat, any allergies, and what you already have. I'll handle the
+                shopping, the prep and the timing.
+              </p>
+            </div>
+          </div>
+          <label for="ingredients" class="visually-hidden"
+            >The meal, or a recipe to paste</label
           >
           <textarea
             id="ingredients"
             aria-describedby="ingredients-hint"
-            placeholder="Burgers and fries for 7. Thanksgiving dinner. Tacos tonight."
+            placeholder="Burgers and fries for 7, Sunday at 5:30. One guest can't have gluten. I have buns, frozen beef and a bag of potatoes."
             rows="4"
           ></textarea>
           <p class="textarea-hint" id="ingredients-hint">
-            Ctrl + Enter builds the plan
+            Pasting a whole recipe works too.
           </p>
-          <fieldset class="details-grid">
-            <legend>Optional details</legend>
-            <div class="details-when">
-              <span id="whenLabel" class="field-label">When do you eat?</span>
-              <div class="when-row">
-                <select
-                  id="mealDayInput"
-                  aria-labelledby="whenLabel"
-                  data-time="mealTimeInput"
-                ></select>
-                <select
-                  id="mealTimeInput"
-                  aria-label="Time you eat"
-                  disabled
-                ></select>
-              </div>
-            </div>
-            <label for="peopleInput"
-              >How many people?
-              <input
-                id="peopleInput"
-                type="number"
-                min="1"
-                max="40"
-                inputmode="numeric"
-                placeholder="4"
-              />
-            </label>
-            <label for="dietInput" class="details-wide"
-              >Allergies or diets
-              <input
-                id="dietInput"
-                type="text"
-                maxlength="300"
-                placeholder="One guest is allergic to gluten"
-              />
-            </label>
-            <label for="haveInput" class="details-wide"
-              >What you already have
-              <input
-                id="haveInput"
-                type="text"
-                maxlength="1000"
-                placeholder="Buns, frozen ground beef, a bag of potatoes"
-              />
-            </label>
-            <details id="kitchenBox" class="kitchen-box details-wide">
-              <summary>
-                <span class="field-label">Your kitchen</span>
-                <span id="kitchenSummary" class="kitchen-summary"></span>
-              </summary>
-              <p class="kitchen-hint">
-                Chomptron only plans with what you have. This device remembers
-                it.
-              </p>
-              <div id="kitchenList" class="kitchen-list"></div>
-              <label for="burnerInput" class="burner-row"
-                >Stovetop burners
-                <select id="burnerInput">
-                  <option value="1">1</option>
-                  <option value="2">2</option>
-                  <option value="3">3</option>
-                  <option value="4">4</option>
-                  <option value="5">5</option>
-                  <option value="6">6</option>
-                  <option value="8">8</option>
-                </select>
-              </label>
-            </details>
-          </fieldset>
           <button id="generateBtn" type="button" onclick="submitGuide()">
-            Build the plan
+            Plan it
           </button>
           <div id="errorMessage" class="error hidden" role="alert"></div>
+
+          <details id="kitchenBox" class="kitchen-box">
+            <summary>
+              <span class="kitchen-label">Kitchen:</span>
+              <span id="kitchenSummary" class="kitchen-summary"></span>
+              <span class="kitchen-edit">Change</span>
+            </summary>
+            <p class="kitchen-hint">
+              I only plan with what you have. This device remembers it.
+            </p>
+            <div id="kitchenList" class="kitchen-list"></div>
+            <label for="burnerInput" class="burner-row"
+              >Stovetop burners
+              <select id="burnerInput">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="8">8</option>
+              </select>
+            </label>
+          </details>
         </section>
 
         <div
@@ -354,7 +279,7 @@
           aria-live="polite"
         >
           <img src="/chomptron_192x192.png" alt="" class="loading-bot" />
-          <p>Chomptron is planning…</p>
+          <p>Planning. Stand by.</p>
         </div>
 
         <section id="chartPanel" class="chart-panel hidden">

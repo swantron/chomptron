@@ -1969,3 +1969,123 @@ body.dark-mode .live-step {
     width: auto;
     padding: 0;
 }
+
+/* ---- Chomptron's greeting: one ask, one box ---- */
+.bot-say {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.bot-face {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    flex: 0 0 auto;
+}
+
+.bot-bubble {
+    position: relative;
+    flex: 1;
+    padding: 14px 18px;
+    border-radius: 4px 16px 16px 16px;
+    background: var(--control-bg);
+    border: 1px solid var(--border-color);
+}
+
+.bot-name {
+    margin: 0 0 4px;
+    font-family: var(--font-title);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-color);
+}
+
+#sourceLabel {
+    margin: 0;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    color: var(--primary-text);
+}
+
+#startPanel textarea {
+    font-size: 1.05rem;
+    line-height: 1.5;
+}
+
+#startPanel .textarea-hint {
+    display: block;
+    margin: 6px 0 0;
+    font-size: 0.85rem;
+}
+
+#startPanel #generateBtn {
+    margin-top: 14px;
+}
+
+#startPanel .kitchen-box {
+    margin-top: 18px;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+#startPanel .kitchen-box summary {
+    list-style: none;
+    font-size: 0.9rem;
+    color: var(--secondary-text);
+}
+
+#startPanel .kitchen-box summary::-webkit-details-marker {
+    display: none;
+}
+
+.kitchen-label {
+    font-weight: 600;
+}
+
+.kitchen-edit {
+    color: var(--accent-color);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+#startPanel .kitchen-box[open] {
+    padding: 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--control-bg);
+}
+
+#startPanel .kitchen-box[open] .kitchen-edit {
+    display: none;
+}
+
+.burner-row {
+    font-weight: 500;
+}
+
+.kitchen-chip input {
+    width: auto;
+    padding: 0;
+}
+
+@media (max-width: 600px) {
+    .bot-face {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+    }
+
+    #sourceLabel {
+        font-size: 1rem;
+    }
+}
+
+#startPanel .kitchen-box summary {
+    display: block;
+}
