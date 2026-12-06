@@ -109,6 +109,8 @@ Tests validate:
     ```
 
 - **`POST /mcp`** — MCP Streamable HTTP. Tool `plan_cook`: exactly one of `recipe` (text), `url` or `meal`, plus optional `tweaks`, `people`, `mealAt` / `now` (local `YYYY-MM-DDTHH:MM`), `kitchen` and `burners`. Runs the same planner and schedule check as the website (`planFromGoal` / `planFromRecipe` in server.js) and returns the plan as text (`plan-text.js`) with a `https://chomptron.com/#plan=…` link that opens it ready to cook. Unauthenticated. Daily cap `MCP_DAILY_RECIPE_LIMIT` (default 20), persisted to `MCP_BUDGET_FILE` so a process restart on the same instance does not reset it.
+- **`POST /api/plan/menu`** — 2 to 5 dishes (`dishes: [{url|recipe|meal}]`) planned as one meal in one kitchen: one model call, the same schedule check, `dishes` on the chart and `dish` on each step. A dish can be served early (`before`, minutes ahead of the meal).
+- **`GET /plans/:slug`** — public pages for the hand-checked examples in `examples/` (rendered by `plan-pages.js`), each linking to `/?example=<slug>` to open it in the app.
 - **`POST /api/event`** — the browser reports `cook_started`, `cook_finished`, `plan_shared` and `example_opened`. Each event, and each plan made (`via` web or mcp), is one JSON line in Cloud Logging; nothing the person typed is logged, and requests with `x-synthetic-run-id` are skipped. `scripts/usage.sh [days]` totals them.
 
 ## Architecture

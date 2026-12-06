@@ -2583,3 +2583,351 @@ button.example-link {
   margin: 10px auto 0;
   font-size: 0.92rem;
 }
+
+/* ---------- Menus: several dishes, one kitchen ---------- */
+/* Dish colors match DISH_COLORS in tools.js (the shareable picture). */
+.dish-0 {
+  --dish: #f06a1d;
+}
+.dish-1 {
+  --dish: #2f7dd1;
+}
+.dish-2 {
+  --dish: #2e9b5f;
+}
+.dish-3 {
+  --dish: #9b59b6;
+}
+.dish-4 {
+  --dish: #c99412;
+}
+.dish-5 {
+  --dish: #d9466f;
+}
+
+.dish-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.dish-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--dish);
+  background: var(--control-bg);
+  color: var(--primary-text);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.dish-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dish-remove {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--secondary-text);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dish-remove:hover {
+  background: var(--border-color);
+}
+
+button.add-dish {
+  display: block;
+  margin: -4px 0 10px auto;
+  font-size: 0.9rem;
+}
+
+.example-links {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 0.92rem;
+  color: var(--secondary-text);
+}
+
+.example-links .link-btn {
+  font-size: inherit;
+}
+
+.bar[class*="dish-"]:not(.running):not(.late):not(.done) {
+  background: var(--dish);
+}
+
+.bar.is-shared:not(.running):not(.late):not(.done),
+.strip-bar.is-shared {
+  background: #9a8a7e;
+}
+
+.bar.is-critical {
+  box-shadow: inset 0 0 0 2px var(--primary-text);
+}
+
+.dish-heading::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--dish);
+}
+
+.dish-when {
+  font-weight: 500;
+  color: var(--secondary-text);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.step-row.is-other {
+  opacity: 0.45;
+}
+
+.cook-tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--control-bg);
+  border: 1px solid var(--border-color);
+  color: var(--secondary-text);
+}
+
+.cook-tag.cook-2 {
+  border-color: #2f7dd1;
+  color: #2f7dd1;
+}
+
+.step-detail-slack {
+  font-weight: 600;
+  color: var(--primary-text);
+}
+
+/* ---------- Kitchen at a glance ---------- */
+.kitchen-strip {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--control-bg);
+}
+
+.kitchen-strip h3 {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--secondary-text);
+}
+
+.dish-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--primary-text);
+}
+
+.dish-legend li::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--dish);
+}
+
+.strip-row {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.strip-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--secondary-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.strip-track {
+  position: relative;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--primary-bg);
+  overflow: hidden;
+}
+
+.strip-bar {
+  position: absolute;
+  top: 2px;
+  height: 14px;
+  min-width: 4px;
+  border-radius: 4px;
+  background: var(--dish, var(--accent-color));
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 14px;
+  padding-left: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.strip-bar.is-other {
+  opacity: 0.35;
+}
+
+/* ---------- Cook mode: two cooks, big screen, voice ---------- */
+.cook-view {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+
+.cook-view .field-label {
+  margin: 0 4px 0 0;
+}
+
+.cook-view button[data-cook] {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--primary-bg);
+  color: var(--primary-text);
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.cook-view button[data-cook].is-on {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: #fff;
+}
+
+.cook-tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.cook-tools .link-btn {
+  font-size: 0.88rem;
+}
+
+/* The cook card alone, sized to read from across the kitchen. */
+body.big-screen header,
+body.big-screen footer,
+body.big-screen .recipe-header,
+body.big-screen #chartSummary,
+body.big-screen #chartClock,
+body.big-screen #kitchenStrip,
+body.big-screen #timeChart,
+body.big-screen #stepList,
+body.big-screen .recipe-actions,
+body.big-screen .new-plan,
+body.big-screen #dietBanner,
+body.big-screen #assumptionPanel,
+body.big-screen #prepPanel,
+body.big-screen #dayHeading {
+  display: none !important;
+}
+
+body.big-screen .container {
+  max-width: none;
+  min-height: 100vh;
+}
+
+body.big-screen .nudge-card {
+  font-size: 1.7rem;
+  padding: 28px 32px;
+}
+
+body.big-screen .live-step strong {
+  font-size: 2.6rem;
+  line-height: 1.1;
+}
+
+body.big-screen .live-meta {
+  font-size: 1.2rem;
+}
+
+body.big-screen .step-adds li {
+  font-size: 1.3rem;
+  padding: 6px 14px;
+}
+
+body.big-screen .step-action {
+  font-size: 1.6rem;
+  padding: 18px 34px;
+}
+
+body.big-screen #liveStatus {
+  font-size: 1.5rem;
+}
+
+/* ---------- After the cook ---------- */
+.review-panel {
+  margin: 0 0 18px;
+  padding: 16px 18px;
+  border: 2px solid var(--success-color);
+  border-radius: 12px;
+  background: var(--control-bg);
+}
+
+.review-panel h3 {
+  margin: 0 0 6px;
+}
+
+.review-panel p,
+.review-panel ul {
+  margin: 0 0 10px;
+}
+
+.review-lesson {
+  font-weight: 600;
+  color: var(--primary-text);
+}
+
+#calendarBtn:not(.hidden) {
+  display: block;
+  margin: 0 0 12px;
+}
+
+body.big-screen .cook-view {
+  display: none;
+}

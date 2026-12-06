@@ -423,7 +423,11 @@ const {
   activeTip,
   activeCues,
   axisTick,
-  shiftRemaining,
+  replanLate,
+  slackOf,
+  kitchenRows,
+  calendarFile,
+  reviewOf,
   spanMinutes,
   suggestedStart,
   formatDuration,
@@ -585,19 +589,21 @@ assert(
 );
 assert(axisTick(4 * 1440) === 1440, "a multi-day chart ticks by day");
 assert(axisTick(235) === 60, "a dinner chart ticks by hour");
-const slipped = shiftRemaining(dinner, 210, { turkey: "running" });
+const slipped = replanLate(dinner, 210, { turkey: "running" });
 assert(
-  slipped.steps.find((step) => step.id === "rest").startMinute === 210,
-  "a late turkey pushes the rest",
+  slipped.chart.steps.find((step) => step.id === "rest").startMinute === 215 &&
+    slipped.moved.map((step) => step.id).join() === "rest" &&
+    slipped.delay === 20,
+  "a late turkey pushes the rest behind it, and dinner by the overrun",
 );
 assert(
-  slipped.steps.find((step) => step.id === "water").startMinute === 150,
-  "a step already on the clock does not move",
+  slipped.chart.steps.find((step) => step.id === "water").startMinute === 150,
+  "a step that doesn't wait on the late one does not move",
 );
-const kept = shiftRemaining(dinner, 210, { turkey: "done", rest: "done" });
+const kept = replanLate(dinner, 210, { turkey: "done", rest: "done" });
 assert(
-  kept.steps.find((step) => step.id === "rest").startMinute === 195,
-  "a finished bar stays put",
+  kept.chart === dinner && !kept.late.length,
+  "nothing late, nothing moves",
 );
 const morning = new Date(2026, 10, 26, 9, 0, 0);
 const start = suggestedStart(dinner, morning);
@@ -746,8 +752,10 @@ assert(
   "a recipe post can be translated into a chart",
 );
 assert(
-  serverCode.includes('app.post("/api/plan/shift"'),
-  "a late cook can shift the remaining bars",
+  serverCode.includes('app.post("/api/plan/menu"') &&
+    !serverCode.includes('app.post("/api/plan/shift"') &&
+    guide.includes("ChompPlan.replanLate("),
+  "a menu plans in one call, and a late cook re-plans on the phone",
 );
 assert(
   !html.includes('id="mealDayInput"') &&
@@ -809,20 +817,22 @@ assert(
     guide.includes("function addsList"),
   "each step carries what goes in and how much, in cooking amounts, shown on the cook card",
 );
-const example = JSON.parse(
-  fs.readFileSync("./examples/roast-chicken.json", "utf8"),
-);
-assert(
-  checkSchedule(example, { items: ["oven", "stovetop"], burners: 4 }).length ===
-    0 &&
-    normalizeChart(example).steps.every(
-      (step) =>
-        step.after.length ===
-        (example.steps.find((s) => s.id === step.id).after || []).length,
-    ) &&
-    html.includes("openExample()"),
-  "the example plan passes the schedule checker and opens from the start screen",
-);
+for (const name of ["roast-chicken", "christmas-dinner"]) {
+  const example = JSON.parse(
+    fs.readFileSync(`./examples/${name}.json`, "utf8"),
+  );
+  assert(
+    checkSchedule(example, { items: ["oven", "stovetop"], burners: 4 })
+      .length === 0 &&
+      normalizeChart(example).steps.every(
+        (step) =>
+          step.after.length ===
+          (example.steps.find((s) => s.id === step.id).after || []).length,
+      ) &&
+      html.includes(`openExample('${name}')`),
+    `the ${name} example passes the schedule checker and opens from the start screen`,
+  );
+}
 assert(
   serverCode.includes('app.post("/api/event"') &&
     serverCode.includes('req.headers["x-synthetic-run-id"]') &&
@@ -874,6 +884,225 @@ assert(
       open.includes("- Start, Oven: Preheat") &&
       open.includes("(assumed)"),
     "an undated plan tells the assistant what to ask, and times steps from the start",
+  );
+}
+// Menus: several dishes in one kitchen.
+{
+  const xmas = normalizeChart(
+    JSON.parse(fs.readFileSync("./examples/christmas-dinner.json", "utf8")),
+  );
+  assert(
+    xmas.dishes.length === 5 &&
+      xmas.steps.find((s) => s.id === "roast-rib").dish === "prime-rib" &&
+      xmas.steps.find((s) => s.id === "carve").dish === "" &&
+      xmas.dishes.find((d) => d.id === "cheese-board").before === 60,
+    "a menu keeps its dishes, each step's dish, and a course served early",
+  );
+  const single = normalizeChart({
+    dishes: [{ id: "only", name: "Only" }],
+    steps: [{ name: "A", dish: "only" }],
+  });
+  assert(
+    single.dishes.length === 0 && single.steps[0].dish === "",
+    "one dish is not a menu",
+  );
+  const slack = slackOf(xmas);
+  assert(
+    ["heat-oven-250", "roast-rib", "rest-rib", "sear-rib", "carve"].every(
+      (id) => slack[id] === 0,
+    ) &&
+      slack.horseradish > 0 &&
+      slack["trim-sprouts"] === 15,
+    "the chain that sets dinner time has no slack; the rest can slip",
+  );
+  assert(
+    kitchenRows(xmas)
+      .map((row) => row.label)
+      .join() === "Oven,Burner,You",
+    "the kitchen strip has a row for the oven, the stove and the cook",
+  );
+  const early = JSON.parse(
+    fs.readFileSync("./examples/christmas-dinner.json", "utf8"),
+  );
+  early.steps.find((s) => s.id === "cheese-board").startMinute = 240;
+  assert(
+    checkSchedule(early, { items: ["oven", "stovetop"], burners: 4 }).some(
+      (p) => p.includes("after its course is served"),
+    ),
+    "a dish served early has to be ready by its own course time",
+  );
+  const many = normalizeChart({
+    steps: Array.from({ length: 40 }, (_, i) => ({ name: `Step ${i}` })),
+  });
+  assert(many.steps.length === 28, "a menu has room for 28 steps");
+}
+
+// Two cooks: each has their own hands.
+{
+  const twoHands = {
+    steps: [
+      {
+        id: "a",
+        name: "Chop",
+        startMinute: 0,
+        durationMinutes: 20,
+        uses: "hands",
+        cook: 1,
+      },
+      {
+        id: "b",
+        name: "Peel",
+        startMinute: 0,
+        durationMinutes: 20,
+        uses: "hands",
+        cook: 2,
+      },
+    ],
+  };
+  const pair = { items: ["oven", "stovetop"], burners: 4, cooks: 2 };
+  const solo = { items: ["oven", "stovetop"], burners: 4 };
+  assert(
+    checkSchedule(twoHands, pair).length === 0 &&
+      checkSchedule(twoHands, solo).some((p) => p.includes("one cook")),
+    "two cooks can work at once; one cook can't",
+  );
+  assert(
+    normalizeKitchen({ items: [], cooks: 2 }).cooks === 2 &&
+      normalizeKitchen({ items: [], cooks: 7 }).cooks === 1 &&
+      normalizeChart(twoHands).cooks === 2 &&
+      kitchenRows(normalizeChart(twoHands))
+        .map((row) => row.label)
+        .join() === "Cook 1,Cook 2",
+    "the kitchen remembers two cooks and the chart shows a row each",
+  );
+  assert(
+    guide.includes("&cook=2&start=") &&
+      guide.includes("function viewMarks") &&
+      html.includes('id="cooksInput"'),
+    "cook 2 gets a link to their own steps on the same clock",
+  );
+}
+
+// The calendar file: the days before, the start, the meal, at local times.
+{
+  const roast = normalizeChart({
+    ...JSON.parse(fs.readFileSync("./examples/roast-chicken.json", "utf8")),
+    mealAt: "2026-12-07T18:00",
+  });
+  const ics = calendarFile(roast, "20261205T120000Z");
+  assert(
+    ics.startsWith("BEGIN:VCALENDAR") &&
+      ics.includes(
+        "DTSTART:20261206T190000\r\nDTEND:20261206T191500\r\nSUMMARY:Dry-brine the chicken",
+      ) &&
+      ics.includes("DTSTART:20261207T161000") &&
+      ics.includes("SUMMARY:Roast Chicken Dinner") &&
+      ics.includes("Pat it dry\\, rub") &&
+      ics.split("\r\n").every((line) => line.length <= 75),
+    "the calendar file dates the brine, the start and the meal, escaped and folded",
+  );
+  assert(
+    calendarFile({ ...roast, mealAt: null }, "x") === null,
+    "no meal time, no calendar file",
+  );
+}
+
+// The review: planned against what happened, and what the kitchen taught.
+{
+  const roast = normalizeChart(
+    JSON.parse(fs.readFileSync("./examples/roast-chicken.json", "utf8")),
+  );
+  const review = reviewOf(roast, {
+    preheat: { start: 0, done: 15 },
+    "roast-chicken": { start: 15, done: 110 },
+    "roast-potatoes": { start: 50, done: 100 },
+    carve: { start: 125, done: 130 },
+  });
+  assert(
+    review.late === 20 &&
+      review.notable[0].step.id === "roast-chicken" &&
+      review.notable[0].off === 20 &&
+      review.lessons.length === 1 &&
+      review.lessons[0].uses === "oven" &&
+      review.lessons[0].percent === 19,
+    "the review finds the long roast and notes the oven runs slow",
+  );
+  assert(
+    serverCode.includes("In this kitchen's last cook") &&
+      guide.includes("history: readLessons()"),
+    "the next plan hears what the last cook taught",
+  );
+}
+
+// MCP menus and the browser wiring.
+{
+  const { planText, shareLink } = require("./plan-text");
+  const xmas = normalizeChart({
+    ...JSON.parse(fs.readFileSync("./examples/christmas-dinner.json", "utf8")),
+    mealAt: "2026-12-25T18:00",
+  });
+  const text = planText(xmas, shareLink(xmas));
+  assert(
+    text.includes("Menu:") &&
+      text.includes(
+        "- Cheese board (out 1 hr before the meal). Out with drinks",
+      ) &&
+      text.includes(
+        "Oven: Prime rib with horseradish cream: Slow-roast the prime rib",
+      ) &&
+      text.includes("Start cooking Fri 1:00 PM"),
+    "a menu reads as a menu, with each step's dish",
+  );
+  assert(
+    serverCode.includes(
+      "planFromMenu({ ...body, dishes: args.dishes }, options)",
+    ) && serverCode.includes(".min(2)"),
+    "the MCP tool plans menus too",
+  );
+  const tools = fs.readFileSync("./tools.js", "utf8");
+  assert(
+    [
+      "function addToCalendar",
+      "function saveChartImage",
+      "function toggleBigScreen",
+      "function toggleVoice",
+      "function renderReview",
+      "function cookAgain",
+    ].every((name) => tools.includes(name)) &&
+      html.includes('<script src="tools.js" defer></script>') &&
+      serverCode.includes('"/tools.js": "tools.js"'),
+    "the calendar, picture, big screen, voice and review ship with the app",
+  );
+  assert(
+    guide.includes("function addDish") &&
+      guide.includes('"/api/plan/menu"') &&
+      html.includes('id="dishList"') &&
+      html.includes('id="kitchenStrip"'),
+    "the start screen builds a menu and the plan shows the kitchen at a glance",
+  );
+}
+
+{
+  const { planPage, plansIndex } = require("./plan-pages");
+  const page = planPage("christmas-dinner");
+  assert(
+    page.includes(
+      "<title>Christmas prime rib dinner: a timeline for one oven",
+    ) &&
+      page.includes(
+        '<link rel="canonical" href="https://chomptron.com/plans/christmas-dinner">',
+      ) &&
+      page.includes("<time>1:00 PM</time>") &&
+      page.includes("<time>5:50 PM</time>") &&
+      page.includes('href="/?example=christmas-dinner"') &&
+      page.includes("The day before, 7:00 PM") &&
+      planPage("../server") === null &&
+      plansIndex().includes('href="/plans/roast-chicken"') &&
+      fs
+        .readFileSync("./sitemap.xml", "utf8")
+        .includes("/plans/christmas-dinner") &&
+      serverCode.includes('app.get("/plans/:slug"'),
+    "the example plans have public pages with the timeline in the HTML",
   );
 }
 assert(html.includes("sous chef"), "the intro says what chomptron is");

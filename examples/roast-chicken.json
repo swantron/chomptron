@@ -202,7 +202,7 @@
     },
     {
       "id": "rest-chicken",
-      "lane": "Counter",
+      "lane": "Resting",
       "name": "Rest the chicken",
       "startMinute": 90,
       "durationMinutes": 15,

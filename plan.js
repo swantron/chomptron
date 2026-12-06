@@ -124,7 +124,11 @@ const KITCHEN = [
 const DEFAULT_KITCHEN = {
   items: ["oven", "stovetop", "microwave", "nonstick", "sheet-pans"],
   burners: 4,
+  cooks: 1,
 };
+
+// A menu has room for this many steps; one dish rarely needs more than 12.
+const MAX_STEPS = 28;
 
 function normalizeKitchen(raw) {
   if (!raw || typeof raw !== "object" || !Array.isArray(raw.items)) return null;
@@ -134,6 +138,7 @@ function normalizeKitchen(raw) {
   return {
     items,
     burners: Math.max(1, Math.min(8, burners)),
+    cooks: Number(raw.cooks) === 2 ? 2 : 1,
   };
 }
 
@@ -275,7 +280,7 @@ function addPreheats(raw, kitchenInput) {
         Number(next.startMinute) - ends < 10
       );
     });
-    if (index < 1 || steps.length >= 16) break;
+    if (index < 1 || steps.length >= MAX_STEPS) break;
     const before = heated[index - 1];
     const next = heated[index];
     const heatAt = Number(before.startMinute) + Number(before.durationMinutes);
@@ -405,21 +410,31 @@ function checkSchedule(raw, kitchenInput) {
     }
   });
 
-  // One cook: hands-on steps can't overlap by more than a few minutes.
-  overlaps(
-    steps.filter((s) => s.uses === "hands"),
-    1,
-  ).forEach((o) => {
-    if (o.to - o.from > 5) {
-      problems.push(
-        `From ${spanText(o.from, o.to)} one cook has two hands-on steps at once: ${stepList(o.live)}.`,
-      );
-    }
-  });
+  // Each cook has two hands: their hands-on steps can't overlap by more than a few minutes.
+  const hands = steps.filter((s) => s.uses === "hands");
+  const crews =
+    kitchen.cooks === 2
+      ? [1, 2].map((cook) => hands.filter((s) => (s.cook || 1) === cook))
+      : [hands];
+  crews.forEach((mine, index) =>
+    overlaps(mine, 1).forEach((o) => {
+      if (o.to - o.from > 5) {
+        const who = kitchen.cooks === 2 ? `cook ${index + 1}` : "one cook";
+        problems.push(
+          `From ${spanText(o.from, o.to)} ${who} has two hands-on steps at once: ${stepList(o.live)}.`,
+        );
+      }
+    }),
+  );
 
   // Dishes finish together: cooked food that nothing else waits on shouldn't be done long
   // before the meal unless its tip says how to hold it.
   const finish = Math.max(0, ...steps.map(end));
+  // A course served early (snacks before dinner) is measured against its own time.
+  const servedAt = (step) => {
+    const dish = chart.dishes.find((d) => d.id === step.dish);
+    return dish && dish.before ? finish - dish.before : finish;
+  };
   steps.forEach((step) => {
     const cooked =
       !["hands", "none", "sous-vide"].includes(step.uses) && !isPreheat(step);
@@ -428,9 +443,15 @@ function checkSchedule(raw, kitchenInput) {
       /warm|hot|hold|rest|cover|tent|foil|low oven|200 F|cool|chill|room temp/i.test(
         `${step.tip} ${step.nudge}`,
       );
-    if (cooked && !waitedOn && finish - end(step) > 30 && !held) {
+    const due = servedAt(step);
+    if (cooked && !waitedOn && due - end(step) > 30 && !held) {
       problems.push(
-        `"${step.name}" is done at minute ${end(step)}, ${finish - end(step)} minutes before the meal at minute ${finish}, and nothing keeps it warm. Move it later or say how to hold it.`,
+        `"${step.name}" is done at minute ${end(step)}, ${due - end(step)} minutes before it is served at minute ${due}, and nothing keeps it warm. Move it later or say how to hold it.`,
+      );
+    }
+    if (end(step) > due + 1 && due < finish) {
+      problems.push(
+        `"${step.name}" runs until minute ${end(step)}, after its course is served at minute ${due}.`,
       );
     }
   });
@@ -563,9 +584,12 @@ function normalizeChart(raw, options = {}) {
         .map((other) => slug(other, ""))
         .filter(Boolean)
         .slice(0, 4),
+      dish: slug(step.dish, ""),
+      cook: Number(step.cook) === 2 ? 2 : 1,
     });
-    if (steps.length >= 16) return;
   });
+  steps.splice(MAX_STEPS);
+  const dishes = normalizeDishes(raw && raw.dishes, steps);
 
   const servings = Math.max(
     1,
@@ -612,9 +636,36 @@ function normalizeChart(raw, options = {}) {
     prep: normalizePrep(raw && raw.prep),
     dietNotes: normalizeNotes(raw && raw.dietNotes, 6),
     assumptions: normalizeNotes(raw && raw.assumptions, 6),
+    dishes,
+    cooks: steps.some((step) => step.cook === 2) ? 2 : 1,
     steps,
     source,
   };
+}
+
+// The dishes on a menu, each with an id the steps point at. "before" is how many minutes
+// ahead of the meal that dish is served (snacks with drinks); 0 is with the meal. A step
+// that names no known dish (preheating, carving for the table) belongs to the whole meal.
+function normalizeDishes(raw, steps) {
+  const list = [];
+  (Array.isArray(raw) ? raw : []).forEach((dish, index) => {
+    if (!dish || typeof dish !== "object" || list.length >= 6) return;
+    const id = slug(dish.id || dish.name, `dish-${index + 1}`);
+    if (list.some((other) => other.id === id)) return;
+    list.push({
+      id,
+      name: cleanLine(dish.name, 60) || "Dish",
+      before: Math.max(0, Math.min(180, Math.round(Number(dish.before) || 0))),
+      note: cleanLine(dish.note, 160),
+      sourceUrl: cleanUrl(dish.sourceUrl),
+    });
+  });
+  // One dish isn't a menu: its steps belong to the whole meal.
+  const known = new Set(list.length > 1 ? list.map((dish) => dish.id) : []);
+  steps.forEach((step) => {
+    if (!known.has(step.dish)) step.dish = "";
+  });
+  return list.length > 1 ? list : [];
 }
 
 // When a before-the-day task is due, once the meal has a date. Without a time it's that
@@ -741,48 +792,6 @@ function elapsedMinutes(startedAt, now) {
   return Math.floor((current - start) / 60000);
 }
 
-// Push bars that have not started and that were scheduled at or after a late bar's end.
-function shiftRemaining(chart, nowMinute, marks) {
-  const late = chart.steps.filter(
-    (step) => stepStatus(step, nowMinute, marks[step.id]) === "late",
-  );
-  if (!late.length) return chart;
-  const overrun = Math.max(
-    ...late.map(
-      (step) => nowMinute - (step.startMinute + step.durationMinutes),
-    ),
-  );
-  const pivot = Math.min(
-    ...late.map((step) => step.startMinute + step.durationMinutes),
-  );
-  return {
-    ...chart,
-    steps: chart.steps.map((step) => {
-      const mark = marks[step.id];
-      if (mark === "done" || mark === "running") return step;
-      if (step.startMinute >= pivot) {
-        return { ...step, startMinute: step.startMinute + overrun };
-      }
-      return step;
-    }),
-  };
-}
-
-// Keep finished bars put. Take new times only for steps the model still knows.
-function mergeShift(original, incoming, marks) {
-  const next = normalizeChart({
-    ...original,
-    ...incoming,
-    source: original.source,
-  });
-  const incomingById = new Map(next.steps.map((step) => [step.id, step]));
-  const steps = original.steps.map((step) => {
-    if (marks[step.id] === "done") return step;
-    return incomingById.get(step.id) || step;
-  });
-  return normalizeChart({ ...original, steps, source: original.source });
-}
-
 // The meal time the chart is aiming at: the picked date and time, or the next time the
 // clock reads serveAt with room left to cook, or null for "whenever you start".
 function serveDate(chart, now) {
@@ -830,8 +839,309 @@ function formatDuration(minutes) {
   return mins === 1 ? "1 min" : `${mins} min`;
 }
 
+// How far each step can slip without making the meal late, following the steps that wait
+// on it (its "after" links and the next step on the same station). Zero is the chain that
+// sets dinner time. A step a course depends on is measured against that course's time.
+function slackOf(chart) {
+  const steps = chart.steps;
+  const finish = spanMinutes(chart);
+  const byStart = [...steps].sort((a, b) => b.startMinute - a.startMinute);
+  const latestStart = new Map();
+  const deadline = (step) => {
+    const dish = (chart.dishes || []).find((d) => d.id === step.dish);
+    return dish && dish.before ? finish - dish.before : finish;
+  };
+  const waitersOf = (step) =>
+    steps.filter(
+      (other) =>
+        other !== step &&
+        ((other.after || []).includes(step.id) ||
+          (other.lane === step.lane &&
+            other.startMinute >= step.startMinute + step.durationMinutes &&
+            other.startMinute > step.startMinute)),
+    );
+  byStart.forEach((step) => {
+    const waiters = waitersOf(step).filter((other) =>
+      latestStart.has(other.id),
+    );
+    const latestEnd = Math.min(
+      deadline(step),
+      ...waiters.map((other) => latestStart.get(other.id)),
+    );
+    latestStart.set(step.id, latestEnd - step.durationMinutes);
+  });
+  const slack = {};
+  steps.forEach((step) => {
+    slack[step.id] = Math.max(0, latestStart.get(step.id) - step.startMinute);
+  });
+  return slack;
+}
+
+// A step running long pushes only what waits on it, and only by what its slack can't absorb.
+// Returns the new chart, what moved, and how late the meal now is. No model call: it runs on
+// the phone in the moment.
+function replanLate(chart, nowMinute, marks) {
+  const late = chart.steps.filter(
+    (step) => stepStatus(step, nowMinute, marks[step.id]) === "late",
+  );
+  if (!late.length) return { chart, moved: [], delay: 0, late: [] };
+  const start = new Map(chart.steps.map((s) => [s.id, s.startMinute]));
+  const end = (s) => start.get(s.id) + s.durationMinutes;
+  // A late step is now expected to end a few minutes from now.
+  const expectedEnd = new Map(
+    late.map((s) => [
+      s.id,
+      Math.max(nowMinute + 5, s.startMinute + s.durationMinutes),
+    ]),
+  );
+  const finishOf = (s) =>
+    expectedEnd.has(s.id) ? expectedEnd.get(s.id) : end(s);
+  const order = [...chart.steps].sort((a, b) => a.startMinute - b.startMinute);
+  for (let pass = 0; pass < 3; pass++) {
+    order.forEach((step) => {
+      const mark = marks[step.id];
+      if (mark === "done" || mark === "running" || expectedEnd.has(step.id))
+        return;
+      const before = chart.steps.filter(
+        (other) =>
+          other !== step &&
+          marks[other.id] !== "done" &&
+          ((step.after || []).includes(other.id) ||
+            (other.lane === step.lane &&
+              other.startMinute < step.startMinute &&
+              other.startMinute + other.durationMinutes <= step.startMinute)),
+      );
+      const ready = Math.max(start.get(step.id), ...before.map(finishOf));
+      if (ready > start.get(step.id)) start.set(step.id, ready);
+    });
+  }
+  const moved = chart.steps.filter((s) => start.get(s.id) !== s.startMinute);
+  const steps = chart.steps.map((s) => ({
+    ...s,
+    startMinute: start.get(s.id),
+  }));
+  const oldEnd = spanMinutes(chart);
+  const newEnd = Math.max(
+    ...steps.map((s) =>
+      expectedEnd.has(s.id)
+        ? expectedEnd.get(s.id)
+        : s.startMinute + s.durationMinutes,
+    ),
+  );
+  return {
+    chart: { ...chart, steps },
+    moved,
+    late,
+    delay: Math.max(0, newEnd - oldEnd),
+  };
+}
+
+// The kitchen at a glance: one row per oven, burner, piece of gear and cook, with the steps
+// that hold it. Burners are handed out first come, first served, so two pots show as two rows.
+function kitchenRows(chart) {
+  const rows = [];
+  const steps = [...chart.steps].sort((a, b) => a.startMinute - b.startMinute);
+  const end = (s) => s.startMinute + s.durationMinutes;
+  const spread = (list, label) => {
+    const lines = [];
+    list.forEach((step) => {
+      let line = lines.find((l) =>
+        l.every((other) => end(other) <= step.startMinute),
+      );
+      if (!line) {
+        line = [];
+        lines.push(line);
+      }
+      line.push(step);
+    });
+    return lines.map((line, i) => ({
+      label: lines.length > 1 ? `${label} ${i + 1}` : label,
+      steps: line,
+    }));
+  };
+  // Ovens split only when two temperatures overlap; same-temperature dishes share a row.
+  const ovens = [];
+  steps
+    .filter((s) => s.uses === "oven")
+    .forEach((step) => {
+      let row = ovens.find((r) =>
+        r.every(
+          (other) =>
+            end(other) <= step.startMinute ||
+            !other.ovenF ||
+            !step.ovenF ||
+            other.ovenF === step.ovenF,
+        ),
+      );
+      if (!row) {
+        row = [];
+        ovens.push(row);
+      }
+      row.push(step);
+    });
+  ovens.forEach((row, i) =>
+    rows.push({
+      label: ovens.length > 1 ? `Oven ${i + 1}` : "Oven",
+      steps: row,
+    }),
+  );
+  rows.push(
+    ...spread(
+      steps.filter((s) => s.uses === "burner"),
+      "Burner",
+    ),
+  );
+  const gear = [...new Set(steps.map((s) => s.uses))].filter(
+    (id) => !["oven", "burner", "hands", "none"].includes(id),
+  );
+  gear.forEach((id) => {
+    const label = (KITCHEN.find((item) => item.id === id) || { label: id })
+      .label;
+    rows.push(
+      ...spread(
+        steps.filter((s) => s.uses === id),
+        label,
+      ),
+    );
+  });
+  const hands = steps.filter((s) => s.uses === "hands");
+  if (chart.cooks === 2) {
+    [1, 2].forEach((cook) => {
+      const mine = hands.filter((s) => s.cook === cook);
+      if (mine.length) rows.push({ label: `Cook ${cook}`, steps: mine });
+    });
+  } else if (hands.length) {
+    rows.push({ label: "You", steps: hands });
+  }
+  return rows.filter((row) => row.steps.length);
+}
+
+// The plan's dated moments as a calendar file: the work on earlier days, when to start
+// cooking, and the meal. Floating local times, so 6 PM stays 6 PM on whatever phone opens it.
+function calendarFile(chart, stamp) {
+  const meal = mealDate(chart);
+  if (!meal) return null;
+  const pad = (n) => String(n).padStart(2, "0");
+  const at = (date) =>
+    `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}T${pad(date.getHours())}${pad(date.getMinutes())}00`;
+  const text = (value) =>
+    String(value || "")
+      .replace(/\\/g, "\\\\")
+      .replace(/([,;])/g, "\\$1")
+      .replace(/\n/g, "\\n");
+  const events = [];
+  const add = (title, from, minutes, detail) =>
+    events.push({
+      title,
+      from,
+      to: new Date(from.getTime() + minutes * 60000),
+      detail,
+    });
+  chart.prep
+    .filter((item) => item.kind !== "shop")
+    .forEach((item) => add(item.name, prepAt(chart, item), 15, item.detail));
+  const start = new Date(meal.getTime() - spanMinutes(chart) * 60000);
+  const first = [...chart.steps].sort(
+    (a, b) => a.startMinute - b.startMinute,
+  )[0];
+  add(
+    `Start cooking: ${chart.title}`,
+    start,
+    15,
+    first ? `First: ${first.nudge} Open chomptron and tap Start cooking.` : "",
+  );
+  add(chart.title, meal, 60, chart.summary);
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//chomptron//plan//EN",
+    "CALSCALE:GREGORIAN",
+  ];
+  events.forEach((event, i) => {
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:${slug(chart.title, "plan")}-${at(meal)}-${i}@chomptron.com`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART:${at(event.from)}`,
+      `DTEND:${at(event.to)}`,
+      `SUMMARY:${text(event.title)}`,
+    );
+    if (event.detail) lines.push(`DESCRIPTION:${text(event.detail)}`);
+    lines.push(
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      `DESCRIPTION:${text(event.title)}`,
+      "TRIGGER:-PT10M",
+      "END:VALARM",
+      "END:VEVENT",
+    );
+  });
+  lines.push("END:VCALENDAR");
+  // Calendar lines fold at 75 characters, the rest continuing after a space.
+  const fold = (line) => {
+    const parts = [];
+    for (let i = 0; i < line.length; i += i ? 74 : 75) {
+      parts.push(line.slice(i, i + (i ? 74 : 75)));
+    }
+    return parts.join("\r\n ");
+  };
+  return lines.map(fold).join("\r\n");
+}
+
+// After the cook: planned against what happened, from the minutes each step was started and
+// marked done. Steps off by 5 minutes or more are worth saying; so is where the meal landed.
+function reviewOf(chart, log) {
+  const rows = [];
+  chart.steps.forEach((step) => {
+    const entry = log && log[step.id];
+    if (!entry || !Number.isFinite(entry.done)) return;
+    const began = Number.isFinite(entry.start) ? entry.start : step.startMinute;
+    const took = Math.max(0, Math.round(entry.done - began));
+    rows.push({
+      step,
+      planned: step.durationMinutes,
+      took,
+      off: took - step.durationMinutes,
+    });
+  });
+  const finishes = chart.steps
+    .map((step) => log && log[step.id] && log[step.id].done)
+    .filter(Number.isFinite);
+  const late = finishes.length
+    ? Math.round(Math.max(...finishes) - spanMinutes(chart))
+    : null;
+  const notable = rows
+    .filter((row) => Math.abs(row.off) >= 5)
+    .sort((a, b) => Math.abs(b.off) - Math.abs(a.off));
+  // What to tell the next plan about this kitchen: gear that ran long or short.
+  const byUse = {};
+  rows.forEach((row) => {
+    if (row.planned < 10 || ["hands", "none"].includes(row.step.uses)) return;
+    const entry = (byUse[row.step.uses] = byUse[row.step.uses] || {
+      planned: 0,
+      took: 0,
+    });
+    entry.planned += row.planned;
+    entry.took += row.took;
+  });
+  const lessons = Object.entries(byUse)
+    .map(([uses, t]) => ({ uses, ratio: t.took / t.planned }))
+    .filter((l) => Math.abs(l.ratio - 1) >= 0.15)
+    .map((l) => ({
+      uses: l.uses,
+      percent: Math.round((l.ratio - 1) * 100),
+    }));
+  return { rows, notable, late, lessons };
+}
+
 const ChompPlan = {
   normalizeChart,
+  slackOf,
+  replanLate,
+  kitchenRows,
+  calendarFile,
+  reviewOf,
+  MAX_STEPS,
   spanMinutes,
   stepStatus,
   statusIn,
@@ -841,8 +1151,6 @@ const ChompPlan = {
   activeCues,
   axisTick,
   elapsedMinutes,
-  shiftRemaining,
-  mergeShift,
   suggestedStart,
   serveDate,
   formatDuration,

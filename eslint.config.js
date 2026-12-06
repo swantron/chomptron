@@ -34,10 +34,43 @@ module.exports = [
         dayTimeLabel: "readonly",
         cleanRecipeName: "readonly",
         stripMarkdown: "readonly",
+        renderTools: "readonly",
+        speakAlerts: "readonly",
+        readLessons: "readonly",
       },
     },
     rules: {
       "no-unused-vars": "off", // Functions called from HTML are detected as unused
+    },
+  },
+  {
+    // tools.js runs after guide.js and uses its session and helpers.
+    files: ["tools.js"],
+    languageOptions: {
+      sourceType: "script",
+      globals: {
+        ...globals.browser,
+        ChompPlan: "readonly",
+        session: "readonly",
+        $: "readonly",
+        showToast: "readonly",
+        openWhenPanel: "readonly",
+        openPlan: "readonly",
+        rememberChart: "readonly",
+        stopClock: "readonly",
+        finished: "readonly",
+        isMine: "readonly",
+        statusOf: "readonly",
+        markDone: "readonly",
+        markRunning: "readonly",
+        atMinute: "readonly",
+        clockLabel: "readonly",
+        dayTimeLabel: "readonly",
+        lowerFirst: "readonly",
+      },
+    },
+    rules: {
+      "no-unused-vars": "off",
     },
   },
   {

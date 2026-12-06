@@ -28,6 +28,12 @@ const session = {
   alerted: new Set(),
   alertReady: false,
   pickedStep: null,
+  // Dishes waiting above the box for a menu, each what the box held when it was added.
+  dishes: [],
+  // When each step was really started and finished, in minutes on the cook's clock.
+  log: {},
+  // With two cooks, whose steps this phone shows: 0 for everyone, 1 or 2 for one cook.
+  cookView: 0,
 };
 
 function $(id) {
@@ -99,8 +105,80 @@ function renderInputKind() {
   } else if (pickedKind === "paste") {
     line = "Paste the ingredients and the steps.";
   }
+  // A menu in progress: the count matters more than the kind of the dish in the box.
+  const queued = session.dishes.length;
+  if (queued) {
+    const total = queued + (input.kind === "empty" ? 0 : 1);
+    line =
+      input.kind === "empty"
+        ? `Dish ${queued + 1}. A link, a recipe, or its name.${queued >= 2 ? " Or plan the menu as it is." : ""}`
+        : `${total} dishes. I'll fit them into one kitchen.`;
+    action = total >= 2 ? `Plan the menu (${total} dishes)` : action;
+  }
   say(line);
   $("generateBtn").textContent = action;
+}
+
+// A dish for a menu, from what the box holds: a link, a pasted recipe, or a name.
+function dishFromText(text) {
+  const input = readInput(text);
+  if (input.kind === "link") {
+    return { url: input.url, notes: input.notes, label: siteOf(input.url) };
+  }
+  const first = text.split("\n").find((line) => line.trim()) || text;
+  if (input.kind === "paste") {
+    return { recipe: text, label: first.trim().slice(0, 40) };
+  }
+  return { meal: text, label: text.slice(0, 40) };
+}
+
+function addDish() {
+  const text = $("ingredients").value.trim();
+  if (!text) {
+    showError("Put a dish in the box first, then add the next one.");
+    $("ingredients").focus();
+    return;
+  }
+  if (session.dishes.length >= 4) {
+    showError("Five dishes is the most I plan at once.");
+    return;
+  }
+  hideError();
+  session.dishes.push(dishFromText(text));
+  $("ingredients").value = "";
+  renderDishes();
+  renderInputKind();
+  $("ingredients").focus();
+}
+
+function removeDish(index) {
+  session.dishes.splice(index, 1);
+  renderDishes();
+  renderInputKind();
+}
+
+function renderDishes() {
+  const list = $("dishList");
+  list.hidden = !session.dishes.length;
+  list.replaceChildren(
+    ...session.dishes.map((dish, index) => {
+      const item = document.createElement("li");
+      item.className = `dish-chip dish-${index % 6}`;
+      const label = document.createElement("span");
+      label.textContent = `${index + 1}. ${dish.label}`;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "dish-remove";
+      remove.textContent = "×";
+      remove.setAttribute("aria-label", `Remove ${dish.label}`);
+      remove.addEventListener("click", () => removeDish(index));
+      item.append(label, remove);
+      return item;
+    }),
+  );
+  $("addDishBtn").textContent = session.dishes.length
+    ? "+ Add another dish"
+    : "+ Add a second dish";
 }
 
 // The face says the line. A repeat doesn't replay the pulse.
@@ -280,6 +358,7 @@ function startDetails() {
   return {
     now: `${localDay(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`,
     kitchen: readKitchen(),
+    history: readLessons(),
   };
 }
 
@@ -302,6 +381,7 @@ function saveKitchen() {
   const kitchen = ChompPlan.normalizeKitchen({
     items,
     burners: $("burnerInput").value,
+    cooks: $("cooksInput").value,
   });
   localStorage.setItem("chomptron_kitchen", JSON.stringify(kitchen));
   renderKitchenSummary(kitchen);
@@ -323,7 +403,8 @@ function kitchenLine(kitchen) {
 }
 
 function renderKitchenSummary(kitchen) {
-  $("kitchenSummary").textContent = kitchenLine(kitchen);
+  $("kitchenSummary").textContent =
+    kitchenLine(kitchen) + (kitchen.cooks === 2 ? ", two cooks" : "");
   $("burnerInput").closest("label").hidden =
     !kitchen.items.includes("stovetop");
 }
@@ -345,13 +426,37 @@ function setupKitchen() {
   );
   $("burnerInput").value = String(kitchen.burners);
   $("burnerInput").addEventListener("change", saveKitchen);
+  $("cooksInput").value = String(kitchen.cooks);
+  $("cooksInput").addEventListener("change", saveKitchen);
   renderKitchenSummary(kitchen);
 }
 
 function statusOf(step) {
   const minute = nowMinute();
   if (minute === null) return "waiting";
-  return ChompPlan.statusIn(session.chart, step, minute, session.marks);
+  return ChompPlan.statusIn(session.chart, step, minute, viewMarks());
+}
+
+// One cook's phone can't see the other's taps. Their steps count as done once the plan says
+// they should be, so this cook's next step isn't stuck waiting on them.
+function viewMarks() {
+  if (!session.cookView || !session.chart) return session.marks;
+  const minute = nowMinute();
+  const marks = { ...session.marks };
+  session.chart.steps.forEach((step) => {
+    if (
+      !isMine(step) &&
+      !marks[step.id] &&
+      minute >= step.startMinute + step.durationMinutes
+    ) {
+      marks[step.id] = "done";
+    }
+  });
+  return marks;
+}
+
+function isMine(step) {
+  return !session.cookView || step.cook === session.cookView;
 }
 
 function atMinute(start, minute) {
@@ -397,7 +502,9 @@ function finished() {
   return (
     session.stage === "cook" &&
     session.chart &&
-    session.chart.steps.every((step) => statusOf(step) === "done")
+    session.chart.steps.every(
+      (step) => !isMine(step) || statusOf(step) === "done",
+    )
   );
 }
 
@@ -446,6 +553,8 @@ function rememberChart() {
     guideStage: session.stage,
     startedAt: session.startedAt,
     marks: session.marks,
+    log: session.log,
+    cookView: session.cookView,
     recipeName: chart.title,
     request: session.request,
   });
@@ -464,6 +573,9 @@ function openPlan(chart, stage, startedAt, marks) {
   session.stage = stage === "cook" && startedAt ? "cook" : "plan";
   session.startedAt = session.stage === "cook" ? startedAt : null;
   session.marks = marks && typeof marks === "object" ? { ...marks } : {};
+  session.log = {};
+  session.cookView = 0;
+  session.reviewed = false;
   session.signature = "";
   session.whenOpen = false;
   session.alerted = new Set();
@@ -506,6 +618,10 @@ function hidePlanParts() {
 function showStoredChart(record) {
   if (record && record.chart && record.chart.steps) {
     openPlan(record.chart, record.guideStage, record.startedAt, record.marks);
+    session.log =
+      record.log && typeof record.log === "object" ? record.log : {};
+    session.cookView =
+      record.cookView === 2 || record.cookView === 1 ? record.cookView : 0;
     session.id = record.id;
     session.sourceText = record.ingredients || "";
     session.request = record.request || null;
@@ -539,6 +655,11 @@ function showStoredChart(record) {
 
 async function submitGuide() {
   const text = $("ingredients").value.trim();
+  const dishes = [...session.dishes, ...(text ? [dishFromText(text)] : [])];
+  if (dishes.length >= 2) {
+    await submitMenu(dishes);
+    return;
+  }
   if (!text) {
     showError("Give me something to cook.");
     $("ingredients").focus();
@@ -582,6 +703,50 @@ async function submitGuide() {
   } catch (error) {
     $("loadingIndicator").classList.add("hidden");
     showError(error.message || "The plan could not be built.");
+  } finally {
+    $("generateBtn").disabled = false;
+  }
+}
+
+// Several dishes, one kitchen: the menu planner fits them together.
+async function submitMenu(dishes) {
+  const payload = {
+    dishes: dishes.map(({ url, recipe, meal }) =>
+      url ? { url } : recipe ? { recipe } : { meal },
+    ),
+  };
+  const notes = dishes
+    .map((dish) => dish.notes)
+    .filter(Boolean)
+    .join(" ");
+  if (notes) payload.notes = notes;
+  const tweaks = $("tweaksInput").value.trim();
+  if (tweaks) payload.tweaks = tweaks;
+  session.request = { endpoint: "/api/plan/menu", payload };
+  hideError();
+  $("loadingIndicator").classList.remove("hidden");
+  $("loadingIndicator").querySelector("p").textContent =
+    `Fitting ${dishes.length} dishes into one kitchen.`;
+  $("generateBtn").disabled = true;
+  session.sourceText = dishes.map((dish) => dish.label).join(" + ");
+  session.id = null;
+  try {
+    const response = await fetch("/api/plan/menu", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...payload, ...startDetails() }),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "The menu could not be planned.");
+    }
+    session.dishes = [];
+    $("ingredients").value = "";
+    renderDishes();
+    receiveChart(data.chart);
+  } catch (error) {
+    $("loadingIndicator").classList.add("hidden");
+    showError(error.message || "The menu could not be planned.");
   } finally {
     $("generateBtn").disabled = false;
   }
@@ -676,6 +841,8 @@ function beginCook() {
   session.startedAt = Date.now();
   session.stage = "cook";
   session.marks = {};
+  session.log = {};
+  session.reviewed = false;
   session.signature = "";
   session.alerted = new Set();
   session.alertReady = false;
@@ -690,6 +857,7 @@ function beginCook() {
 function markRunning(id) {
   unlockAudio();
   session.marks[id] = "running";
+  session.log[id] = { start: exactMinute() };
   rememberChart();
   render();
 }
@@ -697,6 +865,7 @@ function markRunning(id) {
 function markDone(id) {
   unlockAudio();
   session.marks[id] = "done";
+  session.log[id] = { ...(session.log[id] || {}), done: exactMinute() };
   rememberChart();
   render();
   if (finished()) {
@@ -705,45 +874,35 @@ function markDone(id) {
   }
 }
 
-async function shiftChart() {
-  if (!session.chart || session.shifting) return;
+// A step running long moves only what waits on it, and only by what its slack can't soak
+// up. Worked out on the phone, so it's instant and works with no signal.
+function shiftChart() {
+  if (!session.chart) return;
   const minute = nowMinute();
   if (minute === null) return;
-  session.shifting = true;
-  $("shiftBtn").disabled = true;
-  try {
-    const response = await fetch("/api/plan/shift", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chart: session.chart,
-        marks: session.marks,
-        nowMinute: minute,
-      }),
-    });
-    const data = await response.json();
-    if (!response.ok || !data.success)
-      throw new Error(data.error || "The chart could not be shifted.");
-    session.chart = ChompPlan.mergeShift(
-      session.chart,
-      data.chart,
-      session.marks,
-    );
-  } catch (error) {
-    session.chart = ChompPlan.shiftRemaining(
-      session.chart,
-      minute,
-      session.marks,
-    );
-    showToast("Shifted the remaining steps on this phone.");
-    console.error(error);
-  } finally {
-    session.shifting = false;
-    $("shiftBtn").disabled = false;
-    session.signature = "";
-    rememberChart();
-    render();
-  }
+  const result = ChompPlan.replanLate(session.chart, minute, session.marks);
+  if (!result.late.length) return;
+  session.chart = result.chart;
+  const lateNames = nameList(result.late.map((step) => lowerFirst(step.name)));
+  const movedNames = result.moved.length
+    ? `I moved ${nameList(result.moved.map((step) => lowerFirst(step.name)))}.`
+    : "Nothing else waits on it.";
+  const serve = atMinute(
+    new Date(session.startedAt),
+    ChompPlan.spanMinutes(session.chart),
+  );
+  const meal = result.delay
+    ? `Dinner moves ${result.delay} min, to ${clockLabel(serve)}.`
+    : "Dinner time holds.";
+  session.shiftNote = `${capitalize(lateNames)} ran long. ${movedNames} ${meal}`;
+  showToast(session.shiftNote);
+  session.signature = "";
+  rememberChart();
+  render();
+}
+
+function capitalize(text) {
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : "";
 }
 
 function shareChart() {
@@ -920,7 +1079,10 @@ function announce() {
   const fresh = alertKeys().filter((key) => !session.alerted.has(key));
   fresh.forEach((key) => session.alerted.add(key));
   // What's already up when the cook opens doesn't chime; only what changes after.
-  if (fresh.length && session.alertReady) chime();
+  if (fresh.length && session.alertReady) {
+    chime();
+    speakAlerts(fresh);
+  }
   session.alertReady = true;
 }
 
@@ -1002,6 +1164,7 @@ function render() {
   renderChomp();
   renderLive();
   renderActions();
+  renderTools();
   announce();
   if (finished()) trackFinish();
 }
@@ -1193,6 +1356,73 @@ function renderClockLine() {
   );
 }
 
+function dishIndex(id) {
+  const index = session.chart.dishes.findIndex((dish) => dish.id === id);
+  return index < 0 ? 0 : index % 6;
+}
+
+// The kitchen at a glance: a thin row per oven, burner, piece of gear and cook, so a clash
+// or a gap shows before it happens. Oven bars carry their temperature.
+function renderKitchenStrip(chart, span, minute) {
+  const strip = $("kitchenStrip");
+  const rows = ChompPlan.kitchenRows(chart);
+  const show = rows.length >= 2 && session.stage !== "start";
+  strip.classList.toggle("hidden", !show);
+  if (!show) return;
+  const menu = chart.dishes.length > 1;
+  const title = document.createElement("h3");
+  title.textContent = "Kitchen at a glance";
+  const parts = [title];
+  if (menu) {
+    const legend = document.createElement("ul");
+    legend.className = "dish-legend";
+    chart.dishes
+      .filter((dish) => chart.steps.some((step) => step.dish === dish.id))
+      .forEach((dish) => {
+        const item = document.createElement("li");
+        item.className = `dish-${dishIndex(dish.id)}`;
+        item.textContent = dish.name;
+        legend.append(item);
+      });
+    parts.push(legend);
+  }
+  rows.forEach((row) => {
+    const line = document.createElement("div");
+    line.className = "strip-row";
+    const label = document.createElement("span");
+    label.className = "strip-label";
+    label.textContent = row.label;
+    const track = document.createElement("div");
+    track.className = "strip-track";
+    row.steps.forEach((step) => {
+      const bar = document.createElement("div");
+      bar.className = "strip-bar";
+      if (menu) {
+        bar.classList.add(
+          step.dish ? `dish-${dishIndex(step.dish)}` : "is-shared",
+        );
+      }
+      if (!isMine(step)) bar.classList.add("is-other");
+      bar.style.left = `${(step.startMinute / span) * 100}%`;
+      bar.style.width = `${Math.max((step.durationMinutes / span) * 100, 1)}%`;
+      bar.title = `${step.name}${step.ovenF ? `, ${step.ovenF} F` : ""}`;
+      if (step.ovenF && step.durationMinutes / span > 0.08) {
+        bar.textContent = `${step.ovenF}°`;
+      }
+      track.append(bar);
+    });
+    if (minute !== null) {
+      const now = document.createElement("div");
+      now.className = "now-line";
+      now.style.left = `${Math.min(100, Math.max(0, (minute / span) * 100))}%`;
+      track.append(now);
+    }
+    line.append(label, track);
+    parts.push(line);
+  });
+  strip.replaceChildren(...parts);
+}
+
 function renderChart() {
   const chart = session.chart;
   const root = $("timeChart");
@@ -1215,26 +1445,51 @@ function renderChart() {
   }
   root.append(axis);
 
+  renderKitchenStrip(chart, span, minute);
+
+  // One dish: grouped by station. A menu: grouped by dish, in the dish's color, with the
+  // steps for the whole meal first.
   const steps = [...chart.steps].sort((a, b) => a.startMinute - b.startMinute);
+  const slack = ChompPlan.slackOf(chart);
+  const menu = chart.dishes.length > 1;
   const lanes = [];
   const grouped = new Map();
+  const keyOf = (step) => (menu ? step.dish : step.lane);
+  if (menu && steps.some((step) => !step.dish)) lanes.push("");
+  if (menu) chart.dishes.forEach((dish) => lanes.push(dish.id));
+  lanes.forEach((key) => grouped.set(key, []));
   steps.forEach((step) => {
-    if (!grouped.has(step.lane)) {
-      grouped.set(step.lane, []);
-      lanes.push(step.lane);
+    const key = keyOf(step);
+    if (!grouped.has(key)) {
+      grouped.set(key, []);
+      lanes.push(key);
     }
-    grouped.get(step.lane).push(step);
+    grouped.get(key).push(step);
   });
 
   lanes.forEach((lane) => {
+    if (!grouped.get(lane).length) return;
     const block = document.createElement("section");
     block.className = "lane";
     const heading = document.createElement("h3");
-    heading.textContent = lane;
+    if (menu) {
+      const dish = chart.dishes.find((d) => d.id === lane);
+      heading.textContent = dish ? dish.name : "Whole meal";
+      if (dish) heading.className = `dish-heading dish-${dishIndex(dish.id)}`;
+      if (dish && dish.before) {
+        const when = document.createElement("span");
+        when.className = "dish-when";
+        when.textContent = ` · out ${ChompPlan.formatDuration(dish.before)} before the meal`;
+        heading.append(when);
+      }
+    } else {
+      heading.textContent = lane;
+    }
     block.append(heading);
     grouped.get(lane).forEach((step) => {
       const row = document.createElement("div");
       row.className = "step-row";
+      if (!isMine(step)) row.classList.add("is-other");
       if (session.stage === "plan") {
         const picked = session.pickedStep === step.id;
         row.classList.add("is-pickable");
@@ -1264,6 +1519,12 @@ function renderChart() {
       length.className = "step-length";
       length.textContent = ChompPlan.formatDuration(step.durationMinutes);
       name.append(length);
+      if (chart.cooks === 2) {
+        const who = document.createElement("span");
+        who.className = `cook-tag cook-${step.cook}`;
+        who.textContent = `Cook ${step.cook}`;
+        name.append(who);
+      }
       const test = document.createElement("div");
       test.className = "step-test";
       test.textContent = `Done when ${step.doneTest.charAt(0).toLowerCase()}${step.doneTest.slice(1)}`;
@@ -1274,6 +1535,14 @@ function renderChart() {
       const bar = document.createElement("div");
       const status = session.stage === "cook" ? statusOf(step) : "planned";
       bar.className = `bar ${status}`;
+      if (menu) {
+        bar.classList.add(
+          step.dish ? `dish-${dishIndex(step.dish)}` : "is-shared",
+        );
+      }
+      if (session.stage === "plan" && slack[step.id] === 0) {
+        bar.classList.add("is-critical");
+      }
       bar.style.left = `${(step.startMinute / span) * 100}%`;
       bar.style.width = `${Math.max((step.durationMinutes / span) * 100, 1.2)}%`;
       bar.title = `${step.name}. ${ChompPlan.formatDuration(step.durationMinutes)}.`;
@@ -1316,6 +1585,14 @@ function stepDetail(step) {
   box.append(say);
   if (step.adds.length) box.append(addsList(step));
   box.append(when);
+  const slack = ChompPlan.slackOf(session.chart)[step.id];
+  const give = document.createElement("p");
+  give.className = "step-detail-slack";
+  give.textContent =
+    slack === 0
+      ? "This one sets dinner time. If it runs long, dinner waits."
+      : `It can slip ${ChompPlan.formatDuration(slack)} without holding up dinner.`;
+  box.append(give);
   if (step.tip) {
     const tip = document.createElement("p");
     tip.className = "step-detail-tip";
@@ -1494,7 +1771,7 @@ function renderLive() {
   if (!cooking) return;
   const minute = nowMinute();
   const exact = exactMinute();
-  const steps = session.chart.steps;
+  const steps = session.chart.steps.filter(isMine);
   const order = { due: 0, late: 1, running: 2 };
   const active = steps
     .map((step) => ({ step, status: statusOf(step) }))
@@ -1516,6 +1793,7 @@ function renderLive() {
   }
   $("liveSteps").replaceChildren(...items);
   $("liveStatus").textContent = liveLine(minute, active);
+  renderCookView();
   const tip = ChompPlan.activeTip(session.chart, minute, session.marks);
   $("tipText").textContent = tip ? `Tip: ${tip}` : "";
   $("tipText").hidden = !tip;
@@ -1533,9 +1811,48 @@ function liveLine(minute, active) {
   if (due > 1) return `${due} steps. Start them now.`;
   if (due === 1) return "Your move. Start this now.";
   if (late)
-    return "Over time. Tap Done when it's done, or I'll shift the rest.";
+    return "Running long. Tap Done when it's done, or Shift the rest and I'll move only what waits on it.";
   const heads = soundOn() ? "I'll chime" : "I'll flag it here";
   return `On schedule. ${heads} when you're needed.`;
+}
+
+// Two cooks: each phone can show one cook's steps. Cook 2 gets a link that opens this cook
+// on their own phone, on the same clock.
+function renderCookView() {
+  const row = $("cookViewRow");
+  const two = session.chart.cooks === 2;
+  row.hidden = !two;
+  if (!two) return;
+  row.querySelectorAll("[data-cook]").forEach((button) => {
+    const on = Number(button.dataset.cook) === session.cookView;
+    button.classList.toggle("is-on", on);
+    button.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+
+function showCook(cook) {
+  session.cookView = cook;
+  session.signature = "";
+  render();
+}
+
+function sendCookTwo() {
+  if (!session.chart || !session.startedAt) return;
+  const payload = encodeSharePayload(session.chart);
+  const url = `${location.origin}${location.pathname}#plan=${encodeURIComponent(payload)}&cook=2&start=${session.startedAt}`;
+  track("plan_shared");
+  if (navigator.share) {
+    navigator
+      .share({ title: `${session.chart.title}: cook 2`, url })
+      .catch(() => {});
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(
+      () => showToast("Cook 2's link copied. Open it on their phone."),
+      () => showToast(url),
+    );
+  } else {
+    showToast(url);
+  }
 }
 
 function cookIsSoon(chart) {
@@ -1569,19 +1886,29 @@ function moveNowLine() {
 
 // A finished plan to look at before typing anything. It opens like a shared plan and is
 // only saved if the person starts cooking it.
-async function openExample() {
+const EXAMPLES = {
+  "roast-chicken": "Example: roast chicken dinner",
+  "christmas-dinner": "Example: Christmas prime rib dinner",
+};
+
+async function openExample(name = "roast-chicken") {
+  if (!EXAMPLES[name]) return;
   try {
-    const response = await fetch("/examples/roast-chicken.json");
+    const response = await fetch(`/examples/${name}.json`);
     if (!response.ok) throw new Error("missing");
     const chart = await response.json();
-    // Dated so it reads like a real plan: tomorrow at 6, or the day after once tonight's
-    // 7 PM dry brine has already passed.
+    // Dated so it reads like a real plan: far enough out that the first job before the day
+    // (tonight's dry brine, a two-day salt) hasn't already passed.
+    const lead = Math.max(0, ...chart.prep.map((item) => item.daysBefore));
+    const first = chart.prep.find((item) => item.daysBefore === lead);
     const day = new Date();
-    day.setDate(day.getDate() + (day.getHours() >= 19 ? 2 : 1));
+    const late =
+      first && day.getHours() * 60 + day.getMinutes() >= toMinutes(first.time);
+    day.setDate(day.getDate() + lead + (late || !first ? 1 : 0));
     chart.mealAt = `${localDay(day)}T${chart.serveAt}`;
     session.id = null;
     session.request = null;
-    session.sourceText = "Example: roast chicken dinner";
+    session.sourceText = EXAMPLES[name];
     RecipeManager.currentRecipeId = null;
     openPlan(chart, "plan");
     track("example_opened");
@@ -1590,13 +1917,33 @@ async function openExample() {
   }
 }
 
+function toMinutes(clock) {
+  const [h, m] = String(clock || "09:00")
+    .split(":")
+    .map(Number);
+  return h * 60 + m;
+}
+
 function openSharedPlan() {
-  const match = location.hash.match(/^#plan=(.+)$/);
+  const match = location.hash.match(/^#plan=([^&]+)(.*)$/);
   if (!match) return;
   try {
     const chart = decodeSharePayload(decodeURIComponent(match[1]));
     session.request = null;
     if (!chart || !chart.steps) throw new Error("No plan in the link.");
+    // A second cook's link: their steps, already cooking, on the first cook's clock.
+    const extra = new URLSearchParams(match[2].replace(/^&/, ""));
+    const start = Number(extra.get("start"));
+    const cook = Number(extra.get("cook"));
+    if (cook === 2 && start > 0) {
+      session.id = null;
+      session.sourceText = `${chart.title}: cook 2`;
+      openPlan(chart, "cook", start);
+      session.cookView = 2;
+      rememberChart();
+      render();
+      return;
+    }
     const shape = (plan) =>
       JSON.stringify([
         plan.title,
@@ -1634,5 +1981,8 @@ document.addEventListener("DOMContentLoaded", () => {
       pill.addEventListener("click", () => pickKind(pill.dataset.kind)),
     );
   renderInputKind();
+  renderDishes();
   openSharedPlan();
+  const example = new URLSearchParams(location.search).get("example");
+  if (example && !location.hash) openExample(example);
 });

@@ -63,6 +63,16 @@ function planText(chart, link) {
     );
   }
 
+  if (chart.dishes.length > 1) {
+    lines.push("", "Menu:");
+    chart.dishes.forEach((dish) => {
+      const when = dish.before
+        ? ` (out ${formatDuration(dish.before)} before the meal)`
+        : "";
+      lines.push(`- ${dish.name}${when}${dish.note ? `. ${dish.note}` : ""}`);
+    });
+  }
+
   if (chart.dietNotes.length) {
     lines.push("", "Adjusted:");
     chart.dietNotes.forEach((note) => lines.push(`- ${note}`));
@@ -97,7 +107,14 @@ function planText(chart, link) {
     });
   }
 
-  lines.push("", "Cooking day:");
+  lines.push(
+    "",
+    chart.cooks === 2 ? "Cooking day (two cooks):" : "Cooking day:",
+  );
+  const dishName = (id) => {
+    const dish = chart.dishes.find((d) => d.id === id);
+    return dish ? `${dish.name}: ` : "";
+  };
   [...chart.steps]
     .sort((a, b) => a.startMinute - b.startMinute)
     .forEach((step) => {
@@ -107,8 +124,9 @@ function planText(chart, link) {
           : step.startMinute
             ? `+${formatDuration(step.startMinute)}`
             : "Start";
+      const who = chart.cooks === 2 ? `cook ${step.cook}, ` : "";
       lines.push(
-        `- ${at}, ${step.lane}: ${step.name} (${formatDuration(step.durationMinutes)}). ${step.nudge} Done when ${step.doneTest.charAt(0).toLowerCase()}${step.doneTest.slice(1)}.`,
+        `- ${at}, ${who}${step.lane}: ${dishName(step.dish)}${step.name} (${formatDuration(step.durationMinutes)}). ${step.nudge} Done when ${step.doneTest.charAt(0).toLowerCase()}${step.doneTest.slice(1)}.`,
       );
       if (step.adds.length) lines.push(`  Add: ${step.adds.join(", ")}`);
       if (step.tip) lines.push(`  Tip: ${step.tip}`);

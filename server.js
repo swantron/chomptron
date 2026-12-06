@@ -13,7 +13,6 @@ const fs = require("fs");
 const { fetchRecipePage } = require("./recipe-page");
 const {
   normalizeChart,
-  mergeShift,
   parseMealAt,
   normalizeKitchen,
   describeKitchen,
@@ -87,6 +86,7 @@ const SHELL_FILES = {
   "/app.js": "app.js",
   "/plan.js": "plan.js",
   "/guide.js": "guide.js",
+  "/tools.js": "tools.js",
   "/manifest.json": "manifest.json",
   "/favicon.ico": "favicon.ico",
   "/chomptron_192x192.png": "chomptron_192x192.png",
@@ -111,6 +111,18 @@ app.get("/sw.js", (req, res) => {
 });
 
 app.use(express.static("."));
+
+// Example plans as public pages, for people searching "Christmas prime rib timeline".
+const { planPage, plansIndex } = require("./plan-pages");
+app.get("/plans", (req, res) => {
+  res.type("html").send(plansIndex());
+});
+app.get("/plans/:slug", (req, res) => {
+  const html = planPage(req.params.slug);
+  if (!html) return res.status(404).type("text").send("No such plan.");
+  res.set("Cache-Control", "public, max-age=3600");
+  res.type("html").send(html);
+});
 
 // Serve sitemap.xml with correct content type
 app.get("/sitemap.xml", (req, res) => {
@@ -538,6 +550,7 @@ const CHART_SHAPE = `Return one JSON object and nothing else:
   ],
   "dietNotes": ["One sentence per allergy or diet on how this plan handles it"],
   "assumptions": ["One sentence per guess the cook should check"],
+  "dishes": [],
   "steps": [
     {
       "id": "stable-slug",
@@ -553,6 +566,8 @@ const CHART_SHAPE = `Return one JSON object and nothing else:
       "ovenF": 325,
       "adds": ["one 14 lb turkey", "4 tbsp butter, softened"],
       "after": ["season-turkey"],
+      "dish": "",
+      "cook": 1,
       "cues": [
         { "afterMinutes": 180, "text": "Check the thigh. You are close to 165 F." }
       ]
@@ -561,7 +576,8 @@ const CHART_SHAPE = `Return one JSON object and nothing else:
 }
 Never invent a day, a time or a headcount. When the person names no day or time, mealAt and serveAt are null; when they don't say how many are eating, plan for 4 (chomptron asks them afterward). Don't write assumptions about either.
 Read the details from the person's own words: when they eat, how many people, allergies or diets, and what they already have. Resolve a day such as "Sunday", "tomorrow", or "tonight" against the current date and time given below and write it as mealAt; leave mealAt null when they name no day. Set serveAt to the time they eat. Set servings to the number of people. Copy allergies and diets into diet. Mark what they already have as have true.
-startMinute is minutes after the cook starts. Steps that run together share a startMinute. durationMinutes is a positive integer. doneTest is a check a person can make. nudge is one imperative sentence for the moment the step comes due. tip is one sentence for while their hands are on the step, or an empty string if it only sits. cues are moments inside the step, each with afterMinutes from that step's start and one short sentence. handsOn is false only when nobody has to act. after lists the ids of earlier steps that must be finished before this one can start, such as cutting before roasting; leave it empty when nothing has to come first. Lanes are short stations such as Oven, Pot, Pan, Hands. uses is what the step occupies while it runs: oven, burner, hands (the cook is busy), none (resting, chilling, marinating), or one of grill, griddle, smoker, air-fryer, sous-vide, slow-cooker, pressure-cooker, microwave, stand-mixer. ovenF is the oven temperature in F for an oven step, otherwise null. There is one cook: hands steps never overlap, so start the next hands step when the last one ends. Dishes share an oven only at the same temperature. Use 4 to 12 steps.
+startMinute is minutes after the cook starts. Steps that run together share a startMinute. durationMinutes is a positive integer. doneTest is a check a person can make. nudge is one imperative sentence for the moment the step comes due. tip is one sentence for while their hands are on the step, or an empty string if it only sits. cues are moments inside the step, each with afterMinutes from that step's start and one short sentence. handsOn is false only when nobody has to act. after lists the ids of earlier steps that must be finished before this one can start, such as cutting before roasting; leave it empty when nothing has to come first. Lanes are short stations such as Oven, Pot, Pan, Hands. uses is what the step occupies while it runs: oven, burner, hands (the cook is busy), none (resting, chilling, marinating), or one of grill, griddle, smoker, air-fryer, sous-vide, slow-cooker, pressure-cooker, microwave, stand-mixer. ovenF is the oven temperature in F for an oven step, otherwise null. There is one cook unless the kitchen line below says two: one cook's hands steps never overlap, so start their next hands step when the last one ends. Leave cook at 1 unless there are two cooks. Dishes share an oven only at the same temperature. Use 4 to 12 steps; a menu of several dishes can use up to 24.
+dishes stays an empty list and every step's dish an empty string, unless the plan is a menu of more than one dish (see the menu rules when they are given).
 Steps are the cooking day only, ending when the food is served. Work that belongs on an earlier day goes in prep, not steps: a refrigerator thaw, a brine, an overnight soak or marinade, a dish made ahead. daysBefore counts back from the day of the meal (0 is the meal's own day, before the first step); time is a 24-hour clock time. kind is thaw, ahead, or other. Never add a shopping trip to prep. A cooking-day lead of a few hours, such as proofing dough or a turkey's roast, stays a step. A moment inside the work is a cue, not a new step: when to flip a fried egg, when to turn a steak, when to pull pasta. Do not drop a timing clue because it is days early or only a few seconds long.
 A refrigerator thaw takes about a day per 4 to 5 pounds for a whole bird and about a day for a pound or two of ground meat. Thawed ground meat and poultry keep 1 to 2 days in the fridge, so start a thaw late enough that the meat is not held longer than that. If there is not enough time before the meal, use a cold-water thaw and say so in assumptions.
 products lists everything the meal uses, each with an amount for the number of people and a store section: Produce, Meat, Seafood, Dairy, Bakery, Frozen, Pantry, or Other. have is true only for what the person said is on hand, plus salt, pepper, cooking oil, and water; everything else is false. When an on-hand item's quantity is unknown, give the amount the meal needs and add an assumption telling the cook to check it.
@@ -725,6 +741,34 @@ function planContext(body) {
   } else {
     lines.push(
       "Kitchen: not given. Assume one home oven and a 4-burner stovetop, and never schedule more than that at once.",
+    );
+  }
+  if (kitchen && kitchen.cooks === 2) {
+    lines.push(
+      "There are two cooks. Give every step a cook, 1 or 2: the one who starts it and watches it. Neither cook's hands steps overlap, and the two work at the same time to finish sooner. Give the steps that need the most attention (searing, carving, the gravy) to cook 1.",
+    );
+  }
+  // What this kitchen's earlier cooks showed, measured on the phone: "oven steps ran 20% long".
+  const history = (Array.isArray(input.history) ? input.history : [])
+    .map((item) => ({
+      uses: String((item && item.uses) || "").replace(/[^a-z-]/g, ""),
+      percent: Math.round(Number(item && item.percent) || 0),
+    }))
+    .filter(
+      (item) =>
+        item.uses &&
+        Math.abs(item.percent) >= 15 &&
+        Math.abs(item.percent) <= 100,
+    )
+    .slice(0, 4);
+  if (history.length) {
+    lines.push(
+      `In this kitchen's last cook, ${history
+        .map(
+          (item) =>
+            `${item.uses} steps ran about ${Math.abs(item.percent)}% ${item.percent > 0 ? "longer" : "shorter"} than planned`,
+        )
+        .join("; ")}. Time those steps for this kitchen.`,
     );
   }
   if (have) lines.push(`Already on hand: ${have}`);
@@ -928,6 +972,107 @@ ${CHART_SHAPE}`,
   return chart;
 }
 
+// A menu: several recipes, links or named dishes cooked in one kitchen for one meal. One
+// model call plans them together, so the oven, burners and hands are shared, and the same
+// schedule check holds the whole menu to the kitchen.
+const MENU_RULES = `This is a menu of several dishes for one meal. List each dish in dishes as { "id": "short-slug", "name": "the dish", "before": 0, "note": "" }, in the order given, and set every step's dish to the id of the dish it cooks. A step that serves the whole meal (preheating the oven for two dishes, setting the table) has dish "". Keep the dishes separate in the steps: each step works on one dish.
+Plan them as one kitchen: the oven holds one temperature at a time, so group oven dishes by temperature, or cook one early and hold it (a rested roast stays hot under foil for 45 minutes; roast potatoes hold in a 200 F oven). Say how a dish holds in its tip when it finishes early. Use the slowest dish to set the start, and fit the others into its gaps.
+Everything is served together unless the person asks for a course earlier, such as snacks with drinks an hour before: then that dish's before is how many minutes ahead of the meal it is served, and its steps finish by then. A dessert served after the meal is made ahead (prep) or finishes before the meal and holds; say when to serve it in note.
+Use up to 24 steps for the whole menu. products covers every dish.`;
+
+async function planFromMenu(body, { req, spend, via }) {
+  const given = (Array.isArray(body && body.dishes) ? body.dishes : [])
+    .map((dish) => ({
+      url: String((dish && dish.url) || "").trim(),
+      recipe: String((dish && dish.recipe) || "").trim(),
+      meal: String((dish && dish.meal) || "").trim(),
+    }))
+    .filter((dish) => dish.url || dish.recipe || dish.meal);
+  if (given.length < 2) throw inputError("A menu needs at least two dishes.");
+  if (given.length > 5) throw inputError("Plan up to five dishes at a time.");
+  given.forEach((dish) => {
+    if (!dish.url && /https?:\/\/\S+/i.test(dish.meal))
+      dish.url = dish.meal.match(/https?:\/\/\S+/i)[0];
+  });
+  const context = planContext(body);
+  spend();
+  // Links are read in parallel; one that won't open names its dish so the cook can paste it.
+  const pages = await Promise.all(
+    given.map(async (dish, index) => {
+      if (!dish.url) return null;
+      try {
+        return await fetchRecipePage(dish.url);
+      } catch (error) {
+        error.message = `Dish ${index + 1}: ${error.message}`;
+        throw error;
+      }
+    }),
+  );
+  const share = Math.floor(22000 / given.length);
+  const blocks = given.map((dish, index) => {
+    const page = pages[index];
+    if (page) {
+      return `Dish ${index + 1}, a recipe from ${page.site}. Stay with its amounts of time and "until" checks:\n${page.text.slice(0, share)}`;
+    }
+    if (dish.recipe) {
+      return `Dish ${index + 1}, a pasted recipe. Stay with its amounts of time and "until" checks:\n${dish.recipe.slice(0, share)}`;
+    }
+    return `Dish ${index + 1}, named only: ${dish.meal.slice(0, 400)}. Plan it the usual way for a home cook.`;
+  });
+  const words = given
+    .filter((dish) => !dish.url && !dish.recipe)
+    .map((dish) => dish.meal)
+    .join(" ");
+  const notes = String((body && body.notes) || "")
+    .trim()
+    .slice(0, 1000);
+  const outcome = {};
+  const chart = await chartFromPrompt(
+    `You plan a home cook of several dishes for one meal: the work on earlier days and one time chart for the cooking day, shared by every dish.
+Cook exactly these dishes. Never add one. Leave serveAt null unless the details below name a clock time. The chart is a relative clock that starts at minute 0.
+${context.text}${notes ? `The person's own words about this meal: ${notes}\n` : ""}
+${blocks.join("\n\n")}
+
+${MENU_RULES}
+
+${CHART_SHAPE}`,
+    "build",
+    { ...context, words: `${words} ${notes} ${context.tweaks}`, outcome },
+  );
+  // A dish read from a link keeps its link, so the plan can point back to the source.
+  pages.forEach((page, index) => {
+    if (page && chart.dishes[index]) chart.dishes[index].sourceUrl = page.url;
+  });
+  logEvent(req, "plan_made", {
+    input: "menu",
+    dishes: given.length,
+    links: pages.filter(Boolean).length,
+    via,
+    tweaks: Boolean(context.tweaks),
+    replan: Boolean(context.people) && via !== "mcp",
+    schedule: outcome.schedule,
+  });
+  return chart;
+}
+
+app.post("/api/plan/menu", async (req, res) => {
+  try {
+    const chart = await planFromMenu(req.body, {
+      req,
+      spend: () => checkRestBudget(req),
+      via: "web",
+    });
+    res.json({ success: true, chart });
+  } catch (error) {
+    logEvent(req, "plan_failed", {
+      input: "menu",
+      via: "web",
+      status: error.status || 500,
+    });
+    sendModelError(res, error);
+  }
+});
+
 app.post("/api/plan/build", async (req, res) => {
   try {
     const chart = await planFromGoal(req.body, {
@@ -964,46 +1109,6 @@ app.post("/api/plan/translate", async (req, res) => {
   }
 });
 
-app.post("/api/plan/shift", async (req, res) => {
-  try {
-    const original = normalizeChart(req.body && req.body.chart);
-    const marks =
-      req.body && req.body.marks && typeof req.body.marks === "object"
-        ? req.body.marks
-        : {};
-    const nowMinute = Math.max(
-      0,
-      Math.round(Number(req.body && req.body.nowMinute) || 0),
-    );
-    if (!original.steps.length) {
-      return res
-        .status(400)
-        .json({ success: false, error: "There is no chart to shift." });
-    }
-    checkRestBudget(req);
-    if (!process.env.GEMINI_API_KEY) {
-      return res.status(503).json({
-        success: false,
-        error: "The cooking model is not configured on this server.",
-      });
-    }
-    usageStats.totalRequests++;
-    usageStats.lastRequestTime = new Date().toISOString();
-    const text = await generateJson(
-      `A cook is running long. Move only the steps that have not been started so the rest of the chart still lines up. Keep every id. Do not change startMinute or durationMinutes for a step whose mark is "done" or "running". Now is minute ${nowMinute}.
-Marks: ${JSON.stringify(marks)}
-Chart: ${JSON.stringify(original)}
-
-${CHART_SHAPE}`,
-    );
-    const chart = mergeShift(original, parseModelJson(text), marks);
-    usageStats.successfulRequests++;
-    res.json({ success: true, chart });
-  } catch (error) {
-    sendModelError(res, error);
-  }
-});
-
 const mcpServer = new McpServer({ name: "chomptron", version: "2.0.0" });
 
 // The one MCP tool: an assistant hands chomptron a recipe, a link or a meal, and gets back a
@@ -1014,7 +1119,7 @@ mcpServer.registerTool(
   {
     title: "Plan a cook",
     description:
-      "Turn a recipe or a meal into a timed cooking plan: work for earlier days (thaws, brines, make-ahead), then a schedule for the cooking day that fits a home kitchen (one oven holds one temperature, a set number of burners, one cook's hands), with what goes in at each step and how to tell it's done. Give exactly one of recipe (pasted text), url (a recipe page) or meal (plain words). Tweaks change the food: a diet, a spice level, a swap. Returns the plan and a chomptron.com link that opens it in cook mode, where chomptron times each step and chimes when the next one is due.",
+      "Turn a recipe, a meal, or a whole menu into a timed cooking plan: work for earlier days (thaws, brines, make-ahead), then a schedule for the cooking day that fits a home kitchen (one oven holds one temperature, a set number of burners, one or two cooks' hands), with what goes in at each step and how to tell it's done. Give exactly one of recipe (pasted text), url (a recipe page), meal (plain words), or dishes (2 to 5 of those for a menu cooked together, such as a holiday dinner). Tweaks change the food: a diet, a spice level, a swap. Returns the plan and a chomptron.com link that opens it in cook mode, where chomptron times each step and chimes when the next one is due.",
     inputSchema: {
       recipe: z
         .string()
@@ -1034,6 +1139,29 @@ mcpServer.registerTool(
         .optional()
         .describe(
           "The meal in plain words when there is no recipe, such as 'pulled pork sandwiches with tater tots' or 'roast chicken with potatoes and green beans'.",
+        ),
+      dishes: z
+        .array(
+          z.object({
+            recipe: z.string().max(12000).optional(),
+            url: z.string().max(2000).optional(),
+            meal: z.string().max(400).optional(),
+          }),
+        )
+        .min(2)
+        .max(5)
+        .optional()
+        .describe(
+          "A menu cooked for one meal: each dish is one of recipe, url or meal. chomptron fits them into one kitchen so the oven, burners and hands are shared.",
+        ),
+      cooks: z
+        .number()
+        .int()
+        .min(1)
+        .max(2)
+        .optional()
+        .describe(
+          "How many people are cooking. Two splits the hands-on steps.",
         ),
       tweaks: z
         .string()
@@ -1081,8 +1209,10 @@ mcpServer.registerTool(
     const req = {
       headers: (extra && extra.requestInfo && extra.requestInfo.headers) || {},
     };
-    const given = ["recipe", "url", "meal"].filter(
-      (key) => args[key] && String(args[key]).trim(),
+    const given = ["recipe", "url", "meal", "dishes"].filter((key) =>
+      key === "dishes"
+        ? Array.isArray(args.dishes) && args.dishes.length
+        : args[key] && String(args[key]).trim(),
     );
     if (given.length !== 1) {
       return {
@@ -1090,7 +1220,7 @@ mcpServer.registerTool(
         content: [
           {
             type: "text",
-            text: "Give exactly one of recipe, url or meal.",
+            text: "Give exactly one of recipe, url, meal or dishes.",
           },
         ],
       };
@@ -1100,24 +1230,37 @@ mcpServer.registerTool(
       mealAt: args.mealAt,
       people: args.people,
       tweaks: args.tweaks,
-      kitchen: args.kitchen
-        ? { items: args.kitchen, burners: args.burners || 4 }
-        : undefined,
+      kitchen:
+        args.kitchen || args.cooks
+          ? {
+              items: args.kitchen || DEFAULT_KITCHEN.items,
+              burners: args.burners || 4,
+              cooks: args.cooks || 1,
+            }
+          : undefined,
     };
     const options = { req, spend: checkMcpBudget, via: "mcp" };
     try {
-      const chart = args.meal
-        ? await planFromGoal({ ...body, goal: args.meal }, options)
-        : await planFromRecipe(
-            { ...body, recipe: args.recipe, url: args.url },
-            options,
-          );
+      const chart = args.dishes
+        ? await planFromMenu({ ...body, dishes: args.dishes }, options)
+        : args.meal
+          ? await planFromGoal({ ...body, goal: args.meal }, options)
+          : await planFromRecipe(
+              { ...body, recipe: args.recipe, url: args.url },
+              options,
+            );
       return {
         content: [{ type: "text", text: planText(chart, shareLink(chart)) }],
       };
     } catch (error) {
       logEvent(req, "plan_failed", {
-        input: args.meal ? "describe" : args.url ? "link" : "paste",
+        input: args.dishes
+          ? "menu"
+          : args.meal
+            ? "describe"
+            : args.url
+              ? "link"
+              : "paste",
         via: "mcp",
         status: error.status || 500,
       });

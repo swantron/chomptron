@@ -240,12 +240,26 @@
           <label for="ingredients" class="visually-hidden"
             >A recipe link, a pasted recipe, or the meal in your words</label
           >
+          <ol
+            id="dishList"
+            class="dish-list"
+            aria-label="Dishes on the menu"
+            hidden
+          ></ol>
           <textarea
             id="ingredients"
             aria-describedby="sourceLabel"
             placeholder="Pulled pork sandwiches with tater tots"
             rows="4"
           ></textarea>
+          <button
+            type="button"
+            id="addDishBtn"
+            class="link-btn add-dish"
+            onclick="addDish()"
+          >
+            + Add a second dish
+          </button>
           <label class="tweaks-row" for="tweaksInput">
             <span class="tweaks-label">Tweaks</span>
             <input
@@ -261,13 +275,24 @@
             Plan it
           </button>
           <div id="errorMessage" class="error hidden" role="alert"></div>
-          <button
-            type="button"
-            class="link-btn example-link"
-            onclick="openExample()"
-          >
-            See an example plan
-          </button>
+          <p class="example-links">
+            See an example:
+            <button
+              type="button"
+              class="link-btn"
+              onclick="openExample('roast-chicken')"
+            >
+              roast chicken
+            </button>
+            ·
+            <button
+              type="button"
+              class="link-btn"
+              onclick="openExample('christmas-dinner')"
+            >
+              Christmas dinner
+            </button>
+          </p>
 
           <details id="kitchenBox" class="kitchen-box">
             <summary>
@@ -289,6 +314,13 @@
                 <option value="5">5</option>
                 <option value="6">6</option>
                 <option value="8">8</option>
+              </select>
+            </label>
+            <label for="cooksInput" class="burner-row"
+              >Cooks
+              <select id="cooksInput">
+                <option value="1">Just me</option>
+                <option value="2">Two of us</option>
               </select>
             </label>
           </details>
@@ -324,6 +356,14 @@
               >
                 Share
               </button>
+              <button
+                type="button"
+                id="imageBtn"
+                class="share-btn"
+                onclick="saveChartImage()"
+              >
+                Image
+              </button>
             </div>
           </div>
           <div id="chompCard" class="chomp-card hidden">
@@ -352,6 +392,14 @@
             onclick="openWhenPanel()"
           >
             Change day or headcount
+          </button>
+          <button
+            type="button"
+            id="calendarBtn"
+            class="link-btn hidden"
+            onclick="addToCalendar()"
+          >
+            Add to calendar
           </button>
 
           <div id="whenPanel" class="when-panel hidden">
@@ -426,9 +474,57 @@
                 Sound on
               </button>
             </div>
+            <div id="cookViewRow" class="cook-view" hidden>
+              <span class="field-label">Showing</span>
+              <button type="button" data-cook="0" onclick="showCook(0)">
+                Everyone
+              </button>
+              <button type="button" data-cook="1" onclick="showCook(1)">
+                Cook 1
+              </button>
+              <button type="button" data-cook="2" onclick="showCook(2)">
+                Cook 2
+              </button>
+              <button type="button" class="link-btn" onclick="sendCookTwo()">
+                Send cook 2 their steps
+              </button>
+            </div>
             <ul id="liveSteps" class="live-steps"></ul>
             <p id="tipText" class="tip-text"></p>
+            <div class="cook-tools">
+              <button
+                type="button"
+                id="bigScreenBtn"
+                class="link-btn"
+                onclick="toggleBigScreen()"
+              >
+                Big screen
+              </button>
+              <button
+                type="button"
+                id="voiceBtn"
+                class="link-btn"
+                onclick="toggleVoice()"
+                hidden
+              >
+                Voice: off
+              </button>
+            </div>
           </div>
+
+          <section
+            id="reviewPanel"
+            class="review-panel hidden"
+            aria-live="polite"
+          >
+            <h3>How it went</h3>
+            <p id="reviewLead"></p>
+            <ul id="reviewList"></ul>
+            <p id="reviewLesson" class="review-lesson"></p>
+            <button type="button" class="btn-secondary" onclick="cookAgain()">
+              Cook it again
+            </button>
+          </section>
 
           <div id="assumptionPanel" class="assumption-panel hidden">
             <h3>Check these</h3>
@@ -441,6 +537,7 @@
           </section>
 
           <h3 id="dayHeading" class="day-heading hidden">Cooking day</h3>
+          <div id="kitchenStrip" class="kitchen-strip hidden"></div>
           <div
             id="timeChart"
             class="time-chart"
@@ -494,5 +591,6 @@
     <script src="plan.js" defer></script>
     <script src="app.js" defer></script>
     <script src="guide.js" defer></script>
+    <script src="tools.js" defer></script>
   </body>
 </html>

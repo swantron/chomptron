@@ -1,0 +1,465 @@
+{
+  "title": "Christmas Prime Rib Dinner",
+  "summary": "A reverse-seared prime rib with crisp roast potatoes, Brussels sprouts and horseradish cream, plus a cheese board with drinks an hour before. One oven.",
+  "serveAt": "18:00",
+  "mealAt": null,
+  "servings": 8,
+  "diet": "",
+  "ask": {
+    "when": false,
+    "people": false
+  },
+  "dishes": [
+    {
+      "id": "prime-rib",
+      "name": "Prime rib with horseradish cream",
+      "before": 0
+    },
+    {
+      "id": "potatoes",
+      "name": "Roast potatoes",
+      "before": 0
+    },
+    {
+      "id": "sprouts",
+      "name": "Brussels sprouts",
+      "before": 0
+    },
+    {
+      "id": "cheese-board",
+      "name": "Cheese board",
+      "before": 60,
+      "note": "Out with drinks an hour before dinner."
+    },
+    {
+      "id": "pots-de-creme",
+      "name": "Chocolate pots de crème",
+      "before": 0,
+      "note": "Made the day before; serve cold from the fridge after dinner."
+    }
+  ],
+  "products": [
+    {
+      "name": "bone-in prime rib roast",
+      "amount": "one 4-bone roast, about 8 lb",
+      "section": "Meat",
+      "have": false
+    },
+    {
+      "name": "kosher salt",
+      "amount": "3 tbsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "black pepper",
+      "amount": "1 tbsp coarsely ground",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "Yukon Gold potatoes",
+      "amount": "5 lb",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "olive oil",
+      "amount": "1/2 cup",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "fresh rosemary",
+      "amount": "3 sprigs",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "Brussels sprouts",
+      "amount": "2.5 lb",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "balsamic vinegar",
+      "amount": "2 tbsp",
+      "section": "Pantry",
+      "have": false
+    },
+    {
+      "name": "sour cream",
+      "amount": "1 cup",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "prepared horseradish",
+      "amount": "1/4 cup",
+      "section": "Pantry",
+      "have": false
+    },
+    {
+      "name": "beef broth",
+      "amount": "2 cups",
+      "section": "Pantry",
+      "have": false
+    },
+    {
+      "name": "two or three cheeses",
+      "amount": "1.5 lb total",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "crackers",
+      "amount": "2 boxes (8 oz)",
+      "section": "Bakery",
+      "have": false
+    },
+    {
+      "name": "grapes",
+      "amount": "1 lb",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "bittersweet chocolate",
+      "amount": "8 oz",
+      "section": "Pantry",
+      "have": false
+    },
+    {
+      "name": "heavy cream",
+      "amount": "2 cups",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "whole milk",
+      "amount": "1 cup",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "egg yolks",
+      "amount": "6 large",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "sugar",
+      "amount": "1/3 cup",
+      "section": "Pantry",
+      "have": false
+    }
+  ],
+  "prep": [
+    {
+      "name": "Salt the roast",
+      "detail": "Pat it dry, rub 3 tbsp kosher salt all over, and leave it uncovered on a rack in the fridge. Two days of dry brine seasons it through and dries the surface for a dark crust.",
+      "daysBefore": 2,
+      "time": "18:00",
+      "kind": "ahead"
+    },
+    {
+      "name": "Make the pots de crème",
+      "detail": "Heat the cream and milk, pour over the chopped chocolate, whisk in the yolks and sugar, bake in a water bath at 300 F until just set (about 35 minutes), then chill overnight.",
+      "daysBefore": 1,
+      "time": "19:00",
+      "kind": "ahead"
+    },
+    {
+      "name": "Take the roast out of the fridge",
+      "detail": "An hour on the counter before it goes in, so the center cooks evenly.",
+      "daysBefore": 0,
+      "time": "12:00",
+      "kind": "other"
+    }
+  ],
+  "dietNotes": [],
+  "assumptions": [],
+  "steps": [
+    {
+      "tip": "",
+      "handsOn": false,
+      "ovenF": 250,
+      "adds": [],
+      "after": [],
+      "cues": [],
+      "cook": 1,
+      "id": "heat-oven-250",
+      "lane": "Oven",
+      "name": "Heat the oven to 250 F",
+      "startMinute": 0,
+      "durationMinutes": 15,
+      "doneTest": "The oven reads 250 F",
+      "nudge": "Turn the oven on to 250 F, rack in the lower third.",
+      "uses": "oven"
+    },
+    {
+      "tip": "Go by the thermometer, not the clock; an 8 lb roast at 250 F takes 3 to 4 hours.",
+      "handsOn": false,
+      "ovenF": 250,
+      "adds": ["one 4-bone prime rib", "1 tbsp black pepper"],
+      "after": ["heat-oven-250"],
+      "cues": [
+        {
+          "afterMinutes": 150,
+          "text": "Check the center. Pull it at 120 F."
+        }
+      ],
+      "cook": 1,
+      "id": "roast-rib",
+      "lane": "Oven",
+      "dish": "prime-rib",
+      "name": "Slow-roast the prime rib",
+      "startMinute": 15,
+      "durationMinutes": 210,
+      "doneTest": "120 F in the center for medium-rare",
+      "nudge": "Pepper the roast all over and put it in bone side down on a rack in a roasting pan.",
+      "uses": "oven"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": ["5 lb Yukon Gold potatoes", "1 tbsp kosher salt"],
+      "after": [],
+      "cues": [],
+      "cook": 1,
+      "id": "peel-potatoes",
+      "lane": "Hands",
+      "dish": "potatoes",
+      "name": "Peel and cut the potatoes",
+      "startMinute": 175,
+      "durationMinutes": 20,
+      "doneTest": "Potatoes in 2-inch chunks in a pot of cold salted water",
+      "nudge": "Peel the potatoes, cut them into 2-inch chunks, and cover them with cold salted water in a big pot.",
+      "uses": "hands"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": [],
+      "after": ["peel-potatoes"],
+      "cues": [],
+      "cook": 1,
+      "id": "parboil",
+      "lane": "Burner",
+      "dish": "potatoes",
+      "name": "Parboil the potatoes",
+      "startMinute": 195,
+      "durationMinutes": 15,
+      "doneTest": "A knife slides in at the edge but the center still resists",
+      "nudge": "Bring the pot to a boil over high heat and cook the potatoes until the edges soften.",
+      "uses": "burner"
+    },
+    {
+      "tip": "The scuffed edges are what turn crisp.",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": ["1/3 cup olive oil", "3 sprigs rosemary, chopped"],
+      "after": ["parboil"],
+      "cues": [],
+      "cook": 1,
+      "id": "rough-up",
+      "lane": "Hands",
+      "dish": "potatoes",
+      "name": "Rough up the potatoes",
+      "startMinute": 210,
+      "durationMinutes": 10,
+      "doneTest": "Potatoes have fluffy, scuffed edges and are oiled on a sheet pan",
+      "nudge": "Drain, let them steam dry 2 minutes, then shake them in the colander to scuff the edges and toss with oil and rosemary on a sheet pan.",
+      "uses": "hands"
+    },
+    {
+      "tip": "A big roast holds hot under foil for an hour; the oven needs that time for the potatoes.",
+      "handsOn": false,
+      "ovenF": null,
+      "adds": [],
+      "after": ["roast-rib"],
+      "cues": [],
+      "cook": 1,
+      "id": "rest-rib",
+      "lane": "Resting",
+      "dish": "prime-rib",
+      "name": "Rest the prime rib",
+      "startMinute": 225,
+      "durationMinutes": 55,
+      "doneTest": "It has rested under foil for at least 45 minutes",
+      "nudge": "Move the roast to a board and tent it loosely with foil. Pour the pan drippings into a small saucepan.",
+      "uses": "none"
+    },
+    {
+      "tip": "",
+      "handsOn": false,
+      "ovenF": 475,
+      "adds": [],
+      "after": ["roast-rib"],
+      "cues": [],
+      "cook": 1,
+      "id": "heat-oven-475",
+      "lane": "Oven",
+      "name": "Heat the oven to 475 F",
+      "startMinute": 225,
+      "durationMinutes": 15,
+      "doneTest": "The oven reads 475 F",
+      "nudge": "Turn the oven up to 475 F and move a rack to the upper third.",
+      "uses": "oven"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": [
+        "2.5 lb Brussels sprouts",
+        "3 tbsp olive oil",
+        "1 tsp kosher salt"
+      ],
+      "after": [],
+      "cues": [],
+      "cook": 1,
+      "id": "trim-sprouts",
+      "lane": "Hands",
+      "dish": "sprouts",
+      "name": "Trim and halve the sprouts",
+      "startMinute": 240,
+      "durationMinutes": 15,
+      "doneTest": "Sprouts halved and tossed with oil and salt on a second sheet pan",
+      "nudge": "Trim the stem ends, halve the sprouts, and toss them with oil and salt on a sheet pan, cut side down.",
+      "uses": "hands"
+    },
+    {
+      "tip": "Cheese tastes best after 30 minutes out of the fridge.",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": ["1.5 lb cheese", "2 boxes crackers", "1 lb grapes"],
+      "after": [],
+      "cues": [],
+      "cook": 1,
+      "id": "cheese-board",
+      "lane": "Hands",
+      "dish": "cheese-board",
+      "name": "Set out the cheese board",
+      "startMinute": 225,
+      "durationMinutes": 10,
+      "doneTest": "The board is out with the drinks",
+      "nudge": "Arrange the cheeses, crackers and grapes on a board and bring it out with drinks.",
+      "uses": "hands"
+    },
+    {
+      "tip": "",
+      "handsOn": false,
+      "ovenF": 475,
+      "adds": [],
+      "after": ["rough-up", "heat-oven-475"],
+      "cues": [
+        {
+          "afterMinutes": 25,
+          "text": "Flip the potatoes."
+        }
+      ],
+      "cook": 1,
+      "id": "roast-potatoes",
+      "lane": "Oven",
+      "dish": "potatoes",
+      "name": "Roast the potatoes",
+      "startMinute": 240,
+      "durationMinutes": 50,
+      "doneTest": "Deep golden and crunchy at the edges",
+      "nudge": "Potatoes into the hot oven on the upper rack.",
+      "uses": "oven"
+    },
+    {
+      "tip": "Toss them with the balsamic the moment they come out.",
+      "handsOn": false,
+      "ovenF": 475,
+      "adds": ["2 tbsp balsamic vinegar"],
+      "after": ["trim-sprouts"],
+      "cues": [],
+      "cook": 1,
+      "id": "roast-sprouts",
+      "lane": "Oven",
+      "dish": "sprouts",
+      "name": "Roast the sprouts",
+      "startMinute": 255,
+      "durationMinutes": 30,
+      "doneTest": "Browned and crisp on the cut side, tender in the middle",
+      "nudge": "Sprouts into the oven on the lower rack.",
+      "uses": "oven"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": ["1 cup sour cream", "1/4 cup prepared horseradish"],
+      "after": [],
+      "cues": [],
+      "cook": 1,
+      "id": "horseradish",
+      "lane": "Hands",
+      "dish": "prime-rib",
+      "name": "Stir the horseradish cream",
+      "startMinute": 260,
+      "durationMinutes": 5,
+      "doneTest": "Smooth and seasoned",
+      "nudge": "Stir the horseradish into the sour cream with a pinch of salt and chill it.",
+      "uses": "hands"
+    },
+    {
+      "tip": "Watch it: 8 to 10 minutes is plenty at this heat.",
+      "handsOn": false,
+      "ovenF": 475,
+      "adds": [],
+      "after": ["rest-rib"],
+      "cues": [],
+      "cook": 1,
+      "id": "sear-rib",
+      "lane": "Oven",
+      "dish": "prime-rib",
+      "name": "Sear the prime rib",
+      "startMinute": 280,
+      "durationMinutes": 10,
+      "doneTest": "A deep brown crust all over",
+      "nudge": "Roast back into the 475 F oven, uncovered, for the crust.",
+      "uses": "oven"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": ["2 cups beef broth"],
+      "after": ["rest-rib"],
+      "cues": [],
+      "cook": 1,
+      "id": "jus",
+      "lane": "Burner",
+      "dish": "prime-rib",
+      "name": "Make the jus",
+      "startMinute": 280,
+      "durationMinutes": 10,
+      "doneTest": "Reduced by about a third and tastes beefy",
+      "nudge": "Add the broth to the drippings and simmer hard, scraping in any browned bits.",
+      "uses": "burner"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": [],
+      "after": ["sear-rib"],
+      "cues": [],
+      "cook": 1,
+      "id": "carve",
+      "lane": "Hands",
+      "name": "Carve and serve",
+      "startMinute": 290,
+      "durationMinutes": 10,
+      "doneTest": "Everything is on the table",
+      "nudge": "Cut the bones off, slice the roast across the grain, and bring it out with the potatoes, sprouts, jus and horseradish cream.",
+      "uses": "hands"
+    }
+  ]
+}
