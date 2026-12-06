@@ -527,7 +527,8 @@ Assumptions are at most 2 short facts that would break the plan if they were wro
 Dishes finish together. Time every dish so it is ready within about 5 minutes of the last step; work backward from the slowest part of the plate. If something has to finish early, say how to keep it hot or crisp (a 200 F oven) in its tip.
 An allergy is strict. No ingredient that contains the allergen. When an on-hand item contains it (regular buns for a gluten allergy), add a labelled safe substitute to products with have false, and tell the cook to check labels on sauces and seasoning blends. Handle cross-contact in the steps: the safe food never shares a pan, grill, griddle, oil, toaster, cutting board, or utensil with food that contains the allergen. Cook it in its own clean pan or on clean foil, or cook it first on a freshly washed pan before anything else touches it; never "a clean side" or "a separate area" of a shared surface. Toast safe bread separately, plate it first, and keep it apart at serving. Put this in tips or cues on the steps where it matters.
 Kosher changes the food and the tools. No pork, shellfish or other non-kosher species; meat and poultry are kosher (say "kosher" on those products). Never put meat or poultry and dairy in the same meal: in a meat meal, swap butter, milk, cream and cheese for pareve stand-ins (olive oil, plant butter, oat milk, dairy-free cheese) and name the swap on products. Fish and eggs are pareve, but fish never cooks with meat. Tell the cook in the first step's tip to use their meat set (or dairy set) of pans, boards and utensils. Packaged goods such as broth, sauces, cheese, wine and gelatin need a kosher certification mark; add that to the matching dietNotes sentence.
-When a diet rules out the main ingredient of a dish the person named, swap it for the closest fit and name the dish for what it is now: a kosher pulled pork becomes pulled beef, a vegan chili loses the beef. Other diets and preferences (vegan, vegetarian, low-carb) change the food but not the tools. Write one dietNotes sentence per allergy or diet saying how the plan handles it; leave dietNotes empty when there are none.`;
+Tweaks win over the recipe. Every tweak shows up in the steps, not only in products: a swapped ingredient gets its own prep and cooking where the original was, re-timed for the new ingredient (chicken breasts cook faster than thighs and dry out in a long simmer; tofu is pressed, then browned about 10 minutes; eggplant is salted first), with a done test that fits it. "Spicy" means real heat: more or hotter chiles, cayenne, chipotle or hot sauce in products and in the step where it goes in; "mild" takes heat out. Pick one substitute and name it; never "X or Y" in products or steps.
+When a diet rules out the main ingredient of a dish the person named, swap it for the closest fit and name the dish for what it is now: a kosher pulled pork becomes pulled beef, a vegan chili loses the beef. Other diets and preferences (vegan, vegetarian, low-carb) change the food but not the tools. Write one dietNotes sentence per allergy, diet, tweak or swap saying what changed; leave dietNotes empty when there are none.`;
 
 function parseModelJson(text) {
   const trimmed = String(text || "")
@@ -627,6 +628,10 @@ function planContext(body) {
   const diet = String(input.diet || "")
     .trim()
     .slice(0, 300);
+  const tweaks = String(input.tweaks || "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 300);
   const have = String(input.have || "")
     .trim()
     .slice(0, 1000);
@@ -650,6 +655,11 @@ function planContext(body) {
     lines.push(`People eating: ${people}. Set servings to ${people}.`);
   }
   if (diet) lines.push(`Allergies and diets: ${diet}`);
+  if (tweaks) {
+    lines.push(
+      `Tweaks the person wants on this plan: ${tweaks}. Apply every one. A diet or an allergy follows the diet rules below and goes in diet. A spice level, a swap, or something they don't like changes the food and the steps. Write one dietNotes sentence per tweak saying what changed.`,
+    );
+  }
   const kitchen = normalizeKitchen(input.kitchen);
   if (kitchen && kitchen.items.length) {
     const ovens = kitchen.items.includes("second-oven")
@@ -674,6 +684,7 @@ function planContext(body) {
     kitchen: normalizeKitchen(input.kitchen) || DEFAULT_KITCHEN,
     people: people >= 1 && people <= 40 ? people : null,
     diet,
+    tweaks,
   };
 }
 
@@ -797,7 +808,7 @@ Goal: ${goal}
 ${context.text}
 ${CHART_SHAPE}`,
       "build",
-      { ...context, words: goal },
+      { ...context, words: `${goal} ${context.tweaks}` },
     );
     res.json({ success: true, chart });
   } catch (error) {
@@ -832,7 +843,7 @@ app.post("/api/plan/translate", async (req, res) => {
     const context = planContext(req.body);
     if (!page) checkRestBudget(req);
     const chart = await chartFromPrompt(
-      `Translate this recipe post into a time chart. Stay with the dishes, amounts of time, and "until" checks in the post. Do not add a dish the post does not cook. Turn "meanwhile" and "while" into steps that share a startMinute. When the post gives no duration, estimate one and keep the done test from the post. Keep a rest or a preheat as its own step when the post includes it; work the post puts on an earlier day (an overnight marinade, a thaw) goes in prep. Keep a flip, a turn, or a pull as a cue on the step it happens in.
+      `Translate this recipe post into a time chart. Stay with the dishes, amounts of time, and "until" checks in the post, except where the person's tweaks or own words change them. Do not add a dish the post does not cook. Turn "meanwhile" and "while" into steps that share a startMinute. When the post gives no duration, estimate one and keep the done test from the post. Keep a rest or a preheat as its own step when the post includes it; work the post puts on an earlier day (an overnight marinade, a thaw) goes in prep. Keep a flip, a turn, or a pull as a cue on the step it happens in.
 Take the products and their amounts from the post's ingredient list, scaled when the number of people differs from the post's yield. When a restriction conflicts with the post (an allergy, vegan, kosher), keep the post's dishes, put the swap in products, adjust the steps to match, retitle the dish if its main ingredient changed, and say what changed in dietNotes.
 Leave serveAt null unless the post or the details below name a clock time. The chart is a relative clock that starts at minute 0.
 ${context.text}${notes ? `The person's own words about this cook: ${notes}\n` : ""}
@@ -841,7 +852,11 @@ ${recipe}
 
 ${CHART_SHAPE}`,
       "translate",
-      { ...context, words: notes, sourceUrl: page ? page.url : null },
+      {
+        ...context,
+        words: `${notes} ${context.tweaks}`,
+        sourceUrl: page ? page.url : null,
+      },
     );
     res.json({ success: true, chart });
   } catch (error) {

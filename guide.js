@@ -521,6 +521,9 @@ async function submitGuide() {
     payload = { recipe: text };
     loading = "Reading the recipe.";
   }
+  // Tweaks ride along with any kind of input: a link, a pasted recipe or a meal.
+  const tweaks = $("tweaksInput").value.trim();
+  if (tweaks) payload.tweaks = tweaks;
   const details = startDetails();
   session.request = { endpoint, payload };
   hideError();
@@ -1527,6 +1530,12 @@ document.addEventListener("DOMContentLoaded", () => {
   );
   setupKitchen();
   $("ingredients").addEventListener("input", renderInputKind);
+  $("tweaksInput").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      submitGuide();
+    }
+  });
   document
     .querySelectorAll(".kind-pill")
     .forEach((pill) =>

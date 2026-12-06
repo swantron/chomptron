@@ -785,6 +785,20 @@ assert(
     serverCode.includes("name the dish for what it is now"),
   "the planner can make a kosher version: no meat with dairy, separate tools, honest title",
 );
+assert(
+  html.includes('id="tweaksInput"') &&
+    guide.includes("payload.tweaks = tweaks") &&
+    serverCode.includes("Tweaks the person wants on this plan"),
+  "an optional tweaks line (kosher, extra spicy, no mushrooms) rides along with any input",
+);
+assert(
+  serverCode.includes("Tweaks win over the recipe") &&
+    serverCode.includes('never "X or Y"') &&
+    serverCode.includes(
+      "except where the person's tweaks or own words change them",
+    ),
+  "a swap or 'spicy' changes the steps and timing, not just the ingredient list",
+);
 assert(html.includes("sous chef"), "the intro says what chomptron is");
 assert(!/We'll|we'll/.test(html), "the page speaks as chomptron, not 'we'");
 assert(

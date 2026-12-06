@@ -246,6 +246,17 @@
             placeholder="Pulled pork sandwiches with tater tots"
             rows="4"
           ></textarea>
+          <label class="tweaks-row" for="tweaksInput">
+            <span class="tweaks-label">Tweaks</span>
+            <input
+              id="tweaksInput"
+              type="text"
+              maxlength="300"
+              autocomplete="off"
+              enterkeyhint="go"
+              placeholder="Optional: spicy, vegetarian, tofu for chicken"
+            />
+          </label>
           <button id="generateBtn" type="button" onclick="submitGuide()">
             Plan it
           </button>
@@ -385,7 +396,7 @@
           </div>
 
           <div id="dietBanner" class="diet-banner hidden" role="note">
-            <h3>Dietary needs</h3>
+            <h3>How I adjusted it</h3>
             <ul id="dietList"></ul>
           </div>
 
