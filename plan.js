@@ -154,7 +154,7 @@ function describeKitchen(kitchen) {
 const WHEN_WORDS =
   /\b(today|tonight|tomorrow|this (morning|afternoon|evening|weekend)|noon|midnight|thanksgiving|christmas|easter|new year'?s)\b|\b(mon|tues?|wed(nes)?|thu(rs)?|fri|sat(ur)?|sun)(day)?\b(?!-)|\b\d{1,2}(:\d{2})?\s*(am|pm|a\.m\.|p\.m\.)|\bat \d{1,2}(:\d{2})?\b|\b\d{1,2}\/\d{1,2}\b|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}\b/i;
 const PEOPLE_WORDS =
-  /\b(for|feeds?|serves?|serving)\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|a dozen)\b|\b\d+\s*(people|persons|guests|adults|kids|of us|servings|portions|folks)\b|\bfamily of \w+|\bjust (me|us two)\b/i;
+  /\b(for|feeds?|serves?|serving)\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|a dozen)\b|\b\d+\s*(people|persons|guests|adults|kids|of us|servings|portions|folks)\b|\b(family|party|crowd|group|table) of \w+|\bjust (me|us two)\b/i;
 
 const TIME_WORDS =
   /\b\d{1,2}(:\d{2})?\s*(am|pm|a\.m\.|p\.m\.)|\bat \d{1,2}(:\d{2})?\b|\b(noon|midnight)\b|\bo'?clock\b/i;
@@ -185,8 +185,10 @@ function stepUses(step) {
   const named = String((step && step.uses) || "")
     .toLowerCase()
     .trim();
-  if (USES.includes(named)) return named;
   const lane = String((step && step.lane) || "").toLowerCase();
+  // A "Hands" lane marked none is still the cook's work (the model labels chopping "none").
+  if (named === "none" && /hand|prep|counter/.test(lane)) return "hands";
+  if (USES.includes(named)) return named;
   if (/oven|bake|roast/.test(lane)) return "oven";
   if (/stove|burner|pan|pot|skillet|wok|sauce|fry(?!er)|boil/.test(lane))
     return "burner";
@@ -283,6 +285,23 @@ function checkSchedule(raw, kitchenInput) {
         `From ${spanText(o.from, o.to)} the oven is needed at different temperatures: ${stepList(o.live)}. The kitchen has ${ovens} oven${ovens === 1 ? "" : "s"}.`,
       ),
     );
+    // One oven can't jump from 300 F to 425 F the minute a roast comes out.
+    if (ovens === 1) {
+      const heated = ovenSteps
+        .filter((s) => s.ovenF)
+        .sort((a, b) => a.startMinute - b.startMinute);
+      heated.slice(1).forEach((next, i) => {
+        const before = heated[i];
+        if (
+          next.ovenF - before.ovenF >= 50 &&
+          next.startMinute - end(before) < 10
+        ) {
+          problems.push(
+            `The oven goes from ${before.ovenF} F ("${before.name}") to ${next.ovenF} F ("${next.name}") at minute ${next.startMinute} with no time to heat up. Leave about 10 minutes to preheat, or keep the first dish warm while it heats.`,
+          );
+        }
+      });
+    }
     overlaps(ovenSteps, ovens * 3).forEach((o) =>
       problems.push(
         `From ${spanText(o.from, o.to)} too many dishes are in the oven at once: ${stepList(o.live)}.`,
@@ -473,7 +492,7 @@ function normalizeChart(raw, options = {}) {
       tip: cleanLine(step.tip, 180),
       handsOn: step.handsOn !== false,
       uses: stepUses(step),
-      ovenF: stepOvenF(step),
+      ovenF: stepUses(step) === "oven" ? stepOvenF(step) : null,
       cues: normalizeCues(step.cues, durationMinutes),
       after: (Array.isArray(step.after) ? step.after : [])
         .map((other) => slug(other, ""))

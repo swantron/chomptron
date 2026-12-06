@@ -1107,6 +1107,33 @@ assert(
   "older plans get their equipment and oven temperature from the lane and text",
 );
 assert(
+  checkSchedule(
+    {
+      steps: [
+        step("roast", "oven", 15, 240, { ovenF: 300, tip: "Keep it covered." }),
+        step("tots", "oven", 255, 20, { ovenF: 425 }),
+      ],
+    },
+    oneOven,
+  ).some((p) => /no time to heat up/.test(p)),
+  "one oven can't jump from 300 F to 425 F the minute the roast comes out",
+);
+assert(
+  saysPeople("vegan chili for a party of 12") && saysPeople("a crowd of 20"),
+  "a party or a crowd of N is a headcount",
+);
+assert(
+  normalizeChart({
+    steps: [
+      { lane: "Hands", uses: "none", name: "Chop" },
+      { lane: "Hands", name: "Shred", nudge: "Set the oven to 200F" },
+    ],
+  })
+    .steps.map((s) => `${s.uses}:${s.ovenF}`)
+    .join() === "hands:null,hands:null",
+  "chopping labelled 'none' is still the cook's hands, and only oven steps carry a temperature",
+);
+assert(
   serverCode.includes("async function checkedPlan") &&
     serverCode.includes("It breaks these rules:") &&
     serverCode.includes("left.length < problems.length"),

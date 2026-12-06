@@ -784,7 +784,7 @@ app.post("/api/plan/build", async (req, res) => {
     const chart = await chartFromPrompt(
       `You plan a home cook: the work on earlier days, the shopping, and a time chart for the cooking day.
 If the person names a clock time for the meal, set serveAt to that 24-hour time and place the steps so the last step ends at that time. startMinute values stay offsets from the first cooking-day action.
-Cook exactly the dishes the person named. Never add a side, a salad, a slaw or a dessert they didn't ask for.
+Cook exactly the dishes the person named. Never add a side, a salad, a slaw or a dessert they didn't ask for. Toppings, condiments and buns that belong to a named dish are part of it, not an extra.
 When the person says they don't have something, are out of it, or have "no" of it, they have to buy it: put it on products with have false as concrete items (no produce for toppings means lettuce, tomato and onion).
 Break the cooking day into technical steps a person can run. Start with the hands-on prep (trimming, seasoning, a rub, chopping) before anything goes into the heat. Overlap work that can share a minute, such as heating water while something is chopped. A flip or a turn stays a cue on its step.
 Goal: ${goal}

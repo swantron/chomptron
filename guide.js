@@ -27,6 +27,7 @@ const session = {
   request: null,
   alerted: new Set(),
   alertReady: false,
+  pickedStep: null,
 };
 
 function $(id) {
@@ -63,14 +64,20 @@ const KIND_EXAMPLES = {
   describe: "Pulled pork sandwiches with tater tots",
 };
 
+// Empty box: the last pill the person picked, which starts as naming a meal.
+let pickedKind = "describe";
+
 function renderInputKind() {
   const input = readInput($("ingredients").value);
+  const kind = input.kind === "empty" ? pickedKind : input.kind;
+  if (input.kind !== "empty") pickedKind = input.kind;
   document.querySelectorAll(".kind-pill").forEach((pill) => {
-    const on = pill.dataset.kind === input.kind;
+    const on = pill.dataset.kind === kind;
     pill.classList.toggle("is-on", on);
     pill.setAttribute("aria-pressed", on ? "true" : "false");
   });
-  let line = "";
+  let line =
+    "I'm chomptron, your sous chef. What are you cooking? I'll plan the shopping, the prep and the timing.";
   let action = "Plan it";
   if (input.kind === "link") {
     line = `Recipe on ${siteOf(input.url)}. I'll read it from the page.`;
@@ -84,18 +91,38 @@ function renderInputKind() {
       ChompPlan.saysWhen(text) ? null : "the day",
       ChompPlan.saysPeople(text) ? null : "the headcount",
     ].filter(Boolean);
-    const diet = "Add any dietary needs here: vegan, kosher, an allergy.";
     line = missing.length
-      ? `Enough to plan. ${diet} I'll ask for ${missing.join(" and ")} after.`
-      : `Enough to plan. ${diet}`;
+      ? `Enough to plan. I'll ask for ${missing.join(" and ")} next.`
+      : "Enough to plan. Send it when you're ready.";
+  } else if (pickedKind === "link") {
+    line = "Paste a recipe link. I'll read the page.";
+  } else if (pickedKind === "paste") {
+    line = "Paste the ingredients and the steps.";
   }
-  $("ingredients-hint").textContent = line;
+  say(line);
   $("generateBtn").textContent = action;
 }
 
+// The face says the line. A repeat doesn't replay the pulse.
+function say(line) {
+  const bubble = $("sourceLabel");
+  const next = line.replace(/\s+/g, " ").trim();
+  const current = bubble.textContent.replace(/\s+/g, " ").trim();
+  if (current === next) return;
+  bubble.textContent = next;
+  const box = bubble.parentElement;
+  box.classList.remove("is-new");
+  void box.offsetWidth;
+  box.classList.add("is-new");
+}
+
 function pickKind(kind) {
-  $("ingredients").placeholder = KIND_EXAMPLES[kind];
+  pickedKind = kind;
+  if (readInput($("ingredients").value).kind === "empty") {
+    $("ingredients").placeholder = KIND_EXAMPLES[kind];
+  }
   $("ingredients").focus();
+  renderInputKind();
 }
 
 function hideError() {
@@ -280,26 +307,23 @@ function saveKitchen() {
   renderKitchenSummary(kitchen);
 }
 
-// "2 ovens, 4 burners, 9 more tools": the capacity that shapes the timing, then a count.
-function kitchenLine(kitchen, names) {
-  if (!names.length) return "nothing picked yet";
-  const has = (id) => kitchen.items.includes(id);
-  const parts = [];
-  if (has("oven")) parts.push(has("second-oven") ? "2 ovens" : "1 oven");
-  if (has("stovetop")) parts.push(`${kitchen.burners} burners`);
-  const rest = kitchen.items.filter(
-    (id) => !["oven", "second-oven", "stovetop"].includes(id),
-  ).length;
-  if (!parts.length) return names.join(", ");
-  if (rest) parts.push(`${rest} more ${rest === 1 ? "tool" : "tools"}`);
-  return parts.join(", ");
+// Name the kitchen. A long one keeps the first few tools and a count of the rest.
+function kitchenLine(kitchen) {
+  if (!kitchen.items.length) return "nothing picked yet";
+  if (kitchen.items.length <= 6) return ChompPlan.describeKitchen(kitchen);
+  const labelOf = (id) =>
+    ChompPlan.KITCHEN.find((item) => item.id === id).label.toLowerCase();
+  const shown = kitchen.items.slice(0, 4).map((id) => {
+    return id === "stovetop"
+      ? `stovetop with ${kitchen.burners} burners`
+      : labelOf(id);
+  });
+  const extra = kitchen.items.length - shown.length;
+  return `${shown.join(", ")}, ${extra} more`;
 }
 
 function renderKitchenSummary(kitchen) {
-  const names = kitchen.items.map(
-    (id) => ChompPlan.KITCHEN.find((item) => item.id === id).label,
-  );
-  $("kitchenSummary").textContent = kitchenLine(kitchen, names);
+  $("kitchenSummary").textContent = kitchenLine(kitchen);
   $("burnerInput").closest("label").hidden =
     !kitchen.items.includes("stovetop");
 }
@@ -409,6 +433,7 @@ function openPlan(chart, stage, startedAt, marks) {
   session.whenOpen = false;
   session.alerted = new Set();
   session.alertReady = false;
+  session.pickedStep = null;
   stopClock();
   hideError();
   $("loadingIndicator").classList.add("hidden");
@@ -486,15 +511,15 @@ async function submitGuide() {
   const input = readInput(text);
   let endpoint = "/api/plan/build";
   let payload = { goal: text };
-  let loading = "Planning. Stand by.";
+  let loading = "Working out the timing.";
   if (input.kind === "link") {
     endpoint = "/api/plan/translate";
     payload = { url: input.url, notes: input.notes };
-    loading = `Reading ${siteOf(input.url)}. Stand by.`;
+    loading = `Reading ${siteOf(input.url)}.`;
   } else if (input.kind === "paste") {
     endpoint = "/api/plan/translate";
     payload = { recipe: text };
-    loading = "Reading the recipe. Stand by.";
+    loading = "Reading the recipe.";
   }
   const details = startDetails();
   session.request = { endpoint, payload };
@@ -572,7 +597,7 @@ async function saveWhen() {
 async function replan(people, mealAt) {
   const button = $("whenSaveBtn");
   button.disabled = true;
-  $("whenNote").textContent = `Re-planning for ${people}. Stand by.`;
+  $("whenNote").textContent = `Re-planning for ${people}.`;
   try {
     const response = await fetch(session.request.endpoint, {
       method: "POST",
@@ -863,6 +888,80 @@ function buyNames() {
     .map((item) => item.name);
 }
 
+function pickStep(id) {
+  session.pickedStep = session.pickedStep === id ? null : id;
+  render();
+  if (!session.pickedStep) return;
+  const row = document.querySelector(
+    `.step-row[data-step="${CSS.escape(session.pickedStep)}"]`,
+  );
+  if (row) row.focus({ preventScroll: true });
+}
+
+function nameList(names) {
+  if (names.length === 1) return names[0];
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+}
+
+// Chomptron stays on the plan and answers the thing you just did.
+function renderChomp() {
+  const card = $("chompCard");
+  const planning = session.stage === "plan" && session.chart;
+  const asking = planning && !$("whenPanel").classList.contains("hidden");
+  card.classList.toggle("hidden", !planning || asking);
+  if (!planning || asking) return;
+  const chart = session.chart;
+  const picked = chart.steps.find((step) => step.id === session.pickedStep);
+  let line = "";
+  let more = "";
+  if (picked) {
+    line = picked.nudge || picked.name;
+    more = `${ChompPlan.formatDuration(picked.durationMinutes)}, starting ${clockLabel(atMinute(viewStart(), picked.startMinute))}. Done when ${lowerFirst(picked.doneTest)}.`;
+  } else {
+    const now = new Date();
+    const late = chart.prep
+      .filter((item) => item.kind !== "shop")
+      .find((item) => {
+        const at = ChompPlan.prepAt(chart, item);
+        return at && at < now;
+      });
+    const missing = buyNames();
+    if (late) {
+      line = `${late.name}. That time has passed. Do it now.`;
+      more = late.detail || "";
+    } else if (missing.length) {
+      const shown = missing.slice(0, 3);
+      const extra = missing.length - shown.length;
+      const list = extra
+        ? `${shown.join(", ")}, and ${extra} more`
+        : nameList(missing);
+      line =
+        missing.length === 1
+          ? `One thing to buy: ${list}.`
+          : `${missing.length} to buy: ${list}.`;
+    } else if (chart.assumptions.length) {
+      line = chart.assumptions[0];
+      more = "Tell me if that's wrong.";
+    } else if (cookIsSoon(chart)) {
+      line = "It's time. Start the clock and I'll call the steps.";
+    } else {
+      line = `You're set. I'll take it from ${dayTimeLabel(suggestedFrom(chart))}.`;
+      more = "Tap a step and I'll walk you through it.";
+    }
+  }
+  const spoken = $("chompLine");
+  const changed = spoken.textContent !== line;
+  spoken.textContent = line;
+  $("chompMore").textContent = more;
+  $("chompMore").hidden = !more;
+  if (changed) {
+    card.classList.remove("is-new");
+    void card.offsetWidth;
+    card.classList.add("is-new");
+  }
+}
+
 function render() {
   const chart = session.chart;
   if (!chart) return;
@@ -881,6 +980,7 @@ function render() {
   renderPrep();
   renderNeed();
   renderChart();
+  renderChomp();
   renderLive();
   renderActions();
   announce();
@@ -1052,7 +1152,14 @@ function renderClockLine() {
       }
     }
   }
-  $("chartClock").textContent = parts.join(" · ");
+  const clock = $("chartClock");
+  clock.replaceChildren(
+    ...parts.map((text) => {
+      const chip = document.createElement("span");
+      chip.textContent = text.charAt(0).toUpperCase() + text.slice(1);
+      return chip;
+    }),
+  );
 }
 
 function renderChart() {
@@ -1097,11 +1204,35 @@ function renderChart() {
     grouped.get(lane).forEach((step) => {
       const row = document.createElement("div");
       row.className = "step-row";
+      if (session.stage === "plan") {
+        const picked = session.pickedStep === step.id;
+        row.classList.add("is-pickable");
+        row.classList.toggle("is-picked", picked);
+        row.dataset.step = step.id;
+        row.tabIndex = 0;
+        row.setAttribute("role", "button");
+        row.setAttribute("aria-pressed", picked ? "true" : "false");
+        row.setAttribute(
+          "aria-label",
+          `${step.name}, ${ChompPlan.formatDuration(step.durationMinutes)}`,
+        );
+        const choose = () => pickStep(step.id);
+        row.addEventListener("click", choose);
+        row.addEventListener("keydown", (event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          choose();
+        });
+      }
       const copy = document.createElement("div");
       copy.className = "step-copy";
       const name = document.createElement("div");
       name.className = "step-name";
       name.textContent = step.name;
+      const length = document.createElement("span");
+      length.className = "step-length";
+      length.textContent = ChompPlan.formatDuration(step.durationMinutes);
+      name.append(length);
       const test = document.createElement("div");
       test.className = "step-test";
       test.textContent = `Done when ${step.doneTest.charAt(0).toLowerCase()}${step.doneTest.slice(1)}`;
@@ -1176,6 +1307,57 @@ function statusWord(status) {
   return "Waiting";
 }
 
+function productRow(product) {
+  const label = document.createElement("label");
+  label.className = product.have ? "product-row is-have" : "product-row";
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.value = product.name;
+  box.checked = product.have;
+  box.addEventListener("change", () => {
+    product.have = box.checked;
+    renderNeed();
+    renderChomp();
+    rememberChart();
+    const next = [...$("productList").querySelectorAll("input")].find(
+      (input) => input.value === product.name,
+    );
+    if (next) next.focus();
+  });
+  const name = document.createElement("span");
+  name.className = "product-name";
+  name.append(document.createTextNode(product.name));
+  if (product.amount) {
+    const amount = document.createElement("span");
+    amount.className = "product-amount";
+    amount.textContent = product.amount;
+    name.append(amount);
+  }
+  label.append(box, name);
+  return label;
+}
+
+function appendProductGroup(list, title, items) {
+  if (!items.length) return;
+  const heading = document.createElement("h4");
+  heading.className = "product-group";
+  heading.textContent =
+    title === "To buy" ? `To buy · ${items.length}` : "Already have";
+  list.append(heading);
+  const sections = [...new Set(items.map((item) => item.section))];
+  sections.forEach((section) => {
+    if (sections.length > 1) {
+      const label = document.createElement("p");
+      label.className = "product-section";
+      label.textContent = section;
+      list.append(label);
+    }
+    items
+      .filter((item) => item.section === section)
+      .forEach((item) => list.append(productRow(item)));
+  });
+}
+
 function renderNeed() {
   const panel = $("needPanel");
   const show = session.stage === "plan" && session.chart.products.length > 0;
@@ -1183,39 +1365,23 @@ function renderNeed() {
   if (!show) return;
   const list = $("productList");
   list.replaceChildren();
-  // What to buy comes first, grouped by store section; what's on hand follows.
   const products = session.chart.products
     .slice()
     .sort(
       (a, b) =>
-        Number(a.have) - Number(b.have) ||
         ChompPlan.SECTIONS.indexOf(a.section) -
-          ChompPlan.SECTIONS.indexOf(b.section),
+        ChompPlan.SECTIONS.indexOf(b.section),
     );
-  products.forEach((product) => {
-    const label = document.createElement("label");
-    label.className = "product-row";
-    const box = document.createElement("input");
-    box.type = "checkbox";
-    box.value = product.name;
-    box.checked = product.have;
-    box.addEventListener("change", () => {
-      product.have = box.checked;
-      renderBuyLine();
-      rememberChart();
-    });
-    const name = document.createElement("span");
-    name.className = "product-name";
-    name.textContent = product.name;
-    label.append(box, name);
-    if (product.amount) {
-      const amount = document.createElement("span");
-      amount.className = "product-amount";
-      amount.textContent = product.amount;
-      label.append(amount);
-    }
-    list.append(label);
-  });
+  appendProductGroup(
+    list,
+    "To buy",
+    products.filter((item) => !item.have),
+  );
+  appendProductGroup(
+    list,
+    "Already have",
+    products.filter((item) => item.have),
+  );
   renderBuyLine();
   const trip = session.chart.prep.find((item) => item.kind === "shop");
   const at = trip && ChompPlan.prepAt(session.chart, trip);
@@ -1237,8 +1403,9 @@ function renderNeed() {
 
 function renderBuyLine() {
   const missing = buyNames();
+  $("buyLine").hidden = missing.length > 0;
   $("buyLine").textContent = missing.length
-    ? `${missing.length} to buy.`
+    ? ""
     : "You have everything this plan uses.";
   $("copyListBtn").hidden = missing.length === 0;
 }
@@ -1373,15 +1540,21 @@ function liveLine(minute, active) {
   return `On schedule. ${heads} when you're needed.`;
 }
 
+function cookIsSoon(chart) {
+  return suggestedFrom(chart) - Date.now() <= 2 * 3600000;
+}
+
 function renderActions() {
   const primary = $("primaryAction");
   const shift = $("shiftBtn");
   const cooking = session.stage === "cook";
   const late =
     cooking && session.chart.steps.some((step) => statusOf(step) === "late");
+  const soon = !cooking && cookIsSoon(session.chart);
   shift.classList.toggle("hidden", !late);
   primary.classList.toggle("hidden", cooking);
-  primary.textContent = "Start cooking now";
+  primary.classList.toggle("is-early", !cooking && !soon);
+  primary.textContent = soon ? "Start cooking now" : "Start the clock early";
   primary.onclick = cooking ? null : beginCook;
   document.querySelector(".new-plan").textContent =
     cooking && !finished() ? "Leave this cook" : "Start a new plan";

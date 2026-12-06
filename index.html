@@ -216,7 +216,7 @@
               height="64"
             />
             <div class="bot-bubble">
-              <p id="sourceLabel">
+              <p id="sourceLabel" aria-live="polite">
                 I'm chomptron, your sous chef. What are you cooking? I'll plan
                 the shopping, the prep and the timing.
               </p>
@@ -242,7 +242,7 @@
           >
           <textarea
             id="ingredients"
-            aria-describedby="ingredients-hint"
+            aria-describedby="sourceLabel"
             placeholder="Pulled pork sandwiches with tater tots"
             rows="4"
           ></textarea>
@@ -284,7 +284,7 @@
           aria-live="polite"
         >
           <img src="/chomptron_192x192.png" alt="" class="loading-bot" />
-          <p>Planning. Stand by.</p>
+          <p>Working out the timing.</p>
         </div>
 
         <section id="chartPanel" class="chart-panel hidden">
@@ -307,6 +307,19 @@
               >
                 Share
               </button>
+            </div>
+          </div>
+          <div id="chompCard" class="chomp-card hidden">
+            <img
+              src="/chomptron_192x192.png"
+              alt=""
+              class="bot-avatar"
+              width="40"
+              height="40"
+            />
+            <div class="chomp-body">
+              <p id="chompLine" aria-live="polite"></p>
+              <p id="chompMore" class="chomp-more" hidden></p>
             </div>
           </div>
           <p id="chartSummary" class="chart-summary"></p>
@@ -430,7 +443,6 @@
           <div
             id="timeChart"
             class="time-chart"
-            role="img"
             aria-label="Cooking time chart"
           ></div>
           <div id="stepList" class="step-list"></div>
