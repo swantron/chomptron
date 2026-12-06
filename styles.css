@@ -2553,3 +2553,33 @@ body.dark-mode .tweaks-row input {
 body.dark-mode .tweaks-row input::placeholder {
   color: #94a3b8;
 }
+
+/* What goes in at a step: on the cook card and under a tapped step. */
+.step-adds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step-adds li {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg, transparent);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--primary-text);
+}
+
+.step-detail .step-adds {
+  margin: 6px 0;
+}
+
+button.example-link {
+  display: block;
+  margin: 10px auto 0;
+  font-size: 0.92rem;
+}

@@ -856,6 +856,9 @@ function planAsText(chart) {
       lines.push(
         `- ${at}: ${step.name} (${length}). Done when ${step.doneTest}.`,
       );
+      if (step.adds && step.adds.length) {
+        lines.push(`    Add: ${step.adds.join(", ")}`);
+      }
     });
   return lines.join("\n");
 }

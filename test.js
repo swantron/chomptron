@@ -799,6 +799,40 @@ assert(
     ),
   "a swap or 'spicy' changes the steps and timing, not just the ingredient list",
 );
+assert(
+  normalizeChart({
+    steps: [{ name: "Rub", adds: ["2 tsp paprika", "", "1 tsp oregano"] }],
+  }).steps[0].adds.join("|") === "2 tsp paprika|1 tsp oregano" &&
+    serverCode.includes("adds lists what goes in at that step") &&
+    !serverCode.includes("Amounts are what a store sells") &&
+    guide.includes("function addsList"),
+  "each step carries what goes in and how much, in cooking amounts, shown on the cook card",
+);
+const example = JSON.parse(
+  fs.readFileSync("./examples/roast-chicken.json", "utf8"),
+);
+assert(
+  checkSchedule(example, { items: ["oven", "stovetop"], burners: 4 }).length ===
+    0 &&
+    normalizeChart(example).steps.every(
+      (step) =>
+        step.after.length ===
+        (example.steps.find((s) => s.id === step.id).after || []).length,
+    ) &&
+    html.includes("openExample()"),
+  "the example plan passes the schedule checker and opens from the start screen",
+);
+assert(
+  serverCode.includes('app.post("/api/event"') &&
+    serverCode.includes('req.headers["x-synthetic-run-id"]') &&
+    guide.includes('track("cook_started")') &&
+    guide.includes('track("cook_finished")'),
+  "plans, cooks started and cooks finished are counted, without synthetic probes",
+);
+assert(
+  guide.includes("has passed. I penciled in tomorrow"),
+  "a meal time that already passed is called out instead of offered as today",
+);
 assert(html.includes("sous chef"), "the intro says what chomptron is");
 assert(!/We'll|we'll/.test(html), "the page speaks as chomptron, not 'we'");
 assert(

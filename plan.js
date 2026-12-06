@@ -551,6 +551,10 @@ function normalizeChart(raw, options = {}) {
         cleanLine(step.name, 80) ||
         "Start this step.",
       tip: cleanLine(step.tip, 180),
+      adds: (Array.isArray(step.adds) ? step.adds : [])
+        .map((item) => cleanLine(item, 80))
+        .filter(Boolean)
+        .slice(0, 12),
       handsOn: step.handsOn !== false,
       uses: stepUses(step),
       ovenF: stepUses(step) === "oven" ? stepOvenF(step) : null,

@@ -143,12 +143,54 @@ app.get("/ready", (req, res) => {
 });
 
 // Usage stats endpoint to help monitor quota
+// Product events, one structured log line each. Cloud Run sends JSON lines on stdout to
+// Cloud Logging, which keeps them 30 days: scripts/usage.sh counts them. Only the kind of
+// event and a few flags are logged, never what anyone typed. Watchtron's synthetic probes
+// are left out so they don't count as cooks.
+const eventCounts = {};
+function logEvent(req, event, fields = {}) {
+  if (req.headers["x-synthetic-run-id"]) return;
+  eventCounts[event] = (eventCounts[event] || 0) + 1;
+  console.log(
+    JSON.stringify({
+      severity: "INFO",
+      message: `chomptron event ${event}`,
+      event,
+      ...fields,
+    }),
+  );
+}
+
 app.get("/api/usage", (req, res) => {
   res.json({
     ...usageStats,
+    events: eventCounts,
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),
   });
+});
+
+// What the browser reports: the moments a plan gets used, which the server never sees.
+const CLIENT_EVENTS = new Set([
+  "cook_started",
+  "cook_finished",
+  "plan_shared",
+  "example_opened",
+]);
+const eventHits = new Map();
+app.post("/api/event", (req, res) => {
+  const type = String((req.body && req.body.type) || "");
+  if (!CLIENT_EVENTS.has(type)) return res.status(400).end();
+  const ip = clientIp(req);
+  const now = Date.now();
+  const hit = eventHits.get(ip);
+  if (!hit || now - hit.start > 60 * 60 * 1000) {
+    eventHits.set(ip, { count: 1, start: now });
+  } else if (++hit.count > 60) {
+    return res.status(429).end();
+  }
+  logEvent(req, type);
+  res.status(204).end();
 });
 
 // Helper function to sleep for a given duration
@@ -481,7 +523,7 @@ const CHART_SHAPE = `Return one JSON object and nothing else:
   "servings": 4,
   "products": [
     { "name": "whole turkey", "amount": "one 14 lb bird", "section": "Meat", "have": true },
-    { "name": "celery", "amount": "1 bunch", "section": "Produce", "have": false }
+    { "name": "celery", "amount": "3 stalks", "section": "Produce", "have": false }
   ],
   "prep": [
     {
@@ -507,6 +549,7 @@ const CHART_SHAPE = `Return one JSON object and nothing else:
       "handsOn": true,
       "uses": "oven",
       "ovenF": 325,
+      "adds": ["one 14 lb turkey", "4 tbsp butter, softened"],
       "after": ["season-turkey"],
       "cues": [
         { "afterMinutes": 180, "text": "Check the thigh. You are close to 165 F." }
@@ -521,7 +564,8 @@ Steps are the cooking day only, ending when the food is served. Work that belong
 A refrigerator thaw takes about a day per 4 to 5 pounds for a whole bird and about a day for a pound or two of ground meat. Thawed ground meat and poultry keep 1 to 2 days in the fridge, so start a thaw late enough that the meat is not held longer than that. If there is not enough time before the meal, use a cold-water thaw and say so in assumptions.
 products lists everything the meal uses, each with an amount for the number of people and a store section: Produce, Meat, Seafood, Dairy, Bakery, Frozen, Pantry, or Other. have is true only for what the person said is on hand, plus salt, pepper, cooking oil, and water; everything else is false. When an on-hand item's quantity is unknown, give the amount the meal needs and add an assumption telling the cook to check it.
 Anything the person says they lack, are out of, or need goes on products with have false as concrete items a store sells: "no produce for toppings" means lettuce, tomato, and onion; "no salad kit" means a bagged salad kit. Never leave a gap the person named off products.
-Amounts are what a store sells, rounded up: whole items and standard packages, such as "2 yellow onions", "1 head garlic", "2 cans (13.5 oz) coconut milk", "1 bunch cilantro". Never a fraction of an item or an odd weight of a packaged good.
+Amounts are what the cook measures, sized for the number of people: "2 tsp paprika", "1.5 lb chicken thighs", "2 cloves garlic", "1 can (15 oz) black beans", "1 yellow onion". Never a whole jar, container, bottle or bag of a seasoning or staple.
+adds lists what goes in at that step with its amount, worded the same as in products ("2 tsp paprika"), so the cook never has to look anything up mid-cook. Every product appears in the adds of the step where it is first used. Leave adds empty for a step that only cooks, rests or waits.
 A large roast (a turkey, a prime rib) rests 20 to 40 minutes before carving; make the rest and the carving steps and use that time for the sides and gravy.
 Assumptions are at most 2 short facts that would break the plan if they were wrong, such as an unknown quantity on hand or whether the meat is frozen. Leave assumptions empty when there are none. Never write one about salt, pepper, oil or other staples, about oven or stove size, or about something the plan already handles. Decide the method yourself; never hedge with "or" or "if available".
 Dishes finish together. Time every dish so it is ready within about 5 minutes of the last step; work backward from the slowest part of the plate. If something has to finish early, say how to keep it hot or crisp (a 200 F oven) in its tip.
@@ -691,15 +735,17 @@ function planContext(body) {
 // The model drafts, code checks: oven temperatures, burner counts, one cook's hands, steps
 // that wait on unfinished work, dishes done too early. A plan that fails goes back once with
 // the exact problems; the fix is kept only if it is better.
-async function checkedPlan(prompt, kitchen) {
+async function checkedPlan(prompt, kitchen, outcome = {}) {
   // What code can fix on its own (oven preheats) is fixed before anything goes back.
   const draft = addPreheats(
     parseModelJson(await generateJson(prompt)),
     kitchen,
   );
   const problems = checkSchedule(draft, kitchen);
+  outcome.schedule = "clean";
   if (!problems.length) return draft;
   usageStats.scheduleRepairs++;
+  outcome.schedule = "unfixed";
   try {
     const fixed = parseModelJson(
       await generateJson(`${prompt}
@@ -716,9 +762,11 @@ Fix these problems: move steps, reorder them, or change a method so it fits the 
     const left = checkSchedule(repaired, kitchen);
     if (left.length < problems.length) {
       if (!left.length) usageStats.scheduleFixed++;
+      outcome.schedule = left.length ? "improved" : "fixed";
       return repaired;
     }
   } catch (error) {
+    outcome.schedule = "repair_error";
     console.error("Schedule repair failed:", error.message);
   }
   return draft;
@@ -734,7 +782,11 @@ async function chartFromPrompt(prompt, source, context = {}) {
   }
   usageStats.totalRequests++;
   usageStats.lastRequestTime = new Date().toISOString();
-  const parsed = await checkedPlan(prompt, context.kitchen);
+  const parsed = await checkedPlan(
+    prompt,
+    context.kitchen,
+    context.outcome || {},
+  );
   // Days and times come from the person's words, never from the model's imagination. The
   // calendar day is worked out here (the model once read "Saturday" as a Sunday); the model's
   // date is used only for things like "Dec 14" or "Thanksgiving".
@@ -798,6 +850,7 @@ app.post("/api/plan/build", async (req, res) => {
     }
     const context = planContext(req.body);
     checkRestBudget(req);
+    const outcome = {};
     const chart = await chartFromPrompt(
       `You plan a home cook: the work on earlier days and a time chart for the cooking day.
 If the person names a clock time for the meal, set serveAt to that 24-hour time and place the steps so the last step ends at that time. startMinute values stay offsets from the first cooking-day action.
@@ -808,10 +861,20 @@ Goal: ${goal}
 ${context.text}
 ${CHART_SHAPE}`,
       "build",
-      { ...context, words: `${goal} ${context.tweaks}` },
+      { ...context, words: `${goal} ${context.tweaks}`, outcome },
     );
+    logEvent(req, "plan_made", {
+      input: "describe",
+      tweaks: Boolean(context.tweaks),
+      replan: Boolean(context.people),
+      schedule: outcome.schedule,
+    });
     res.json({ success: true, chart });
   } catch (error) {
+    logEvent(req, "plan_failed", {
+      input: "describe",
+      status: error.status || 500,
+    });
     sendModelError(res, error);
   }
 });
@@ -842,6 +905,7 @@ app.post("/api/plan/translate", async (req, res) => {
     }
     const context = planContext(req.body);
     if (!page) checkRestBudget(req);
+    const outcome = {};
     const chart = await chartFromPrompt(
       `Translate this recipe post into a time chart. Stay with the dishes, amounts of time, and "until" checks in the post, except where the person's tweaks or own words change them. Do not add a dish the post does not cook. Turn "meanwhile" and "while" into steps that share a startMinute. When the post gives no duration, estimate one and keep the done test from the post. Keep a rest or a preheat as its own step when the post includes it; work the post puts on an earlier day (an overnight marinade, a thaw) goes in prep. Keep a flip, a turn, or a pull as a cue on the step it happens in.
 Take the products and their amounts from the post's ingredient list, scaled when the number of people differs from the post's yield. When a restriction conflicts with the post (an allergy, vegan, kosher), keep the post's dishes, put the swap in products, adjust the steps to match, retitle the dish if its main ingredient changed, and say what changed in dietNotes.
@@ -856,10 +920,22 @@ ${CHART_SHAPE}`,
         ...context,
         words: `${notes} ${context.tweaks}`,
         sourceUrl: page ? page.url : null,
+        outcome,
       },
     );
+    logEvent(req, "plan_made", {
+      input: page ? "link" : "paste",
+      site: page ? page.site : undefined,
+      tweaks: Boolean(context.tweaks),
+      replan: Boolean(context.people),
+      schedule: outcome.schedule,
+    });
     res.json({ success: true, chart });
   } catch (error) {
+    logEvent(req, "plan_failed", {
+      input: req.body && req.body.url ? "link" : "paste",
+      status: error.status || 500,
+    });
     sendModelError(res, error);
   }
 });

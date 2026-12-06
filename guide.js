@@ -358,6 +358,41 @@ function atMinute(start, minute) {
   return new Date(start.getTime() + minute * 60000);
 }
 
+// Tells the server a plan got used: the moments it can't see on its own. Only the kind of
+// event goes out, nothing about the meal.
+function track(type) {
+  const body = JSON.stringify({ type });
+  try {
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(
+        "/api/event",
+        new Blob([body], { type: "application/json" }),
+      );
+      return;
+    }
+    fetch("/api/event", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // Counting is best effort; the cook never waits on it.
+  }
+}
+
+// A finished cook counts once per saved plan, even across reloads.
+function trackFinish() {
+  if (session.finishTracked) return;
+  session.finishTracked = true;
+  const key = "chomptron_finished";
+  const done = JSON.parse(localStorage.getItem(key) || "[]");
+  const id = `${session.id || session.chart.title}:${session.startedAt}`;
+  if (done.includes(id)) return;
+  localStorage.setItem(key, JSON.stringify([...done, id].slice(-50)));
+  track("cook_finished");
+}
+
 function finished() {
   return (
     session.stage === "cook" &&
@@ -434,6 +469,7 @@ function openPlan(chart, stage, startedAt, marks) {
   session.alerted = new Set();
   session.alertReady = false;
   session.pickedStep = null;
+  session.finishTracked = false;
   stopClock();
   hideError();
   $("loadingIndicator").classList.add("hidden");
@@ -643,7 +679,9 @@ function beginCook() {
   session.signature = "";
   session.alerted = new Set();
   session.alertReady = false;
+  session.finishTracked = false;
   rememberChart();
+  track("cook_started");
   render();
   startClock();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -712,6 +750,7 @@ function shareChart() {
   if (!session.chart) return;
   const payload = encodeSharePayload(session.chart);
   const url = `${location.origin}${location.pathname}#plan=${encodeURIComponent(payload)}`;
+  track("plan_shared");
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(url).then(
       () => showToast("Link copied."),
@@ -964,6 +1003,7 @@ function render() {
   renderLive();
   renderActions();
   announce();
+  if (finished()) trackFinish();
 }
 
 function fillList(listId, lines) {
@@ -994,8 +1034,16 @@ function renderWhen() {
   const lead = leadDays(chart);
   const out = `It starts ${lead === 1 ? "a day" : `${lead} days`} out`;
   const day = chart.ask.day ? dayName(chart.ask.day) : null;
+  // "Tonight at 7" typed at 10:45 PM: say so, and pencil in tomorrow at the same time.
+  const asked =
+    chart.ask.day && chart.serveAt
+      ? new Date(`${chart.ask.day}T${chart.serveAt}`)
+      : null;
+  const passed = askWhen && asked && asked < new Date();
   let note = "Give me the day you eat and the headcount. I'll adjust the plan.";
-  if (askWhen && day) {
+  if (passed) {
+    note = `${timeLabel(chart.serveAt)} ${day} has passed. I penciled in tomorrow at the same time. ${askPeople ? "Confirm it, and tell me how many people." : "Confirm it or pick another time."}`;
+  } else if (askWhen && day) {
     note = askPeople
       ? `Plan queued for ${day}. What time do you eat, and how many people?`
       : `Plan queued for ${day}. What time do you eat?`;
@@ -1012,10 +1060,13 @@ function renderWhen() {
   }
   $("whenNote").textContent = note;
   if (wasHidden) {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const pickDay = passed ? localDay(tomorrow) : chart.ask.day;
     fillWhen(
       "planDayInput",
       chart.mealAt ||
-        (chart.ask.day ? `${chart.ask.day}T${chart.serveAt || "18:00"}` : null),
+        (pickDay ? `${pickDay}T${chart.serveAt || "18:00"}` : null),
       chart.serveAt,
     );
     $("askPeopleInput").value = askPeople ? "" : String(chart.servings);
@@ -1262,7 +1313,9 @@ function stepDetail(step) {
   say.textContent = step.nudge || step.name;
   const when = document.createElement("p");
   when.textContent = `${ChompPlan.formatDuration(step.durationMinutes)}, starting ${clockLabel(atMinute(viewStart(), step.startMinute))}.`;
-  box.append(say, when);
+  box.append(say);
+  if (step.adds.length) box.append(addsList(step));
+  box.append(when);
   if (step.tip) {
     const tip = document.createElement("p");
     tip.className = "step-detail-tip";
@@ -1373,6 +1426,19 @@ function lowerFirst(text) {
 }
 
 // What chomptron says right now: one card per step that needs you, each with its own button.
+// "2 tsp paprika · 1 tsp oregano": what goes in at this step, so nothing gets looked up mid-cook.
+function addsList(step) {
+  const list = document.createElement("ul");
+  list.className = "step-adds";
+  list.setAttribute("aria-label", "What goes in");
+  step.adds.forEach((line) => {
+    const item = document.createElement("li");
+    item.textContent = line;
+    list.append(item);
+  });
+  return list;
+}
+
 function liveItem(step, status, minute, exact) {
   const item = document.createElement("li");
   item.className = `live-step is-${status}`;
@@ -1405,6 +1471,9 @@ function liveItem(step, status, minute, exact) {
     say.textContent = step.nudge;
   }
   copy.append(meta, name, say);
+  if (status !== "running" && status !== "late" && step.adds.length) {
+    copy.append(addsList(step));
+  }
   item.append(copy);
   if (action) {
     const button = document.createElement("button");
@@ -1496,6 +1565,29 @@ function moveNowLine() {
   document.querySelectorAll(".now-line").forEach((line) => {
     line.style.left = `${Math.min(100, Math.max(0, (minute / span) * 100))}%`;
   });
+}
+
+// A finished plan to look at before typing anything. It opens like a shared plan and is
+// only saved if the person starts cooking it.
+async function openExample() {
+  try {
+    const response = await fetch("/examples/roast-chicken.json");
+    if (!response.ok) throw new Error("missing");
+    const chart = await response.json();
+    // Dated so it reads like a real plan: tomorrow at 6, or the day after once tonight's
+    // 7 PM dry brine has already passed.
+    const day = new Date();
+    day.setDate(day.getDate() + (day.getHours() >= 19 ? 2 : 1));
+    chart.mealAt = `${localDay(day)}T${chart.serveAt}`;
+    session.id = null;
+    session.request = null;
+    session.sourceText = "Example: roast chicken dinner";
+    RecipeManager.currentRecipeId = null;
+    openPlan(chart, "plan");
+    track("example_opened");
+  } catch {
+    showError("The example didn't load. Check your connection.");
+  }
 }
 
 function openSharedPlan() {

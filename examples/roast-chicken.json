@@ -1,0 +1,270 @@
+{
+  "title": "Roast Chicken Dinner",
+  "summary": "A whole roast chicken with crispy potatoes, garlicky green beans and pan gravy, all on the table at once.",
+  "serveAt": "18:00",
+  "mealAt": null,
+  "servings": 4,
+  "diet": "",
+  "ask": { "when": false, "people": false },
+  "products": [
+    {
+      "name": "whole chicken",
+      "amount": "one 4 lb chicken",
+      "section": "Meat",
+      "have": false
+    },
+    {
+      "name": "kosher salt",
+      "amount": "1 tbsp + 1 tsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "black pepper",
+      "amount": "1 tsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "olive oil",
+      "amount": "4 tbsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "lemon",
+      "amount": "1 lemon",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "Yukon Gold potatoes",
+      "amount": "2 lb",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "dried rosemary",
+      "amount": "1 tsp",
+      "section": "Pantry",
+      "have": false
+    },
+    {
+      "name": "green beans",
+      "amount": "1 lb",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "garlic",
+      "amount": "2 cloves",
+      "section": "Produce",
+      "have": false
+    },
+    { "name": "butter", "amount": "1 tbsp", "section": "Dairy", "have": false },
+    {
+      "name": "all-purpose flour",
+      "amount": "2 tbsp",
+      "section": "Pantry",
+      "have": false
+    },
+    {
+      "name": "chicken broth",
+      "amount": "1.5 cups",
+      "section": "Pantry",
+      "have": false
+    }
+  ],
+  "prep": [
+    {
+      "name": "Dry-brine the chicken",
+      "detail": "Pat it dry, rub 1 tbsp kosher salt all over and inside, and leave it uncovered on a plate in the fridge overnight. The skin crisps and the meat seasons all the way through.",
+      "daysBefore": 1,
+      "time": "19:00",
+      "kind": "ahead"
+    }
+  ],
+  "dietNotes": [],
+  "assumptions": [],
+  "steps": [
+    {
+      "id": "preheat",
+      "lane": "Oven",
+      "name": "Preheat the oven to 425 F",
+      "startMinute": 0,
+      "durationMinutes": 15,
+      "doneTest": "The oven reads 425 F",
+      "nudge": "Turn the oven on to 425 F, rack in the middle.",
+      "tip": "",
+      "handsOn": false,
+      "uses": "oven",
+      "ovenF": 425,
+      "adds": [],
+      "after": [],
+      "cues": []
+    },
+    {
+      "id": "season-chicken",
+      "lane": "Hands",
+      "name": "Season the chicken",
+      "startMinute": 0,
+      "durationMinutes": 10,
+      "doneTest": "The chicken is oiled, peppered and in the pan",
+      "nudge": "Pat the chicken dry, rub it with oil and pepper, and put the halved lemon inside.",
+      "tip": "No more salt; the dry brine did that.",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": [
+        "one 4 lb chicken",
+        "2 tbsp olive oil",
+        "1 tsp black pepper",
+        "1 lemon, halved"
+      ],
+      "after": [],
+      "cues": []
+    },
+    {
+      "id": "roast-chicken",
+      "lane": "Oven",
+      "name": "Roast the chicken",
+      "startMinute": 15,
+      "durationMinutes": 75,
+      "doneTest": "165 F in the thickest part of the thigh",
+      "nudge": "Chicken into the oven, breast side up.",
+      "tip": "",
+      "handsOn": false,
+      "uses": "oven",
+      "ovenF": 425,
+      "adds": [],
+      "after": ["preheat", "season-chicken"],
+      "cues": [
+        { "afterMinutes": 60, "text": "Check the thigh. Pull it at 165 F." }
+      ]
+    },
+    {
+      "id": "cut-potatoes",
+      "lane": "Hands",
+      "name": "Cut and season the potatoes",
+      "startMinute": 35,
+      "durationMinutes": 15,
+      "doneTest": "Potatoes are in bite-size chunks, oiled and on a sheet pan",
+      "nudge": "Cut the potatoes into 1.5 inch chunks and toss them on a sheet pan with oil, salt and rosemary.",
+      "tip": "Spread them out; crowded potatoes steam instead of crisping.",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": [
+        "2 lb Yukon Gold potatoes",
+        "2 tbsp olive oil",
+        "1 tsp kosher salt",
+        "1 tsp dried rosemary"
+      ],
+      "after": [],
+      "cues": []
+    },
+    {
+      "id": "roast-potatoes",
+      "lane": "Oven",
+      "name": "Roast the potatoes",
+      "startMinute": 50,
+      "durationMinutes": 45,
+      "doneTest": "Golden and crisp at the edges, tender in the middle",
+      "nudge": "Potatoes into the oven on the rack below the chicken.",
+      "tip": "Leave them in the turned-off oven to stay hot while the chicken rests.",
+      "handsOn": false,
+      "uses": "oven",
+      "ovenF": 425,
+      "adds": [],
+      "after": ["cut-potatoes"],
+      "cues": [
+        {
+          "afterMinutes": 25,
+          "text": "Flip the potatoes so the other side browns."
+        }
+      ]
+    },
+    {
+      "id": "trim-beans",
+      "lane": "Hands",
+      "name": "Trim the green beans",
+      "startMinute": 75,
+      "durationMinutes": 10,
+      "doneTest": "Stem ends snapped off, garlic minced",
+      "nudge": "Snap the stem ends off the green beans and mince the garlic.",
+      "tip": "",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": ["1 lb green beans", "2 cloves garlic"],
+      "after": [],
+      "cues": []
+    },
+    {
+      "id": "rest-chicken",
+      "lane": "Counter",
+      "name": "Rest the chicken",
+      "startMinute": 90,
+      "durationMinutes": 15,
+      "doneTest": "15 minutes on the board, loosely covered",
+      "nudge": "Chicken out onto a board. Cover it loosely with foil. Leave the drippings in the pan.",
+      "tip": "Resting keeps the juice in the meat instead of on the board.",
+      "handsOn": false,
+      "uses": "none",
+      "ovenF": null,
+      "adds": [],
+      "after": ["roast-chicken"],
+      "cues": []
+    },
+    {
+      "id": "gravy",
+      "lane": "Stovetop",
+      "name": "Make the pan gravy",
+      "startMinute": 92,
+      "durationMinutes": 10,
+      "doneTest": "Coats the back of a spoon",
+      "nudge": "Set the roasting pan over medium heat, whisk the flour into the drippings, then whisk in the broth.",
+      "tip": "Keep it warm on the lowest heat until you carve.",
+      "handsOn": true,
+      "uses": "burner",
+      "ovenF": null,
+      "adds": ["2 tbsp all-purpose flour", "1.5 cups chicken broth"],
+      "after": ["roast-chicken"],
+      "cues": [
+        { "afterMinutes": 6, "text": "Taste it. Add salt if it needs it." }
+      ]
+    },
+    {
+      "id": "beans",
+      "lane": "Stovetop",
+      "name": "Cook the green beans",
+      "startMinute": 95,
+      "durationMinutes": 8,
+      "doneTest": "Bright green and tender with a little snap",
+      "nudge": "Melt the butter in a skillet over medium-high, add the beans and a splash of water, cover 4 minutes, then stir in the garlic.",
+      "tip": "",
+      "handsOn": true,
+      "uses": "burner",
+      "ovenF": null,
+      "adds": ["1 tbsp butter", "1 lb green beans", "2 cloves garlic, minced"],
+      "after": ["trim-beans"],
+      "cues": [{ "afterMinutes": 4, "text": "Lid off. Stir in the garlic." }]
+    },
+    {
+      "id": "carve",
+      "lane": "Hands",
+      "name": "Carve and serve",
+      "startMinute": 105,
+      "durationMinutes": 5,
+      "doneTest": "Everything is on the table",
+      "nudge": "Carve the chicken and bring it out with the potatoes, beans and gravy.",
+      "tip": "",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": [],
+      "after": ["rest-chicken"],
+      "cues": []
+    }
+  ]
+}
