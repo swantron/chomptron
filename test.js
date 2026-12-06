@@ -437,6 +437,7 @@ const {
   resolveDay,
   saysPeople,
   checkSchedule,
+  addPreheats,
 } = require("./plan");
 
 const dinner = normalizeChart({
@@ -1117,6 +1118,33 @@ assert(
     oneOven,
   ).some((p) => /no time to heat up/.test(p)),
   "one oven can't jump from 300 F to 425 F the minute the roast comes out",
+);
+const livePork = {
+  steps: [
+    step("rub", "hands", 0, 10),
+    step("roast", "oven", 10, 240, { ovenF: 300, tip: "Keep it covered." }),
+    step("tots", "oven", 250, 30, { ovenF: 425 }),
+    step("shred", "hands", 250, 10, { after: ["roast"] }),
+    step("assemble", "hands", 280, 5, { after: ["shred", "tots"] }),
+  ],
+};
+const preheated = addPreheats(livePork, oneOven);
+const at = (id) => preheated.steps.find((s) => s.id === id);
+assert(
+  at("heat-oven-425").startMinute === 250 &&
+    at("tots").startMinute === 260 &&
+    at("assemble").startMinute === 290 &&
+    at("roast").startMinute === 10,
+  "code adds the preheat and moves the rest back (the live pulled pork plan)",
+);
+assert(
+  checkSchedule(preheated, oneOven).length === 0,
+  "the preheated plan passes the checker without another model call",
+);
+assert(
+  addPreheats(livePork, { items: ["oven", "second-oven"], burners: 4 }) ===
+    livePork,
+  "two ovens need no preheat step",
 );
 assert(
   saysPeople("vegan chili for a party of 12") && saysPeople("a crowd of 20"),

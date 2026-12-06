@@ -821,13 +821,13 @@ function renderHistory(searchQuery = "") {
   });
 }
 
-// A saved plan as plain text: the shopping list, the days before, and the cooking day.
+// A saved plan as plain text: the ingredients, the days before, and the cooking day.
 function planAsText(chart) {
   const lines = [];
   if (chart.summary) lines.push(chart.summary);
-  const buy = (chart.products || []).filter((item) => !item.have);
+  const buy = chart.products || [];
   if (buy.length) {
-    lines.push("", "Shopping list:");
+    lines.push("", "Ingredients:");
     buy.forEach((item) =>
       lines.push(`- ${item.name}${item.amount ? ` (${item.amount})` : ""}`),
     );

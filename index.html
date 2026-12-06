@@ -11,7 +11,7 @@
     <meta name="title" content="Chomptron - Plan the cook. Then run it." />
     <meta
       name="description"
-      content="Chomptron is your sous chef. Tell it what you're making and when you eat; it builds the shopping list, the days-before prep, and a timed cooking-day plan that tells you what to do next."
+      content="Chomptron is your sous chef. Tell it what you're making and when you eat; it works out the days-before prep and a timed cooking-day plan, then tells you what to do next."
     />
     <meta
       name="keywords"
@@ -34,7 +34,7 @@
     />
     <meta
       property="og:description"
-      content="Chomptron is your sous chef. Tell it what you're making and when you eat; it builds the shopping list, the days-before prep, and a timed cooking-day plan that tells you what to do next."
+      content="Chomptron is your sous chef. Tell it what you're making and when you eat; it works out the days-before prep and a timed cooking-day plan, then tells you what to do next."
     />
     <meta
       property="og:image"
@@ -51,7 +51,7 @@
     />
     <meta
       property="twitter:description"
-      content="Chomptron is your sous chef. Tell it what you're making and when you eat; it builds the shopping list, the days-before prep, and a timed cooking-day plan that tells you what to do next."
+      content="Chomptron is your sous chef. Tell it what you're making and when you eat; it works out the days-before prep and a timed cooking-day plan, then tells you what to do next."
     />
     <meta
       property="twitter:image"
@@ -80,7 +80,7 @@
         "@type": "WebApplication",
         "name": "Chomptron",
         "url": "https://chomptron.com",
-        "description": "Meal planner that builds a shopping list, prep schedule and timed cooking plan",
+        "description": "Cooking planner that builds a prep schedule and a timed cooking plan, then calls each step",
         "applicationCategory": "LifestyleApplication",
         "operatingSystem": "Any",
         "offers": {
@@ -217,8 +217,8 @@
             />
             <div class="bot-bubble">
               <p id="sourceLabel" aria-live="polite">
-                I'm chomptron, your sous chef. What are you cooking? I'll plan
-                the shopping, the prep and the timing.
+                I'm chomptron, your sous chef. What are you cooking? I'll work
+                out the timing and call every step.
               </p>
             </div>
           </div>
@@ -246,7 +246,6 @@
             placeholder="Pulled pork sandwiches with tater tots"
             rows="4"
           ></textarea>
-          <p class="input-read" id="ingredients-hint" aria-live="polite"></p>
           <button id="generateBtn" type="button" onclick="submitGuide()">
             Plan it
           </button>
@@ -423,22 +422,6 @@
             <ol id="prepList" class="prep-list"></ol>
           </section>
 
-          <section id="needPanel" class="need-panel hidden">
-            <h3>Shopping list</h3>
-            <p id="shopWhen" class="shop-when" hidden></p>
-            <p class="product-hint">Tick what you already have.</p>
-            <div id="productList" class="product-list"></div>
-            <p id="buyLine"></p>
-            <button
-              type="button"
-              id="copyListBtn"
-              class="btn-secondary copy-list-btn"
-              onclick="copyShoppingList()"
-            >
-              Copy shopping list
-            </button>
-          </section>
-
           <h3 id="dayHeading" class="day-heading hidden">Cooking day</h3>
           <div
             id="timeChart"
@@ -446,6 +429,21 @@
             aria-label="Cooking time chart"
           ></div>
           <div id="stepList" class="step-list"></div>
+
+          <details id="needPanel" class="need-panel hidden">
+            <summary>
+              Ingredients <span id="needCount" class="need-count"></span>
+            </summary>
+            <ul id="productList" class="product-list"></ul>
+            <button
+              type="button"
+              id="copyListBtn"
+              class="link-btn"
+              onclick="copyIngredients()"
+            >
+              Copy the ingredients
+            </button>
+          </details>
 
           <div class="recipe-actions">
             <button id="primaryAction" type="button">Start cooking now</button>

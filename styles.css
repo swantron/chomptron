@@ -2414,3 +2414,91 @@ button.kind-pill.is-on {
   font-weight: 700;
   color: var(--accent-color);
 }
+
+/* A tapped step: chomptron's call for it, right under the row. */
+.step-detail {
+  margin: -4px 0 10px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent-color);
+  border-radius: 0 8px 8px 0;
+  background: var(--control-bg);
+  font-size: 0.92rem;
+  color: var(--secondary-text);
+}
+
+.step-detail p {
+  margin: 0;
+}
+
+.step-detail p + p {
+  margin-top: 4px;
+}
+
+.step-detail-say {
+  font-weight: 700;
+  color: var(--primary-text);
+}
+
+/* Phone: the three ways in stay on one line. */
+@media (max-width: 480px) {
+  .input-kinds {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  button.kind-pill {
+    flex: 1 1 auto;
+    padding: 7px 8px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  button.kind-pill span {
+    display: none;
+  }
+}
+
+/* Ingredients: closed by default, under the timeline. */
+.need-panel {
+  margin: 18px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--control-bg);
+}
+
+.need-panel summary {
+  cursor: pointer;
+  font-family: var(--font-title);
+  font-weight: 700;
+  color: var(--primary-text);
+}
+
+.need-count {
+  margin-left: 4px;
+  font-weight: 600;
+  color: var(--secondary-text);
+}
+
+.need-panel .product-list {
+  margin: 10px 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.need-panel .product-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.need-panel .product-row:last-child {
+  border-bottom: 0;
+}
+
+.need-panel .product-amount {
+  color: var(--secondary-text);
+  text-align: right;
+}

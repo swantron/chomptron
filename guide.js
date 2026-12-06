@@ -1,7 +1,7 @@
 // One box in, one plan, one runner.
 // The person describes the meal in their own words (or pastes a recipe post) and chomptron
 // reads out the day, the headcount, the allergies and what's on hand. The plan has the
-// shopping list, the days-before prep and the cooking-day chart. Starting the cook hands you
+// ingredients, the days-before prep and the cooking-day chart. Starting the cook hands you
 // to chomptron, which says what to do next and chimes when a step comes up.
 
 // A pasted post has an ingredient list and numbered steps; a description doesn't.
@@ -77,7 +77,7 @@ function renderInputKind() {
     pill.setAttribute("aria-pressed", on ? "true" : "false");
   });
   let line =
-    "I'm chomptron, your sous chef. What are you cooking? I'll plan the shopping, the prep and the timing.";
+    "I'm chomptron, your sous chef. What are you cooking? I'll work out the timing and call every step.";
   let action = "Plan it";
   if (input.kind === "link") {
     line = `Recipe on ${siteOf(input.url)}. I'll read it from the page.`;
@@ -367,7 +367,7 @@ function finished() {
 }
 
 // A plan with work on earlier days needs a date before those days mean anything.
-// The shopping trip doesn't count: it lives on the shopping list, not as a reason to ask.
+// A shopping trip (older plans have one) doesn't count as a reason to ask.
 function needsDay(chart) {
   return !chart.mealAt && leadDays(chart) >= 1;
 }
@@ -882,12 +882,6 @@ function announce() {
   session.alertReady = true;
 }
 
-function buyNames() {
-  return session.chart.products
-    .filter((item) => !item.have)
-    .map((item) => item.name);
-}
-
 function pickStep(id) {
   session.pickedStep = session.pickedStep === id ? null : id;
   render();
@@ -912,43 +906,26 @@ function renderChomp() {
   card.classList.toggle("hidden", !planning || asking);
   if (!planning || asking) return;
   const chart = session.chart;
-  const picked = chart.steps.find((step) => step.id === session.pickedStep);
   let line = "";
   let more = "";
-  if (picked) {
-    line = picked.nudge || picked.name;
-    more = `${ChompPlan.formatDuration(picked.durationMinutes)}, starting ${clockLabel(atMinute(viewStart(), picked.startMinute))}. Done when ${lowerFirst(picked.doneTest)}.`;
+  const now = new Date();
+  const late = chart.prep
+    .filter((item) => item.kind !== "shop")
+    .find((item) => {
+      const at = ChompPlan.prepAt(chart, item);
+      return at && at < now;
+    });
+  if (late) {
+    line = `${late.name}. That time has passed. Do it now.`;
+    more = late.detail || "";
+  } else if (chart.assumptions.length) {
+    line = chart.assumptions[0];
+    more = "Tell me if that's wrong.";
+  } else if (cookIsSoon(chart)) {
+    line = "It's time. Start the clock and I'll call the steps.";
   } else {
-    const now = new Date();
-    const late = chart.prep
-      .filter((item) => item.kind !== "shop")
-      .find((item) => {
-        const at = ChompPlan.prepAt(chart, item);
-        return at && at < now;
-      });
-    const missing = buyNames();
-    if (late) {
-      line = `${late.name}. That time has passed. Do it now.`;
-      more = late.detail || "";
-    } else if (missing.length) {
-      const shown = missing.slice(0, 3);
-      const extra = missing.length - shown.length;
-      const list = extra
-        ? `${shown.join(", ")}, and ${extra} more`
-        : nameList(missing);
-      line =
-        missing.length === 1
-          ? `One thing to buy: ${list}.`
-          : `${missing.length} to buy: ${list}.`;
-    } else if (chart.assumptions.length) {
-      line = chart.assumptions[0];
-      more = "Tell me if that's wrong.";
-    } else if (cookIsSoon(chart)) {
-      line = "It's time. Start the clock and I'll call the steps.";
-    } else {
-      line = `You're set. I'll take it from ${dayTimeLabel(suggestedFrom(chart))}.`;
-      more = "Tap a step and I'll walk you through it.";
-    }
+    line = `You're set. I'll take it from ${dayTimeLabel(suggestedFrom(chart))}.`;
+    more = "Tap a step and I'll walk you through it.";
   }
   const spoken = $("chompLine");
   const changed = spoken.textContent !== line;
@@ -1262,11 +1239,34 @@ function renderChart() {
       }
       row.append(copy, track);
       block.append(row);
+      // A tapped step explains itself right where the finger is, not in a card off screen.
+      if (session.stage === "plan" && session.pickedStep === step.id) {
+        block.append(stepDetail(step));
+      }
     });
     root.append(block);
   });
 
   renderStepList();
+}
+
+function stepDetail(step) {
+  const box = document.createElement("div");
+  box.className = "step-detail";
+  box.setAttribute("aria-live", "polite");
+  const say = document.createElement("p");
+  say.className = "step-detail-say";
+  say.textContent = step.nudge || step.name;
+  const when = document.createElement("p");
+  when.textContent = `${ChompPlan.formatDuration(step.durationMinutes)}, starting ${clockLabel(atMinute(viewStart(), step.startMinute))}.`;
+  box.append(say, when);
+  if (step.tip) {
+    const tip = document.createElement("p");
+    tip.className = "step-detail-tip";
+    tip.textContent = step.tip;
+    box.append(tip);
+  }
+  return box;
 }
 
 function waitingNote(step) {
@@ -1307,131 +1307,57 @@ function statusWord(status) {
   return "Waiting";
 }
 
-function productRow(product) {
-  const label = document.createElement("label");
-  label.className = product.have ? "product-row is-have" : "product-row";
-  const box = document.createElement("input");
-  box.type = "checkbox";
-  box.value = product.name;
-  box.checked = product.have;
-  box.addEventListener("change", () => {
-    product.have = box.checked;
-    renderNeed();
-    renderChomp();
-    rememberChart();
-    const next = [...$("productList").querySelectorAll("input")].find(
-      (input) => input.value === product.name,
-    );
-    if (next) next.focus();
-  });
-  const name = document.createElement("span");
-  name.className = "product-name";
-  name.append(document.createTextNode(product.name));
-  if (product.amount) {
-    const amount = document.createElement("span");
-    amount.className = "product-amount";
-    amount.textContent = product.amount;
-    name.append(amount);
-  }
-  label.append(box, name);
-  return label;
-}
-
-function appendProductGroup(list, title, items) {
-  if (!items.length) return;
-  const heading = document.createElement("h4");
-  heading.className = "product-group";
-  heading.textContent =
-    title === "To buy" ? `To buy · ${items.length}` : "Already have";
-  list.append(heading);
-  const sections = [...new Set(items.map((item) => item.section))];
-  sections.forEach((section) => {
-    if (sections.length > 1) {
-      const label = document.createElement("p");
-      label.className = "product-section";
-      label.textContent = section;
-      list.append(label);
-    }
-    items
-      .filter((item) => item.section === section)
-      .forEach((item) => list.append(productRow(item)));
-  });
-}
-
+// The ingredients, tucked under the timeline: what the meal uses, for checking and copying.
+// Chomptron's job is the timing; this isn't a shopping trip.
 function renderNeed() {
   const panel = $("needPanel");
-  const show = session.stage === "plan" && session.chart.products.length > 0;
+  const products = session.chart.products;
+  const show = session.stage === "plan" && products.length > 0;
   panel.classList.toggle("hidden", !show);
   if (!show) return;
-  const list = $("productList");
-  list.replaceChildren();
-  const products = session.chart.products
-    .slice()
-    .sort(
-      (a, b) =>
-        ChompPlan.SECTIONS.indexOf(a.section) -
-        ChompPlan.SECTIONS.indexOf(b.section),
-    );
-  appendProductGroup(
-    list,
-    "To buy",
-    products.filter((item) => !item.have),
+  $("needCount").textContent = String(products.length);
+  $("productList").replaceChildren(
+    ...products
+      .slice()
+      .sort(
+        (a, b) =>
+          ChompPlan.SECTIONS.indexOf(a.section) -
+          ChompPlan.SECTIONS.indexOf(b.section),
+      )
+      .map((product) => {
+        const row = document.createElement("li");
+        row.className = "product-row";
+        const name = document.createElement("span");
+        name.className = "product-name";
+        name.textContent = product.name;
+        row.append(name);
+        if (product.amount) {
+          const amount = document.createElement("span");
+          amount.className = "product-amount";
+          amount.textContent = product.amount;
+          row.append(amount);
+        }
+        return row;
+      }),
   );
-  appendProductGroup(
-    list,
-    "Already have",
-    products.filter((item) => item.have),
-  );
-  renderBuyLine();
-  const trip = session.chart.prep.find((item) => item.kind === "shop");
-  const at = trip && ChompPlan.prepAt(session.chart, trip);
-  $("shopWhen").hidden = !trip || buyNames().length === 0;
-  if (trip) {
-    const ahead =
-      trip.daysBefore === 0
-        ? "the morning of"
-        : trip.daysBefore === 1
-          ? "the day before"
-          : `${trip.daysBefore} days ahead`;
-    $("shopWhen").textContent = !at
-      ? `Shop ${ahead}.`
-      : at < new Date()
-        ? "Shop now."
-        : `Shop ${dayTimeLabel(at)}.`;
-  }
 }
 
-function renderBuyLine() {
-  const missing = buyNames();
-  $("buyLine").hidden = missing.length > 0;
-  $("buyLine").textContent = missing.length
-    ? ""
-    : "You have everything this plan uses.";
-  $("copyListBtn").hidden = missing.length === 0;
-}
-
-function shoppingListText() {
+function ingredientsText() {
   const chart = session.chart;
-  const lines = [`Shopping list: ${chart.title}`];
-  ChompPlan.SECTIONS.forEach((section) => {
-    const items = chart.products.filter(
-      (item) => !item.have && item.section === section,
-    );
-    if (!items.length) return;
-    lines.push("", section);
-    items.forEach((item) =>
-      lines.push(`- ${item.name}${item.amount ? ` (${item.amount})` : ""}`),
-    );
-  });
-  return lines.join("\n");
+  return [
+    `${chart.title}: ingredients`,
+    ...chart.products.map(
+      (item) => `- ${item.name}${item.amount ? ` (${item.amount})` : ""}`,
+    ),
+  ].join("\n");
 }
 
-function copyShoppingList() {
+function copyIngredients() {
   if (!session.chart) return;
-  const text = shoppingListText();
+  const text = ingredientsText();
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(
-      () => showToast("Shopping list copied."),
+      () => showToast("Ingredients copied."),
       () => showToast("Copy didn't work. Select the list and copy it."),
     );
   } else {

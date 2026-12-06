@@ -205,6 +205,13 @@ function stepUses(step) {
   return "none";
 }
 
+// A step that only brings the oven to temperature: the fix for a jump, not food.
+function isPreheat(step) {
+  return /\bpre-?heat\b|\bheat the oven\b/i.test(
+    String((step && step.name) || ""),
+  );
+}
+
 function stepOvenF(step) {
   const given = Math.round(Number(step && step.ovenF));
   if (given >= 150 && given <= 600) return given;
@@ -244,6 +251,58 @@ function stepList(steps) {
   return steps
     .map((s) => `"${s.name}"${s.ovenF ? ` at ${s.ovenF} F` : ""}`)
     .join(", ");
+}
+
+// A one-oven kitchen can't jump from 300 F to 425 F the minute a roast comes out. Code fixes
+// this without the model: a 10-minute "heat the oven" step goes in, and everything from that
+// point on moves back to make room (the roast rests meanwhile). Works on the model's raw plan.
+function addPreheats(raw, kitchenInput) {
+  const kitchen = normalizeKitchen(kitchenInput) || DEFAULT_KITCHEN;
+  const items = kitchen.items;
+  if (!items.includes("oven") || items.includes("second-oven")) return raw;
+  if (!raw || !Array.isArray(raw.steps)) return raw;
+  const steps = raw.steps.filter((step) => step && typeof step === "object");
+  for (let round = 0; round < 3; round++) {
+    const heated = steps
+      .filter((step) => stepUses(step) === "oven" && stepOvenF(step))
+      .sort((a, b) => Number(a.startMinute) - Number(b.startMinute));
+    const index = heated.findIndex((next, i) => {
+      if (i === 0 || isPreheat(next) || isPreheat(heated[i - 1])) return false;
+      const before = heated[i - 1];
+      const ends = Number(before.startMinute) + Number(before.durationMinutes);
+      return (
+        stepOvenF(next) - stepOvenF(before) >= 50 &&
+        Number(next.startMinute) - ends < 10
+      );
+    });
+    if (index < 1 || steps.length >= 16) break;
+    const before = heated[index - 1];
+    const next = heated[index];
+    const heatAt = Number(before.startMinute) + Number(before.durationMinutes);
+    const shift = heatAt + 10 - Number(next.startMinute);
+    const from = Number(next.startMinute);
+    steps.forEach((step) => {
+      if (step !== before && Number(step.startMinute) >= from) {
+        step.startMinute = Number(step.startMinute) + shift;
+      }
+    });
+    const degrees = stepOvenF(next);
+    steps.push({
+      id: `heat-oven-${degrees}`,
+      lane: next.lane || "Oven",
+      name: `Heat the oven to ${degrees} F`,
+      startMinute: heatAt,
+      durationMinutes: 10,
+      doneTest: `The oven reads ${degrees} F`,
+      nudge: `Turn the oven up to ${degrees} F.`,
+      tip: "",
+      handsOn: false,
+      uses: "oven",
+      ovenF: degrees,
+      after: before.id ? [before.id] : [],
+    });
+  }
+  return { ...raw, steps };
 }
 
 // Checks a plan against the kitchen and the clock: what code can verify and the model gets
@@ -293,6 +352,7 @@ function checkSchedule(raw, kitchenInput) {
       heated.slice(1).forEach((next, i) => {
         const before = heated[i];
         if (
+          !isPreheat(next) &&
           next.ovenF - before.ovenF >= 50 &&
           next.startMinute - end(before) < 10
         ) {
@@ -361,7 +421,8 @@ function checkSchedule(raw, kitchenInput) {
   // before the meal unless its tip says how to hold it.
   const finish = Math.max(0, ...steps.map(end));
   steps.forEach((step) => {
-    const cooked = !["hands", "none", "sous-vide"].includes(step.uses);
+    const cooked =
+      !["hands", "none", "sous-vide"].includes(step.uses) && !isPreheat(step);
     const waitedOn = steps.some((other) => other.after.includes(step.id));
     const held =
       /warm|hot|hold|rest|cover|tent|foil|low oven|200 F|cool|chill|room temp/i.test(
@@ -793,6 +854,7 @@ const ChompPlan = {
   saysTime,
   resolveDay,
   checkSchedule,
+  addPreheats,
   saysWhen,
   saysPeople,
 };
