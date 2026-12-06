@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.swantron/chomptron",
   "title": "chomptron",
-  "description": "Generate a recipe from ingredients on hand, with optional dietary restrictions. Free.",
-  "version": "1.0.0",
+  "description": "Turn a recipe, link or meal into a timed home-kitchen cooking plan, with a link to cook it. Free.",
+  "version": "2.0.0",
   "websiteUrl": "https://chomptron.com",
   "repository": {
     "url": "https://github.com/swantron/chomptron",

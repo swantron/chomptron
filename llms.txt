@@ -1,6 +1,6 @@
 # chomptron
 
-> chomptron turns ingredients you have on hand into a complete recipe (name, servings, timing, ingredient list, steps), with optional dietary restrictions. Free. Uses Google Gemini.
+> chomptron plans a home cook. Give it a recipe, a link to one, or a meal in plain words, and it returns a timed plan: work for earlier days (thaws, brines, make-ahead), then a cooking-day schedule that fits a home kitchen, with what goes in at each step, how much, and how to tell it's done. Free. Uses Google Gemini.
 
 ## Connect
 
@@ -10,11 +10,12 @@
 
 ## Tool
 
-- `generate_recipe`: given `ingredients` (comma-separated or free text) and optional `dietaryPreferences`, returns a complete recipe.
+- `plan_cook`: give exactly one of `recipe` (pasted text), `url` (a recipe page) or `meal` (plain words). Optional: `tweaks` (a diet, spice level or swap, such as "vegetarian, spicy" or "kosher"), `people`, `mealAt` and `now` (the person's local time, `YYYY-MM-DDTHH:MM`), `kitchen` (equipment ids) and `burners`. Returns the plan as text and a chomptron.com link that opens it in cook mode, where each step is timed and chimes when it's due.
 
 ## Limits
 
 - Rate-limited to keep the service free for everyone; if you hit the daily limit, try again the next day or use chomptron.com directly.
+- Some recipe sites block apps from reading their pages; pass the recipe text instead.
 
 ## Links
 

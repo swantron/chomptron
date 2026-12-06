@@ -24,7 +24,9 @@ const {
   checkSchedule,
   addPreheats,
   DEFAULT_KITCHEN,
+  KITCHEN,
 } = require("./plan");
+const { planText, shareLink } = require("./plan-text");
 
 const app = express();
 // Stamp synthetic run ids from watchtron probes onto the server span.
@@ -480,7 +482,7 @@ function checkMcpBudget() {
   }
   if (mcpCallsToday >= MCP_DAILY_LIMIT) {
     throw new Error(
-      `Daily MCP recipe limit (${MCP_DAILY_LIMIT}) reached — try again tomorrow, or use chomptron.com directly.`,
+      `chomptron's daily limit for assistants (${MCP_DAILY_LIMIT} plans) is used up. Try again tomorrow, or plan it at chomptron.com.`,
     );
   }
   mcpCallsToday++;
@@ -695,6 +697,12 @@ function planContext(body) {
       `It is now ${DAY_NAMES[now.weekday]} ${now.text.slice(0, 10)} at ${now.time}. The meal is served ${DAY_NAMES[meal.weekday]} ${meal.text.slice(0, 10)} at ${meal.time}, ${describeGap((meal.ms - now.ms) / 60000)}. Set serveAt to ${meal.time}.`,
     );
   }
+  // An assistant calling the MCP tool may know when they eat but not the person's clock.
+  if (meal && !now) {
+    lines.push(
+      `The meal is served ${DAY_NAMES[meal.weekday]} ${meal.text.slice(0, 10)} at ${meal.time}. Set serveAt to ${meal.time}.`,
+    );
+  }
   if (people >= 1 && people <= 40) {
     lines.push(`People eating: ${people}. Set servings to ${people}.`);
   }
@@ -722,7 +730,7 @@ function planContext(body) {
   if (have) lines.push(`Already on hand: ${have}`);
   return {
     text: lines.length ? `\n${lines.join("\n")}\n` : "",
-    mealAt: meal && now ? meal.text : null,
+    mealAt: meal ? meal.text : null,
     nowMs: now ? now.ms : null,
     nowText: now ? now.text : null,
     kitchen: normalizeKitchen(input.kitchen) || DEFAULT_KITCHEN,
@@ -827,32 +835,32 @@ async function chartFromPrompt(prompt, source, context = {}) {
   return chart;
 }
 
-app.post("/api/plan/build", async (req, res) => {
-  try {
-    const goal = String((req.body && req.body.goal) || "").trim();
-    if (!goal) {
-      return res
-        .status(400)
-        .json({ success: false, error: "Give chomptron something to cook." });
-    }
-    // A link has to be read, not guessed from its words: the planner would invent a recipe.
-    if (/https?:\/\/\S+/i.test(goal)) {
-      return res.status(400).json({
-        success: false,
-        error:
-          "That's a link. Reload chomptron and drop it in again so it reads the page.",
-      });
-    }
-    if (goal.length > 4000) {
-      return res
-        .status(400)
-        .json({ success: false, error: "That goal is too long." });
-    }
-    const context = planContext(req.body);
-    checkRestBudget(req);
-    const outcome = {};
-    const chart = await chartFromPrompt(
-      `You plan a home cook: the work on earlier days and a time chart for the cooking day.
+// One planner behind every way in: the website's routes and the MCP tool both land here, so
+// they can't drift apart. Each throws an error with a status for bad input. spend() charges
+// the caller's budget (the website's hourly cap per address, or the MCP daily cap).
+function inputError(message) {
+  const error = new Error(message);
+  error.status = 400;
+  return error;
+}
+
+async function planFromGoal(body, { req, spend, via }) {
+  const goal = String((body && body.goal) || "").trim();
+  if (!goal) throw inputError("Give chomptron something to cook.");
+  // A link has to be read, not guessed from its words: the planner would invent a recipe.
+  if (/https?:\/\/\S+/i.test(goal)) {
+    throw inputError(
+      via === "mcp"
+        ? "That's a link. Pass it as url so chomptron reads the page."
+        : "That's a link. Reload chomptron and drop it in again so it reads the page.",
+    );
+  }
+  if (goal.length > 4000) throw inputError("That goal is too long.");
+  const context = planContext(body);
+  spend();
+  const outcome = {};
+  const chart = await chartFromPrompt(
+    `You plan a home cook: the work on earlier days and a time chart for the cooking day.
 If the person names a clock time for the meal, set serveAt to that 24-hour time and place the steps so the last step ends at that time. startMinute values stay offsets from the first cooking-day action.
 Cook exactly the dishes the person named. Never add a side, a salad, a slaw or a dessert they didn't ask for. Toppings, condiments and buns that belong to a named dish are part of it, not an extra.
 When the person says they don't have something, are out of it, or have "no" of it, they have to buy it: put it on products with have false as concrete items (no produce for toppings means lettuce, tomato and onion).
@@ -860,19 +868,78 @@ Break the cooking day into technical steps a person can run. Start with the hand
 Goal: ${goal}
 ${context.text}
 ${CHART_SHAPE}`,
-      "build",
-      { ...context, words: `${goal} ${context.tweaks}`, outcome },
-    );
-    logEvent(req, "plan_made", {
-      input: "describe",
-      tweaks: Boolean(context.tweaks),
-      replan: Boolean(context.people),
-      schedule: outcome.schedule,
+    "build",
+    { ...context, words: `${goal} ${context.tweaks}`, outcome },
+  );
+  logEvent(req, "plan_made", {
+    input: "describe",
+    via,
+    tweaks: Boolean(context.tweaks),
+    replan: Boolean(context.people) && via !== "mcp",
+    schedule: outcome.schedule,
+  });
+  return chart;
+}
+
+async function planFromRecipe(body, { req, spend, via }) {
+  const link = String((body && body.url) || "").trim();
+  const notes = String((body && body.notes) || "")
+    .trim()
+    .slice(0, 1000);
+  let recipe = String((body && body.recipe) || "").trim();
+  let page = null;
+  if (link) {
+    spend();
+    page = await fetchRecipePage(link);
+    recipe = page.text;
+  }
+  if (!recipe) throw inputError("Paste a recipe first.");
+  if (recipe.length > 24000) {
+    throw inputError("That recipe is too long to translate.");
+  }
+  const context = planContext(body);
+  if (!page) spend();
+  const outcome = {};
+  const chart = await chartFromPrompt(
+    `Translate this recipe post into a time chart. Stay with the dishes, amounts of time, and "until" checks in the post, except where the person's tweaks or own words change them. Do not add a dish the post does not cook. Turn "meanwhile" and "while" into steps that share a startMinute. When the post gives no duration, estimate one and keep the done test from the post. Keep a rest or a preheat as its own step when the post includes it; work the post puts on an earlier day (an overnight marinade, a thaw) goes in prep. Keep a flip, a turn, or a pull as a cue on the step it happens in.
+Take the products and their amounts from the post's ingredient list, scaled when the number of people differs from the post's yield. When a restriction conflicts with the post (an allergy, vegan, kosher), keep the post's dishes, put the swap in products, adjust the steps to match, retitle the dish if its main ingredient changed, and say what changed in dietNotes.
+Leave serveAt null unless the post or the details below name a clock time. The chart is a relative clock that starts at minute 0.
+${context.text}${notes ? `The person's own words about this cook: ${notes}\n` : ""}
+Recipe:
+${recipe}
+
+${CHART_SHAPE}`,
+    "translate",
+    {
+      ...context,
+      words: `${notes} ${context.tweaks}`,
+      sourceUrl: page ? page.url : null,
+      outcome,
+    },
+  );
+  logEvent(req, "plan_made", {
+    input: page ? "link" : "paste",
+    via,
+    site: page ? page.site : undefined,
+    tweaks: Boolean(context.tweaks),
+    replan: Boolean(context.people) && via !== "mcp",
+    schedule: outcome.schedule,
+  });
+  return chart;
+}
+
+app.post("/api/plan/build", async (req, res) => {
+  try {
+    const chart = await planFromGoal(req.body, {
+      req,
+      spend: () => checkRestBudget(req),
+      via: "web",
     });
     res.json({ success: true, chart });
   } catch (error) {
     logEvent(req, "plan_failed", {
       input: "describe",
+      via: "web",
       status: error.status || 500,
     });
     sendModelError(res, error);
@@ -881,59 +948,16 @@ ${CHART_SHAPE}`,
 
 app.post("/api/plan/translate", async (req, res) => {
   try {
-    const link = String((req.body && req.body.url) || "").trim();
-    const notes = String((req.body && req.body.notes) || "")
-      .trim()
-      .slice(0, 1000);
-    let recipe = String((req.body && req.body.recipe) || "").trim();
-    let page = null;
-    if (link) {
-      checkRestBudget(req);
-      page = await fetchRecipePage(link);
-      recipe = page.text;
-    }
-    if (!recipe) {
-      return res
-        .status(400)
-        .json({ success: false, error: "Paste a recipe first." });
-    }
-    if (recipe.length > 24000) {
-      return res.status(400).json({
-        success: false,
-        error: "That recipe is too long to translate.",
-      });
-    }
-    const context = planContext(req.body);
-    if (!page) checkRestBudget(req);
-    const outcome = {};
-    const chart = await chartFromPrompt(
-      `Translate this recipe post into a time chart. Stay with the dishes, amounts of time, and "until" checks in the post, except where the person's tweaks or own words change them. Do not add a dish the post does not cook. Turn "meanwhile" and "while" into steps that share a startMinute. When the post gives no duration, estimate one and keep the done test from the post. Keep a rest or a preheat as its own step when the post includes it; work the post puts on an earlier day (an overnight marinade, a thaw) goes in prep. Keep a flip, a turn, or a pull as a cue on the step it happens in.
-Take the products and their amounts from the post's ingredient list, scaled when the number of people differs from the post's yield. When a restriction conflicts with the post (an allergy, vegan, kosher), keep the post's dishes, put the swap in products, adjust the steps to match, retitle the dish if its main ingredient changed, and say what changed in dietNotes.
-Leave serveAt null unless the post or the details below name a clock time. The chart is a relative clock that starts at minute 0.
-${context.text}${notes ? `The person's own words about this cook: ${notes}\n` : ""}
-Recipe:
-${recipe}
-
-${CHART_SHAPE}`,
-      "translate",
-      {
-        ...context,
-        words: `${notes} ${context.tweaks}`,
-        sourceUrl: page ? page.url : null,
-        outcome,
-      },
-    );
-    logEvent(req, "plan_made", {
-      input: page ? "link" : "paste",
-      site: page ? page.site : undefined,
-      tweaks: Boolean(context.tweaks),
-      replan: Boolean(context.people),
-      schedule: outcome.schedule,
+    const chart = await planFromRecipe(req.body, {
+      req,
+      spend: () => checkRestBudget(req),
+      via: "web",
     });
     res.json({ success: true, chart });
   } catch (error) {
     logEvent(req, "plan_failed", {
       input: req.body && req.body.url ? "link" : "paste",
+      via: "web",
       status: error.status || 500,
     });
     sendModelError(res, error);
@@ -980,37 +1004,133 @@ ${CHART_SHAPE}`,
   }
 });
 
-const mcpServer = new McpServer({ name: "chomptron", version: "1.0.0" });
+const mcpServer = new McpServer({ name: "chomptron", version: "2.0.0" });
 
+// The one MCP tool: an assistant hands chomptron a recipe, a link or a meal, and gets back a
+// timed plan plus a chomptron.com link that opens it ready to cook. Same planner, kitchen
+// rules and schedule check as the website; the MCP daily budget pays for it.
 mcpServer.registerTool(
-  "generate_recipe",
+  "plan_cook",
   {
-    title: "Generate a recipe",
+    title: "Plan a cook",
     description:
-      "Given ingredients on hand (and optional dietary restrictions), generate a complete recipe: name, servings, timing, ingredient list, and steps.",
+      "Turn a recipe or a meal into a timed cooking plan: work for earlier days (thaws, brines, make-ahead), then a schedule for the cooking day that fits a home kitchen (one oven holds one temperature, a set number of burners, one cook's hands), with what goes in at each step and how to tell it's done. Give exactly one of recipe (pasted text), url (a recipe page) or meal (plain words). Tweaks change the food: a diet, a spice level, a swap. Returns the plan and a chomptron.com link that opens it in cook mode, where chomptron times each step and chimes when the next one is due.",
     inputSchema: {
-      ingredients: z
+      recipe: z
         .string()
-        .describe("Ingredients on hand, comma-separated or free text"),
-      dietaryPreferences: z
-        .object({
-          vegan: z.boolean().optional(),
-          vegetarian: z.boolean().optional(),
-          glutenFree: z.boolean().optional(),
-          dairyFree: z.boolean().optional(),
-          nutFree: z.boolean().optional(),
-          shellfishFree: z.boolean().optional(),
-          eggFree: z.boolean().optional(),
-          soyFree: z.boolean().optional(),
-        })
-        .optional(),
+        .max(24000)
+        .optional()
+        .describe("The full recipe text: the ingredient list and the steps."),
+      url: z
+        .string()
+        .max(2000)
+        .optional()
+        .describe(
+          "A link to a recipe page. Some sites (Allrecipes, Serious Eats, Simply Recipes) block apps; pass the recipe text instead.",
+        ),
+      meal: z
+        .string()
+        .max(4000)
+        .optional()
+        .describe(
+          "The meal in plain words when there is no recipe, such as 'pulled pork sandwiches with tater tots' or 'roast chicken with potatoes and green beans'.",
+        ),
+      tweaks: z
+        .string()
+        .max(300)
+        .optional()
+        .describe(
+          "Changes to make, such as 'spicy, vegetarian', 'chicken breasts instead of thighs', 'kosher', 'no mushrooms'.",
+        ),
+      people: z
+        .number()
+        .int()
+        .min(1)
+        .max(40)
+        .optional()
+        .describe("How many people are eating."),
+      mealAt: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
+        .optional()
+        .describe("When they eat, in their local time: YYYY-MM-DDTHH:MM."),
+      now: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
+        .optional()
+        .describe(
+          "The person's local date and time right now, YYYY-MM-DDTHH:MM. Lets 'Sunday' or 'tonight' in their words resolve to a date.",
+        ),
+      kitchen: z
+        .array(z.enum(KITCHEN.map((item) => item.id)))
+        .optional()
+        .describe(
+          "The equipment they have. Leave out to assume one oven and a 4-burner stove.",
+        ),
+      burners: z
+        .number()
+        .int()
+        .min(1)
+        .max(8)
+        .optional()
+        .describe("Stovetop burners, when kitchen includes stovetop."),
     },
     annotations: { readOnlyHint: true, openWorldHint: true },
   },
-  async ({ ingredients, dietaryPreferences }) => {
-    checkMcpBudget();
-    const { recipe } = await generateRecipe(ingredients, dietaryPreferences);
-    return { content: [{ type: "text", text: recipe }] };
+  async (args, extra) => {
+    const req = {
+      headers: (extra && extra.requestInfo && extra.requestInfo.headers) || {},
+    };
+    const given = ["recipe", "url", "meal"].filter(
+      (key) => args[key] && String(args[key]).trim(),
+    );
+    if (given.length !== 1) {
+      return {
+        isError: true,
+        content: [
+          {
+            type: "text",
+            text: "Give exactly one of recipe, url or meal.",
+          },
+        ],
+      };
+    }
+    const body = {
+      now: args.now,
+      mealAt: args.mealAt,
+      people: args.people,
+      tweaks: args.tweaks,
+      kitchen: args.kitchen
+        ? { items: args.kitchen, burners: args.burners || 4 }
+        : undefined,
+    };
+    const options = { req, spend: checkMcpBudget, via: "mcp" };
+    try {
+      const chart = args.meal
+        ? await planFromGoal({ ...body, goal: args.meal }, options)
+        : await planFromRecipe(
+            { ...body, recipe: args.recipe, url: args.url },
+            options,
+          );
+      return {
+        content: [{ type: "text", text: planText(chart, shareLink(chart)) }],
+      };
+    } catch (error) {
+      logEvent(req, "plan_failed", {
+        input: args.meal ? "describe" : args.url ? "link" : "paste",
+        via: "mcp",
+        status: error.status || 500,
+      });
+      return {
+        isError: true,
+        content: [
+          {
+            type: "text",
+            text: error.message || "The plan could not be built.",
+          },
+        ],
+      };
+    }
   },
 );
 
@@ -1023,7 +1143,7 @@ app.post("/mcp", async (req, res) => {
 });
 
 const server = app.listen(port, () => {
-  console.log(`Chomptron AI Recipe Generator running on port ${port}`);
+  console.log(`chomptron running on port ${port}`);
 });
 
 module.exports = server;

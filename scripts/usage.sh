@@ -11,7 +11,7 @@ rows=$(gcloud logging read "$FILTER" \
   --project chomptron \
   --freshness "${DAYS}d" \
   --limit 100000 \
-  --format 'value(jsonPayload.event,jsonPayload.input,jsonPayload.tweaks,jsonPayload.replan,jsonPayload.schedule)')
+  --format 'value(jsonPayload.event,jsonPayload.input,jsonPayload.tweaks,jsonPayload.replan,jsonPayload.schedule,jsonPayload.via)')
 
 count() { printf '%s\n' "$rows" | awk -F'\t' "$1" | wc -l | tr -d ' '; }
 
@@ -22,6 +22,7 @@ echo "  from a link:     $(count '$1=="plan_made" && $4!="True" && $2=="link"')"
 echo "  pasted recipe:   $(count '$1=="plan_made" && $4!="True" && $2=="paste"')"
 echo "  named a meal:    $(count '$1=="plan_made" && $4!="True" && $2=="describe"')"
 echo "  with tweaks:     $(count '$1=="plan_made" && $4!="True" && $3=="True"')"
+echo "  by an assistant: $(count '$1=="plan_made" && $6=="mcp"')"
 echo "Re-plans:          $(count '$1=="plan_made" && $4=="True"')"
 echo "Failed plans:      $(count '$1=="plan_failed"')"
 echo

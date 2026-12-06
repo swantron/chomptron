@@ -2,11 +2,11 @@
 
 [![watchtron](https://img.shields.io/endpoint?url=https%3A%2F%2Fwatch.swantron.com%2Fbadge%2Fchomptron)](https://watch.swantron.com/)
 
-AI-powered recipe generator that transforms ingredients into delicious recipes using Google Gemini AI. Deployed on Google Cloud Run at chomptron.com.
+Plan the cook, then run it. chomptron turns a recipe, a link or a named meal into a timed plan for a home kitchen, then walks the cook through it step by step. Uses Google Gemini. Deployed on Google Cloud Run at chomptron.com.
 
 ## What It Does
 
-Enter ingredients you have in your kitchen, and Chomptron generates creative, practical recipes complete with measurements, instructions, cooking time, and serving sizes.
+Paste a recipe, drop in a link, or name the meal. chomptron lays out the work for earlier days (thaws, brines, make-ahead) and a schedule for the cooking day that fits your kitchen: one oven holds one temperature, a set number of burners, one cook's hands. Each step says what goes in, how much, and how to tell it's done. Cook mode then times each step and chimes when the next one is due.
 
 ## Local Development
 
@@ -108,7 +108,8 @@ Tests validate:
     }
     ```
 
-- **`POST /mcp`** — MCP Streamable HTTP. Tool `generate_recipe` (ingredients + optional dietary flags). Unauthenticated. Daily cap `MCP_DAILY_RECIPE_LIMIT` (default 20), persisted to `MCP_BUDGET_FILE` so a process restart on the same instance does not reset it.
+- **`POST /mcp`** — MCP Streamable HTTP. Tool `plan_cook`: exactly one of `recipe` (text), `url` or `meal`, plus optional `tweaks`, `people`, `mealAt` / `now` (local `YYYY-MM-DDTHH:MM`), `kitchen` and `burners`. Runs the same planner and schedule check as the website (`planFromGoal` / `planFromRecipe` in server.js) and returns the plan as text (`plan-text.js`) with a `https://chomptron.com/#plan=…` link that opens it ready to cook. Unauthenticated. Daily cap `MCP_DAILY_RECIPE_LIMIT` (default 20), persisted to `MCP_BUDGET_FILE` so a process restart on the same instance does not reset it.
+- **`POST /api/event`** — the browser reports `cook_started`, `cook_finished`, `plan_shared` and `example_opened`. Each event, and each plan made (`via` web or mcp), is one JSON line in Cloud Logging; nothing the person typed is logged, and requests with `x-synthetic-run-id` are skipped. `scripts/usage.sh [days]` totals them.
 
 ## Architecture
 

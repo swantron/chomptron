@@ -79,9 +79,10 @@ assert(
 );
 assert(serverCode.includes('app.post("/mcp"'), "server has MCP endpoint");
 assert(
-  serverCode.includes('registerTool(\n  "generate_recipe"') ||
-    serverCode.includes("generate_recipe"),
-  "MCP server registers generate_recipe tool",
+  serverCode.includes('"plan_cook"') &&
+    !serverCode.includes('"generate_recipe"') &&
+    serverCode.includes("planFromGoal({ ...body, goal: args.meal }, options)"),
+  "the MCP tool plans a cook with the same planner as the website",
 );
 assert(
   serverCode.includes("async function generateRecipe("),
@@ -833,6 +834,48 @@ assert(
   guide.includes("has passed. I penciled in tomorrow"),
   "a meal time that already passed is called out instead of offered as today",
 );
+{
+  const { planText, shareLink } = require("./plan-text");
+  const roast = normalizeChart({
+    ...JSON.parse(fs.readFileSync("./examples/roast-chicken.json", "utf8")),
+    mealAt: "2026-12-07T18:00",
+  });
+  const link = shareLink(roast);
+  const decoded = JSON.parse(
+    Buffer.from(decodeURIComponent(link.split("#plan=")[1]), "base64").toString(
+      "utf8",
+    ),
+  );
+  assert(
+    link.startsWith("https://chomptron.com/#plan=") &&
+      decoded.title === roast.title,
+    "the MCP link opens the same plan on chomptron.com",
+  );
+  const text = planText(roast, link);
+  assert(
+    text.includes("Eat Mon 6:00 PM. Start cooking Mon 4:10 PM.") &&
+      text.includes("- 4:10 PM, Oven: Preheat the oven to 425 F") &&
+      text.includes("Add: one 4 lb chicken, 2 tbsp olive oil") &&
+      text.includes("- Sun 7:00 PM: Dry-brine the chicken.") &&
+      !text.includes("Still needed"),
+    "a dated plan reads with clock times, what goes in, and the night-before work",
+  );
+  const open = planText(
+    normalizeChart({
+      ...roast,
+      mealAt: null,
+      ask: { when: true, people: true },
+    }),
+    link,
+  );
+  assert(
+    open.includes("Still needed: when they eat") &&
+      open.includes("how many people (pass people)") &&
+      open.includes("- Start, Oven: Preheat") &&
+      open.includes("(assumed)"),
+    "an undated plan tells the assistant what to ask, and times steps from the start",
+  );
+}
 assert(html.includes("sous chef"), "the intro says what chomptron is");
 assert(!/We'll|we'll/.test(html), "the page speaks as chomptron, not 'we'");
 assert(

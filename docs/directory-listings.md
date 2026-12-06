@@ -7,26 +7,26 @@ both pull from.
 ## Common fields
 
 - **Name:** chomptron
-- **One-liner (≤80 chars):** Turn ingredients on hand into a complete recipe. Free.
-- **Category / tags:** Food, cooking, recipes, Gemini, AI
+- **One-liner (≤80 chars):** Turn any recipe into a timed cooking plan for your kitchen. Free.
+- **Category / tags:** Food, cooking, recipes, meal planning, Gemini, AI
 - **Repo:** https://github.com/swantron/chomptron
 - **Homepage:** https://chomptron.com
 - **MCP endpoint:** https://chomptron.com/mcp (streamable HTTP)
 - **Auth:** none
-- **Tools (1):** `generate_recipe` — ingredients (+ optional dietary
-  restrictions) in, a full recipe (name, servings, timing, ingredients,
-  steps) out.
+- **Tools (1):** `plan_cook` — a recipe, link or meal (+ optional tweaks,
+  headcount, meal time and kitchen) in; a timed plan out, with what goes in
+  at each step and a chomptron.com link that opens it in cook mode.
 - **Pricing:** free, rate-limited (daily MCP cap, hourly REST cap) to keep it
   free for everyone.
 - **License:** MIT (`LICENSE` at repo root).
 
 ### Short description (≤160 chars)
 
-> Turn ingredients you have on hand into a complete recipe — name, servings, timing, ingredients, steps. Free, no auth, powered by Gemini.
+> Turn a recipe, link or meal into a timed cooking plan that fits a home kitchen, with a link to cook it step by step. Free, no auth, powered by Gemini.
 
 ### Long description
 
-> chomptron generates a full recipe from whatever's in your kitchen. Give it a list of ingredients and, optionally, dietary restrictions (vegan, gluten-free, etc.), and it returns a complete recipe: name, servings, cook time, ingredient list, and steps. No account, no API key, no cost — it's rate-limited instead of paywalled, so it stays free for everyone. Built on Google Gemini.
+> chomptron plans the cook. Give it a recipe, a link to one, or just the meal ("pulled pork sandwiches with tater tots"), plus any tweaks (vegetarian, spicy, kosher, a swap), and it returns a timed plan: what to do the day before, then a cooking-day schedule that fits a home kitchen (one oven at one temperature, a set number of burners, one cook's hands), with the amounts that go in at each step and how to tell each one is done. Every plan comes with a chomptron.com link that opens it in cook mode. No account, no API key, no cost; it's rate-limited instead of paywalled. Built on Google Gemini.
 
 ### Install / connect snippet
 
@@ -44,7 +44,7 @@ No auth header needed.
   directly at `https://chomptron.com/mcp`.
 - Auth method: **none** — this is the simple case, no bearer-token or OAuth
   prompt needed at install time.
-- Tools: 1 (`generate_recipe`).
+- Tools: 1 (`plan_cook`).
 - License: MIT, already in the repo — nothing to add before submitting.
 
 ## Glama (glama.ai)
