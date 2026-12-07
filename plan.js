@@ -486,6 +486,39 @@ function checkSchedule(raw, kitchenInput) {
     }
   });
 
+  // A menu planned as a few big lumps can't be cooked from: each dish needs its prep, its
+  // cooking and its serving as steps of their own.
+  const cookedDishes = chart.dishes.filter((dish) =>
+    steps.some((s) => s.dish === dish.id),
+  );
+  if (cookedDishes.length >= 2 && steps.length < cookedDishes.length * 2.5) {
+    const thin = cookedDishes
+      .filter((dish) => steps.filter((s) => s.dish === dish.id).length < 3)
+      .map((dish) => dish.name);
+    problems.push(
+      `${steps.length} steps is too few for ${cookedDishes.length} dishes. Break ${thin.join(", ")} into the steps a cook does: the prep (peeling, trimming, seasoning), the cooking, a rest for a roast, and plating or carving, each its own step. Never put two dishes in one step.`,
+    );
+  }
+
+  // Work on the meal's own day happens before cooking starts, or it's a step.
+  const serve = parseClock(raw && raw.serveAt);
+  if (serve) {
+    const [h, m] = serve.split(":").map(Number);
+    const startsAt = h * 60 + m - finish;
+    chart.prep
+      .filter(
+        (item) => item.daysBefore === 0 && item.time && item.kind !== "shop",
+      )
+      .forEach((item) => {
+        const [ph, pm] = item.time.split(":").map(Number);
+        if (startsAt >= 0 && ph * 60 + pm > startsAt) {
+          problems.push(
+            `"${item.name}" is set for ${item.time} on the day, but cooking starts at minute 0 (${String(Math.floor(startsAt / 60)).padStart(2, "0")}:${String(startsAt % 60).padStart(2, "0")}). Make it a step on the chart instead.`,
+          );
+        }
+      });
+  }
+
   return [...new Set(problems)].slice(0, 8);
 }
 
@@ -620,6 +653,8 @@ function normalizeChart(raw, options = {}) {
   });
   steps.splice(MAX_STEPS);
   const dishes = normalizeDishes(raw && raw.dishes, steps);
+  const products = normalizeProducts(raw && raw.products);
+  fillAmounts(steps, products);
 
   const servings = Math.max(
     1,
@@ -662,7 +697,7 @@ function normalizeChart(raw, options = {}) {
     },
     diet: cleanLine(raw && raw.diet, 300),
     servings,
-    products: normalizeProducts(raw && raw.products),
+    products,
     prep: normalizePrep(raw && raw.prep),
     dietNotes: normalizeNotes(raw && raw.dietNotes, 6),
     assumptions: normalizeNotes(raw && raw.assumptions, 6),
@@ -671,6 +706,51 @@ function normalizeChart(raw, options = {}) {
     steps,
     source,
   };
+}
+
+// The model sometimes lists what goes in by name only ("rice"). An ingredient that goes in at
+// one step gets its amount from the ingredient list ("1 cup rice"). One split across steps
+// (oil for the rice and the chicken) stays as written: the whole amount at each would be wrong.
+function fillAmounts(steps, products) {
+  const used = new Set();
+  const matches = (add, item) => {
+    const name = add.toLowerCase();
+    const product = item.name.toLowerCase();
+    return name.includes(product) || product.includes(name);
+  };
+  const usedOnce = (item) =>
+    steps.filter((step) => step.adds.some((add) => matches(add, item)))
+      .length === 1;
+  const words = (text) =>
+    String(text)
+      .toLowerCase()
+      .match(/[a-z]{4,}/g) || [];
+  [...steps]
+    .sort((a, b) => a.startMinute - b.startMinute)
+    .forEach((step) => {
+      step.adds = step.adds.map((add) => {
+        if (
+          /\d|½|¼|¾|⅓|⅔|\b(one|two|three|four|half|a pinch|to taste)\b/i.test(
+            add,
+          )
+        ) {
+          return add;
+        }
+        const product = products.find(
+          (item) =>
+            !used.has(item.name) &&
+            item.amount &&
+            matches(add, item) &&
+            usedOnce(item),
+        );
+        if (!product) return add;
+        used.add(product.name);
+        const amount = product.amount.toLowerCase();
+        return words(add).some((word) => amount.includes(word))
+          ? product.amount
+          : cleanLine(`${product.amount} ${add}`, 80);
+      });
+    });
 }
 
 // The dishes on a menu, each with an id the steps point at. "before" is how many minutes

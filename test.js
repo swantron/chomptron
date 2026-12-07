@@ -1164,6 +1164,82 @@ assert(
     "a menu breaks every dish into the steps a cook actually does",
   );
 }
+{
+  const filled = normalizeChart({
+    products: [
+      { name: "basmati rice", amount: "1.5 cups" },
+      { name: "whole chicken", amount: "one 4 lb chicken" },
+      { name: "olive oil", amount: "4 tbsp" },
+    ],
+    steps: [
+      {
+        id: "a",
+        name: "Rice",
+        startMinute: 0,
+        adds: ["basmati rice", "olive oil"],
+      },
+      {
+        id: "b",
+        name: "Chicken",
+        startMinute: 5,
+        adds: ["whole chicken", "olive oil", "salt to taste"],
+      },
+    ],
+  });
+  assert(
+    filled.steps[0].adds.join("|") === "1.5 cups basmati rice|olive oil" &&
+      filled.steps[1].adds.join("|") ===
+        "one 4 lb chicken|olive oil|salt to taste",
+    "a bare ingredient gets its amount; one split across steps stays as written",
+  );
+  const lumpy = {
+    serveAt: "18:00",
+    dishes: [
+      { id: "a", name: "Prime rib" },
+      { id: "b", name: "Potatoes" },
+    ],
+    prep: [
+      { name: "Prepare shrimp", daysBefore: 0, time: "16:00", kind: "ahead" },
+    ],
+    steps: [
+      {
+        id: "r",
+        name: "Roast",
+        dish: "a",
+        uses: "oven",
+        ovenF: 325,
+        startMinute: 0,
+        durationMinutes: 200,
+      },
+      {
+        id: "p",
+        name: "Potatoes",
+        dish: "b",
+        uses: "burner",
+        startMinute: 180,
+        durationMinutes: 30,
+      },
+    ],
+  };
+  const found = checkSchedule(lumpy, {
+    items: ["oven", "stovetop"],
+    burners: 4,
+  });
+  assert(
+    found.some((p) => p.includes("too few for 2 dishes")) &&
+      found.some((p) => p.includes('"Prepare shrimp" is set for 16:00')),
+    "a menu in big lumps, or day-of prep during the cook, goes back to be fixed",
+  );
+  assert(
+    /function looksLikeRecipe[\s\S]*steps\|method\|directions\|instructions/.test(
+      guide,
+    ) &&
+      guide.includes('getData("text/plain")') &&
+      guide.includes("data.cutOff") &&
+      serverCode.includes("CUT_OFF"),
+    "a short photo card still reads as a recipe, pasted text stays text, and a cut-off photo says so",
+  );
+}
 assert(html.includes("sous chef"), "the intro says what chomptron is");
 assert(!/We'll|we'll/.test(html), "the page speaks as chomptron, not 'we'");
 assert(

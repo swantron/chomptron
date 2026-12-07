@@ -994,12 +994,13 @@ const IMAGE_TYPES = new Set([
   "image/heif",
 ]);
 const MAX_IMAGES = 4;
-// Base64 characters per photo. The page shrinks photos to about 1600 px before sending, which
+// Base64 characters per photo. The page shrinks photos to 2000 px on the long side, which
 // is well under this; the cap is for a client that doesn't.
 const MAX_IMAGE_CHARS = 4 * 1024 * 1024;
 const READ_PROMPT = `These images are photos or screenshots of one recipe: a cookbook page, a recipe card (maybe handwritten), or a screenshot of a recipe site, app or post. The images can be pages of the same recipe, in order.
 Write the recipe out as plain text with no markdown: the title on the first line; the yield if it says one; a line "Ingredients" and then each ingredient on its own line starting with "- ", with its amount; a line "Steps" and then each step on its own line, numbered "1." and so on. Keep every amount, time, temperature and "until" check as written. Copy the recipe; don't fix it, convert it or add to it.
 Leave out everything that isn't the recipe: ads, comments, page numbers, the story before it. If the images hold more than one recipe, write out the one that takes up the most space. When a word can't be read, write [?] in its place.
+If the recipe is cut off (the steps stop partway because the images end), write out what is there and add a last line: CUT_OFF
 If there is no recipe in the images, reply with only NO_RECIPE.`;
 
 async function recipeFromImages(body, { req, spend }) {
@@ -1028,8 +1029,15 @@ async function recipeFromImages(body, { req, spend }) {
       "I couldn't find a recipe in that photo. Try a closer, sharper shot of the ingredients and steps.",
     );
   }
-  logEvent(req, "recipe_read", { images: images.length });
-  return text.slice(0, 24000);
+  const cutOff = /(^|\n)\s*CUT_OFF\s*$/.test(text);
+  logEvent(req, "recipe_read", { images: images.length, cutOff });
+  return {
+    recipe: text
+      .replace(/\n?\s*CUT_OFF\s*$/, "")
+      .trim()
+      .slice(0, 24000),
+    cutOff,
+  };
 }
 
 // A menu: several recipes, links or named dishes cooked in one kitchen for one meal. One
@@ -1173,11 +1181,11 @@ app.post("/api/plan/translate", async (req, res) => {
 
 app.post(READ_PATH, express.json({ limit: "17mb" }), async (req, res) => {
   try {
-    const recipe = await recipeFromImages(req.body, {
+    const { recipe, cutOff } = await recipeFromImages(req.body, {
       req,
       spend: () => checkRestBudget(req),
     });
-    res.json({ success: true, recipe });
+    res.json({ success: true, recipe, cutOff });
   } catch (error) {
     logEvent(req, "read_failed", { status: error.status || 500 });
     sendModelError(res, error);

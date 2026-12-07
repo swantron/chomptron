@@ -10,7 +10,14 @@ function looksLikeRecipe(text) {
   const listed = lines.filter((line) =>
     /^\s*([-*•]|\d+[.)]|step \d)/i.test(line),
   ).length;
-  return lines.length >= 8 && (listed >= 4 || /ingredients/i.test(text));
+  // The photo reader always writes "Ingredients" and "Steps" lines, however short the card.
+  const sections =
+    /^\s*ingredients:?\s*$/im.test(text) &&
+    /^\s*(steps|method|directions|instructions):?\s*$/im.test(text);
+  return (
+    sections ||
+    (lines.length >= 8 && (listed >= 4 || /ingredients/i.test(text)))
+  );
 }
 
 const session = {
@@ -287,7 +294,11 @@ async function readPhotos(fileList) {
     }
     $("ingredients").value = data.recipe;
     renderInputKind();
-    say("Here's the recipe from your photo. Check the amounts, then plan it.");
+    say(
+      data.cutOff
+        ? "The photos stop partway through the steps. Add a photo of the rest, or type it in below."
+        : "Here's the recipe from your photo. Check the amounts, then plan it.",
+    );
     $("ingredients").focus();
     $("ingredients").setSelectionRange(0, 0);
     $("ingredients").scrollTop = 0;
@@ -2080,6 +2091,10 @@ document.addEventListener("DOMContentLoaded", () => {
     readPhotos(files);
   });
   $("ingredients").addEventListener("paste", (event) => {
+    // Text copied from Word, Excel or a web page can carry a picture of itself; the text wins.
+    const text =
+      event.clipboardData && event.clipboardData.getData("text/plain");
+    if (text && text.trim()) return;
     const photos = photosFrom(event.clipboardData);
     if (!photos.length) return;
     event.preventDefault();
