@@ -1105,6 +1105,65 @@ assert(
     "the example plans have public pages with the timeline in the HTML",
   );
 }
+{
+  const cooling = {
+    steps: [
+      {
+        id: "boil",
+        name: "Boil potatoes",
+        uses: "burner",
+        startMinute: 150,
+        durationMinutes: 30,
+        dish: "m",
+      },
+      {
+        id: "mash",
+        name: "Mash potatoes",
+        uses: "burner",
+        startMinute: 225,
+        durationMinutes: 15,
+        after: ["boil"],
+        dish: "m",
+      },
+    ],
+  };
+  const kitchen = { items: ["oven", "stovetop"], burners: 4 };
+  assert(
+    checkSchedule(cooling, kitchen).some((p) => p.includes("going cold")),
+    "boiled potatoes can't sit 45 minutes before they're mashed",
+  );
+  cooling.steps[1].startMinute = 185;
+  assert(
+    !checkSchedule(cooling, kitchen).some((p) => p.includes("going cold")),
+    "back to back is fine",
+  );
+  const rested = normalizeChart({
+    steps: [
+      {
+        name: "Rest roast",
+        lane: "Hands",
+        uses: "hands",
+        startMinute: 0,
+        durationMinutes: 45,
+      },
+      {
+        name: "Chop onions",
+        lane: "Prep",
+        uses: "none",
+        startMinute: 0,
+        durationMinutes: 10,
+      },
+    ],
+  });
+  assert(
+    rested.steps[0].uses === "none" && rested.steps[1].uses === "hands",
+    "a rest only waits; chopping is still the cook's hands",
+  );
+  assert(
+    serverCode.includes("Expect 3 to 6 steps per dish"),
+    "a menu breaks every dish into the steps a cook actually does",
+  );
+}
 assert(html.includes("sous chef"), "the intro says what chomptron is");
 assert(!/We'll|we'll/.test(html), "the page speaks as chomptron, not 'we'");
 assert(

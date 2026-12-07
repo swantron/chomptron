@@ -191,8 +191,16 @@ function stepUses(step) {
     .toLowerCase()
     .trim();
   const lane = String((step && step.lane) || "").toLowerCase();
-  // A "Hands" lane marked none is still the cook's work (the model labels chopping "none").
-  if (named === "none" && /hand|prep|counter/.test(lane)) return "hands";
+  // A "Hands" lane marked none is still the cook's work (the model labels chopping "none"),
+  // unless the step only waits: a rest, a chill, a marinade.
+  const waits =
+    /\b(rest|resting|chill|cool|marinat\w*|proof|rise|soak|sit|steep)\b/i.test(
+      String((step && step.name) || ""),
+    );
+  if (named === "none" && /hand|prep|counter/.test(lane) && !waits) {
+    return "hands";
+  }
+  if (waits && (named === "hands" || named === "none" || !named)) return "none";
   if (USES.includes(named)) return named;
   if (/oven|bake|roast/.test(lane)) return "oven";
   if (/stove|burner|pan|pot|skillet|wok|sauce|fry(?!er)|boil/.test(lane))
@@ -426,6 +434,28 @@ function checkSchedule(raw, kitchenInput) {
       }
     }),
   );
+
+  // Two stages of one food run back to back: boiled potatoes don't sit 45 minutes before
+  // they're mashed, unless the step says how they hold.
+  const heats = (s) =>
+    !["hands", "none", "sous-vide"].includes(s.uses) && !isPreheat(s);
+  steps.forEach((step) => {
+    step.after.forEach((id) => {
+      const before = byId.get(id);
+      if (!before || !heats(before) || step.uses === "none") return;
+      if (before.dish !== step.dish) return;
+      const gap = step.startMinute - end(before);
+      const held =
+        /warm|hot|hold|cover|lid|low oven|200 F|cool|chill|room temp/i.test(
+          `${before.tip} ${before.nudge}`,
+        );
+      if (gap > 20 && !held) {
+        problems.push(
+          `"${before.name}" ends at minute ${end(before)} but "${step.name}" doesn't pick it up until minute ${step.startMinute}, so it sits ${gap} minutes going cold. Run them back to back or say how it holds.`,
+        );
+      }
+    });
+  });
 
   // Dishes finish together: cooked food that nothing else waits on shouldn't be done long
   // before the meal unless its tip says how to hold it.
