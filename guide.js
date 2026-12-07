@@ -90,7 +90,7 @@ function renderInputKind() {
     pill.setAttribute("aria-pressed", on ? "true" : "false");
   });
   let line =
-    "I'm chomptron, your sous chef. What are you cooking? I'll work out the timing and call every step.";
+    "Give me a recipe, a link, a photo, or just the name of the meal. I'll build the plan and walk you through every step.";
   let action = "Plan it";
   if (input.kind === "link") {
     line = `Recipe on ${siteOf(input.url)}. I'll read it from the page.`;

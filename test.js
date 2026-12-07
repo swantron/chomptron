@@ -761,7 +761,7 @@ assert(
   !html.includes('id="mealDayInput"') &&
     !html.includes('id="haveInput"') &&
     !html.includes('type="datetime-local"') &&
-    /What are you cooking\?/.test(html) &&
+    /Give me a recipe, a link, a photo/.test(html) &&
     !html.includes("I read links"),
   "chomptron asks for the details in one box instead of a form",
 );
@@ -1240,7 +1240,11 @@ assert(
     "a short photo card still reads as a recipe, pasted text stays text, and a cut-off photo says so",
   );
 }
-assert(html.includes("sous chef"), "the intro says what chomptron is");
+assert(
+  html.includes("Give me a recipe, a link, a photo") &&
+    guide.includes("I'll build the plan and walk you through every step"),
+  "the intro says what chomptron does",
+);
 assert(!/We'll|we'll/.test(html), "the page speaks as chomptron, not 'we'");
 assert(
   html.includes('id="kitchenList"'),
