@@ -195,12 +195,117 @@ function say(line) {
 }
 
 function pickKind(kind) {
+  // A photo isn't typed into the box: it opens the camera or the photo library, and what
+  // chomptron reads from it lands in the box as a pasted recipe.
+  if (kind === "photo") {
+    $("photoInput").click();
+    return;
+  }
   pickedKind = kind;
   if (readInput($("ingredients").value).kind === "empty") {
     $("ingredients").placeholder = KIND_EXAMPLES[kind];
   }
   $("ingredients").focus();
   renderInputKind();
+}
+
+// Photos and screenshots of a recipe. Each is shrunk on the phone before it's sent (a camera
+// photo can be 5 MB; 2000 px on the long side still reads a cookbook page), then the server
+// has Gemini write the recipe out as text. The text goes in the box to check, not straight
+// into a plan, so a misread amount can be fixed first.
+const PHOTO_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+];
+const MAX_PHOTOS = 4;
+
+function base64Of(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function shrinkPhoto(file) {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas
+      .getContext("2d")
+      .drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.85),
+    );
+    if (blob) return { mimeType: "image/jpeg", data: await base64Of(blob) };
+  } catch (error) {
+    // A format this browser can't draw (HEIC outside Safari) goes as it is.
+  }
+  if (!PHOTO_TYPES.includes(file.type)) {
+    throw new Error("That file isn't a photo I can read.");
+  }
+  return { mimeType: file.type, data: await base64Of(file) };
+}
+
+async function readPhotos(fileList) {
+  const files = [...fileList].filter((file) => file.type.startsWith("image/"));
+  if (!files.length) return;
+  if (files.length > MAX_PHOTOS) {
+    showError(`Up to ${MAX_PHOTOS} photos of one recipe.`);
+    return;
+  }
+  hideError();
+  $("loadingIndicator").classList.remove("hidden");
+  $("loadingIndicator").querySelector("p").textContent =
+    files.length > 1
+      ? `Reading the recipe from ${files.length} photos.`
+      : "Reading the recipe from your photo.";
+  $("generateBtn").disabled = true;
+  try {
+    const images = await Promise.all(files.map(shrinkPhoto));
+    const response = await fetch("/api/recipe/read", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ images }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) {
+      throw new Error(
+        data.error ||
+          (response.status === 413
+            ? "Those photos are too large. Try fewer or smaller ones."
+            : "I couldn't read that photo."),
+      );
+    }
+    $("ingredients").value = data.recipe;
+    renderInputKind();
+    say("Here's the recipe from your photo. Check the amounts, then plan it.");
+    $("ingredients").focus();
+    $("ingredients").setSelectionRange(0, 0);
+    $("ingredients").scrollTop = 0;
+  } catch (error) {
+    showError(error.message || "I couldn't read that photo.");
+  } finally {
+    $("loadingIndicator").classList.add("hidden");
+    $("generateBtn").disabled = false;
+  }
+}
+
+// A screenshot pasted or dropped into the box is read like a picked photo.
+function photosFrom(transfer) {
+  return transfer
+    ? [...(transfer.files || [])].filter((file) =>
+        file.type.startsWith("image/"),
+      )
+    : [];
 }
 
 function hideError() {
@@ -1969,6 +2074,28 @@ document.addEventListener("DOMContentLoaded", () => {
   );
   setupKitchen();
   $("ingredients").addEventListener("input", renderInputKind);
+  $("photoInput").addEventListener("change", (event) => {
+    const files = [...event.target.files];
+    event.target.value = "";
+    readPhotos(files);
+  });
+  $("ingredients").addEventListener("paste", (event) => {
+    const photos = photosFrom(event.clipboardData);
+    if (!photos.length) return;
+    event.preventDefault();
+    readPhotos(photos);
+  });
+  $("ingredients").addEventListener("dragover", (event) => {
+    if ([...event.dataTransfer.items].some((item) => item.kind === "file")) {
+      event.preventDefault();
+    }
+  });
+  $("ingredients").addEventListener("drop", (event) => {
+    const photos = photosFrom(event.dataTransfer);
+    if (!photos.length) return;
+    event.preventDefault();
+    readPhotos(photos);
+  });
   $("tweaksInput").addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
       event.preventDefault();

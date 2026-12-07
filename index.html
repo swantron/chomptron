@@ -236,7 +236,18 @@
             <button type="button" class="kind-pill" data-kind="describe">
               <span aria-hidden="true">💬</span> Name the meal
             </button>
+            <button type="button" class="kind-pill" data-kind="photo">
+              <span aria-hidden="true">📷</span> Photo of a recipe
+            </button>
           </div>
+          <input
+            id="photoInput"
+            type="file"
+            accept="image/*"
+            multiple
+            hidden
+            aria-label="Photos or screenshots of a recipe"
+          />
           <label for="ingredients" class="visually-hidden"
             >A recipe link, a pasted recipe, or the meal in your words</label
           >

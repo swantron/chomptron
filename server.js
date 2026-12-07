@@ -75,7 +75,13 @@ const createCacheKey = (ingredients, dietaryPrefs = {}) => {
 
 console.log(`Initialized Gemini with model: ${GEMINI_MODEL}`);
 
-app.use(express.json());
+// Photos of a recipe arrive as base64 and need a bigger body than every other route, which
+// keeps express's 100 kB default.
+const READ_PATH = "/api/recipe/read";
+const jsonBody = express.json();
+app.use((req, res, next) =>
+  req.path === READ_PATH ? next() : jsonBody(req, res, next),
+);
 
 // PWA app shell: everything the page needs to open with no signal. The service worker caches
 // these as one version, named by a hash of their contents, so any deploy that changes one of
@@ -268,7 +274,12 @@ const generateContentWithRetry = async (
     try {
       const result = generationConfig
         ? await model.generateContent({
-            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            contents: [
+              {
+                role: "user",
+                parts: typeof prompt === "string" ? [{ text: prompt }] : prompt,
+              },
+            ],
             generationConfig,
           })
         : await model.generateContent(prompt);
@@ -972,6 +983,55 @@ ${CHART_SHAPE}`,
   return chart;
 }
 
+// A photo or screenshot of a recipe (a cookbook page, a recipe card, a phone screenshot) read
+// into text. The text goes back into the box, where the cook can check it before planning it
+// like a pasted recipe, so a misread amount gets caught before it's in the plan.
+const IMAGE_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+]);
+const MAX_IMAGES = 4;
+// Base64 characters per photo. The page shrinks photos to about 1600 px before sending, which
+// is well under this; the cap is for a client that doesn't.
+const MAX_IMAGE_CHARS = 4 * 1024 * 1024;
+const READ_PROMPT = `These images are photos or screenshots of one recipe: a cookbook page, a recipe card (maybe handwritten), or a screenshot of a recipe site, app or post. The images can be pages of the same recipe, in order.
+Write the recipe out as plain text with no markdown: the title on the first line; the yield if it says one; a line "Ingredients" and then each ingredient on its own line starting with "- ", with its amount; a line "Steps" and then each step on its own line, numbered "1." and so on. Keep every amount, time, temperature and "until" check as written. Copy the recipe; don't fix it, convert it or add to it.
+Leave out everything that isn't the recipe: ads, comments, page numbers, the story before it. If the images hold more than one recipe, write out the one that takes up the most space. When a word can't be read, write [?] in its place.
+If there is no recipe in the images, reply with only NO_RECIPE.`;
+
+async function recipeFromImages(body, { req, spend }) {
+  const images = Array.isArray(body && body.images) ? body.images : [];
+  if (!images.length) throw inputError("Add a photo of the recipe first.");
+  if (images.length > MAX_IMAGES) {
+    throw inputError(`Up to ${MAX_IMAGES} photos of one recipe.`);
+  }
+  const parts = images.map((image) => {
+    const mimeType = String((image && image.mimeType) || "").toLowerCase();
+    const data = String((image && image.data) || "");
+    if (!IMAGE_TYPES.has(mimeType) || !/^[A-Za-z0-9+/]+=*$/.test(data)) {
+      throw inputError("That file isn't a photo I can read.");
+    }
+    if (data.length > MAX_IMAGE_CHARS) {
+      throw inputError("That photo is too large. Try a smaller one.");
+    }
+    return { inlineData: { mimeType, data } };
+  });
+  spend();
+  const text = String(
+    await generateContentWithRetry([{ text: READ_PROMPT }, ...parts], 2),
+  ).trim();
+  if (!text || /^NO_RECIPE\b/.test(text)) {
+    throw inputError(
+      "I couldn't find a recipe in that photo. Try a closer, sharper shot of the ingredients and steps.",
+    );
+  }
+  logEvent(req, "recipe_read", { images: images.length });
+  return text.slice(0, 24000);
+}
+
 // A menu: several recipes, links or named dishes cooked in one kitchen for one meal. One
 // model call plans them together, so the oven, burners and hands are shared, and the same
 // schedule check holds the whole menu to the kitchen.
@@ -1107,6 +1167,19 @@ app.post("/api/plan/translate", async (req, res) => {
       via: "web",
       status: error.status || 500,
     });
+    sendModelError(res, error);
+  }
+});
+
+app.post(READ_PATH, express.json({ limit: "17mb" }), async (req, res) => {
+  try {
+    const recipe = await recipeFromImages(req.body, {
+      req,
+      spend: () => checkRestBudget(req),
+    });
+    res.json({ success: true, recipe });
+  } catch (error) {
+    logEvent(req, "read_failed", { status: error.status || 500 });
     sendModelError(res, error);
   }
 });

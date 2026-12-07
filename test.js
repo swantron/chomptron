@@ -1601,6 +1601,44 @@ assert(
   "a link is read from the page, never planned from its words",
 );
 
+// A photo or screenshot of a recipe
+console.log("\nRecipe photo Tests:");
+assert(
+  serverCode.includes('express.json({ limit: "17mb" })') &&
+    serverCode.includes("req.path === READ_PATH ? next() : jsonBody"),
+  "photos get a bigger body limit; every other route keeps the default",
+);
+assert(
+  serverCode.includes("inlineData: { mimeType, data }") &&
+    serverCode.includes("NO_RECIPE"),
+  "photos go to Gemini as images, and a photo with no recipe says so",
+);
+assert(
+  /if \(!IMAGE_TYPES\.has[\s\S]*?spend\(\);/.test(serverCode),
+  "a photo is checked before it spends the hourly budget",
+);
+assert(
+  html.includes('data-kind="photo"') &&
+    html.includes('id="photoInput"') &&
+    html.includes('accept="image/*"'),
+  "the start screen offers a photo of a recipe",
+);
+assert(
+  guide.includes('canvas.toBlob(resolve, "image/jpeg", 0.85)') &&
+    guide.includes("2000 / Math.max(bitmap.width, bitmap.height)"),
+  "photos shrink on the phone before they're sent",
+);
+assert(
+  /\$\("ingredients"\)\.value = data\.recipe;/.test(guide) &&
+    !/recipe\/read[\s\S]{0,800}receiveChart/.test(guide),
+  "the recipe read from a photo goes in the box to check, not straight into a plan",
+);
+assert(
+  guide.includes('addEventListener("paste"') &&
+    guide.includes('addEventListener("drop"'),
+  "a screenshot pasted or dropped into the box is read too",
+);
+
 // Installable app (PWA)
 console.log("\nPWA Tests:");
 const manifest = JSON.parse(fs.readFileSync("./manifest.json", "utf8"));
@@ -1714,7 +1752,7 @@ setTimeout(() => {
                 res.headers["cache-control"] === "no-cache",
                 "/sw.js is never served from HTTP cache",
               );
-              finish();
+              photoChecks(finish);
             });
           });
           swReq.on("error", () => {
@@ -1724,6 +1762,53 @@ setTimeout(() => {
           swReq.end();
         });
       });
+
+      function post(path, body, done) {
+        const req = http.request(
+          {
+            ...options,
+            path,
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+          },
+          (res) => {
+            let text = "";
+            res.on("data", (chunk) => {
+              text += chunk;
+            });
+            res.on("end", () => done(res.statusCode, text));
+          },
+        );
+        req.on("error", () => done(0, ""));
+        req.end(body);
+      }
+
+      // A photo bigger than express's 100 kB default reaches the route and is checked there;
+      // any other route still turns away a body that size.
+      function photoChecks(done) {
+        const big = "A".repeat(300 * 1024);
+        post(
+          "/api/recipe/read",
+          JSON.stringify({ images: [{ mimeType: "text/plain", data: big }] }),
+          (status, text) => {
+            assert(
+              status === 400 && text.includes("isn't a photo"),
+              "/api/recipe/read takes a 300 kB photo and turns away a non-image",
+            );
+            post(
+              "/api/plan/translate",
+              JSON.stringify({ recipe: big }),
+              (status) => {
+                assert(
+                  status === 413,
+                  "other routes still refuse a 300 kB body",
+                );
+                done();
+              },
+            );
+          },
+        );
+      }
 
       function finish() {
         // Summary
