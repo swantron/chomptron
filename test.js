@@ -1239,6 +1239,22 @@ assert(
       serverCode.includes("CUT_OFF"),
     "a short photo card still reads as a recipe, pasted text stays text, and a cut-off photo says so",
   );
+  assert(
+    serverCode.includes("GEMINI_FALLBACK_MODEL") &&
+      /const isBusyError[\s\S]*503[\s\S]*high demand/.test(serverCode) &&
+      /isQuotaError\(error\) \|\| isBusyError\(error\)\) throw error/.test(
+        serverCode,
+      ) &&
+      serverCode.includes("turning the fallback off"),
+    "a busy model falls back to another, a broken fallback is dropped, and the JSON retry skips busy errors",
+  );
+  assert(
+    serverCode.includes("MODEL_BUSY_MESSAGE") &&
+      !/error: error\.message \|\| "The plan could not be built\."/.test(
+        serverCode,
+      ),
+    "the cook sees chomptron's words for a model failure, never the SDK's error text",
+  );
 }
 assert(
   html.includes("Give me a recipe, a link, a photo") &&

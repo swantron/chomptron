@@ -44,6 +44,18 @@ const port = process.env.PORT || 8080;
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 const model = genAI.getGenerativeModel({ model: GEMINI_MODEL });
+// When Google says the main model is overloaded ("high demand", a 503), calls go to this one
+// instead: another model generation usually has its own capacity. Set GEMINI_FALLBACK_MODEL
+// to change it, or to "none" to turn it off.
+const FALLBACK_NAME =
+  process.env.GEMINI_FALLBACK_MODEL || "gemini-2.5-flash-lite";
+let fallbackModel =
+  FALLBACK_NAME && FALLBACK_NAME !== "none" && FALLBACK_NAME !== GEMINI_MODEL
+    ? genAI.getGenerativeModel({ model: FALLBACK_NAME })
+    : null;
+// After the main model says it's busy, skip it for a minute so each cook doesn't wait
+// through a slow failure first.
+let mainBusyUntil = 0;
 
 // Usage tracking (in-memory, resets on restart)
 let usageStats = {
@@ -55,6 +67,9 @@ let usageStats = {
   scheduleFixed: 0,
   lastRequestTime: null,
   model: GEMINI_MODEL,
+  fallbackModel: fallbackModel ? FALLBACK_NAME : null,
+  busyErrors: 0,
+  fallbackCalls: 0,
 };
 
 // Simple in-memory recipe cache (per-instance, helps with concurrent requests)
@@ -262,6 +277,35 @@ const isQuotaError = (error) => {
   );
 };
 
+// Google's "busy" answers: the model is overloaded or briefly unavailable. Worth a retry,
+// unlike a bad request.
+const isBusyError = (error) => {
+  const status = Number(error && (error.status || error.code));
+  return (
+    [500, 502, 503, 504].includes(status) ||
+    /high demand|overloaded|service unavailable|try again later/i.test(
+      (error && error.message) || "",
+    )
+  );
+};
+
+// What the cook sees when the model fails: chomptron's words, never the SDK's error text.
+const MODEL_BUSY_MESSAGE =
+  "My planner is swamped right now. Give it a minute and try again.";
+function friendlyError(error) {
+  const message = (error && error.message) || "";
+  if (
+    isBusyError(error) &&
+    /GoogleGenerativeAI|high demand|overloaded/i.test(message)
+  ) {
+    return MODEL_BUSY_MESSAGE;
+  }
+  if (/GoogleGenerativeAI|fetch failed|ECONN|ETIMEDOUT/i.test(message)) {
+    return "Something went wrong on my end. Try that again.";
+  }
+  return message || "The plan could not be built.";
+}
+
 // Helper function to generate content with retry logic
 const generateContentWithRetry = async (
   prompt,
@@ -271,9 +315,11 @@ const generateContentWithRetry = async (
   let lastError;
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const onFallback = Boolean(fallbackModel) && Date.now() < mainBusyUntil;
+    const current = onFallback ? fallbackModel : model;
     try {
       const result = generationConfig
-        ? await model.generateContent({
+        ? await current.generateContent({
             contents: [
               {
                 role: "user",
@@ -282,11 +328,37 @@ const generateContentWithRetry = async (
             ],
             generationConfig,
           })
-        : await model.generateContent(prompt);
+        : await current.generateContent(prompt);
       const response = await result.response;
+      if (onFallback) usageStats.fallbackCalls++;
       return response.text();
     } catch (error) {
       lastError = error;
+
+      // The fallback itself is broken (retired, renamed): stop using it and retry the main model.
+      if (onFallback && !isBusyError(error) && attempt < maxRetries) {
+        console.error(
+          `${FALLBACK_NAME} failed (${error.status || "error"}); turning the fallback off.`,
+        );
+        fallbackModel = null;
+        mainBusyUntil = 0;
+        continue;
+      }
+
+      // Overloaded: switch to the fallback model (or wait a moment and retry this one).
+      if (isBusyError(error) && attempt < maxRetries) {
+        usageStats.busyErrors++;
+        if (current === model && fallbackModel) {
+          mainBusyUntil = Date.now() + 60 * 1000;
+          console.warn(
+            `${GEMINI_MODEL} is busy (${error.status || "error"}); using ${FALLBACK_NAME} for a minute.`,
+          );
+          await sleep(300);
+        } else {
+          await sleep(1000 * (attempt + 1));
+        }
+        continue;
+      }
 
       // If it's a quota error, extract retry delay and wait
       if (isQuotaError(error) && attempt < maxRetries) {
@@ -623,7 +695,8 @@ async function generateJson(prompt) {
       responseMimeType: "application/json",
     });
   } catch (error) {
-    if (isQuotaError(error)) throw error;
+    // A quota or an overloaded model won't be fixed by asking again without JSON mode.
+    if (isQuotaError(error) || isBusyError(error)) throw error;
     return generateContentWithRetry(
       `${prompt}\n\nRespond with the JSON object only.`,
       1,
@@ -654,7 +727,7 @@ function sendModelError(res, error) {
   const status = error.status || 500;
   res.status(status).json({
     success: false,
-    error: error.message || "The plan could not be built.",
+    error: friendlyError(error),
   });
 }
 
@@ -1352,7 +1425,7 @@ mcpServer.registerTool(
         content: [
           {
             type: "text",
-            text: error.message || "The plan could not be built.",
+            text: friendlyError(error),
           },
         ],
       };
