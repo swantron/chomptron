@@ -316,6 +316,250 @@ function addPreheats(raw, kitchenInput) {
   return { ...raw, steps };
 }
 
+// Prep and water are on the clock too. The model tends to start cooking at minute 0 with an
+// onion nobody has cut, and to boil a pot of water in three minutes. Code fixes both without
+// the model, the way it adds oven preheats: a prep step for the knife work goes in ahead of
+// the first step that needs it, and water gets the 12 minutes a big pot takes to boil (the
+// cook preps while it heats). Steps that would land before minute 0 push the plan back.
+const WATER_MINUTES = 12;
+const NEEDS_CUTTING =
+  /\b(onions?|shallots?|garlic|ginger|carrots?|celery|leeks?|scallions?|green onions?|bell peppers?|jalape[nñ]os?|chil(?:i|e)s?|mushrooms?|bok choy|cabbage|broccoli|cauliflower|zucchini|squash|potato(?:es)?|tomato(?:es)?|cilantro|parsley|basil|mint|dill|chives|herbs?|lemons?|limes?|avocados?|cucumbers?|kale|spinach)\b/i;
+const CUT_WORDS =
+  /\b(sliced|diced|minced|chopped|grated|cubed|julienned|trimmed|peeled|halved|quartered|crushed|pressed|zested|smashed|cut|wedges)\b/i;
+const NOT_FRESH =
+  /\b(sauce|paste|powder|broth|stock|oil|vinegar|juice|dried|ground|canned|frozen|jarred|flakes|salt|seasoning|bouillon|ketchup|salsa|starch|sugar|extract|ale)\b/i;
+const IN_WATER =
+  /\b(noodles?|pasta|spaghetti|linguine|fettuccine|penne|rigatoni|macaroni|orzo|ramen|udon|soba|gnocchi|ravioli|tortellini)\b/i;
+
+function isWaterStep(step) {
+  const name = String(step.name || "");
+  return /\bwater\b/i.test(name) && /\bboil/i.test(name);
+}
+
+// What a line in adds needs cut, as a short name ("onion", "green onion"), or "".
+function cutName(add) {
+  const text = String(add || "");
+  if (NOT_FRESH.test(text)) return "";
+  const produce = text.match(NEEDS_CUTTING);
+  if (produce) {
+    const word = produce[1].toLowerCase();
+    return word.endsWith("oes")
+      ? word.slice(0, -2)
+      : word.replace(/([^s])s$/, "$1");
+  }
+  if (!CUT_WORDS.test(text)) return "";
+  return text
+    .replace(/\(.*?\)/g, "")
+    .replace(/^[\d\s½¼¾⅓⅔./-]+/, "")
+    .replace(
+      /^(to taste|cups?|tablespoons?|teaspoons?|tbsp|tsp|pounds?|lbs?|ounces?|oz|grams?|g|kg)\b\s*/i,
+      "",
+    )
+    .replace(CUT_WORDS, "")
+    .replace(/[,;].*$/, "")
+    .trim()
+    .split(/\s+/)
+    .slice(-2)
+    .join(" ")
+    .toLowerCase();
+}
+
+function addPrepTime(raw) {
+  if (!raw || !Array.isArray(raw.steps)) return raw;
+  const steps = raw.steps.filter((step) => step && typeof step === "object");
+  const num = (value) => Number(value) || 0;
+  const startOf = (step) => num(step.startMinute);
+  const shiftAll = (minutes) => {
+    if (minutes <= 0) return;
+    steps.forEach((step) => {
+      step.startMinute = startOf(step) + minutes;
+    });
+  };
+  const byStart = () => [...steps].sort((a, b) => startOf(a) - startOf(b));
+
+  // Knife work: what the first cooking step needs is cut before it starts. Anything needed
+  // later (garnishes, a second pot) is cut while that first step cooks on its own, as long as
+  // the cook's hands are free then and it's ready before it goes in.
+  const cooking = (step) => !["hands", "none"].includes(stepUses(step));
+  const addsOf = (step) => (Array.isArray(step.adds) ? step.adds : []);
+  const first = byStart().find(
+    (step) =>
+      cooking(step) &&
+      addsOf(step).some(cutName) &&
+      !steps.some(
+        (other) =>
+          other !== step &&
+          stepUses(other) === "hands" &&
+          startOf(other) + num(other.durationMinutes) <= startOf(step),
+      ),
+  );
+  const listText = (names) =>
+    names.length > 1
+      ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`
+      : names[0];
+  const prepStep = (id, names, minutes, startMinute) => ({
+    id,
+    lane: "Hands",
+    name: `Prep the ${listText(names)}`,
+    startMinute,
+    durationMinutes: minutes,
+    doneTest: "Everything is cut and set out by the stove",
+    nudge: `Cut the ${listText(names)} and set it out by the stove.`,
+    tip: "",
+    handsOn: true,
+    uses: "hands",
+    adds: [],
+    after: [],
+  });
+  if (first && steps.length < MAX_STEPS) {
+    const firstEnd = startOf(first) + num(first.durationMinutes);
+    const unique = (list) => [...new Set(list)].filter(Boolean);
+    const now = unique(
+      steps
+        .filter((step) => step === first || startOf(step) < firstEnd)
+        .flatMap((step) => addsOf(step).map(cutName)),
+    );
+    let later = unique(
+      steps.flatMap((step) => addsOf(step).map(cutName)),
+    ).filter((name) => !now.includes(name));
+    const nowMinutes = Math.max(5, Math.min(20, 2 + now.length * 2));
+    const laterMinutes = Math.max(3, Math.min(15, 1 + later.length * 2));
+    shiftAll(nowMinutes - startOf(first));
+    const laterFrom = startOf(first);
+    const laterTo = laterFrom + laterMinutes;
+    const neededAt = Math.min(
+      ...steps
+        .filter((step) =>
+          addsOf(step).some((add) => later.includes(cutName(add))),
+        )
+        .map(startOf),
+    );
+    const handsBusy = steps.some(
+      (step) =>
+        stepUses(step) === "hands" &&
+        startOf(step) < laterTo &&
+        startOf(step) + num(step.durationMinutes) > laterFrom,
+    );
+    if (
+      later.length &&
+      (handsBusy || laterTo > neededAt || steps.length + 2 > MAX_STEPS)
+    ) {
+      // No room to do it during the cook: cut it all up front.
+      const all = [...now, ...later];
+      const allMinutes = Math.max(5, Math.min(20, 2 + all.length * 2));
+      shiftAll(allMinutes - nowMinutes);
+      steps.push(
+        prepStep("prep", all, allMinutes, startOf(first) - allMinutes),
+      );
+      later = [];
+    } else {
+      steps.push(
+        prepStep("prep", now, nowMinutes, startOf(first) - nowMinutes),
+      );
+    }
+    if (later.length) {
+      steps.push({
+        ...prepStep("prep-later", later, laterMinutes, laterFrom),
+        nudge: `While that cooks, cut the ${listText(later)}.`,
+      });
+      steps
+        .filter((step) =>
+          addsOf(step).some((add) => later.includes(cutName(add))),
+        )
+        .forEach((step) => {
+          step.after = [...new Set([...(step.after || []), "prep-later"])];
+        });
+    }
+    first.after = [...new Set([...(first.after || []), "prep"])];
+  }
+
+  // Water: a pot takes about 12 minutes to boil. A water step keeps its finish and starts
+  // earlier; pasta or noodles with no water before them get a water step of their own.
+  steps.filter(isWaterStep).forEach((step) => {
+    const length = num(step.durationMinutes);
+    if (length >= WATER_MINUTES) return;
+    const end = startOf(step) + length;
+    shiftAll(WATER_MINUTES - end);
+    step.durationMinutes = WATER_MINUTES;
+    step.startMinute =
+      Math.max(startOf(step) + length, WATER_MINUTES) - WATER_MINUTES;
+    step.handsOn = false;
+    step.uses = "burner";
+  });
+  byStart()
+    .filter(
+      (step) =>
+        stepUses(step) === "burner" &&
+        !isWaterStep(step) &&
+        IN_WATER.test(`${step.name} ${(step.adds || []).join(" ")}`) &&
+        num(step.durationMinutes) < WATER_MINUTES &&
+        !steps.some(
+          (other) =>
+            isWaterStep(other) &&
+            startOf(other) + num(other.durationMinutes) <= startOf(step),
+        ),
+    )
+    .forEach((step) => {
+      if (steps.length >= MAX_STEPS) return;
+      shiftAll(WATER_MINUTES - startOf(step));
+      const id = `water-${slug(step.id || step.name, "pot")}`;
+      steps.push({
+        id,
+        lane: step.lane || "Stovetop",
+        name: "Bring a pot of water to a boil",
+        startMinute: startOf(step) - WATER_MINUTES,
+        durationMinutes: WATER_MINUTES,
+        doneTest: "The water is at a rolling boil",
+        nudge: "Fill a big pot with water, cover it and bring it to a boil.",
+        tip: "",
+        handsOn: false,
+        uses: "burner",
+        adds: [],
+        after: [],
+      });
+      step.after = [...new Set([...(step.after || []), id])];
+      // The step's own words were about the water; now it's only the food going in.
+      if (/bring .*to a (rolling )?boil/i.test(String(step.nudge || ""))) {
+        step.nudge = `${step.name}.`;
+      }
+    });
+
+  // Noodles and pasta are cooked last, so they don't sit in the bowl going soft while the
+  // rest catches up: they finish as the last step (plating, assembling) begins. Skipped when
+  // another step is waiting on them.
+  const last = byStart().pop();
+  steps
+    .filter(
+      (step) =>
+        step !== last &&
+        stepUses(step) === "burner" &&
+        !isWaterStep(step) &&
+        IN_WATER.test(`${step.name} ${(step.adds || []).join(" ")}`),
+    )
+    .forEach((step) => {
+      const waiting = steps.some(
+        (other) => other !== last && (other.after || []).includes(step.id),
+      );
+      const gap = startOf(last) - (startOf(step) + num(step.durationMinutes));
+      if (waiting || gap <= 5) return;
+      steps
+        .filter(
+          (other) =>
+            other === step ||
+            (isWaterStep(other) && (step.after || []).includes(other.id)),
+        )
+        .forEach((other) => {
+          other.startMinute = startOf(other) + gap;
+        });
+    });
+  // Moving the noodles can leave the first minutes empty; the plan starts with its first step.
+  const opening = steps.length ? Math.min(...steps.map(startOf)) : 0;
+  steps.forEach((step) => {
+    step.startMinute = startOf(step) - opening;
+  });
+  return { ...raw, steps };
+}
+
 // Checks a plan against the kitchen and the clock: what code can verify and the model gets
 // wrong. Returns plain sentences, empty when the schedule holds. Takes the model's raw plan.
 function checkSchedule(raw, kitchenInput) {
@@ -1259,6 +1503,7 @@ const ChompPlan = {
   resolveDay,
   checkSchedule,
   addPreheats,
+  addPrepTime,
   saysWhen,
   saysPeople,
 };

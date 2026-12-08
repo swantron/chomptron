@@ -22,6 +22,7 @@ const {
   saysPeople,
   checkSchedule,
   addPreheats,
+  addPrepTime,
   DEFAULT_KITCHEN,
   KITCHEN,
 } = require("./plan");
@@ -672,7 +673,7 @@ Never invent a day, a time or a headcount. When the person names no day or time,
 Read the details from the person's own words: when they eat, how many people, allergies or diets, and what they already have. Resolve a day such as "Sunday", "tomorrow", or "tonight" against the current date and time given below and write it as mealAt; leave mealAt null when they name no day. Set serveAt to the time they eat. Set servings to the number of people. Copy allergies and diets into diet. Mark what they already have as have true.
 startMinute is minutes after the cook starts. Steps that run together share a startMinute. durationMinutes is a positive integer. doneTest is a check a person can make. nudge is one imperative sentence for the moment the step comes due. tip is one sentence for while their hands are on the step, or an empty string if it only sits. cues are moments inside the step, each with afterMinutes from that step's start and one short sentence. handsOn is false only when nobody has to act. after lists the ids of earlier steps that must be finished before this one can start, such as cutting before roasting; leave it empty when nothing has to come first. Lanes are short stations such as Oven, Pot, Pan, Hands. uses is what the step occupies while it runs: oven, burner, hands (the cook is busy), none (resting, chilling, marinating), or one of grill, griddle, smoker, air-fryer, sous-vide, slow-cooker, pressure-cooker, microwave, stand-mixer. ovenF is the oven temperature in F for an oven step, otherwise null. There is one cook: their hands steps never overlap, so start their next hands step when the last one ends. Dishes share an oven only at the same temperature. Use 4 to 12 steps; a menu of several dishes can use up to 24.
 dishes stays an empty list and every step's dish an empty string, unless the plan is a menu of more than one dish (see the menu rules when they are given).
-Steps are the cooking day only, ending when the food is served. Work that belongs on an earlier day goes in prep, not steps: a refrigerator thaw, a brine, an overnight soak or marinade, a dish made ahead. daysBefore counts back from the day of the meal (0 is the meal's own day, before the first step); time is a 24-hour clock time. kind is thaw, ahead, or other. Never add a shopping trip to prep. A cooking-day lead of a few hours, such as proofing dough or a turkey's roast, stays a step. A moment inside the work is a cue, not a new step: when to flip a fried egg, when to turn a steak, when to pull pasta. Do not drop a timing clue because it is days early or only a few seconds long.
+Steps are the cooking day only, ending when the food is served. Work that belongs on an earlier day goes in prep, not steps: a refrigerator thaw, a brine, an overnight soak or marinade, a dish made ahead. daysBefore counts back from the day of the meal (0 is the meal's own day, before the first step); time is a 24-hour clock time. kind is thaw, ahead, or other. Never add a shopping trip to prep. A cooking-day lead of a few hours, such as proofing dough or a turkey's roast, stays a step. Prep is on the clock. Knife work (slicing an onion, mincing garlic, grating ginger, trimming and cutting vegetables, cutting meat), mixing a sauce and setting out garnishes are hands steps of their own with honest times, finished before the step that adds those ingredients. Water takes time: a big pot comes to a boil in about 12 minutes, so bringing it to a boil is its own burner step with handsOn false, started early. Cut only what the first cooking step needs before it starts; cut the rest (garnishes, a later pot) while something cooks on its own, the water heats or the oven preheats. Noodles and pasta go into the water so they finish as the food is plated, never 15 minutes early. A moment inside the work is a cue, not a new step: when to flip a fried egg, when to turn a steak, when to pull pasta. Do not drop a timing clue because it is days early or only a few seconds long.
 A refrigerator thaw takes about a day per 4 to 5 pounds for a whole bird and about a day for a pound or two of ground meat. Thawed ground meat and poultry keep 1 to 2 days in the fridge, so start a thaw late enough that the meat is not held longer than that. If there is not enough time before the meal, use a cold-water thaw and say so in assumptions.
 products lists everything the meal uses, each with an amount for the number of people and a store section: Produce, Meat, Seafood, Dairy, Bakery, Frozen, Pantry, or Other. have is true only for what the person said is on hand, plus salt, pepper, cooking oil, and water; everything else is false. When an on-hand item's quantity is unknown, give the amount the meal needs and add an assumption telling the cook to check it.
 Anything the person says they lack, are out of, or need goes on products with have false as concrete items a store sells: "no produce for toppings" means lettuce, tomato, and onion; "no salad kit" means a bagged salad kit. Never leave a gap the person named off products.
@@ -878,10 +879,10 @@ function planContext(body) {
 // that wait on unfinished work, dishes done too early. A plan that fails goes back once with
 // the exact problems; the fix is kept only if it is better.
 async function checkedPlan(prompt, kitchen, outcome = {}) {
-  // What code can fix on its own (oven preheats) is fixed before anything goes back.
-  const draft = addPreheats(
-    parseModelJson(await generateJson(prompt)),
-    kitchen,
+  // What code can fix on its own (oven preheats, prep time, water that needs to boil) is
+  // fixed before anything goes back.
+  const draft = addPrepTime(
+    addPreheats(parseModelJson(await generateJson(prompt)), kitchen),
   );
   const problems = checkSchedule(draft, kitchen);
   outcome.schedule = "clean";
@@ -900,7 +901,7 @@ ${problems.map((problem) => `- ${problem}`).join("\n")}
 
 Fix these problems: move steps, reorder them, or change a method so it fits the kitchen. Keep everything else the same, including the dishes, products and prep. Return the whole corrected plan as one JSON object.`),
     );
-    const repaired = addPreheats(fixed, kitchen);
+    const repaired = addPrepTime(addPreheats(fixed, kitchen));
     const left = checkSchedule(repaired, kitchen);
     if (left.length < problems.length) {
       if (!left.length) usageStats.scheduleFixed++;

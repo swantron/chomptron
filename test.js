@@ -443,6 +443,7 @@ const {
   saysPeople,
   checkSchedule,
   addPreheats,
+  addPrepTime,
 } = require("./plan");
 
 const dinner = normalizeChart({
@@ -1292,6 +1293,155 @@ assert(
         !html.includes('id="stepList"') &&
         !guide.includes("renderStepList"),
       "each row shows its time and state, a running bar fills, the strip opens a step, and there's no second step list",
+    );
+  }
+  {
+    // Prep and water are on the clock (the ramen plan from foxandbriar.com, as the model wrote it).
+    const ramen = {
+      steps: [
+        {
+          id: "boil-noodles",
+          lane: "Stovetop",
+          name: "Boil fresh yakisoba noodles",
+          startMinute: 0,
+          durationMinutes: 3,
+          uses: "burner",
+          nudge: "Bring a pot of water to a boil for the noodles.",
+          adds: ["1-2 packages fresh yakisoba noodles"],
+        },
+        {
+          id: "soup",
+          lane: "Pressure Cooker",
+          name: "Prepare soup in Instant Pot",
+          startMinute: 0,
+          durationMinutes: 18,
+          uses: "pressure-cooker",
+          adds: [
+            "onion",
+            "1 tablespoon fresh grated ginger root",
+            "4 garlic cloves",
+            "1 tablespoon chili garlic sauce",
+            "4 ounces shiitake mushrooms",
+            "1 pound boneless, skinless chicken thighs",
+          ],
+        },
+        {
+          id: "shred",
+          lane: "Hands",
+          name: "Shred chicken",
+          startMinute: 18,
+          durationMinutes: 2,
+          uses: "hands",
+          after: ["soup"],
+        },
+        {
+          id: "assemble",
+          lane: "Hands",
+          name: "Assemble ramen bowls",
+          startMinute: 21,
+          durationMinutes: 3,
+          uses: "hands",
+          after: ["boil-noodles", "shred"],
+          adds: [
+            "sliced green onion",
+            "to taste cilantro",
+            "to taste lime wedges",
+          ],
+        },
+      ],
+    };
+    const fixed = normalizeChart(
+      addPrepTime(JSON.parse(JSON.stringify(ramen))),
+    );
+    const at = (id) => fixed.steps.find((step) => step.id === id);
+    const prep = at("prep");
+    const water = fixed.steps.find((step) => /water to a boil/.test(step.name));
+    const noodles = at("boil-noodles");
+    const soup = at("soup");
+    assert(
+      prep &&
+        prep.startMinute === 0 &&
+        prep.uses === "hands" &&
+        /onion/.test(prep.name) &&
+        /garlic/.test(prep.name) &&
+        !/lime/.test(prep.name) &&
+        /green onion/.test(at("prep-later").name) &&
+        /lime/.test(at("prep-later").name) &&
+        at("prep-later").startMinute === soup.startMinute &&
+        at("assemble").after.includes("prep-later") &&
+        !/chili|chicken/.test(prep.name) &&
+        soup.startMinute === prep.durationMinutes &&
+        soup.after.includes("prep"),
+      "knife work is a step of its own before the onion and garlic go in; garnishes are cut while the soup cooks",
+    );
+    assert(
+      water &&
+        water.durationMinutes === 12 &&
+        water.handsOn === false &&
+        water.startMinute + 12 === noodles.startMinute &&
+        noodles.startMinute + noodles.durationMinutes ===
+          at("assemble").startMinute &&
+        noodles.nudge === "Boil fresh yakisoba noodles." &&
+        checkSchedule(fixed, {
+          items: ["stovetop", "pressure-cooker"],
+          burners: 4,
+        }).length === 0,
+      "water gets the 12 minutes a pot takes to boil, and the noodles finish as the bowls go together",
+    );
+    const quick = normalizeChart(
+      addPrepTime({
+        steps: [
+          {
+            id: "water",
+            name: "Boil water",
+            startMinute: 0,
+            durationMinutes: 3,
+            uses: "burner",
+          },
+          {
+            id: "pasta",
+            name: "Cook the spaghetti",
+            startMinute: 3,
+            durationMinutes: 10,
+            uses: "burner",
+            after: ["water"],
+          },
+          {
+            id: "toss",
+            name: "Toss with sauce",
+            startMinute: 13,
+            durationMinutes: 3,
+            uses: "hands",
+          },
+        ],
+      }),
+    );
+    const step = (id) => quick.steps.find((s) => s.id === id);
+    assert(
+      step("water").durationMinutes === 12 &&
+        step("water").startMinute === 0 &&
+        step("pasta").startMinute === 12 &&
+        quick.steps.length === 3,
+      "a three-minute pot of water becomes twelve, and everything after it moves back",
+    );
+    const same = (name) => {
+      const raw = JSON.parse(
+        fs.readFileSync(`./examples/${name}.json`, "utf8"),
+      );
+      const shape = (chart) =>
+        JSON.stringify(
+          chart.steps.map((s) => [s.id, s.startMinute, s.durationMinutes]),
+        );
+      return (
+        shape(normalizeChart(raw)) === shape(normalizeChart(addPrepTime(raw)))
+      );
+    };
+    assert(
+      same("christmas-dinner") &&
+        same("roast-chicken") &&
+        serverCode.includes("Prep is on the clock") &&
+        /addPrepTime\(\s*addPreheats\(/.test(serverCode),
+      "a plan that already preps and boils water properly is left alone, and the planner is told prep is on the clock",
     );
   }
 }
