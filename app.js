@@ -854,9 +854,8 @@ function planAsText(chart) {
         : "Start";
       const length = ChompPlan.formatDuration(step.durationMinutes);
       const dish = (chart.dishes || []).find((d) => d.id === step.dish);
-      const who = chart.cooks === 2 ? ` [cook ${step.cook}]` : "";
       lines.push(
-        `- ${at}${who}: ${dish ? `${dish.name}: ` : ""}${step.name} (${length}). Done when ${step.doneTest}.`,
+        `- ${at}: ${dish ? `${dish.name}: ` : ""}${step.name} (${length}). Done when ${step.doneTest}.`,
       );
       if (step.adds && step.adds.length) {
         lines.push(`    Add: ${step.adds.join(", ")}`);

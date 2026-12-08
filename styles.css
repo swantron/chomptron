@@ -27,6 +27,11 @@
   --step-label: 200px;
 }
 
+/* The hidden attribute always hides, even on elements whose class sets a display. */
+[hidden] {
+  display: none !important;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -2700,25 +2705,6 @@ button.add-dish {
   letter-spacing: 0;
 }
 
-.step-row.is-other {
-  opacity: 0.45;
-}
-
-.cook-tag {
-  padding: 1px 7px;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  background: var(--control-bg);
-  border: 1px solid var(--border-color);
-  color: var(--secondary-text);
-}
-
-.cook-tag.cook-2 {
-  border-color: #2f7dd1;
-  color: #2f7dd1;
-}
-
 .step-detail-slack {
   font-weight: 600;
   color: var(--primary-text);
@@ -2804,40 +2790,7 @@ button.add-dish {
   white-space: nowrap;
 }
 
-.strip-bar.is-other {
-  opacity: 0.35;
-}
-
-/* ---------- Cook mode: two cooks, big screen, voice ---------- */
-.cook-view {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 10px;
-}
-
-.cook-view .field-label {
-  margin: 0 4px 0 0;
-}
-
-.cook-view button[data-cook] {
-  padding: 4px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--border-color);
-  background: var(--primary-bg);
-  color: var(--primary-text);
-  font-weight: 600;
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-
-.cook-view button[data-cook].is-on {
-  background: var(--accent-color);
-  border-color: var(--accent-color);
-  color: #fff;
-}
-
+/* ---------- Cook mode: big screen, voice ---------- */
 .cook-tools {
   display: flex;
   justify-content: flex-end;
@@ -2926,8 +2879,4 @@ body.big-screen #liveStatus {
 #calendarBtn:not(.hidden) {
   display: block;
   margin: 0 0 12px;
-}
-
-body.big-screen .cook-view {
-  display: none;
 }

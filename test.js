@@ -937,9 +937,10 @@ assert(
   assert(many.steps.length === 28, "a menu has room for 28 steps");
 }
 
-// Two cooks: each has their own hands.
+// One cook: one pair of hands, even when a plan or a kitchen still says two.
 {
   const twoHands = {
+    cooks: 2,
     steps: [
       {
         id: "a",
@@ -959,27 +960,30 @@ assert(
       },
     ],
   };
-  const pair = { items: ["oven", "stovetop"], burners: 4, cooks: 2 };
-  const solo = { items: ["oven", "stovetop"], burners: 4 };
   assert(
-    checkSchedule(twoHands, pair).length === 0 &&
-      checkSchedule(twoHands, solo).some((p) => p.includes("one cook")),
-    "two cooks can work at once; one cook can't",
+    checkSchedule(twoHands, {
+      items: ["oven", "stovetop"],
+      burners: 4,
+      cooks: 2,
+    }).some((p) => p.includes("one cook")),
+    "a kitchen saved with two cooks still plans for one pair of hands",
   );
+  const old = normalizeChart(twoHands);
   assert(
-    normalizeKitchen({ items: [], cooks: 2 }).cooks === 2 &&
-      normalizeKitchen({ items: [], cooks: 7 }).cooks === 1 &&
-      normalizeChart(twoHands).cooks === 2 &&
-      kitchenRows(normalizeChart(twoHands))
+    !("cooks" in old) &&
+      old.steps.every((step) => !("cook" in step)) &&
+      !("cooks" in normalizeKitchen({ items: [], cooks: 2 })) &&
+      kitchenRows(old)
         .map((row) => row.label)
-        .join() === "Cook 1,Cook 2",
-    "the kitchen remembers two cooks and the chart shows a row each",
+        .join() === "You",
+    "an older two-cook plan opens as one cook's plan",
   );
   assert(
-    guide.includes("&cook=2&start=") &&
-      guide.includes("function viewMarks") &&
-      html.includes('id="cooksInput"'),
-    "cook 2 gets a link to their own steps on the same clock",
+    !html.includes("cooksInput") &&
+      !html.includes("cookViewRow") &&
+      !guide.includes("cookView") &&
+      !/cooks === 2|two cooks/i.test(serverCode),
+    "there's no two-cook setting, cook switch or two-cook prompt",
   );
 }
 
@@ -1254,6 +1258,11 @@ assert(
         serverCode,
       ),
     "the cook sees chomptron's words for a model failure, never the SDK's error text",
+  );
+  assert(
+    /timeout: MAIN_TIMEOUT_MS/.test(serverCode) &&
+      /current === model && fallbackModel/.test(serverCode),
+    "a slow main model hands the call to the fallback; without one it just waits",
   );
 }
 assert(

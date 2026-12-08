@@ -56,6 +56,9 @@ let fallbackModel =
 // After the main model says it's busy, skip it for a minute so each cook doesn't wait
 // through a slow failure first.
 let mainBusyUntil = 0;
+// A slow answer counts as busy too: past this many milliseconds the main model's call is
+// dropped and the fallback gets it. Only while a fallback exists, so slow never means failed.
+const MAIN_TIMEOUT_MS = Number(process.env.GEMINI_TIMEOUT_MS) || 15000;
 
 // Usage tracking (in-memory, resets on restart)
 let usageStats = {
@@ -283,7 +286,7 @@ const isBusyError = (error) => {
   const status = Number(error && (error.status || error.code));
   return (
     [500, 502, 503, 504].includes(status) ||
-    /high demand|overloaded|service unavailable|try again later/i.test(
+    /high demand|overloaded|service unavailable|try again later|request aborted/i.test(
       (error && error.message) || "",
     )
   );
@@ -296,7 +299,7 @@ function friendlyError(error) {
   const message = (error && error.message) || "";
   if (
     isBusyError(error) &&
-    /GoogleGenerativeAI|high demand|overloaded/i.test(message)
+    /GoogleGenerativeAI|high demand|overloaded|request aborted/i.test(message)
   ) {
     return MODEL_BUSY_MESSAGE;
   }
@@ -317,18 +320,24 @@ const generateContentWithRetry = async (
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     const onFallback = Boolean(fallbackModel) && Date.now() < mainBusyUntil;
     const current = onFallback ? fallbackModel : model;
+    const limit =
+      current === model && fallbackModel ? { timeout: MAIN_TIMEOUT_MS } : {};
     try {
       const result = generationConfig
-        ? await current.generateContent({
-            contents: [
-              {
-                role: "user",
-                parts: typeof prompt === "string" ? [{ text: prompt }] : prompt,
-              },
-            ],
-            generationConfig,
-          })
-        : await current.generateContent(prompt);
+        ? await current.generateContent(
+            {
+              contents: [
+                {
+                  role: "user",
+                  parts:
+                    typeof prompt === "string" ? [{ text: prompt }] : prompt,
+                },
+              ],
+              generationConfig,
+            },
+            limit,
+          )
+        : await current.generateContent(prompt, limit);
       const response = await result.response;
       if (onFallback) usageStats.fallbackCalls++;
       return response.text();
@@ -350,8 +359,11 @@ const generateContentWithRetry = async (
         usageStats.busyErrors++;
         if (current === model && fallbackModel) {
           mainBusyUntil = Date.now() + 60 * 1000;
+          const why = /request aborted/i.test(error.message || "")
+            ? `slower than ${MAIN_TIMEOUT_MS / 1000} s`
+            : `busy (${error.status || "error"})`;
           console.warn(
-            `${GEMINI_MODEL} is busy (${error.status || "error"}); using ${FALLBACK_NAME} for a minute.`,
+            `${GEMINI_MODEL} is ${why}; using ${FALLBACK_NAME} for a minute.`,
           );
           await sleep(300);
         } else {
@@ -650,7 +662,6 @@ const CHART_SHAPE = `Return one JSON object and nothing else:
       "adds": ["one 14 lb turkey", "4 tbsp butter, softened"],
       "after": ["season-turkey"],
       "dish": "",
-      "cook": 1,
       "cues": [
         { "afterMinutes": 180, "text": "Check the thigh. You are close to 165 F." }
       ]
@@ -659,7 +670,7 @@ const CHART_SHAPE = `Return one JSON object and nothing else:
 }
 Never invent a day, a time or a headcount. When the person names no day or time, mealAt and serveAt are null; when they don't say how many are eating, plan for 4 (chomptron asks them afterward). Don't write assumptions about either.
 Read the details from the person's own words: when they eat, how many people, allergies or diets, and what they already have. Resolve a day such as "Sunday", "tomorrow", or "tonight" against the current date and time given below and write it as mealAt; leave mealAt null when they name no day. Set serveAt to the time they eat. Set servings to the number of people. Copy allergies and diets into diet. Mark what they already have as have true.
-startMinute is minutes after the cook starts. Steps that run together share a startMinute. durationMinutes is a positive integer. doneTest is a check a person can make. nudge is one imperative sentence for the moment the step comes due. tip is one sentence for while their hands are on the step, or an empty string if it only sits. cues are moments inside the step, each with afterMinutes from that step's start and one short sentence. handsOn is false only when nobody has to act. after lists the ids of earlier steps that must be finished before this one can start, such as cutting before roasting; leave it empty when nothing has to come first. Lanes are short stations such as Oven, Pot, Pan, Hands. uses is what the step occupies while it runs: oven, burner, hands (the cook is busy), none (resting, chilling, marinating), or one of grill, griddle, smoker, air-fryer, sous-vide, slow-cooker, pressure-cooker, microwave, stand-mixer. ovenF is the oven temperature in F for an oven step, otherwise null. There is one cook unless the kitchen line below says two: one cook's hands steps never overlap, so start their next hands step when the last one ends. Leave cook at 1 unless there are two cooks. Dishes share an oven only at the same temperature. Use 4 to 12 steps; a menu of several dishes can use up to 24.
+startMinute is minutes after the cook starts. Steps that run together share a startMinute. durationMinutes is a positive integer. doneTest is a check a person can make. nudge is one imperative sentence for the moment the step comes due. tip is one sentence for while their hands are on the step, or an empty string if it only sits. cues are moments inside the step, each with afterMinutes from that step's start and one short sentence. handsOn is false only when nobody has to act. after lists the ids of earlier steps that must be finished before this one can start, such as cutting before roasting; leave it empty when nothing has to come first. Lanes are short stations such as Oven, Pot, Pan, Hands. uses is what the step occupies while it runs: oven, burner, hands (the cook is busy), none (resting, chilling, marinating), or one of grill, griddle, smoker, air-fryer, sous-vide, slow-cooker, pressure-cooker, microwave, stand-mixer. ovenF is the oven temperature in F for an oven step, otherwise null. There is one cook: their hands steps never overlap, so start their next hands step when the last one ends. Dishes share an oven only at the same temperature. Use 4 to 12 steps; a menu of several dishes can use up to 24.
 dishes stays an empty list and every step's dish an empty string, unless the plan is a menu of more than one dish (see the menu rules when they are given).
 Steps are the cooking day only, ending when the food is served. Work that belongs on an earlier day goes in prep, not steps: a refrigerator thaw, a brine, an overnight soak or marinade, a dish made ahead. daysBefore counts back from the day of the meal (0 is the meal's own day, before the first step); time is a 24-hour clock time. kind is thaw, ahead, or other. Never add a shopping trip to prep. A cooking-day lead of a few hours, such as proofing dough or a turkey's roast, stays a step. A moment inside the work is a cue, not a new step: when to flip a fried egg, when to turn a steak, when to pull pasta. Do not drop a timing clue because it is days early or only a few seconds long.
 A refrigerator thaw takes about a day per 4 to 5 pounds for a whole bird and about a day for a pound or two of ground meat. Thawed ground meat and poultry keep 1 to 2 days in the fridge, so start a thaw late enough that the meat is not held longer than that. If there is not enough time before the meal, use a cold-water thaw and say so in assumptions.
@@ -825,11 +836,6 @@ function planContext(body) {
   } else {
     lines.push(
       "Kitchen: not given. Assume one home oven and a 4-burner stovetop, and never schedule more than that at once.",
-    );
-  }
-  if (kitchen && kitchen.cooks === 2) {
-    lines.push(
-      "There are two cooks. Give every step a cook, 1 or 2: the one who starts it and watches it. Neither cook's hands steps overlap, and the two work at the same time to finish sooner. Give the steps that need the most attention (searing, carving, the gravy) to cook 1.",
     );
   }
   // What this kitchen's earlier cooks showed, measured on the phone: "oven steps ran 20% long".
@@ -1275,7 +1281,7 @@ mcpServer.registerTool(
   {
     title: "Plan a cook",
     description:
-      "Turn a recipe, a meal, or a whole menu into a timed cooking plan: work for earlier days (thaws, brines, make-ahead), then a schedule for the cooking day that fits a home kitchen (one oven holds one temperature, a set number of burners, one or two cooks' hands), with what goes in at each step and how to tell it's done. Give exactly one of recipe (pasted text), url (a recipe page), meal (plain words), or dishes (2 to 5 of those for a menu cooked together, such as a holiday dinner). Tweaks change the food: a diet, a spice level, a swap. Returns the plan and a chomptron.com link that opens it in cook mode, where chomptron times each step and chimes when the next one is due.",
+      "Turn a recipe, a meal, or a whole menu into a timed cooking plan: work for earlier days (thaws, brines, make-ahead), then a schedule for the cooking day that fits a home kitchen (one oven holds one temperature, a set number of burners, one cook's hands), with what goes in at each step and how to tell it's done. Give exactly one of recipe (pasted text), url (a recipe page), meal (plain words), or dishes (2 to 5 of those for a menu cooked together, such as a holiday dinner). Tweaks change the food: a diet, a spice level, a swap. Returns the plan and a chomptron.com link that opens it in cook mode, where chomptron times each step and chimes when the next one is due.",
     inputSchema: {
       recipe: z
         .string()
@@ -1309,15 +1315,6 @@ mcpServer.registerTool(
         .optional()
         .describe(
           "A menu cooked for one meal: each dish is one of recipe, url or meal. chomptron fits them into one kitchen so the oven, burners and hands are shared.",
-        ),
-      cooks: z
-        .number()
-        .int()
-        .min(1)
-        .max(2)
-        .optional()
-        .describe(
-          "How many people are cooking. Two splits the hands-on steps.",
         ),
       tweaks: z
         .string()
@@ -1386,14 +1383,12 @@ mcpServer.registerTool(
       mealAt: args.mealAt,
       people: args.people,
       tweaks: args.tweaks,
-      kitchen:
-        args.kitchen || args.cooks
-          ? {
-              items: args.kitchen || DEFAULT_KITCHEN.items,
-              burners: args.burners || 4,
-              cooks: args.cooks || 1,
-            }
-          : undefined,
+      kitchen: args.kitchen
+        ? {
+            items: args.kitchen,
+            burners: args.burners || 4,
+          }
+        : undefined,
     };
     const options = { req, spend: checkMcpBudget, via: "mcp" };
     try {

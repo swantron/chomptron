@@ -379,7 +379,7 @@ function speak(text) {
 
 function stepsIn(...statuses) {
   return session.chart.steps
-    .filter((step) => isMine(step) && statuses.includes(statusOf(step)))
+    .filter((step) => statuses.includes(statusOf(step)))
     .sort((a, b) => a.startMinute - b.startMinute);
 }
 
@@ -418,7 +418,7 @@ function speakAlerts(keys) {
   const lines = keys.map((key) => {
     const [kind, id, cue] = key.split(":");
     const step = session.chart.steps.find((s) => s.id === id);
-    if (!step || !isMine(step)) return "";
+    if (!step) return "";
     if (kind === "due") {
       return `${step.nudge}${step.adds.length ? ` You need ${step.adds.join(", ")}.` : ""}`;
     }

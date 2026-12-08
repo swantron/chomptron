@@ -124,7 +124,6 @@ const KITCHEN = [
 const DEFAULT_KITCHEN = {
   items: ["oven", "stovetop", "microwave", "nonstick", "sheet-pans"],
   burners: 4,
-  cooks: 1,
 };
 
 // A menu has room for this many steps; one dish rarely needs more than 12.
@@ -138,7 +137,6 @@ function normalizeKitchen(raw) {
   return {
     items,
     burners: Math.max(1, Math.min(8, burners)),
-    cooks: Number(raw.cooks) === 2 ? 2 : 1,
   };
 }
 
@@ -418,22 +416,15 @@ function checkSchedule(raw, kitchenInput) {
     }
   });
 
-  // Each cook has two hands: their hands-on steps can't overlap by more than a few minutes.
+  // One cook has two hands: their hands-on steps can't overlap by more than a few minutes.
   const hands = steps.filter((s) => s.uses === "hands");
-  const crews =
-    kitchen.cooks === 2
-      ? [1, 2].map((cook) => hands.filter((s) => (s.cook || 1) === cook))
-      : [hands];
-  crews.forEach((mine, index) =>
-    overlaps(mine, 1).forEach((o) => {
-      if (o.to - o.from > 5) {
-        const who = kitchen.cooks === 2 ? `cook ${index + 1}` : "one cook";
-        problems.push(
-          `From ${spanText(o.from, o.to)} ${who} has two hands-on steps at once: ${stepList(o.live)}.`,
-        );
-      }
-    }),
-  );
+  overlaps(hands, 1).forEach((o) => {
+    if (o.to - o.from > 5) {
+      problems.push(
+        `From ${spanText(o.from, o.to)} one cook has two hands-on steps at once: ${stepList(o.live)}.`,
+      );
+    }
+  });
 
   // Two stages of one food run back to back: boiled potatoes don't sit 45 minutes before
   // they're mashed, unless the step says how they hold.
@@ -648,7 +639,6 @@ function normalizeChart(raw, options = {}) {
         .filter(Boolean)
         .slice(0, 4),
       dish: slug(step.dish, ""),
-      cook: Number(step.cook) === 2 ? 2 : 1,
     });
   });
   steps.splice(MAX_STEPS);
@@ -702,7 +692,6 @@ function normalizeChart(raw, options = {}) {
     dietNotes: normalizeNotes(raw && raw.dietNotes, 6),
     assumptions: normalizeNotes(raw && raw.assumptions, 6),
     dishes,
-    cooks: steps.some((step) => step.cook === 2) ? 2 : 1,
     steps,
     source,
   };
@@ -1115,14 +1104,7 @@ function kitchenRows(chart) {
     );
   });
   const hands = steps.filter((s) => s.uses === "hands");
-  if (chart.cooks === 2) {
-    [1, 2].forEach((cook) => {
-      const mine = hands.filter((s) => s.cook === cook);
-      if (mine.length) rows.push({ label: `Cook ${cook}`, steps: mine });
-    });
-  } else if (hands.length) {
-    rows.push({ label: "You", steps: hands });
-  }
+  if (hands.length) rows.push({ label: "You", steps: hands });
   return rows.filter((row) => row.steps.length);
 }
 

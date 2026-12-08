@@ -59,7 +59,6 @@ module.exports = [
         rememberChart: "readonly",
         stopClock: "readonly",
         finished: "readonly",
-        isMine: "readonly",
         statusOf: "readonly",
         markDone: "readonly",
         markRunning: "readonly",

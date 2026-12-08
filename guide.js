@@ -39,8 +39,6 @@ const session = {
   dishes: [],
   // When each step was really started and finished, in minutes on the cook's clock.
   log: {},
-  // With two cooks, whose steps this phone shows: 0 for everyone, 1 or 2 for one cook.
-  cookView: 0,
 };
 
 function $(id) {
@@ -497,7 +495,6 @@ function saveKitchen() {
   const kitchen = ChompPlan.normalizeKitchen({
     items,
     burners: $("burnerInput").value,
-    cooks: $("cooksInput").value,
   });
   localStorage.setItem("chomptron_kitchen", JSON.stringify(kitchen));
   renderKitchenSummary(kitchen);
@@ -519,8 +516,7 @@ function kitchenLine(kitchen) {
 }
 
 function renderKitchenSummary(kitchen) {
-  $("kitchenSummary").textContent =
-    kitchenLine(kitchen) + (kitchen.cooks === 2 ? ", two cooks" : "");
+  $("kitchenSummary").textContent = kitchenLine(kitchen);
   $("burnerInput").closest("label").hidden =
     !kitchen.items.includes("stovetop");
 }
@@ -542,37 +538,13 @@ function setupKitchen() {
   );
   $("burnerInput").value = String(kitchen.burners);
   $("burnerInput").addEventListener("change", saveKitchen);
-  $("cooksInput").value = String(kitchen.cooks);
-  $("cooksInput").addEventListener("change", saveKitchen);
   renderKitchenSummary(kitchen);
 }
 
 function statusOf(step) {
   const minute = nowMinute();
   if (minute === null) return "waiting";
-  return ChompPlan.statusIn(session.chart, step, minute, viewMarks());
-}
-
-// One cook's phone can't see the other's taps. Their steps count as done once the plan says
-// they should be, so this cook's next step isn't stuck waiting on them.
-function viewMarks() {
-  if (!session.cookView || !session.chart) return session.marks;
-  const minute = nowMinute();
-  const marks = { ...session.marks };
-  session.chart.steps.forEach((step) => {
-    if (
-      !isMine(step) &&
-      !marks[step.id] &&
-      minute >= step.startMinute + step.durationMinutes
-    ) {
-      marks[step.id] = "done";
-    }
-  });
-  return marks;
-}
-
-function isMine(step) {
-  return !session.cookView || step.cook === session.cookView;
+  return ChompPlan.statusIn(session.chart, step, minute, session.marks);
 }
 
 function atMinute(start, minute) {
@@ -618,9 +590,7 @@ function finished() {
   return (
     session.stage === "cook" &&
     session.chart &&
-    session.chart.steps.every(
-      (step) => !isMine(step) || statusOf(step) === "done",
-    )
+    session.chart.steps.every((step) => statusOf(step) === "done")
   );
 }
 
@@ -670,7 +640,6 @@ function rememberChart() {
     startedAt: session.startedAt,
     marks: session.marks,
     log: session.log,
-    cookView: session.cookView,
     recipeName: chart.title,
     request: session.request,
   });
@@ -690,7 +659,6 @@ function openPlan(chart, stage, startedAt, marks) {
   session.startedAt = session.stage === "cook" ? startedAt : null;
   session.marks = marks && typeof marks === "object" ? { ...marks } : {};
   session.log = {};
-  session.cookView = 0;
   session.reviewed = false;
   session.signature = "";
   session.whenOpen = false;
@@ -736,8 +704,6 @@ function showStoredChart(record) {
     openPlan(record.chart, record.guideStage, record.startedAt, record.marks);
     session.log =
       record.log && typeof record.log === "object" ? record.log : {};
-    session.cookView =
-      record.cookView === 2 || record.cookView === 1 ? record.cookView : 0;
     session.id = record.id;
     session.sourceText = record.ingredients || "";
     session.request = record.request || null;
@@ -1518,7 +1484,6 @@ function renderKitchenStrip(chart, span, minute) {
           step.dish ? `dish-${dishIndex(step.dish)}` : "is-shared",
         );
       }
-      if (!isMine(step)) bar.classList.add("is-other");
       bar.style.left = `${(step.startMinute / span) * 100}%`;
       bar.style.width = `${Math.max((step.durationMinutes / span) * 100, 1)}%`;
       bar.title = `${step.name}${step.ovenF ? `, ${step.ovenF} F` : ""}`;
@@ -1605,7 +1570,6 @@ function renderChart() {
     grouped.get(lane).forEach((step) => {
       const row = document.createElement("div");
       row.className = "step-row";
-      if (!isMine(step)) row.classList.add("is-other");
       if (session.stage === "plan") {
         const picked = session.pickedStep === step.id;
         row.classList.add("is-pickable");
@@ -1635,12 +1599,6 @@ function renderChart() {
       length.className = "step-length";
       length.textContent = ChompPlan.formatDuration(step.durationMinutes);
       name.append(length);
-      if (chart.cooks === 2) {
-        const who = document.createElement("span");
-        who.className = `cook-tag cook-${step.cook}`;
-        who.textContent = `Cook ${step.cook}`;
-        name.append(who);
-      }
       const test = document.createElement("div");
       test.className = "step-test";
       test.textContent = `Done when ${step.doneTest.charAt(0).toLowerCase()}${step.doneTest.slice(1)}`;
@@ -1887,7 +1845,7 @@ function renderLive() {
   if (!cooking) return;
   const minute = nowMinute();
   const exact = exactMinute();
-  const steps = session.chart.steps.filter(isMine);
+  const steps = session.chart.steps;
   const order = { due: 0, late: 1, running: 2 };
   const active = steps
     .map((step) => ({ step, status: statusOf(step) }))
@@ -1909,7 +1867,6 @@ function renderLive() {
   }
   $("liveSteps").replaceChildren(...items);
   $("liveStatus").textContent = liveLine(minute, active);
-  renderCookView();
   const tip = ChompPlan.activeTip(session.chart, minute, session.marks);
   $("tipText").textContent = tip ? `Tip: ${tip}` : "";
   $("tipText").hidden = !tip;
@@ -1930,45 +1887,6 @@ function liveLine(minute, active) {
     return "Running long. Tap Done when it's done, or Shift the rest and I'll move only what waits on it.";
   const heads = soundOn() ? "I'll chime" : "I'll flag it here";
   return `On schedule. ${heads} when you're needed.`;
-}
-
-// Two cooks: each phone can show one cook's steps. Cook 2 gets a link that opens this cook
-// on their own phone, on the same clock.
-function renderCookView() {
-  const row = $("cookViewRow");
-  const two = session.chart.cooks === 2;
-  row.hidden = !two;
-  if (!two) return;
-  row.querySelectorAll("[data-cook]").forEach((button) => {
-    const on = Number(button.dataset.cook) === session.cookView;
-    button.classList.toggle("is-on", on);
-    button.setAttribute("aria-pressed", on ? "true" : "false");
-  });
-}
-
-function showCook(cook) {
-  session.cookView = cook;
-  session.signature = "";
-  render();
-}
-
-function sendCookTwo() {
-  if (!session.chart || !session.startedAt) return;
-  const payload = encodeSharePayload(session.chart);
-  const url = `${location.origin}${location.pathname}#plan=${encodeURIComponent(payload)}&cook=2&start=${session.startedAt}`;
-  track("plan_shared");
-  if (navigator.share) {
-    navigator
-      .share({ title: `${session.chart.title}: cook 2`, url })
-      .catch(() => {});
-  } else if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(url).then(
-      () => showToast("Cook 2's link copied. Open it on their phone."),
-      () => showToast(url),
-    );
-  } else {
-    showToast(url);
-  }
 }
 
 function cookIsSoon(chart) {
@@ -2047,19 +1965,6 @@ function openSharedPlan() {
     const chart = decodeSharePayload(decodeURIComponent(match[1]));
     session.request = null;
     if (!chart || !chart.steps) throw new Error("No plan in the link.");
-    // A second cook's link: their steps, already cooking, on the first cook's clock.
-    const extra = new URLSearchParams(match[2].replace(/^&/, ""));
-    const start = Number(extra.get("start"));
-    const cook = Number(extra.get("cook"));
-    if (cook === 2 && start > 0) {
-      session.id = null;
-      session.sourceText = `${chart.title}: cook 2`;
-      openPlan(chart, "cook", start);
-      session.cookView = 2;
-      rememberChart();
-      render();
-      return;
-    }
     const shape = (plan) =>
       JSON.stringify([
         plan.title,

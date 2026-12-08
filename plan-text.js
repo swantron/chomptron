@@ -107,10 +107,7 @@ function planText(chart, link) {
     });
   }
 
-  lines.push(
-    "",
-    chart.cooks === 2 ? "Cooking day (two cooks):" : "Cooking day:",
-  );
+  lines.push("", "Cooking day:");
   const dishName = (id) => {
     const dish = chart.dishes.find((d) => d.id === id);
     return dish ? `${dish.name}: ` : "";
@@ -124,9 +121,8 @@ function planText(chart, link) {
           : step.startMinute
             ? `+${formatDuration(step.startMinute)}`
             : "Start";
-      const who = chart.cooks === 2 ? `cook ${step.cook}, ` : "";
       lines.push(
-        `- ${at}, ${who}${step.lane}: ${dishName(step.dish)}${step.name} (${formatDuration(step.durationMinutes)}). ${step.nudge} Done when ${step.doneTest.charAt(0).toLowerCase()}${step.doneTest.slice(1)}.`,
+        `- ${at}, ${step.lane}: ${dishName(step.dish)}${step.name} (${formatDuration(step.durationMinutes)}). ${step.nudge} Done when ${step.doneTest.charAt(0).toLowerCase()}${step.doneTest.slice(1)}.`,
       );
       if (step.adds.length) lines.push(`  Add: ${step.adds.join(", ")}`);
       if (step.tip) lines.push(`  Tip: ${step.tip}`);

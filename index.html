@@ -327,13 +327,6 @@
                 <option value="8">8</option>
               </select>
             </label>
-            <label for="cooksInput" class="burner-row"
-              >Cooks
-              <select id="cooksInput">
-                <option value="1">Just me</option>
-                <option value="2">Two of us</option>
-              </select>
-            </label>
           </details>
         </section>
 
@@ -483,21 +476,6 @@
                 onclick="toggleSound()"
               >
                 Sound on
-              </button>
-            </div>
-            <div id="cookViewRow" class="cook-view" hidden>
-              <span class="field-label">Showing</span>
-              <button type="button" data-cook="0" onclick="showCook(0)">
-                Everyone
-              </button>
-              <button type="button" data-cook="1" onclick="showCook(1)">
-                Cook 1
-              </button>
-              <button type="button" data-cook="2" onclick="showCook(2)">
-                Cook 2
-              </button>
-              <button type="button" class="link-btn" onclick="sendCookTwo()">
-                Send cook 2 their steps
               </button>
             </div>
             <ul id="liveSteps" class="live-steps"></ul>
