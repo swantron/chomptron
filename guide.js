@@ -1575,6 +1575,7 @@ function renderChart() {
   const marks = spanMarks(start, span);
   const slack = ChompPlan.slackOf(chart);
   const menu = chart.dishes.length > 1;
+  const flow = ChompPlan.flowOf(chart);
   // Time order is the cook. At one minute, the hands work comes before the thing you start
   // and leave, and a long step sits above a short one so the bar that spans is the anchor.
   const steps = [...chart.steps].sort(
@@ -1634,10 +1635,10 @@ function renderChart() {
     const row = document.createElement("div");
     row.className = `step-row is-pickable is-${status}`;
     row.classList.toggle("is-picked", picked);
+    // A step with no dish of its own takes the dish its food comes from (carving the rib).
+    const dish = step.dish || flow.dishes[step.id] || "";
     if (menu) {
-      row.classList.add(
-        step.dish ? `dish-${dishIndex(step.dish)}` : "is-shared",
-      );
+      row.classList.add(dish ? `dish-${dishIndex(dish)}` : "is-shared");
     }
     row.dataset.step = step.id;
     row.tabIndex = 0;
@@ -1660,6 +1661,8 @@ function renderChart() {
     const title = document.createElement("span");
     title.className = "step-title";
     title.textContent = step.name;
+    const into = intoLine(step, flow.exits[step.id]);
+    if (into) title.append(into);
     const side = document.createElement("span");
     side.className = state ? "step-side step-state" : "step-side step-length";
     side.textContent = state || (where ? `${where} · ${length}` : length);
@@ -1671,11 +1674,10 @@ function renderChart() {
     const bar = document.createElement("div");
     bar.className = `bar ${status}`;
     if (menu) {
-      bar.classList.add(
-        step.dish ? `dish-${dishIndex(step.dish)}` : "is-shared",
-      );
+      bar.classList.add(dish ? `dish-${dishIndex(dish)}` : "is-shared");
     }
     if (!cooking && slack[step.id] === 0) bar.classList.add("is-critical");
+    if (flow.exits[step.id]) bar.classList.add("is-exit");
     if (status === "running") {
       bar.dataset.start = String(step.startMinute);
       bar.dataset.length = String(step.durationMinutes);
@@ -1702,6 +1704,89 @@ function renderChart() {
     // A tapped step explains itself right where the finger is, not in a card off screen.
     if (picked) root.append(stepDetail(step));
   });
+  drawFlow();
+  watchFlow(root);
+}
+
+// Under a step's name: what goes in there, and the dish that leaves when its chain ends.
+function intoLine(step, exit) {
+  const names = step.adds.map(ChompPlan.shortIngredient).filter(Boolean);
+  if (!names.length && !exit) return null;
+  const line = document.createElement("span");
+  line.className = "step-in";
+  if (names.length) {
+    const adds = document.createElement("span");
+    adds.textContent =
+      names.length > 4
+        ? `+ ${names.slice(0, 4).join(", ")} and ${names.length - 4} more`
+        : `+ ${names.join(", ")}`;
+    line.append(adds);
+  }
+  if (exit) {
+    const out = document.createElement("span");
+    out.className = "step-out";
+    out.textContent = `→ ${exit}`;
+    line.append(out);
+  }
+  return line;
+}
+
+// The food's path, drawn over the chart like a recipe flowchart on a clock: a line runs from
+// the end of each step to the start of the step its food goes on to. Joins on the plate are
+// dashed. The tapped step's lines light up.
+function drawFlow() {
+  const root = $("timeChart");
+  const old = root.querySelector(".flow-links");
+  if (old) old.remove();
+  const chart = session.chart;
+  if (!chart || !root.offsetParent) return;
+  const box = root.getBoundingClientRect();
+  const barOf = (id) =>
+    root.querySelector(`.step-row[data-step="${CSS.escape(id)}"] .bar`);
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("class", "flow-links");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("width", String(box.width));
+  svg.setAttribute("height", String(box.height));
+  ChompPlan.flowOf(chart).edges.forEach((edge) => {
+    const from = barOf(edge.from);
+    const to = barOf(edge.to);
+    if (!from || !to) return;
+    const a = from.getBoundingClientRect();
+    const b = to.getBoundingClientRect();
+    const down = b.top >= a.top;
+    const x1 = a.right - box.left;
+    const y1 = (down ? a.bottom : a.top) - box.top;
+    const x2 = b.left - box.left;
+    const y2 = (down ? b.top : b.bottom) - box.top;
+    const bend = (y2 - y1) / 2;
+    const lit =
+      session.pickedStep === edge.from || session.pickedStep === edge.to;
+    const kind = `${edge.join ? " is-join" : ""}${lit ? " is-lit" : ""}`;
+    const path = document.createElementNS(svgNS, "path");
+    path.setAttribute("class", `flow-link${kind}`);
+    path.setAttribute(
+      "d",
+      `M${x1} ${y1} C${x1} ${y1 + bend} ${x2} ${y2 - bend} ${x2} ${y2}`,
+    );
+    const dot = document.createElementNS(svgNS, "circle");
+    dot.setAttribute("class", `flow-dot${kind}`);
+    dot.setAttribute("cx", String(x2));
+    dot.setAttribute("cy", String(y2));
+    dot.setAttribute("r", "2.5");
+    svg.append(path, dot);
+  });
+  root.append(svg);
+}
+
+// Rows change height when the page reflows (a rotated phone, a font arriving), so the lines
+// are redrawn whenever the chart's size changes.
+let flowWatcher = null;
+function watchFlow(root) {
+  if (flowWatcher || typeof ResizeObserver !== "function") return;
+  flowWatcher = new ResizeObserver(() => drawFlow());
+  flowWatcher.observe(root);
 }
 
 function stepDetail(step) {

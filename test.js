@@ -444,6 +444,8 @@ const {
   checkSchedule,
   addPreheats,
   addPrepTime,
+  flowOf,
+  shortIngredient,
 } = require("./plan");
 
 const dinner = normalizeChart({
@@ -1619,6 +1621,60 @@ assert(
         serverCode.includes("optional and not in this plan") &&
         /addPrepTime\(\s*addPreheats\(/.test(serverCode),
       "a plan that already preps and boils water properly is left alone, and the planner is told prep is on the clock",
+    );
+  }
+  {
+    // The flowchart reading of a plan: food goes from step to step, dead ends join the plate,
+    // and the last step of a dish is where it leaves (Joe's roast chicken flowchart).
+    const chicken = normalizeChart(
+      JSON.parse(fs.readFileSync("./examples/roast-chicken.json", "utf8")),
+    );
+    const flow = flowOf(chicken);
+    const has = (from, to, join) =>
+      flow.edges.some((e) => e.from === from && e.to === to && e.join === join);
+    assert(
+      has("preheat", "roast-chicken", false) &&
+        has("season-chicken", "roast-chicken", false) &&
+        has("roast-chicken", "gravy", false) &&
+        has("rest-chicken", "carve", false) &&
+        has("gravy", "carve", true) &&
+        has("roast-potatoes", "carve", true) &&
+        has("beans", "carve", true) &&
+        flow.edges.length === 10 &&
+        Object.keys(flow.exits).join() === "carve",
+      "roast chicken flows like its flowchart: gravy, potatoes and beans join the carved chicken on the plate",
+    );
+    const xmas = flowOf(
+      normalizeChart(
+        JSON.parse(fs.readFileSync("./examples/christmas-dinner.json", "utf8")),
+      ),
+    );
+    assert(
+      xmas.exits.carve === "Prime rib with horseradish cream" &&
+        xmas.exits["cheese-board"] === "Cheese board" &&
+        Object.keys(xmas.exits).length === 4 &&
+        xmas.dishes.carve === "prime-rib" &&
+        !xmas.dishes["heat-oven-475"] &&
+        !xmas.edges.some((e) => e.join && e.from === "heat-oven-475"),
+      "on a menu each dish leaves from its own last step, and carving the rib belongs to the rib",
+    );
+    assert(
+      shortIngredient("one 4 lb chicken") === "chicken" &&
+        shortIngredient("2 tbsp olive oil") === "olive oil" &&
+        shortIngredient("1 lemon, halved") === "lemon" &&
+        shortIngredient(
+          "½ - ¾ pounds baby bok choy ( both white and green parts diced)",
+        ) === "baby bok choy" &&
+        shortIngredient("to taste sliced green onion") === "green onion" &&
+        shortIngredient("salt") === "salt",
+      "an ingredient line shortens to its name, without the measuring",
+    );
+    assert(
+      /intoLine\(step, flow\.exits\[step\.id\]\)/.test(guide) &&
+        guide.includes('svg.setAttribute("class", "flow-links")') &&
+        /new ResizeObserver\(\(\) => drawFlow\(\)\)/.test(guide) &&
+        /\.flow-link\.is-join\s*{\s*stroke-dasharray/.test(css),
+      "the chart draws the food's path, says what goes in and what leaves, and redraws on reflow",
     );
   }
 }

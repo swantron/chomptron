@@ -1618,7 +1618,94 @@ function reviewOf(chart, log) {
   return { rows, notable, late, lessons };
 }
 
+// The food's path through a plan, the way a recipe flowchart draws it. A step's food goes on
+// to the steps that list it in after. Every dead end of a dish (the gravy, the potatoes) joins
+// that dish's last step on the plate, and that last step is where the dish leaves the kitchen.
+function flowOf(chart) {
+  const steps = Array.isArray(chart && chart.steps) ? chart.steps : [];
+  const menuDishes = Array.isArray(chart && chart.dishes) ? chart.dishes : [];
+  const ids = new Set(steps.map((step) => step.id));
+  const edges = [];
+  steps.forEach((step) =>
+    (step.after || []).forEach((id) => {
+      if (ids.has(id) && id !== step.id) {
+        edges.push({ from: id, to: step.id, join: false });
+      }
+    }),
+  );
+  const goesOn = new Set(edges.map((edge) => edge.from));
+  // A step with no dish whose neighbors, before and after it, all belong to one dish (carving
+  // the rib) is that dish's. One between two dishes (the oven heated for the potatoes once the
+  // rib is out) stays shared.
+  const byId = new Map(steps.map((step) => [step.id, step]));
+  const next = (step) =>
+    edges.filter((e) => e.from === step.id).map((e) => byId.get(e.to));
+  const prev = (step) =>
+    edges.filter((e) => e.to === step.id).map((e) => byId.get(e.from));
+  const dishOf = (step, seen = new Set()) => {
+    if (step.dish || seen.has(step.id)) return step.dish || "";
+    seen.add(step.id);
+    const around = new Set(
+      [...prev(step), ...next(step)]
+        .map((other) => dishOf(other, seen))
+        .filter(Boolean),
+    );
+    return around.size === 1 ? [...around][0] : "";
+  };
+  const end = (step) => step.startMinute + step.durationMinutes;
+  const menu = menuDishes.length > 1;
+  const ends = new Map();
+  steps.forEach((step) => {
+    if (goesOn.has(step.id)) return;
+    const key = dishOf(step);
+    // On a menu, a step shared by every dish (an oven preheat) isn't any one dish's exit.
+    if (menu && !key) return;
+    if (!ends.has(key)) ends.set(key, []);
+    ends.get(key).push(step);
+  });
+  const exits = {};
+  ends.forEach((group, key) => {
+    const last = group.reduce((best, step) =>
+      end(step) > end(best) ||
+      (end(step) === end(best) && step.startMinute > best.startMinute)
+        ? step
+        : best,
+    );
+    const dish = menuDishes.find((item) => item.id === key);
+    exits[last.id] = dish ? dish.name : chart.title || "Dinner";
+    group.forEach((step) => {
+      if (step !== last) edges.push({ from: step.id, to: last.id, join: true });
+    });
+  });
+  const dishes = {};
+  steps.forEach((step) => {
+    const dish = dishOf(step);
+    if (dish) dishes[step.id] = dish;
+  });
+  return { edges, exits, dishes };
+}
+
+// "2 tbsp olive oil" -> "olive oil", "one 4 lb chicken" -> "chicken": the name, for a line
+// that says what goes into a step without the measuring.
+const MEASURE =
+  /^(?:to taste|one|two|three|four|six|a|an|about|cups?|tablespoons?|teaspoons?|tbsps?|tbs|tsps?|pounds?|lbs?|ounces?|oz|grams?|g|kg|ml|cloves?|sprigs?|packages?|packs?|cans?|box(?:es)?|bunch(?:es)?|heads?|slices?|pinch(?:es)?|dash(?:es)?|large|medium|small|whole|of|fresh|sliced|diced|minced|chopped|grated)\s+/i;
+function shortIngredient(line) {
+  const full = String(line || "").trim();
+  let text = full
+    .replace(/\(.*?\)|\(.*$/g, "")
+    .split(",")[0]
+    .trim();
+  for (let i = 0; i < 8; i++) {
+    const next = text.replace(/^[\d\s½¼¾⅓⅔⅛.\/–-]+/, "").replace(MEASURE, "");
+    if (next === text) break;
+    text = next;
+  }
+  return text || full;
+}
+
 const ChompPlan = {
+  flowOf,
+  shortIngredient,
   normalizeChart,
   slackOf,
   replanLate,
