@@ -1294,6 +1294,14 @@ assert(
         !guide.includes("renderStepList"),
       "each row shows its time and state, a running bar fills, the strip opens a step, and there's no second step list",
     );
+    assert(
+      !guide.includes("Plan queued") &&
+        guide.includes("Here's the plan") &&
+        guide.includes('if (!minute) return "Start"') &&
+        guide.includes('? "when you do"') &&
+        html.indexOf('id="timeChart"') < html.indexOf('id="whenPanel"'),
+      "an undated plan counts minutes from the start, and the questions sit under the chart",
+    );
   }
   {
     // Prep and water are on the clock (the ramen plan from foxandbriar.com, as the model wrote it).
@@ -1424,6 +1432,170 @@ assert(
         quick.steps.length === 3,
       "a three-minute pot of water becomes twelve, and everything after it moves back",
     );
+    // From a live run: the model made the broth wait on the noodles, so the noodles were
+    // cooked first and sat for 20 minutes.
+    const stuck = normalizeChart(
+      addPrepTime({
+        steps: [
+          {
+            id: "noodles",
+            name: "Prepare noodles",
+            startMinute: 0,
+            durationMinutes: 5,
+            uses: "burner",
+            nudge: "Boil water for noodles.",
+            adds: ["1 package yakisoba noodles"],
+          },
+          {
+            id: "broth",
+            name: "Cook ramen broth",
+            startMinute: 5,
+            durationMinutes: 18,
+            uses: "pressure-cooker",
+            after: ["noodles"],
+            adds: ["4 cups chicken broth"],
+          },
+          {
+            id: "serve",
+            name: "Serve ramen",
+            startMinute: 23,
+            durationMinutes: 3,
+            uses: "hands",
+            after: ["broth", "noodles"],
+          },
+        ],
+      }),
+    );
+    const stuckAt = (id) => stuck.steps.find((s) => s.id === id);
+    assert(
+      stuckAt("noodles").startMinute + 5 === stuckAt("serve").startMinute &&
+        !stuckAt("broth").after.includes("noodles") &&
+        stuckAt("serve").after.includes("noodles") &&
+        stuckAt("noodles").nudge === "Prepare noodles." &&
+        Math.min(...stuck.steps.map((s) => s.startMinute)) === 0,
+      "a broth the model made wait on the noodles doesn't stop the noodles from cooking last",
+    );
+    // The live foxandbriar plan: knife work was participles on "add everything",
+    // garnishes waited until the bowl, and ramen eggs were listed as an ingredient.
+    const fox = normalizeChart(
+      addPrepTime({
+        products: [
+          { name: "onion", amount: "1" },
+          { name: "ramen egg", amount: "4" },
+        ],
+        assumptions: [],
+        steps: [
+          {
+            id: "boil",
+            name: "Boil water for noodles",
+            startMinute: 0,
+            durationMinutes: 5,
+            uses: "burner",
+            nudge: "Start boiling water for the noodles.",
+            adds: [],
+          },
+          {
+            id: "noodles",
+            name: "Cook noodles",
+            startMinute: 5,
+            durationMinutes: 3,
+            uses: "burner",
+            nudge: "Add noodles to boiling water.",
+            adds: ["1-2 packages fresh yakisoba noodles"],
+          },
+          {
+            id: "soup",
+            name: "Prepare soup base in Instant Pot",
+            startMinute: 5,
+            durationMinutes: 10,
+            uses: "pressure-cooker",
+            nudge:
+              "Add all ingredients except noodles and bok choy to the Instant Pot.",
+            adds: [
+              "1 onion, sliced",
+              "1 tablespoon fresh grated ginger root",
+              "4 garlic cloves, pressed or finely minced",
+              "4 ounces shiitake mushrooms, stems removed and sliced",
+              "1 pound boneless skinless chicken thighs",
+            ],
+          },
+          {
+            id: "pressure",
+            name: "Cook soup in Instant Pot",
+            startMinute: 15,
+            durationMinutes: 8,
+            uses: "pressure-cooker",
+            nudge: "Set Instant Pot to manual, high pressure for 8 minutes.",
+          },
+          {
+            id: "rinse",
+            name: "Prepare noodles",
+            startMinute: 8,
+            durationMinutes: 1,
+            uses: "hands",
+            nudge: "Strain and rinse the cooked noodles with cold water.",
+          },
+          {
+            id: "shred",
+            name: "Shred chicken and add bok choy",
+            startMinute: 23,
+            durationMinutes: 5,
+            uses: "hands",
+            adds: [
+              "½ - ¾ pounds baby bok choy, both white and green parts diced",
+            ],
+          },
+          {
+            id: "serve",
+            name: "Serve ramen",
+            startMinute: 28,
+            durationMinutes: 5,
+            uses: "hands",
+            nudge: "Assemble the ramen bowls.",
+            adds: [
+              "4 ramen egg",
+              "to taste sliced green onion",
+              "to taste cilantro",
+              "to taste lime wedges",
+            ],
+          },
+        ],
+      }),
+    );
+    const foxAt = (id) => fox.steps.find((step) => step.id === id);
+    const foxPrep = foxAt("prep");
+    const foxLater = foxAt("prep-later");
+    assert(
+      foxPrep &&
+        /Slice 1 onion/.test(foxPrep.nudge) &&
+        /Grate 1 tablespoon ginger/.test(foxPrep.nudge) &&
+        /Mince 4 garlic cloves/.test(foxPrep.nudge) &&
+        /shiitake mushrooms/.test(foxPrep.nudge) &&
+        !/bok choy|lime|green onion/.test(foxPrep.name) &&
+        foxLater &&
+        /bok choy/.test(foxLater.name) &&
+        /green onion/.test(foxLater.name) &&
+        /lime/.test(foxLater.name) &&
+        /While that cooks/.test(foxLater.nudge) &&
+        /Dice/.test(foxLater.nudge) &&
+        foxLater.startMinute >= foxAt("soup").startMinute &&
+        foxLater.startMinute + foxLater.durationMinutes <=
+          foxAt("shred").startMinute &&
+        foxAt("boil").startMinute + foxAt("boil").durationMinutes ===
+          foxAt("noodles").startMinute &&
+        foxAt("noodles").startMinute + foxAt("noodles").durationMinutes ===
+          foxAt("rinse").startMinute &&
+        foxAt("rinse").startMinute + foxAt("rinse").durationMinutes ===
+          foxAt("serve").startMinute &&
+        !fox.products.some((item) => /ramen egg/i.test(item.name)) &&
+        fox.steps.every(
+          (step) => !step.adds.some((add) => /ramen egg/i.test(add)),
+        ) &&
+        fox.assumptions.some((line) =>
+          /optional and not in this plan/i.test(line),
+        ),
+      "the ramen plan cuts the soup vegetables first, the garnishes while it cooks, and leaves the ramen eggs out",
+    );
     const same = (name) => {
       const raw = JSON.parse(
         fs.readFileSync(`./examples/${name}.json`, "utf8"),
@@ -1440,6 +1612,7 @@ assert(
       same("christmas-dinner") &&
         same("roast-chicken") &&
         serverCode.includes("Prep is on the clock") &&
+        serverCode.includes("optional and not in this plan") &&
         /addPrepTime\(\s*addPreheats\(/.test(serverCode),
       "a plan that already preps and boils water properly is left alone, and the planner is told prep is on the clock",
     );

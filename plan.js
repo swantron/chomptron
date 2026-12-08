@@ -364,9 +364,71 @@ function cutName(add) {
     .toLowerCase();
 }
 
+// "1 onion, sliced" becomes "Slice 1 onion". The verb comes from the recipe's own words.
+function cutLine(add) {
+  const name = cutName(add);
+  if (!name) return "";
+  const text = String(add);
+  if (/\bwedges?\b/i.test(text)) return `Cut the ${name} into wedges`;
+  let thing = text
+    .replace(/\s+/g, " ")
+    .replace(/,.*$/, "")
+    .replace(
+      /\b(fresh|grated|sliced|diced|minced|chopped|pressed|finely|thinly|roughly)\b/gi,
+      "",
+    )
+    .replace(/\s+/g, " ")
+    .replace(/^to taste\s+/i, "")
+    .trim();
+  if (!thing || !/^(\d|½|¼|¾|⅓|⅔)/.test(thing)) thing = `the ${name}`;
+  const herb = /\b(cilantro|parsley|basil|mint|dill|chives|herbs?)\b/i.test(
+    name,
+  );
+  const verb = /\bgrat/i.test(text)
+    ? "Grate"
+    : /\b(mince|minced|pressed)\b/i.test(text)
+      ? "Mince"
+      : /\bdic/i.test(text)
+        ? "Dice"
+        : /\bchop/i.test(text) || herb
+          ? "Chop"
+          : "Slice";
+  return `${verb} ${thing}`;
+}
+
+// A topping that is its own recipe (the post says "recipe here") is not an ingredient.
+const UNMADE_RECIPE = /\bramen eggs?\b|\bajitsuke tamago\b|\bjammy eggs?\b/i;
+
+function dropUnmadeRecipes(raw, steps) {
+  const made = steps.some(
+    (step) =>
+      /\beggs?\b/i.test(`${step.name} ${step.nudge}`) &&
+      !/\b(serve|assemble|top|garnish|bowl)\b/i.test(String(step.name || "")),
+  );
+  if (made) return;
+  let dropped = false;
+  const keep = (item) => {
+    const text = typeof item === "string" ? item : item && item.name;
+    if (!UNMADE_RECIPE.test(String(text || ""))) return true;
+    dropped = true;
+    return false;
+  };
+  steps.forEach((step) => {
+    if (Array.isArray(step.adds)) step.adds = step.adds.filter(keep);
+  });
+  if (Array.isArray(raw.products)) raw.products = raw.products.filter(keep);
+  if (!dropped) return;
+  const note = "Ramen eggs are optional and not in this plan.";
+  const assumptions = Array.isArray(raw.assumptions) ? raw.assumptions : [];
+  if (!assumptions.some((line) => /not in this plan/i.test(String(line)))) {
+    raw.assumptions = [...assumptions, note];
+  }
+}
+
 function addPrepTime(raw) {
   if (!raw || !Array.isArray(raw.steps)) return raw;
   const steps = raw.steps.filter((step) => step && typeof step === "object");
+  dropUnmadeRecipes(raw, steps);
   const num = (value) => Number(value) || 0;
   const startOf = (step) => num(step.startMinute);
   const shiftAll = (minutes) => {
@@ -397,20 +459,63 @@ function addPrepTime(raw) {
     names.length > 1
       ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`
       : names[0];
-  const prepStep = (id, names, minutes, startMinute) => ({
-    id,
-    lane: "Hands",
-    name: `Prep the ${listText(names)}`,
-    startMinute,
-    durationMinutes: minutes,
-    doneTest: "Everything is cut and set out by the stove",
-    nudge: `Cut the ${listText(names)} and set it out by the stove.`,
-    tip: "",
-    handsOn: true,
-    uses: "hands",
-    adds: [],
-    after: [],
-  });
+  const actionLines = (names) => {
+    const seen = new Set();
+    const lines = [];
+    steps.forEach((step) => {
+      addsOf(step).forEach((add) => {
+        const name = cutName(add);
+        if (!names.includes(name) || seen.has(name)) return;
+        seen.add(name);
+        lines.push(cutLine(add));
+      });
+    });
+    names.forEach((name) => {
+      if (!seen.has(name)) lines.push(`Slice the ${name}`);
+    });
+    return lines;
+  };
+  const prepStep = (id, names, minutes, startMinute) => {
+    let nudge = `${actionLines(names).join(". ")}.`;
+    if (nudge.length > 170) {
+      nudge = `Cut the ${listText(names)} and set it out by the stove.`;
+    }
+    return {
+      id,
+      lane: "Hands",
+      name: `Prep the ${listText(names)}`,
+      startMinute,
+      durationMinutes: minutes,
+      doneTest: "It's cut and sitting by the stove",
+      nudge,
+      tip: "",
+      handsOn: true,
+      uses: "hands",
+      adds: [],
+      after: [],
+    };
+  };
+  // A free stretch of the cook's hands between earliest and latest.
+  const handsFreeAt = (minutes, earliest, latest) => {
+    const spots = [
+      earliest,
+      ...steps
+        .filter((step) => stepUses(step) === "hands")
+        .map((step) => startOf(step) + num(step.durationMinutes)),
+    ]
+      .filter((from) => from >= earliest && from + minutes <= latest)
+      .sort((a, b) => a - b);
+    for (const from of spots) {
+      const busy = steps.some(
+        (step) =>
+          stepUses(step) === "hands" &&
+          startOf(step) < from + minutes &&
+          startOf(step) + num(step.durationMinutes) > from,
+      );
+      if (!busy) return from;
+    }
+    return null;
+  };
   if (first && steps.length < MAX_STEPS) {
     const firstEnd = startOf(first) + num(first.durationMinutes);
     const unique = (list) => [...new Set(list)].filter(Boolean);
@@ -425,26 +530,21 @@ function addPrepTime(raw) {
     const nowMinutes = Math.max(5, Math.min(20, 2 + now.length * 2));
     const laterMinutes = Math.max(3, Math.min(15, 1 + later.length * 2));
     shiftAll(nowMinutes - startOf(first));
-    const laterFrom = startOf(first);
-    const laterTo = laterFrom + laterMinutes;
-    const neededAt = Math.min(
-      ...steps
-        .filter((step) =>
-          addsOf(step).some((add) => later.includes(cutName(add))),
+    const neededAt = later.length
+      ? Math.min(
+          ...steps
+            .filter((step) =>
+              addsOf(step).some((add) => later.includes(cutName(add))),
+            )
+            .map(startOf),
         )
-        .map(startOf),
-    );
-    const handsBusy = steps.some(
-      (step) =>
-        stepUses(step) === "hands" &&
-        startOf(step) < laterTo &&
-        startOf(step) + num(step.durationMinutes) > laterFrom,
-    );
-    if (
-      later.length &&
-      (handsBusy || laterTo > neededAt || steps.length + 2 > MAX_STEPS)
-    ) {
-      // No room to do it during the cook: cut it all up front.
+      : startOf(first);
+    // A one-minute rinse shouldn't drag the bok choy and the garnishes up front.
+    // Put them in the first gap where the hands are free and they still finish in time.
+    const laterAt = later.length
+      ? handsFreeAt(laterMinutes, startOf(first), neededAt)
+      : null;
+    if (later.length && (laterAt === null || steps.length + 2 > MAX_STEPS)) {
       const all = [...now, ...later];
       const allMinutes = Math.max(5, Math.min(20, 2 + all.length * 2));
       shiftAll(allMinutes - nowMinutes);
@@ -458,10 +558,10 @@ function addPrepTime(raw) {
       );
     }
     if (later.length) {
-      steps.push({
-        ...prepStep("prep-later", later, laterMinutes, laterFrom),
-        nudge: `While that cooks, cut the ${listText(later)}.`,
-      });
+      const made = prepStep("prep-later", later, laterMinutes, laterAt);
+      const prefixed = `While that cooks. ${made.nudge}`;
+      if (prefixed.length <= 170) made.nudge = prefixed;
+      steps.push(made);
       steps
         .filter((step) =>
           addsOf(step).some((add) => later.includes(cutName(add))),
@@ -519,7 +619,11 @@ function addPrepTime(raw) {
       });
       step.after = [...new Set([...(step.after || []), id])];
       // The step's own words were about the water; now it's only the food going in.
-      if (/bring .*to a (rolling )?boil/i.test(String(step.nudge || ""))) {
+      if (
+        /bring .*to a (rolling )?boil|\bboil(ing)? (the |a pot of )?water/i.test(
+          String(step.nudge || ""),
+        )
+      ) {
         step.nudge = `${step.name}.`;
       }
     });
@@ -537,20 +641,64 @@ function addPrepTime(raw) {
         IN_WATER.test(`${step.name} ${(step.adds || []).join(" ")}`),
     )
     .forEach((step) => {
-      const waiting = steps.some(
+      // Only a step that handles the noodles (draining, tossing them in sauce) really waits on
+      // them. A broth "after" the noodles is the model's mistake: that wait is dropped.
+      const dependents = steps.filter(
         (other) => other !== last && (other.after || []).includes(step.id),
+      );
+      const waiting = dependents.some(
+        (other) =>
+          /\b(drain|rinse|strain|toss)\b/i.test(String(other.name || "")) ||
+          (other.adds || []).some((add) => IN_WATER.test(add)),
       );
       const gap = startOf(last) - (startOf(step) + num(step.durationMinutes));
       if (waiting || gap <= 5) return;
+      dependents.forEach((other) => {
+        other.after = other.after.filter((id) => id !== step.id);
+      });
       steps
         .filter(
           (other) =>
             other === step ||
-            (isWaterStep(other) && (step.after || []).includes(other.id)),
+            (isWaterStep(other) &&
+              ((step.after || []).includes(other.id) ||
+                (startOf(other) + num(other.durationMinutes) <=
+                  startOf(step) + 1 &&
+                  startOf(step) -
+                    (startOf(other) + num(other.durationMinutes)) <=
+                    5))),
         )
         .forEach((other) => {
           other.startMinute = startOf(other) + gap;
         });
+      // A rinse the model left in the middle stays with the noodles, between the boil and the bowls.
+      const rinses = steps.filter(
+        (other) =>
+          other !== step &&
+          other !== last &&
+          startOf(other) < startOf(step) &&
+          /\b(drain|rinse|strain)\b/i.test(`${other.name} ${other.nudge}`),
+      );
+      if (rinses.length) {
+        const extra = rinses.reduce(
+          (sum, other) => sum + num(other.durationMinutes),
+          0,
+        );
+        const plateAt = startOf(last);
+        steps.forEach((other) => {
+          if (other === step || rinses.includes(other) || isWaterStep(other))
+            return;
+          if (startOf(other) >= plateAt)
+            other.startMinute = startOf(other) + extra;
+        });
+        let cursor = startOf(step) + num(step.durationMinutes);
+        rinses
+          .sort((a, b) => startOf(a) - startOf(b))
+          .forEach((other) => {
+            other.startMinute = cursor;
+            cursor += num(other.durationMinutes);
+          });
+      }
     });
   // Moving the noodles can leave the first minutes empty; the plan starts with its first step.
   const opening = steps.length ? Math.min(...steps.map(startOf)) : 0;

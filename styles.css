@@ -1986,7 +1986,7 @@ button.link-btn:hover:not(:disabled) {
   border: 2px solid var(--accent-color);
   border-radius: 12px;
   padding: 14px 18px;
-  margin-bottom: 18px;
+  margin: 18px 0;
   background: rgba(249, 115, 22, 0.06);
 }
 

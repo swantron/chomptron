@@ -406,54 +406,6 @@
             Add to calendar
           </button>
 
-          <div id="whenPanel" class="when-panel hidden">
-            <div class="ask-head">
-              <img
-                src="/chomptron_192x192.png"
-                alt=""
-                class="bot-avatar"
-                width="40"
-                height="40"
-              />
-              <p id="whenNote" class="when-note"></p>
-            </div>
-            <div id="askWhen">
-              <span id="planWhenLabel" class="field-label"
-                >When do you eat?</span
-              >
-              <div class="when-row">
-                <select
-                  id="planDayInput"
-                  aria-labelledby="planWhenLabel"
-                  data-time="planTimeInput"
-                ></select>
-                <select
-                  id="planTimeInput"
-                  aria-label="Time you eat"
-                  disabled
-                ></select>
-              </div>
-            </div>
-            <label id="askPeople" for="askPeopleInput" class="ask-people"
-              >How many people?
-              <input
-                id="askPeopleInput"
-                type="number"
-                min="1"
-                max="40"
-                inputmode="numeric"
-              />
-            </label>
-            <button
-              type="button"
-              id="whenSaveBtn"
-              class="btn-secondary when-save"
-              onclick="saveWhen()"
-            >
-              Update the plan
-            </button>
-          </div>
-
           <div id="dietBanner" class="diet-banner hidden" role="note">
             <h3>How I adjusted it</h3>
             <ul id="dietList"></ul>
@@ -532,6 +484,54 @@
             class="time-chart"
             aria-label="Cooking time chart"
           ></div>
+
+          <div id="whenPanel" class="when-panel hidden">
+            <div class="ask-head">
+              <img
+                src="/chomptron_192x192.png"
+                alt=""
+                class="bot-avatar"
+                width="40"
+                height="40"
+              />
+              <p id="whenNote" class="when-note"></p>
+            </div>
+            <div id="askWhen">
+              <span id="planWhenLabel" class="field-label"
+                >When do you eat?</span
+              >
+              <div class="when-row">
+                <select
+                  id="planDayInput"
+                  aria-labelledby="planWhenLabel"
+                  data-time="planTimeInput"
+                ></select>
+                <select
+                  id="planTimeInput"
+                  aria-label="Time you eat"
+                  disabled
+                ></select>
+              </div>
+            </div>
+            <label id="askPeople" for="askPeopleInput" class="ask-people"
+              >How many people?
+              <input
+                id="askPeopleInput"
+                type="number"
+                min="1"
+                max="40"
+                inputmode="numeric"
+              />
+            </label>
+            <button
+              type="button"
+              id="whenSaveBtn"
+              class="btn-secondary when-save"
+              onclick="saveWhen()"
+            >
+              Update the plan
+            </button>
+          </div>
 
           <details id="needPanel" class="need-panel hidden">
             <summary>

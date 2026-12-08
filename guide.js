@@ -443,6 +443,19 @@ function exactMinute() {
   return (Date.now() - session.startedAt) / 60000;
 }
 
+// No meal time yet: the chart is a count of minutes, not a clock that looks decided.
+function hasClock() {
+  if (session.stage === "cook") return true;
+  const chart = session.chart;
+  return Boolean(chart && (chart.mealAt || chart.serveAt));
+}
+
+function minuteLabel(minute) {
+  if (hasClock()) return clockLabel(atMinute(viewStart(), minute));
+  if (!minute) return "Start";
+  return ChompPlan.formatDuration(minute);
+}
+
 function clockLabel(date) {
   const span = session.chart ? ChompPlan.spanMinutes(session.chart) : 0;
   if (span > 1440) {
@@ -1290,18 +1303,18 @@ function renderWhen() {
     note = `${timeLabel(chart.serveAt)} ${day} has passed. I penciled in tomorrow at the same time. ${askPeople ? "Confirm it, and tell me how many people." : "Confirm it or pick another time."}`;
   } else if (askWhen && day) {
     note = askPeople
-      ? `Plan queued for ${day}. What time do you eat, and how many people?`
-      : `Plan queued for ${day}. What time do you eat?`;
+      ? `Here's the plan for ${day}. What time do you eat, and how many people?`
+      : `Here's the plan for ${day}. What time do you eat?`;
   } else if (needsDay(chart)) {
     note = askPeople
-      ? `Plan queued. ${out}, so I need the day you eat, and how many people.`
-      : `Plan queued. ${out}. Give me the day you eat and I'll date every step.`;
+      ? `Here's the plan. ${out}, so I need the day you eat, and how many people.`
+      : `Here's the plan. ${out}. Give me the day you eat and I'll date every step.`;
   } else if (askWhen && askPeople) {
-    note = `Plan queued for ${chart.servings}. Two answers and I'll lock in the timing and the amounts: when you eat, and how many people.`;
+    note = `Here's the plan for ${chart.servings}. When do you eat, and how many people? I'll lock in the timing and the amounts.`;
   } else if (askWhen) {
-    note = "Plan queued. When do you eat? I'll time every step to it.";
+    note = "Here's the plan. When do you eat? I'll time every step to it.";
   } else if (askPeople) {
-    note = `Plan queued for ${chart.servings}. How many people are eating?`;
+    note = `Here's the plan for ${chart.servings}. How many people are eating?`;
   }
   $("whenNote").textContent = note;
   if (wasHidden) {
@@ -1447,6 +1460,16 @@ function dishIndex(id) {
 // or a gap shows before it happens. Oven bars carry their temperature.
 // Times across the chart line up with the clock: lines on the hour (or the half hour, or
 // every 15 minutes for a short cook), not every so many minutes from whenever it started.
+function spanMarks(start, span) {
+  if (hasClock()) return clockMarks(start, span);
+  const tick =
+    [5, 15, 30, 60, 120, 360, 720, 1440].find((step) => step >= span / 6) ||
+    1440;
+  const marks = [];
+  for (let mark = tick; mark < span; mark += tick) marks.push(mark);
+  return marks;
+}
+
 function clockMarks(start, span) {
   // About five marks across the cook: an hour apart for a five-hour roast.
   const tick =
@@ -1487,7 +1510,9 @@ function axisLabels(axis, start, marks, span, minute = null) {
     label.style.left = `${at * 100}%`;
     if (at > 0.85) label.className = "at-end";
     else if (at < 0.06) label.className = "at-start";
-    label.textContent = axisTime(atMinute(start, mark), span);
+    label.textContent = hasClock()
+      ? axisTime(atMinute(start, mark), span)
+      : ChompPlan.formatDuration(mark);
     axis.append(label);
   });
 }
@@ -1504,7 +1529,7 @@ function renderKitchenStrip(chart, span, minute) {
   if (!show) return false;
   const menu = chart.dishes.length > 1;
   const start = viewStart();
-  const marks = clockMarks(start, span);
+  const marks = spanMarks(start, span);
   const title = document.createElement("h3");
   title.textContent = "Kitchen at a glance";
   const parts = [title];
@@ -1549,7 +1574,7 @@ function renderKitchenStrip(chart, span, minute) {
       bar.title = `${step.name}${step.ovenF ? `, ${step.ovenF} F` : ""}`;
       bar.setAttribute(
         "aria-label",
-        `${step.name}, ${clockLabel(atMinute(start, step.startMinute))}`,
+        `${step.name}, ${minuteLabel(step.startMinute)}`,
       );
       if (step.ovenF && step.durationMinutes / span > 0.08) {
         bar.textContent = `${step.ovenF}°`;
@@ -1626,7 +1651,7 @@ function renderChart() {
   const minute = nowMinute();
   const exact = exactMinute();
   const cooking = session.stage === "cook";
-  const marks = clockMarks(start, span);
+  const marks = spanMarks(start, span);
 
   // The strip carries the clock. Without one, the chart gets its own.
   if (!renderKitchenStrip(chart, span, minute)) {
@@ -1691,7 +1716,7 @@ function renderChart() {
     block.append(heading);
     grouped.get(lane).forEach((step) => {
       const status = cooking ? statusOf(step) : "planned";
-      const at = clockLabel(atMinute(start, step.startMinute));
+      const at = minuteLabel(step.startMinute);
       const picked = session.pickedStep === step.id;
       const row = document.createElement("div");
       row.className = `step-row is-pickable is-${status}`;
@@ -1776,7 +1801,11 @@ function stepDetail(step) {
   say.className = "step-detail-say";
   say.textContent = step.nudge || step.name;
   const when = document.createElement("p");
-  when.textContent = `${ChompPlan.formatDuration(step.durationMinutes)}, starting ${clockLabel(atMinute(viewStart(), step.startMinute))}.`;
+  const at =
+    !step.startMinute && !hasClock()
+      ? "when you do"
+      : minuteLabel(step.startMinute);
+  when.textContent = `${ChompPlan.formatDuration(step.durationMinutes)}, starting ${at}.`;
   const test = document.createElement("p");
   test.className = "step-detail-test";
   test.textContent = `Done when ${lowerFirst(step.doneTest)}.`.replace(
