@@ -1264,6 +1264,36 @@ assert(
       /current === model && fallbackModel/.test(serverCode),
     "a slow main model hands the call to the fallback; without one it just waits",
   );
+  {
+    // The chart's clock: marks on round times, short labels, one row per step with its time.
+    const pick = (name) => {
+      const at = guide.indexOf(`function ${name}(`);
+      return guide.slice(at, guide.indexOf("\n}\n", at) + 2);
+    };
+    const clockLabel = (date) => date.toISOString();
+    const clock = new Function(
+      "clockLabel",
+      `${pick("clockMarks")}\n${pick("axisTime")}\nreturn { clockMarks, axisTime };`,
+    )(clockLabel);
+    const start = new Date(2026, 11, 7, 16, 10);
+    const marks = clock.clockMarks(start, 110);
+    const at = (mark) =>
+      clock.axisTime(new Date(start.getTime() + mark * 60000), 110);
+    assert(
+      marks.join() === "20,50,80,110" &&
+        marks.map(at).join() === "4:30,5 PM,5:30,6 PM",
+      "the chart's lines and labels sit on round clock times, short enough for a phone",
+    );
+    assert(
+      guide.includes('time.className = "step-at"') &&
+        guide.includes("function stepState") &&
+        guide.includes('style.setProperty("--progress"') &&
+        guide.includes("jumpToStep(step.id)") &&
+        !html.includes('id="stepList"') &&
+        !guide.includes("renderStepList"),
+      "each row shows its time and state, a running bar fills, the strip opens a step, and there's no second step list",
+    );
+  }
 }
 assert(
   html.includes("Give me a recipe, a link, a photo") &&

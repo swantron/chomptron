@@ -696,7 +696,6 @@ function hidePlanParts() {
     "primaryAction",
     "shiftBtn",
   ].forEach((id) => $(id).classList.add("hidden"));
-  $("stepList").replaceChildren();
 }
 
 function showStoredChart(record) {
@@ -924,6 +923,7 @@ function beginCook() {
   session.stage = "cook";
   session.marks = {};
   session.log = {};
+  session.pickedStep = null;
   session.reviewed = false;
   session.signature = "";
   session.alerted = new Set();
@@ -1445,13 +1445,66 @@ function dishIndex(id) {
 
 // The kitchen at a glance: a thin row per oven, burner, piece of gear and cook, so a clash
 // or a gap shows before it happens. Oven bars carry their temperature.
+// Times across the chart line up with the clock: lines on the hour (or the half hour, or
+// every 15 minutes for a short cook), not every so many minutes from whenever it started.
+function clockMarks(start, span) {
+  // About five marks across the cook: an hour apart for a five-hour roast.
+  const tick =
+    [5, 15, 30, 60, 120, 360, 720, 1440].find((step) => step >= span / 6) ||
+    1440;
+  const clock = start.getHours() * 60 + start.getMinutes();
+  const offset = tick < 1440 ? (tick - (clock % tick)) % tick : 0;
+  const marks = [];
+  for (let mark = offset; mark <= span; mark += tick) marks.push(mark);
+  return marks;
+}
+
+function addGridLines(track, marks, span) {
+  marks.forEach((mark) => {
+    if (mark <= 0 || mark >= span) return;
+    const line = document.createElement("div");
+    line.className = "grid-line";
+    line.style.left = `${(mark / span) * 100}%`;
+    track.append(line);
+  });
+}
+
+// Short clock labels so several fit on a phone: "8 PM", "8:30", "9 PM".
+function axisTime(date, span) {
+  if (span > 1440) return clockLabel(date);
+  const hour = date.getHours();
+  const minutes = date.getMinutes();
+  if (minutes) return `${hour % 12 || 12}:${String(minutes).padStart(2, "0")}`;
+  return `${hour % 12 || 12} ${hour < 12 ? "AM" : "PM"}`;
+}
+
+// Labels at the clock marks. Near the Now tag a label steps aside rather than hide under it.
+function axisLabels(axis, start, marks, span, minute = null) {
+  marks.forEach((mark) => {
+    if (minute !== null && Math.abs(mark - minute) / span < 0.15) return;
+    const label = document.createElement("span");
+    const at = mark / span;
+    label.style.left = `${at * 100}%`;
+    if (at > 0.85) label.className = "at-end";
+    else if (at < 0.06) label.className = "at-start";
+    label.textContent = axisTime(atMinute(start, mark), span);
+    axis.append(label);
+  });
+}
+
+function nowPercent(minute, span) {
+  return `${Math.min(100, Math.max(0, (minute / span) * 100))}%`;
+}
+
 function renderKitchenStrip(chart, span, minute) {
   const strip = $("kitchenStrip");
   const rows = ChompPlan.kitchenRows(chart);
   const show = rows.length >= 2 && session.stage !== "start";
   strip.classList.toggle("hidden", !show);
-  if (!show) return;
+  if (!show) return false;
   const menu = chart.dishes.length > 1;
+  const start = viewStart();
+  const marks = clockMarks(start, span);
   const title = document.createElement("h3");
   title.textContent = "Kitchen at a glance";
   const parts = [title];
@@ -1476,32 +1529,91 @@ function renderKitchenStrip(chart, span, minute) {
     label.textContent = row.label;
     const track = document.createElement("div");
     track.className = "strip-track";
+    addGridLines(track, marks, span);
     row.steps.forEach((step) => {
-      const bar = document.createElement("div");
+      const bar = document.createElement("button");
+      bar.type = "button";
       bar.className = "strip-bar";
       if (menu) {
         bar.classList.add(
           step.dish ? `dish-${dishIndex(step.dish)}` : "is-shared",
         );
       }
+      if (session.stage === "cook") {
+        const status = statusOf(step);
+        if (status === "done") bar.classList.add("is-done");
+        if (status === "late") bar.classList.add("is-late");
+      }
       bar.style.left = `${(step.startMinute / span) * 100}%`;
       bar.style.width = `${Math.max((step.durationMinutes / span) * 100, 1)}%`;
       bar.title = `${step.name}${step.ovenF ? `, ${step.ovenF} F` : ""}`;
+      bar.setAttribute(
+        "aria-label",
+        `${step.name}, ${clockLabel(atMinute(start, step.startMinute))}`,
+      );
       if (step.ovenF && step.durationMinutes / span > 0.08) {
         bar.textContent = `${step.ovenF}°`;
       }
+      bar.addEventListener("click", () => jumpToStep(step.id));
       track.append(bar);
     });
     if (minute !== null) {
       const now = document.createElement("div");
       now.className = "now-line";
-      now.style.left = `${Math.min(100, Math.max(0, (minute / span) * 100))}%`;
+      now.style.left = nowPercent(minute, span);
       track.append(now);
     }
     line.append(label, track);
     parts.push(line);
   });
+  // The clock under the strip, with a "Now" tag riding along during the cook.
+  const axisRow = document.createElement("div");
+  axisRow.className = "strip-row";
+  const axis = document.createElement("div");
+  axis.className = "strip-axis";
+  axisLabels(axis, start, marks, span, minute);
+  if (minute !== null) {
+    const tag = document.createElement("span");
+    tag.className = "now-tag";
+    tag.textContent = "Now";
+    tag.style.left = nowPercent(minute, span);
+    axis.append(tag);
+  }
+  axisRow.append(document.createElement("span"), axis);
+  parts.push(axisRow);
   strip.replaceChildren(...parts);
+  return true;
+}
+
+// A tap on the strip opens that step in the chart below.
+function jumpToStep(id) {
+  if (session.pickedStep !== id) pickStep(id);
+  const row = document.querySelector(
+    `.step-row[data-step="${CSS.escape(id)}"]`,
+  );
+  if (row) row.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+// What a row says about its step during the cook: nothing while it waits its turn (the time
+// says when), and the state once it's this step's moment.
+function stepState(step, status, exact) {
+  if (status === "done") return "Done";
+  if (status === "due") return "Start now";
+  if (status === "late") return "Running long";
+  if (status === "running") {
+    const left = Math.ceil(step.startMinute + step.durationMinutes - exact);
+    return left > 0 ? `${ChompPlan.formatDuration(left)} left` : "Almost done";
+  }
+  const blocker = ChompPlan.blockedBy(session.chart, step, session.marks);
+  if (blocker && nowMinute() >= step.startMinute) {
+    return `After ${lowerFirst(blocker.name)}`;
+  }
+  return "";
+}
+
+function progressOf(step, exact) {
+  const part = (exact - step.startMinute) / step.durationMinutes;
+  return `${Math.round(Math.min(1, Math.max(0, part)) * 100)}%`;
 }
 
 function renderChart() {
@@ -1512,26 +1624,36 @@ function renderChart() {
   const span = Math.max(ChompPlan.spanMinutes(chart), 1);
   const start = viewStart();
   const minute = nowMinute();
+  const exact = exactMinute();
+  const cooking = session.stage === "cook";
+  const marks = clockMarks(start, span);
 
-  const axis = document.createElement("div");
-  axis.className = "chart-axis";
-  const tick = ChompPlan.axisTick(span);
-  for (let mark = 0; mark <= span; mark += tick) {
-    const label = document.createElement("span");
-    const at = mark / span;
-    label.style.left = `${at * 100}%`;
-    if (at > 0.85) label.className = "at-end";
-    label.textContent = clockLabel(atMinute(start, mark));
-    axis.append(label);
+  // The strip carries the clock. Without one, the chart gets its own.
+  if (!renderKitchenStrip(chart, span, minute)) {
+    const axis = document.createElement("div");
+    axis.className = "chart-axis";
+    axisLabels(axis, start, marks, span);
+    root.append(axis);
   }
-  root.append(axis);
 
-  renderKitchenStrip(chart, span, minute);
+  const steps = [...chart.steps].sort((a, b) => a.startMinute - b.startMinute);
+  const slack = ChompPlan.slackOf(chart);
+  if (!cooking) {
+    const key = document.createElement("p");
+    key.className = "chart-key";
+    const parts = ["Tap a step for what to do."];
+    if (steps.some((step) => slack[step.id] === 0)) {
+      parts.push("Outlined steps set dinner time.");
+    }
+    if (steps.some((step) => step.cues.length)) {
+      parts.push("Dots are checks along the way.");
+    }
+    key.textContent = parts.join(" ");
+    root.append(key);
+  }
 
   // One dish: grouped by station. A menu: grouped by dish, in the dish's color, with the
   // steps for the whole meal first.
-  const steps = [...chart.steps].sort((a, b) => a.startMinute - b.startMinute);
-  const slack = ChompPlan.slackOf(chart);
   const menu = chart.dishes.length > 1;
   const lanes = [];
   const grouped = new Map();
@@ -1568,58 +1690,61 @@ function renderChart() {
     }
     block.append(heading);
     grouped.get(lane).forEach((step) => {
+      const status = cooking ? statusOf(step) : "planned";
+      const at = clockLabel(atMinute(start, step.startMinute));
+      const picked = session.pickedStep === step.id;
       const row = document.createElement("div");
-      row.className = "step-row";
-      if (session.stage === "plan") {
-        const picked = session.pickedStep === step.id;
-        row.classList.add("is-pickable");
-        row.classList.toggle("is-picked", picked);
-        row.dataset.step = step.id;
-        row.tabIndex = 0;
-        row.setAttribute("role", "button");
-        row.setAttribute("aria-pressed", picked ? "true" : "false");
-        row.setAttribute(
-          "aria-label",
-          `${step.name}, ${ChompPlan.formatDuration(step.durationMinutes)}`,
-        );
-        const choose = () => pickStep(step.id);
-        row.addEventListener("click", choose);
-        row.addEventListener("keydown", (event) => {
-          if (event.key !== "Enter" && event.key !== " ") return;
-          event.preventDefault();
-          choose();
-        });
-      }
-      const copy = document.createElement("div");
-      copy.className = "step-copy";
+      row.className = `step-row is-pickable is-${status}`;
+      row.classList.toggle("is-picked", picked);
+      row.dataset.step = step.id;
+      row.tabIndex = 0;
+      row.setAttribute("role", "button");
+      row.setAttribute("aria-pressed", picked ? "true" : "false");
+      row.setAttribute(
+        "aria-label",
+        `${at}, ${step.name}, ${ChompPlan.formatDuration(step.durationMinutes)}`,
+      );
+      const choose = () => pickStep(step.id);
+      row.addEventListener("click", choose);
+      row.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        choose();
+      });
+
       const name = document.createElement("div");
       name.className = "step-name";
-      name.textContent = step.name;
-      const length = document.createElement("span");
-      length.className = "step-length";
-      length.textContent = ChompPlan.formatDuration(step.durationMinutes);
-      name.append(length);
-      const test = document.createElement("div");
-      test.className = "step-test";
-      test.textContent = `Done when ${step.doneTest.charAt(0).toLowerCase()}${step.doneTest.slice(1)}`;
-      copy.append(name, test);
+      const time = document.createElement("time");
+      time.className = "step-at";
+      time.textContent = at;
+      const title = document.createElement("span");
+      title.className = "step-title";
+      title.textContent = step.name;
+      const state = cooking ? stepState(step, status, exact) : "";
+      const side = document.createElement("span");
+      side.className = state ? "step-state" : "step-length";
+      side.textContent =
+        state || ChompPlan.formatDuration(step.durationMinutes);
+      name.append(time, title, side);
 
       const track = document.createElement("div");
       track.className = "track";
+      addGridLines(track, marks, span);
       const bar = document.createElement("div");
-      const status = session.stage === "cook" ? statusOf(step) : "planned";
       bar.className = `bar ${status}`;
       if (menu) {
         bar.classList.add(
           step.dish ? `dish-${dishIndex(step.dish)}` : "is-shared",
         );
       }
-      if (session.stage === "plan" && slack[step.id] === 0) {
-        bar.classList.add("is-critical");
+      if (!cooking && slack[step.id] === 0) bar.classList.add("is-critical");
+      if (status === "running") {
+        bar.dataset.start = String(step.startMinute);
+        bar.dataset.length = String(step.durationMinutes);
+        bar.style.setProperty("--progress", progressOf(step, exact));
       }
       bar.style.left = `${(step.startMinute / span) * 100}%`;
       bar.style.width = `${Math.max((step.durationMinutes / span) * 100, 1.2)}%`;
-      bar.title = `${step.name}. ${ChompPlan.formatDuration(step.durationMinutes)}.`;
       track.append(bar);
       step.cues.forEach((cue) => {
         const clue = document.createElement("div");
@@ -1631,20 +1756,16 @@ function renderChart() {
       if (minute !== null) {
         const line = document.createElement("div");
         line.className = "now-line";
-        line.style.left = `${Math.min(100, Math.max(0, (minute / span) * 100))}%`;
+        line.style.left = nowPercent(minute, span);
         track.append(line);
       }
-      row.append(copy, track);
+      row.append(name, track);
       block.append(row);
       // A tapped step explains itself right where the finger is, not in a card off screen.
-      if (session.stage === "plan" && session.pickedStep === step.id) {
-        block.append(stepDetail(step));
-      }
+      if (picked) block.append(stepDetail(step));
     });
     root.append(block);
   });
-
-  renderStepList();
 }
 
 function stepDetail(step) {
@@ -1656,9 +1777,15 @@ function stepDetail(step) {
   say.textContent = step.nudge || step.name;
   const when = document.createElement("p");
   when.textContent = `${ChompPlan.formatDuration(step.durationMinutes)}, starting ${clockLabel(atMinute(viewStart(), step.startMinute))}.`;
+  const test = document.createElement("p");
+  test.className = "step-detail-test";
+  test.textContent = `Done when ${lowerFirst(step.doneTest)}.`.replace(
+    /\.\.$/,
+    ".",
+  );
   box.append(say);
   if (step.adds.length) box.append(addsList(step));
-  box.append(when);
+  box.append(test, when);
   const slack = ChompPlan.slackOf(session.chart)[step.id];
   const give = document.createElement("p");
   give.className = "step-detail-slack";
@@ -1681,37 +1808,6 @@ function waitingNote(step) {
   if (blocker && nowMinute() >= step.startMinute)
     return `after ${blocker.name}`;
   return `at ${clockLabel(atMinute(new Date(session.startedAt), step.startMinute))}`;
-}
-
-function renderStepList() {
-  const list = $("stepList");
-  list.replaceChildren();
-  if (session.stage !== "cook") return;
-  session.chart.steps
-    .slice()
-    .sort((a, b) => a.startMinute - b.startMinute)
-    .forEach((step) => {
-      const status = statusOf(step);
-      const row = document.createElement("div");
-      row.className = `cook-step is-${status}`;
-      const name = document.createElement("strong");
-      name.textContent = step.name;
-      const meta = document.createElement("span");
-      meta.textContent =
-        status === "waiting"
-          ? `Waiting, ${waitingNote(step)}`
-          : statusWord(status);
-      row.append(name, meta);
-      list.append(row);
-    });
-}
-
-function statusWord(status) {
-  if (status === "due") return "Up now";
-  if (status === "running") return "Going";
-  if (status === "late") return "Past its time";
-  if (status === "done") return "Done";
-  return "Waiting";
 }
 
 // The ingredients, tucked under the timeline: what the meal uses, for checking and copying.
@@ -1913,8 +2009,16 @@ function moveNowLine() {
   if (!session.chart || session.stage !== "cook") return;
   const span = Math.max(ChompPlan.spanMinutes(session.chart), 1);
   const minute = nowMinute();
-  document.querySelectorAll(".now-line").forEach((line) => {
-    line.style.left = `${Math.min(100, Math.max(0, (minute / span) * 100))}%`;
+  document.querySelectorAll(".now-line, .now-tag").forEach((line) => {
+    line.style.left = nowPercent(minute, span);
+  });
+  const exact = exactMinute();
+  document.querySelectorAll(".bar.running[data-start]").forEach((bar) => {
+    const step = {
+      startMinute: Number(bar.dataset.start),
+      durationMinutes: Number(bar.dataset.length),
+    };
+    bar.style.setProperty("--progress", progressOf(step, exact));
   });
 }
 

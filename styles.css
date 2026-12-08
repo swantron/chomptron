@@ -24,7 +24,7 @@
   --font-title: "Outfit", sans-serif;
 
   --control-bg: #f8f9fa;
-  --step-label: 200px;
+  --step-label: 320px;
 }
 
 /* The hidden attribute always hides, even on elements whose class sets a display. */
@@ -1188,8 +1188,14 @@ button.mode-btn.is-active {
 .time-chart {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
   margin: 8px 0 20px;
+}
+
+.chart-key {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--secondary-text);
 }
 
 .chart-axis {
@@ -1207,12 +1213,13 @@ button.mode-btn.is-active {
   white-space: nowrap;
 }
 
-.chart-axis span:first-child {
+.chart-axis span.at-start,
+.strip-axis span.at-start {
   transform: none;
 }
 
 .lane h3 {
-  margin: 0 0 6px;
+  margin: 0 0 2px;
   font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1223,9 +1230,10 @@ button.mode-btn.is-active {
 .step-row {
   display: grid;
   grid-template-columns: var(--step-label) 1fr;
-  gap: 8px;
+  gap: 4px 10px;
   align-items: center;
-  margin-bottom: 8px;
+  margin: 0 -6px 2px;
+  padding: 4px 6px;
   border-radius: 8px;
 }
 
@@ -1242,17 +1250,70 @@ button.mode-btn.is-active {
   box-shadow: inset 0 0 0 2px var(--primary-text);
 }
 
+/* During the cook: what's done fades back, what needs you now stands out. */
+.step-row.is-done {
+  opacity: 0.5;
+}
+
+.step-row.is-due,
+.step-row.is-running,
+.step-row.is-late {
+  background: rgba(249, 115, 22, 0.1);
+}
+
 .step-name {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px;
+  gap: 8px;
+  min-width: 0;
   color: var(--primary-text);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.25;
+}
+
+.step-at {
+  flex: none;
+  min-width: 4.4em;
+  font-size: 0.78rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--secondary-text);
+}
+
+.step-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.step-state {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--control-bg);
+  color: var(--primary-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.step-row.is-due .step-state {
+  background: var(--accent-color);
+  color: #fff;
+}
+
+.step-row.is-late .step-state {
+  background: var(--error-color);
+  color: #fff;
+}
+
+.step-row.is-done .step-state {
+  background: transparent;
+  color: var(--secondary-text);
 }
 
 .step-length {
+  flex: none;
+  white-space: nowrap;
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--secondary-text);
@@ -1265,39 +1326,64 @@ button.mode-btn.is-active {
 
 .track {
   position: relative;
-  height: 28px;
+  height: 22px;
   background: var(--control-bg);
-  border-radius: 8px;
+  border-radius: 6px;
   overflow: hidden;
 }
 
-.bar {
+.grid-line {
   position: absolute;
-  top: 4px;
-  height: 20px;
-  border-radius: 6px;
-  background: var(--accent-color);
-  min-width: 10px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border-color);
+  pointer-events: none;
 }
 
-.bar.waiting {
-  opacity: 0.4;
+/* A bar keeps its dish's color through the cook; its state shows in how it's drawn. */
+.bar {
+  position: absolute;
+  top: 3px;
+  height: 16px;
+  border-radius: 5px;
+  background: var(--dish, var(--accent-color));
+  min-width: 8px;
+  overflow: hidden;
+}
+
+.bar.is-shared {
+  --dish: #9a8a7e;
+}
+
+.bar.done {
+  opacity: 0.3;
+}
+
+/* A running step fills as its time passes: the dark part is what's left. */
+.bar.running::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: calc(100% - var(--progress, 0%));
+  background: rgba(0, 0, 0, 0.38);
 }
 
 .bar.due {
   box-shadow: inset 0 0 0 2px var(--primary-text);
+  animation: bar-due 1.1s ease-in-out infinite alternate;
 }
 
-.bar.running {
-  background: #0284c7;
+@keyframes bar-due {
+  to {
+    opacity: 0.55;
+  }
 }
 
 .bar.late {
   background: var(--error-color);
-}
-
-.bar.done {
-  background: var(--success-color);
 }
 
 .now-line {
@@ -1318,20 +1404,6 @@ button.mode-btn.is-active {
   background: var(--primary-bg);
   box-shadow: 0 0 0 2px var(--primary-text);
   pointer-events: none;
-}
-
-.cook-step {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 0;
-  border-top: 1px solid var(--border-color);
-}
-
-.cook-step span {
-  color: var(--secondary-text);
-  font-weight: 500;
 }
 
 button.step-action {
@@ -1945,14 +2017,6 @@ button.new-plan {
 
 .step-copy .step-test {
   margin-top: 2px;
-}
-
-.cook-step strong {
-  color: var(--primary-text);
-}
-
-.cook-step.is-done {
-  opacity: 0.55;
 }
 
 /* ---- Chomptron at the stove ---- */
@@ -2675,11 +2739,6 @@ button.add-dish {
   font-size: inherit;
 }
 
-.bar[class*="dish-"]:not(.running):not(.late):not(.done) {
-  background: var(--dish);
-}
-
-.bar.is-shared:not(.running):not(.late):not(.done),
 .strip-bar.is-shared {
   background: #9a8a7e;
 }
@@ -2705,6 +2764,10 @@ button.add-dish {
   letter-spacing: 0;
 }
 
+.step-detail-test {
+  font-weight: 600;
+}
+
 .step-detail-slack {
   font-weight: 600;
   color: var(--primary-text);
@@ -2717,6 +2780,48 @@ button.add-dish {
   border: 1px solid var(--border-color);
   border-radius: 12px;
   background: var(--control-bg);
+}
+
+.strip-bar:hover:not(:disabled),
+.strip-bar:focus-visible {
+  transform: none;
+  box-shadow: inset 0 0 0 2px var(--primary-text);
+}
+
+.strip-bar.is-done {
+  opacity: 0.3;
+}
+
+.strip-bar.is-late {
+  background: var(--error-color);
+}
+
+.strip-axis {
+  position: relative;
+  height: 16px;
+  font-size: 0.7rem;
+  color: var(--secondary-text);
+}
+
+.strip-axis span {
+  position: absolute;
+  top: 1px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.strip-axis span.at-end {
+  transform: translateX(-100%);
+}
+
+.strip-axis .now-tag {
+  z-index: 1;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--primary-text);
+  color: var(--primary-bg);
+  font-weight: 700;
+  line-height: 14px;
 }
 
 .kitchen-strip h3 {
@@ -2768,23 +2873,33 @@ button.add-dish {
 
 .strip-track {
   position: relative;
-  height: 18px;
+  height: 22px;
   border-radius: 5px;
   background: var(--primary-bg);
   overflow: hidden;
 }
 
+/* Bars are buttons (a tap opens the step), without the page's big button styling. */
 .strip-bar {
   position: absolute;
-  top: 2px;
-  height: 14px;
+  top: 3px;
+  height: 16px;
+  margin: 0;
+  border: 0;
+  border-radius: 4px;
+  /* A hairline at the end, so steps back to back read as separate steps. */
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.45);
+  transition: none;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
   min-width: 4px;
   border-radius: 4px;
   background: var(--dish, var(--accent-color));
   color: #fff;
   font-size: 0.66rem;
   font-weight: 700;
-  line-height: 14px;
+  line-height: 16px;
   padding-left: 4px;
   overflow: hidden;
   white-space: nowrap;
@@ -2810,7 +2925,6 @@ body.big-screen #chartSummary,
 body.big-screen #chartClock,
 body.big-screen #kitchenStrip,
 body.big-screen #timeChart,
-body.big-screen #stepList,
 body.big-screen .recipe-actions,
 body.big-screen .new-plan,
 body.big-screen #dietBanner,
