@@ -1186,22 +1186,39 @@ button.mode-btn.is-active {
 }
 
 .time-chart {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1.15fr) auto minmax(28%, 1fr);
+  column-gap: 12px;
+  row-gap: 1px;
+  align-items: center;
   margin: 8px 0 20px;
 }
 
+.chart-key,
+.dish-legend,
+.step-detail {
+  grid-column: 1 / -1;
+}
+
 .chart-key {
-  margin: 0;
+  margin: 0 0 4px;
   font-size: 0.8rem;
   color: var(--secondary-text);
 }
 
+.chart-scale {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  margin: 0 -6px;
+  padding: 0 6px;
+}
+
 .chart-axis {
+  grid-column: 4;
   position: relative;
-  height: 22px;
-  margin-left: calc(var(--step-label) + 8px);
+  height: 20px;
+  margin: 0;
 }
 
 .chart-axis span {
@@ -1209,6 +1226,7 @@ button.mode-btn.is-active {
   top: 0;
   transform: translateX(-50%);
   font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
   color: var(--secondary-text);
   white-space: nowrap;
 }
@@ -1216,6 +1234,16 @@ button.mode-btn.is-active {
 .chart-axis span.at-start,
 .strip-axis span.at-start {
   transform: none;
+}
+
+.chart-axis .now-tag {
+  z-index: 1;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--primary-text);
+  color: var(--primary-bg);
+  font-weight: 700;
+  line-height: 16px;
 }
 
 .lane h3 {
@@ -1229,12 +1257,26 @@ button.mode-btn.is-active {
 
 .step-row {
   display: grid;
-  grid-template-columns: var(--step-label) 1fr;
-  gap: 4px 10px;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
   align-items: center;
-  margin: 0 -6px 2px;
-  padding: 4px 6px;
+  margin: 0 -6px;
+  padding: 5px 6px;
   border-radius: 8px;
+}
+
+.step-row.dish-0,
+.step-row.dish-1,
+.step-row.dish-2,
+.step-row.dish-3,
+.step-row.dish-4,
+.step-row.dish-5,
+.step-row.is-shared {
+  box-shadow: inset 3px 0 0 var(--dish);
+}
+
+.step-row.is-shared {
+  --dish: #9a8a7e;
 }
 
 .step-row.is-pickable {
@@ -1262,22 +1304,15 @@ button.mode-btn.is-active {
 }
 
 .step-name {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
-  color: var(--primary-text);
-  font-weight: 600;
-  line-height: 1.25;
+  display: contents;
 }
 
 .step-at {
-  flex: none;
-  min-width: 4.4em;
-  font-size: 0.78rem;
-  font-weight: 650;
+  font-size: 0.88rem;
+  font-weight: 750;
   font-variant-numeric: tabular-nums;
-  color: var(--secondary-text);
+  color: var(--primary-text);
+  white-space: nowrap;
 }
 
 .step-title {
@@ -1312,7 +1347,6 @@ button.mode-btn.is-active {
 }
 
 .step-length {
-  flex: none;
   white-space: nowrap;
   font-size: 0.8rem;
   font-weight: 600;
@@ -1326,7 +1360,7 @@ button.mode-btn.is-active {
 
 .track {
   position: relative;
-  height: 22px;
+  height: 26px;
   background: var(--control-bg);
   border-radius: 6px;
   overflow: hidden;
@@ -1344,8 +1378,8 @@ button.mode-btn.is-active {
 /* A bar keeps its dish's color through the cook; its state shows in how it's drawn. */
 .bar {
   position: absolute;
-  top: 3px;
-  height: 16px;
+  top: 4px;
+  height: 18px;
   border-radius: 5px;
   background: var(--dish, var(--accent-color));
   min-width: 8px;
@@ -1653,13 +1687,36 @@ button.copy-list-btn[hidden] {
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 720px) {
+  .time-chart {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+  }
+
+  .chart-scale {
+    display: block;
+  }
+
   .chart-axis {
-    margin-left: 0;
+    grid-column: auto;
+    width: 100%;
   }
 
   .step-row {
-    grid-template-columns: 1fr;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 2px;
+  }
+
+  .step-side {
+    grid-column: 2;
+  }
+
+  .track {
+    grid-column: 1 / -1;
   }
 
   button.mode-btn {
@@ -2762,6 +2819,32 @@ button.add-dish {
   color: var(--secondary-text);
   text-transform: none;
   letter-spacing: 0;
+}
+
+.step-cues {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step-cues li {
+  position: relative;
+  margin-top: 4px;
+  padding-left: 16px;
+  font-weight: 600;
+  color: var(--primary-text);
+}
+
+.step-cues li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary-bg);
+  box-shadow: 0 0 0 2px var(--primary-text);
 }
 
 .step-detail-test {

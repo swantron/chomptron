@@ -1082,8 +1082,9 @@ assert(
     guide.includes("function addDish") &&
       guide.includes('"/api/plan/menu"') &&
       html.includes('id="dishList"') &&
-      html.includes('id="kitchenStrip"'),
-    "the start screen builds a menu and the plan shows the kitchen at a glance",
+      guide.includes("a.startMinute - b.startMinute") &&
+      !html.includes('id="kitchenStrip"'),
+    "the start screen builds a menu and the plan reads in time order",
   );
 }
 
@@ -1289,16 +1290,19 @@ assert(
       guide.includes('time.className = "step-at"') &&
         guide.includes("function stepState") &&
         guide.includes('style.setProperty("--progress"') &&
-        guide.includes("jumpToStep(step.id)") &&
+        guide.includes("step-cues") &&
+        guide.includes("function stationLabel") &&
         !html.includes('id="stepList"') &&
-        !guide.includes("renderStepList"),
-      "each row shows its time and state, a running bar fills, the strip opens a step, and there's no second step list",
+        !html.includes('id="kitchenStrip"') &&
+        !guide.includes("renderStepList") &&
+        !guide.includes("Kitchen at a glance"),
+      "each row shows its time, station and bar, in time order, and a tap shows the checks",
     );
     assert(
       !guide.includes("Plan queued") &&
         guide.includes("Here's the plan") &&
         guide.includes('if (!minute) return "Start"') &&
-        guide.includes('? "when you do"') &&
+        guide.includes("function axisMarks") &&
         html.indexOf('id="timeChart"') < html.indexOf('id="whenPanel"'),
       "an undated plan counts minutes from the start, and the questions sit under the chart",
     );
