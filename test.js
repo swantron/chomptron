@@ -119,6 +119,14 @@ assert(
     ),
     "knife steps don't list the food that a later step adds",
   );
+  assert(
+    serverCode.includes(
+      "When the details below give no number of people, servings is the post's own yield and every amount stays exactly as the post writes it.",
+    ) &&
+      serverCode.includes("never 1.75 eggs") &&
+      serverCode.includes("it gets no preheat step of its own"),
+    "a recipe with no headcount keeps its own yield and amounts (a live run scaled 7 servings by 7/4)",
+  );
 }
 const guide = fs.readFileSync("./guide.js", "utf8");
 assert(
