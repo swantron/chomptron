@@ -279,6 +279,8 @@ function addPreheats(raw, kitchenInput) {
       .sort((a, b) => Number(a.startMinute) - Number(b.startMinute));
     const index = heated.findIndex((next, i) => {
       if (i === 0 || isPreheat(next) || isPreheat(heated[i - 1])) return false;
+      // The broiler is its own element and is hot in a couple of minutes: no 10-minute reheat.
+      if (/\bbroil/i.test(`${next.id || ""} ${next.name || ""}`)) return false;
       const before = heated[i - 1];
       const ends = Number(before.startMinute) + Number(before.durationMinutes);
       return (
@@ -710,7 +712,7 @@ function addPrepTime(raw) {
 
 // Checks a plan against the kitchen and the clock: what code can verify and the model gets
 // wrong. Returns plain sentences, empty when the schedule holds. Takes the model's raw plan.
-function checkSchedule(raw, kitchenInput) {
+function checkSchedule(raw, kitchenInput, source) {
   const chart = normalizeChart(raw, { keepBrokenAfter: true });
   const kitchen = normalizeKitchen(kitchenInput) || DEFAULT_KITCHEN;
   const has = (id) => kitchen.items.includes(id);
@@ -902,7 +904,7 @@ function checkSchedule(raw, kitchenInput) {
       });
   }
 
-  problems.push(...ingredientProblems(chart));
+  problems.push(...ingredientProblems(chart), ...groupProblems(chart, source));
   return [...new Set(problems)].slice(0, 8);
 }
 
@@ -936,6 +938,58 @@ function productOf(line, products) {
 // (1 tbsp and 2 tbsp of soy sauce) is two parts of the recipe merged into one step, so the
 // glaze never gets made on its own. A product no step adds is one the cook is never told to
 // put in (the egg in the meatballs). Work before the day (a dry brine) counts as using it.
+// The recipe's own ingredient groups, from the text recipe-page.js writes: a heading line
+// ("For the Gochujang Glaze:") over "- " lines, between "Ingredients" and the steps.
+function recipeGroups(text) {
+  const lines = String(text || "").split("\n");
+  const start = lines.findIndex((line) =>
+    /^\s*ingredients\s*:?\s*$/i.test(line),
+  );
+  if (start < 0) return [];
+  const groups = [];
+  for (const raw of lines.slice(start + 1)) {
+    const line = raw.trim();
+    if (/^(instructions|directions|steps|method)\s*:?$/i.test(line)) break;
+    if (/^[^-].*:$/.test(line) && line.length < 80) {
+      groups.push({ name: line.replace(/:$/, ""), lines: [] });
+    } else if (/^- /.test(line) && groups.length) {
+      groups[groups.length - 1].lines.push(line.slice(2));
+    }
+  }
+  return groups.filter((group) => group.lines.length);
+}
+
+// An ingredient the recipe puts in two of its groups (soy sauce in the glaze and in the
+// meatballs) has to go in at two steps. A plan that adds it once has merged the parts, even
+// when it added the amounts up so no step lists it twice.
+function groupProblems(chart, source) {
+  const groups = recipeGroups(source);
+  if (groups.length < 2 || !(chart.products || []).length) return [];
+  const partsOf = new Map();
+  groups.forEach((group) =>
+    group.lines.forEach((line) => {
+      const product = productOf(line, chart.products);
+      if (!product) return;
+      const parts = partsOf.get(product) || [];
+      if (!parts.some((part) => part.group === group))
+        parts.push({ group, line });
+      partsOf.set(product, parts);
+    }),
+  );
+  const problems = [];
+  partsOf.forEach((parts, product) => {
+    if (parts.length < 2) return;
+    const steps = chart.steps.filter((step) =>
+      step.adds.some((line) => productOf(line, chart.products) === product),
+    );
+    if (steps.length >= parts.length) return;
+    problems.push(
+      `The recipe uses ${product.name} in ${parts.length} parts (${parts.map((part) => `${part.group.name}: ${part.line}`).join("; ")}), but the plan adds it at ${steps.length === 1 ? "one step" : `${steps.length} steps`}. Make each part at its own step and add ${product.name} at each with that part's amount.`,
+    );
+  });
+  return problems;
+}
+
 function ingredientProblems(chart) {
   const products = chart.products || [];
   if (!products.length) return [];
@@ -1782,7 +1836,10 @@ function shortIngredient(line) {
   );
   if (squeezed) return `${squeezed[2]} ${squeezed[1].toLowerCase()}`;
   for (let i = 0; i < 8; i++) {
-    const next = text.replace(/^[\d\s½¼¾⅓⅔⅛.\/–-]+/, "").replace(MEASURE, "");
+    // A leading number is a measure, unless it's part of the name ("93% lean ground turkey").
+    const next = text
+      .replace(/^(?![\d.]+\s*%)[\d\s½¼¾⅓⅔⅛.\/–-]+/, "")
+      .replace(MEASURE, "");
     if (next === text) break;
     text = next;
   }

@@ -1,8 +1,8 @@
 {
   "id": "/",
   "short_name": "Chomptron",
-  "name": "Chomptron - AI Recipe Generator",
-  "description": "Turn your ingredients into delicious recipes with AI",
+  "name": "Chomptron",
+  "description": "Plan the cook, then walk through every step.",
   "icons": [
     {
       "src": "/chomptron_192x192.png",

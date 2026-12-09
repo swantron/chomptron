@@ -61,9 +61,10 @@ No auth header needed.
 
 ## Official MCP Registry
 
-Already published as `io.github.swantron/chomptron`, version 1.0.0. Nothing
-further to do here unless the tool or endpoint changes (then bump the
-version in `server.json` and republish with `mcp-publisher publish`).
+Already published as `io.github.swantron/chomptron`, version 2.0.0
+(`server.json`). Nothing further to do here unless the tool or endpoint
+changes (then bump the version in `server.json` and republish with
+`mcp-publisher publish`).
 
 ## PulseMCP (pulsemcp.com/submit)
 

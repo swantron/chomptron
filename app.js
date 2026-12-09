@@ -881,6 +881,7 @@ function planStatus(record) {
       chart.steps.every((step) => marks[step.id] === "done");
     const longOver = Date.now() - record.startedAt > (span + 180) * 60000;
     if (allDone || longOver) return { kind: "cooked", label: "Cooked" };
+    if (record.leftAt) return { kind: "cooking", label: "Left mid-cook" };
     return { kind: "cooking", label: "Cooking now" };
   }
   const meal = ChompPlan.mealDate(chart);

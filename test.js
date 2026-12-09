@@ -1,4 +1,4 @@
-// Test suite for Chomptron AI Recipe Generator
+// Test suite for Chomptron: plan the cook, then run it
 console.log("Running Chomptron tests...\n");
 
 const fs = require("fs");
@@ -58,6 +58,11 @@ assert(
 // Server code validation
 console.log("\nServer Code Tests:");
 const serverCode = fs.readFileSync("./server.js", "utf8");
+assert(
+  !serverCode.includes('express.static(".")') &&
+    serverCode.includes("const PUBLIC_FILES"),
+  "only the page's own files are public, not the server code",
+);
 const guide = fs.readFileSync("./guide.js", "utf8");
 assert(
   serverCode.includes("/api/generate-recipe"),
@@ -1685,7 +1690,9 @@ assert(
         shortIngredient("to taste sliced green onion") === "green onion" &&
         shortIngredient("salt") === "salt" &&
         shortIngredient("juice of 2 limes") === "lime juice" &&
-        shortIngredient("juice of 1 orange") === "orange juice",
+        shortIngredient("juice of 1 orange") === "orange juice" &&
+        shortIngredient("1 pound 93% lean ground turkey") ===
+          "93% lean ground turkey",
       "an ingredient line shortens to its name, without the measuring",
     );
     assert(
@@ -1727,6 +1734,9 @@ assert(
           .map((s) => s.id)
           .join() === "dressing,fluff-rice" &&
         glaze.amount === "1 small clove" &&
+        view.splitAdd("1 teaspoon fresh minced ginger", {
+          name: "fresh ginger",
+        }).amount === "1 teaspoon" &&
         glaze.name === "garlic (minced)" &&
         html.includes('id="stepIngredients"') &&
         html.includes("setNeedView('totals')"),
@@ -1824,6 +1834,92 @@ assert(
         ) &&
         !merged.some((p) => /heavy cream|ground turkey/.test(p)),
       "two parts merged into one step and an ingredient no step adds both go back to the planner",
+    );
+    // From a live run: the glaze and the meatball mix in one step with the soy sauce added up
+    // to one line, so no step listed it twice. The recipe card's own groups catch it.
+    const grouped = [
+      "Turkey Meatballs",
+      "",
+      "Ingredients",
+      "For the Gochujang Glaze:",
+      "- 1 tablespoon reduced sodium soy sauce",
+      "- 1 tablespoon gochujang",
+      "For the meatballs:",
+      "- 1 lb ground turkey",
+      "- 2 tbsp reduced sodium soy sauce",
+      "",
+      "Instructions",
+      "1. Mix the glaze.",
+    ].join("\n");
+    const summed = {
+      products: [
+        { name: "reduced sodium soy sauce", amount: "3 tbsp" },
+        { name: "gochujang", amount: "1 tbsp" },
+        { name: "ground turkey", amount: "1 lb" },
+      ],
+      steps: [
+        {
+          id: "mix",
+          name: "Mix glaze and meatballs",
+          startMinute: 0,
+          durationMinutes: 10,
+          uses: "hands",
+          adds: [
+            "3 tbsp reduced sodium soy sauce",
+            "1 tbsp gochujang",
+            "1 lb ground turkey",
+          ],
+        },
+        {
+          id: "bake",
+          name: "Bake",
+          startMinute: 10,
+          durationMinutes: 20,
+          uses: "oven",
+          ovenF: 400,
+          after: ["mix"],
+        },
+      ],
+    };
+    const split = {
+      ...summed,
+      steps: [
+        {
+          id: "glaze",
+          name: "Mix the glaze",
+          startMinute: 0,
+          durationMinutes: 5,
+          uses: "hands",
+          adds: ["1 tbsp reduced sodium soy sauce", "1 tbsp gochujang"],
+        },
+        {
+          id: "mix",
+          name: "Mix the meatballs",
+          startMinute: 5,
+          durationMinutes: 5,
+          uses: "hands",
+          adds: ["2 tbsp reduced sodium soy sauce", "1 lb ground turkey"],
+        },
+        {
+          id: "bake",
+          name: "Bake",
+          startMinute: 10,
+          durationMinutes: 20,
+          uses: "oven",
+          ovenF: 400,
+          after: ["mix"],
+        },
+      ],
+    };
+    const oven = { items: ["oven"], burners: 4 };
+    assert(
+      checkSchedule(summed, oven).length === 0 &&
+        checkSchedule(summed, oven, grouped).some((p) =>
+          p.startsWith("The recipe uses reduced sodium soy sauce in 2 parts"),
+        ) &&
+        checkSchedule(split, oven, grouped).length === 0 &&
+        serverCode.includes("checkSchedule(draft, kitchen, source)"),
+      "a recipe card's groups catch two parts merged with their amounts added up",
     );
   }
 }
@@ -2192,6 +2288,20 @@ assert(
     livePork,
   "two ovens need no preheat step",
 );
+const broiled = addPreheats(
+  {
+    steps: [
+      step("bake", "oven", 0, 20, { ovenF: 400 }),
+      step("broil-meatballs", "oven", 20, 3, { ovenF: 500, after: ["bake"] }),
+    ],
+  },
+  oneOven,
+);
+assert(
+  broiled.steps.length === 2 &&
+    broiled.steps.find((s) => s.id === "broil-meatballs").startMinute === 20,
+  "the broiler gets no 10-minute oven reheat (the live meatball plan waited for one)",
+);
 assert(
   saysPeople("vegan chili for a party of 12") && saysPeople("a crowd of 20"),
   "a party or a crowd of N is a headcount",
@@ -2336,6 +2446,13 @@ assert(
 assert(
   js.includes('register("/sw.js")'),
   "app.js registers the service worker",
+);
+assert(
+  fs.existsSync("./privacy.html") &&
+    serverCode.includes('app.get("/privacy"') &&
+    html.includes('href="/privacy"') &&
+    fs.readFileSync("./sitemap.xml", "utf8").includes("/privacy"),
+  "the public site has a privacy page",
 );
 
 // Node.js version check

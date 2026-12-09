@@ -651,6 +651,7 @@ function rememberChart() {
     chart,
     guideStage: session.stage,
     startedAt: session.startedAt,
+    leftAt: null,
     marks: session.marks,
     log: session.log,
     recipeName: chart.title,
@@ -714,6 +715,7 @@ function hidePlanParts() {
 function showStoredChart(record) {
   if (record && record.chart && record.chart.steps) {
     openPlan(record.chart, record.guideStage, record.startedAt, record.marks);
+    if (record.leftAt) RecipeManager.updateRecipe(record.id, { leftAt: null });
     session.log =
       record.log && typeof record.log === "object" ? record.log : {};
     session.id = record.id;
@@ -1019,6 +1021,9 @@ function backToStart() {
   if (session.stage === "cook" && !finished()) {
     const leave = confirm("Leave this cook? It stays in Your plans.");
     if (!leave) return;
+    // Your plans says it was left, not that it's cooking. Opening it again picks the clock up.
+    if (session.id)
+      RecipeManager.updateRecipe(session.id, { leftAt: Date.now() });
   }
   stopClock();
   session.stage = "start";
@@ -1910,7 +1915,17 @@ function splitAdd(line, product) {
   const lower = text.toLowerCase();
   const name = product ? product.name : ChompPlan.shortIngredient(text);
   const at = name ? lower.indexOf(name.toLowerCase()) : -1;
-  if (at <= 0) return { amount: "", name: text };
+  if (at <= 0) {
+    // The line words the product its own way ("1 teaspoon fresh minced ginger" for "fresh
+    // ginger"): take the leading number and unit as the amount.
+    const lead = text.match(
+      /^([\d½¼¾⅓⅔⅛.\/\s–-]+(?:(?:small |large )?(?:cups?|tablespoons?|teaspoons?|tbsps?|tsps?|pounds?|lbs?|ounces?|oz|grams?|g|kg|ml|cloves?|cans?|sprigs?|pinch(?:es)?)\b)?)\s*(.+)$/i,
+    );
+    if (lead && /\d|½|¼|¾/.test(lead[1])) {
+      return { amount: lead[1].trim(), name: lead[2].trim() };
+    }
+    return { amount: "", name: text };
+  }
   return { amount: text.slice(0, at).trim(), name: text.slice(at).trim() };
 }
 

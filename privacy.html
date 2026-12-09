@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f97316" />
+    <title>Privacy — chomptron</title>
+    <meta
+      name="description"
+      content="Chomptron keeps plans on this device. Recipe text and photos go to Gemini to build the plan and are not stored."
+    />
+    <link rel="canonical" href="https://chomptron.com/privacy" />
+    <meta name="robots" content="index, follow" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <script>
+      try {
+        if (localStorage.getItem("chomptron_theme") === "dark") {
+          document.body.classList.add("dark-mode");
+        }
+      } catch (error) {
+        // A blocked store still leaves the page readable.
+      }
+    </script>
+    <div class="container">
+      <header class="site-header">
+        <a class="brand" href="/">
+          <span class="brand-name">chomptron</span>
+        </a>
+      </header>
+      <main class="legal">
+        <h1>Privacy</h1>
+        <p>I don't keep an account for you. There is no sign-in.</p>
+
+        <h2>What I send out</h2>
+        <p>
+          To build a plan I send Google's Gemini API the recipe you paste, the
+          text of a recipe page you link, the photos you give me, the meal in
+          your words, your tweaks, how many people are eating, when you eat, and
+          which equipment your kitchen has. Photos shrink on this device before
+          they leave. I use the answer to build the plan. I don't write the
+          recipe, the photos, or your words into a database, and I don't put
+          them in my logs.
+        </p>
+        <p>
+          When you give me a link, I fetch that page myself and say I'm
+          chomptron. Some sites refuse. The recipe text then goes to Gemini, as
+          above.
+        </p>
+
+        <h2>What stays on this device</h2>
+        <p>
+          Your plans, up to 100, stay in this browser. So do your kitchen, the
+          theme, whether sound is on, which cooks have finished, and whether a
+          piece of gear ran long or short last time. Clear this site's data, or
+          clear your plans in the app, and they're gone. Another browser does
+          not have them.
+        </p>
+
+        <h2>A link you share</h2>
+        <p>
+          Share puts the whole plan in the link. Opening that link does not send
+          the plan back to me. Anyone who has the link can read the plan.
+        </p>
+
+        <h2>What I count</h2>
+        <p>
+          I count that a plan was made, a cook started or finished, a plan was
+          shared, or an example was opened. The count records the kind of input
+          (a link, pasted text, a photo, a named meal, or a menu) and whether
+          there were tweaks. It does not include what you typed. Those lines sit
+          in Google Cloud Logging for about 30 days.
+        </p>
+        <p>
+          Your address is counted in memory so one address can't use the free
+          plan up for everyone. That count lasts about an hour on the server
+          that handled the request. I don't build a profile from it. Google
+          Cloud keeps its own request logs for the host.
+        </p>
+
+        <h2>Assistants</h2>
+        <p>
+          An assistant can ask me to plan a cook at chomptron.com/mcp, with no
+          key. Same planner, same rule about what I keep. Assistants on one
+          server share a daily cap.
+        </p>
+
+        <h2>Google</h2>
+        <p>
+          Gemini is Google's model. I send it the cook so it can write the plan.
+          What Google does with an API request is Google's own policy. I don't
+          sell what you send, and I don't train a model of my own on it.
+        </p>
+
+        <p class="legal-meta">
+          Joseph Swanson runs chomptron. 8 December 2026.
+        </p>
+      </main>
+    </div>
+  </body>
+</html>

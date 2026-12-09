@@ -1,7 +1,7 @@
 {
   "name": "chomptron",
   "version": "1.0.0",
-  "description": "AI-powered recipe generator",
+  "description": "Timed cooking plans from a recipe, a link, a photo, or the name of the meal",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
