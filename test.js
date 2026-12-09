@@ -242,6 +242,25 @@ const guide = fs.readFileSync("./guide.js", "utf8");
       ),
     "the shopping list is open above the days, by aisle, and remembers what you have",
   );
+  // The examples follow the planner's own rule: only salt, pepper, oil and water start on
+  // hand, so a first visitor's list isn't missing the milk and the maple syrup.
+  [
+    "christmas-dinner",
+    "enchiladas",
+    "pancake-breakfast",
+    "roast-chicken",
+    "spaghetti-and-meatballs",
+  ].forEach((name) => {
+    const example = JSON.parse(
+      fs.readFileSync(`./examples/${name}.json`, "utf8"),
+    );
+    assert(
+      example.products
+        .filter((product) => product.have)
+        .every((product) => /\b(salt|pepper|oil|water)$/i.test(product.name)),
+      `${name} starts with only salt, pepper, oil and water on hand`,
+    );
+  });
 }
 assert(
   serverCode.includes("/api/generate-recipe"),

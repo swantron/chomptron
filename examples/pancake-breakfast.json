@@ -20,25 +20,25 @@
       "name": "all-purpose flour",
       "amount": "2 cups",
       "section": "Pantry",
-      "have": true
+      "have": false
     },
     {
       "name": "sugar",
       "amount": "2 tbsp",
       "section": "Pantry",
-      "have": true
+      "have": false
     },
     {
       "name": "baking powder",
       "amount": "2 tsp",
       "section": "Pantry",
-      "have": true
+      "have": false
     },
     {
       "name": "baking soda",
       "amount": "½ tsp",
       "section": "Pantry",
-      "have": true
+      "have": false
     },
     {
       "name": "kosher salt",
@@ -68,7 +68,7 @@
       "name": "milk",
       "amount": "¼ cup",
       "section": "Dairy",
-      "have": true
+      "have": false
     },
     {
       "name": "strawberries",
@@ -98,13 +98,13 @@
       "name": "honey",
       "amount": "1 tbsp",
       "section": "Pantry",
-      "have": true
+      "have": false
     },
     {
       "name": "maple syrup",
       "amount": "1 cup",
       "section": "Pantry",
-      "have": true
+      "have": false
     }
   ],
   "prep": [],

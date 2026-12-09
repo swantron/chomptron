@@ -61,7 +61,7 @@
       "name": "ground cumin",
       "amount": "2 tsp",
       "section": "Pantry",
-      "have": true
+      "have": false
     },
     {
       "name": "flour tortillas",
@@ -97,7 +97,7 @@
       "name": "garlic powder",
       "amount": "½ tsp",
       "section": "Pantry",
-      "have": true
+      "have": false
     },
     {
       "name": "kosher salt",
@@ -163,7 +163,7 @@
       "name": "honey",
       "amount": "1 tsp",
       "section": "Pantry",
-      "have": true
+      "have": false
     },
     {
       "name": "sour cream",

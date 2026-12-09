@@ -61,7 +61,7 @@
       "name": "dried oregano",
       "amount": "1 tsp",
       "section": "Pantry",
-      "have": true
+      "have": false
     },
     {
       "name": "kosher salt",
@@ -85,7 +85,7 @@
       "name": "red pepper flakes",
       "amount": "a pinch",
       "section": "Pantry",
-      "have": true
+      "have": false
     },
     {
       "name": "crushed tomatoes",
@@ -127,7 +127,7 @@
       "name": "mayonnaise",
       "amount": "½ cup",
       "section": "Pantry",
-      "have": true
+      "have": false
     },
     {
       "name": "lemon",
@@ -145,7 +145,7 @@
       "name": "Dijon mustard",
       "amount": "1 tsp",
       "section": "Pantry",
-      "have": true
+      "have": false
     },
     {
       "name": "black pepper",
