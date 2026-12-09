@@ -1860,6 +1860,13 @@ function renderNeed() {
   panel.classList.toggle("hidden", !show);
   if (!show) return;
   $("needCount").textContent = String(products.length);
+  const bySteps =
+    needView === "steps" && session.chart.steps.some((s) => s.adds.length);
+  $("needStepsTab").setAttribute("aria-selected", String(bySteps));
+  $("needTotalsTab").setAttribute("aria-selected", String(!bySteps));
+  $("stepIngredients").hidden = !bySteps;
+  $("productList").hidden = bySteps;
+  if (bySteps) renderStepIngredients();
   $("productList").replaceChildren(
     ...products
       .slice()
@@ -1884,6 +1891,161 @@ function renderNeed() {
         return row;
       }),
   );
+}
+
+// The ingredients the way a recipe card groups them: by the step they go in at, in time order.
+// An ingredient that goes in at more than one step (soy sauce in the glaze and the meatballs)
+// shows its total and the other steps, so the cook sees the split before measuring it all
+// into one bowl. Totals is the plain list, for shopping.
+let needView = "steps";
+
+function setNeedView(view) {
+  needView = view === "totals" ? "totals" : "steps";
+  renderNeed();
+}
+
+// The product an add line is about: the longest product name inside it ("1 tbsp reduced
+// sodium soy sauce" is the reduced sodium soy sauce), else the add's short name.
+function productOf(line, products) {
+  const text = String(line).toLowerCase();
+  // "limes" on the list is the lime in "juice of 1 lime".
+  const inside = (name) => {
+    const lower = String(name || "").toLowerCase();
+    return (
+      lower &&
+      (text.includes(lower) ||
+        (lower.endsWith("s") && text.includes(lower.slice(0, -1))))
+    );
+  };
+  const named = products
+    .filter((product) => inside(product.name))
+    .sort((a, b) => b.name.length - a.name.length)[0];
+  if (named) return named;
+  const short = ChompPlan.shortIngredient(line).toLowerCase();
+  return (
+    products.find((product) => {
+      const name = product.name.toLowerCase();
+      return name && (name.includes(short) || short.includes(name));
+    }) || null
+  );
+}
+
+// "1 small clove" and "garlic (minced)" from "1 small clove garlic (minced)".
+function splitAdd(line, product) {
+  const text = String(line);
+  const lower = text.toLowerCase();
+  const name = product ? product.name : ChompPlan.shortIngredient(text);
+  const at = name ? lower.indexOf(name.toLowerCase()) : -1;
+  if (at <= 0) return { amount: "", name: text };
+  return { amount: text.slice(0, at).trim(), name: text.slice(at).trim() };
+}
+
+function stepIngredientGroups(chart) {
+  const steps = [...chart.steps]
+    .filter((step) => step.adds.length)
+    .sort((a, b) => a.startMinute - b.startMinute);
+  const groups = steps.map((step) => ({
+    step,
+    items: step.adds.map((line) => {
+      const product = productOf(line, chart.products);
+      return { line, product, ...splitAdd(line, product) };
+    }),
+  }));
+  const stepsOf = new Map();
+  groups.forEach((group) =>
+    group.items.forEach((item) => {
+      if (!item.product) return;
+      const list = stepsOf.get(item.product) || [];
+      if (!list.includes(group.step)) list.push(group.step);
+      stepsOf.set(item.product, list);
+    }),
+  );
+  const unused = chart.products.filter((product) => !stepsOf.has(product));
+  return { groups, stepsOf, unused };
+}
+
+function showStepInChart(id) {
+  if (session.pickedStep !== id) pickStep(id);
+  const row = document.querySelector(
+    `.step-row[data-step="${CSS.escape(id)}"]`,
+  );
+  if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function renderStepIngredients() {
+  const chart = session.chart;
+  const box = $("stepIngredients");
+  const { groups, stepsOf, unused } = stepIngredientGroups(chart);
+  const menu = chart.dishes.length > 1;
+  const flow = ChompPlan.flowOf(chart);
+  const sections = groups.map(({ step, items }) => {
+    const section = document.createElement("section");
+    section.className = "ingredient-step";
+    const dish = step.dish || flow.dishes[step.id] || "";
+    if (menu && dish) section.classList.add(`dish-${dishIndex(dish)}`);
+    const head = document.createElement("button");
+    head.type = "button";
+    head.className = "ingredient-step-head";
+    head.addEventListener("click", () => showStepInChart(step.id));
+    const at = document.createElement("time");
+    at.textContent = minuteLabel(step.startMinute);
+    const name = document.createElement("span");
+    name.textContent = step.name;
+    head.append(at, name);
+    const list = document.createElement("ul");
+    items.forEach((item) => {
+      const row = document.createElement("li");
+      row.className = "ingredient-line";
+      const what = document.createElement("span");
+      what.className = "ingredient-name";
+      what.textContent = item.name;
+      const amount = document.createElement("span");
+      amount.className = "ingredient-amount";
+      amount.textContent = item.amount;
+      row.append(amount, what);
+      const others = item.product
+        ? (stepsOf.get(item.product) || []).filter((other) => other !== step)
+        : [];
+      if (others.length) {
+        row.classList.add("is-split");
+        const split = document.createElement("span");
+        split.className = "ingredient-split";
+        const total = item.product.amount
+          ? `${item.product.amount} in all · `
+          : "";
+        split.textContent = `${total}also in ${others
+          .map((other) => lowerFirst(other.name))
+          .join(", ")}`;
+        row.append(split);
+      }
+      list.append(row);
+    });
+    section.append(head, list);
+    return section;
+  });
+  if (unused.length) {
+    const section = document.createElement("section");
+    section.className = "ingredient-step";
+    const head = document.createElement("p");
+    head.className = "ingredient-step-head";
+    head.textContent = "Also on the list";
+    const list = document.createElement("ul");
+    unused.forEach((product) => {
+      const row = document.createElement("li");
+      row.className = "ingredient-line";
+      const amount = document.createElement("span");
+      amount.className = "ingredient-amount";
+      amount.textContent = product.amount || "";
+      const what = document.createElement("span");
+      what.className = "ingredient-name";
+      what.textContent = product.name;
+      row.append(amount, what);
+      list.append(row);
+    });
+    section.append(head, list);
+    sections.push(section);
+  }
+  box.replaceChildren(...sections);
 }
 
 function ingredientsText() {

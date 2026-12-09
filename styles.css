@@ -1547,6 +1547,101 @@ button.step-action {
   color: var(--primary-text);
 }
 
+/* Ingredients, by the step they go in at. */
+.need-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0 6px;
+}
+
+button.need-tab {
+  width: auto;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--secondary-text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+button.need-tab[aria-selected="true"] {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: #fff;
+}
+
+.step-ingredients {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 6px 0 10px;
+}
+
+.ingredient-step {
+  padding-left: 10px;
+  box-shadow: inset 3px 0 0 var(--dish, var(--border-color));
+}
+
+.ingredient-step ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button.ingredient-step-head,
+.ingredient-step-head {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  width: auto;
+  margin: 0 0 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--primary-text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.ingredient-step-head time {
+  white-space: nowrap;
+  color: var(--secondary-text);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ingredient-line {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  column-gap: 12px;
+  padding: 3px 0;
+  color: var(--primary-text);
+}
+
+.ingredient-amount {
+  color: var(--secondary-text);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 600px) {
+  .ingredient-line {
+    grid-template-columns: 5rem minmax(0, 1fr);
+    column-gap: 10px;
+  }
+}
+
+.ingredient-split {
+  grid-column: 2;
+  color: var(--accent-color);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
 .product-list {
   display: flex;
   flex-direction: column;

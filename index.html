@@ -560,7 +560,30 @@
             <summary>
               Ingredients <span id="needCount" class="need-count"></span>
             </summary>
-            <ul id="productList" class="product-list"></ul>
+            <div class="need-tabs" role="tablist" aria-label="Ingredients view">
+              <button
+                type="button"
+                role="tab"
+                id="needStepsTab"
+                class="need-tab"
+                aria-selected="true"
+                onclick="setNeedView('steps')"
+              >
+                By step
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="needTotalsTab"
+                class="need-tab"
+                aria-selected="false"
+                onclick="setNeedView('totals')"
+              >
+                Totals
+              </button>
+            </div>
+            <div id="stepIngredients" class="step-ingredients"></div>
+            <ul id="productList" class="product-list" hidden></ul>
             <button
               type="button"
               id="copyListBtn"

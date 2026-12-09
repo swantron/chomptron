@@ -1696,6 +1696,80 @@ assert(
       "the chart draws the food's path, says what goes in and what leaves, and redraws on reflow",
     );
   }
+  {
+    // Ingredients by step: an ingredient split across steps shows at each, with its total.
+    const pickFn = (name) => {
+      const at = guide.indexOf(`function ${name}(`);
+      return guide.slice(at, guide.indexOf("\n}\n", at) + 2);
+    };
+    const view = new Function(
+      "ChompPlan",
+      `${pickFn("productOf")}\n${pickFn("splitAdd")}\n${pickFn("stepIngredientGroups")}\nreturn { stepIngredientGroups, splitAdd, productOf };`,
+    )(require("./plan"));
+    const tacos = normalizeChart(
+      JSON.parse(fs.readFileSync("./examples/enchiladas.json", "utf8")),
+    );
+    const { groups, stepsOf } = view.stepIngredientGroups(tacos);
+    const oil = tacos.products.find((p) => p.name === "olive oil");
+    const limes = tacos.products.find((p) => p.name === "limes");
+    const glaze = view.splitAdd("1 small clove garlic (minced)", {
+      name: "garlic",
+      amount: "3 cloves",
+    });
+    assert(
+      groups[0].step.id === "dice-onion" &&
+        stepsOf
+          .get(oil)
+          .map((s) => s.id)
+          .join() === "filling,dressing" &&
+        stepsOf
+          .get(limes)
+          .map((s) => s.id)
+          .join() === "dressing,fluff-rice" &&
+        glaze.amount === "1 small clove" &&
+        glaze.name === "garlic (minced)" &&
+        html.includes('id="stepIngredients"') &&
+        html.includes("setNeedView('totals')"),
+      "the ingredients open by step, and oil and lime used at two steps are found at both",
+    );
+    const recipePage = require("./recipe-page");
+    const card = `<script type="application/ld+json">${JSON.stringify({
+      "@type": "Recipe",
+      name: "Glazed meatballs",
+      recipeIngredient: [
+        "1 tbsp soy sauce",
+        "1 tbsp honey",
+        "1 lb ground turkey",
+        "2 tbsp soy sauce",
+        "scallion greens",
+      ],
+      recipeInstructions: [
+        "Mix the glaze.",
+        "Mix and bake the meatballs.",
+        "Glaze and garnish.",
+      ],
+    })}</script><style>.wprm-recipe-ingredients-container{}</style>
+    <div class="wprm-recipe-ingredients-container"><h3>Ingredients</h3>
+    <div class="wprm-recipe-ingredient-group"><h4 class="wprm-recipe-group-name">For the glaze:</h4><ul><li>a</li><li>b</li></ul></div>
+    <div class="wprm-recipe-ingredient-group"><h4 class="wprm-recipe-group-name">For the meatballs:</h4><ul><li>c</li><li>d</li></ul></div>
+    <div class="wprm-recipe-ingredient-group"><h4 class="wprm-recipe-group-name">For garnish</h4><ul><li>e</li></ul></div></div>
+    <div class="wprm-recipe-instructions-container"><ul><li>x</li></ul></div>`;
+    const text = recipePage.recipeFromHtml(card).text;
+    const lopsided = recipePage.recipeFromHtml(
+      card.replace("<li>e</li>", "<li>e</li><li>f</li>"),
+    ).text;
+    assert(
+      /For the glaze:\n- 1 tbsp soy sauce\n- 1 tbsp honey\nFor the meatballs:\n- 1 lb ground turkey\n- 2 tbsp soy sauce\nFor garnish:\n- scallion greens/.test(
+        text,
+      ) &&
+        !lopsided.includes("For the glaze:") &&
+        serverCode.includes(
+          "an ingredient in two groups goes in at both steps",
+        ) &&
+        serverCode.includes("are options, not changes"),
+      "a recipe card's ingredient groups reach the planner, and only when they line up with the list",
+    );
+  }
 }
 assert(
   html.includes("Give me a recipe, a link, a photo") &&

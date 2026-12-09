@@ -127,6 +127,50 @@ function minutesOf(duration) {
   return total || null;
 }
 
+// The headings a recipe card puts over its ingredients ("For the glaze:", "For the meatballs:"),
+// with how many lines sit under each. The structured data flattens these, and they're what
+// tell the planner the soy sauce goes in twice. Read from the two common recipe plugins
+// (WP Recipe Maker, Tasty Recipes); null when the page has neither or no named groups.
+const INGREDIENT_BLOCKS = [
+  ["wprm-recipe-ingredients-container", "wprm-recipe-instructions-container"],
+  ["tasty-recipes-ingredients", "tasty-recipes-instructions"],
+];
+function ingredientGroups(html) {
+  const page = String(html || "");
+  for (const [open, close] of INGREDIENT_BLOCKS) {
+    // The class in an element's class attribute, not the same word in the page's CSS.
+    const at = (name, from) => {
+      const pattern = new RegExp(`class=["'][^"']*\\b${name}\\b`, "g");
+      pattern.lastIndex = from;
+      const match = pattern.exec(page);
+      return match ? match.index : -1;
+    };
+    const start = at(open, 0);
+    if (start < 0) continue;
+    const end = at(close, start);
+    const block = page.slice(start, end > start ? end : start + 200000);
+    const groups = [];
+    for (const token of block.matchAll(
+      /<h[2-6][^>]*>([\s\S]*?)<\/h[2-6]>|<li[\s>]/gi,
+    )) {
+      if (token[1] !== undefined) {
+        const name = decodeEntities(token[1].replace(/<[^>]+>/g, " "))
+          .replace(/\s+/g, " ")
+          .replace(/:\s*$/, "")
+          .trim();
+        if (name && !/^ingredients$/i.test(name))
+          groups.push({ name, count: 0 });
+      } else {
+        if (!groups.length) groups.push({ name: "", count: 0 });
+        groups[groups.length - 1].count++;
+      }
+    }
+    const used = groups.filter((group) => group.count);
+    if (used.filter((group) => group.name).length) return used;
+  }
+  return null;
+}
+
 // The recipe as plain text, in the shape of a recipe post, for the translate prompt.
 function recipeFromHtml(html) {
   const blocks = [
@@ -165,7 +209,23 @@ function recipeFromHtml(html) {
     if (yieldText) lines.push(`Serves: ${yieldText}`);
     if (times.length) lines.push(times.join(". "));
     lines.push("", "Ingredients");
-    ingredients.forEach((line) => lines.push(`- ${line}`));
+    // The card's groups, when their line counts match the structured list exactly. Anything
+    // else and the headings could land on the wrong lines, so the list stays flat.
+    const groups = ingredientGroups(html);
+    const fits =
+      groups &&
+      groups.reduce((sum, group) => sum + group.count, 0) ===
+        ingredients.length;
+    let next = 0;
+    (fits ? groups : [{ name: "", count: ingredients.length }]).forEach(
+      (group) => {
+        if (group.name) lines.push(`${group.name}:`);
+        ingredients
+          .slice(next, next + group.count)
+          .forEach((line) => lines.push(`- ${line}`));
+        next += group.count;
+      },
+    );
     lines.push("", "Instructions");
     let number = 0;
     steps.forEach((line) =>
