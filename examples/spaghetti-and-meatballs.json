@@ -1,0 +1,451 @@
+{
+  "title": "Spaghetti and Meatballs with Garlic Bread and Caesar Salad",
+  "summary": "Oven-browned meatballs finished in a quick tomato sauce, spaghetti cooked to land with them, garlic bread, and a Caesar salad.",
+  "serveAt": "18:30",
+  "mealAt": null,
+  "servings": 4,
+  "diet": "",
+  "ask": {
+    "when": false,
+    "people": false
+  },
+  "dishes": [
+    {
+      "id": "spaghetti",
+      "name": "Spaghetti and meatballs",
+      "before": 0
+    },
+    {
+      "id": "garlic-bread",
+      "name": "Garlic bread",
+      "before": 0
+    },
+    {
+      "id": "caesar",
+      "name": "Caesar salad",
+      "before": 0
+    }
+  ],
+  "products": [
+    {
+      "name": "ground beef",
+      "amount": "1 lb",
+      "section": "Meat",
+      "have": false
+    },
+    {
+      "name": "breadcrumbs",
+      "amount": "½ cup",
+      "section": "Pantry",
+      "have": false
+    },
+    {
+      "name": "parmesan",
+      "amount": "1.5 cups grated",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "egg",
+      "amount": "1",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "garlic",
+      "amount": "9 cloves",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "dried oregano",
+      "amount": "1 tsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "kosher salt",
+      "amount": "1 tbsp + 2 tsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "yellow onion",
+      "amount": "1",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "olive oil",
+      "amount": "2 tbsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "red pepper flakes",
+      "amount": "a pinch",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "crushed tomatoes",
+      "amount": "1 can (28 oz)",
+      "section": "Pantry",
+      "have": false
+    },
+    {
+      "name": "spaghetti",
+      "amount": "1 lb",
+      "section": "Pantry",
+      "have": false
+    },
+    {
+      "name": "baguette",
+      "amount": "1",
+      "section": "Bakery",
+      "have": false
+    },
+    {
+      "name": "butter",
+      "amount": "4 tbsp",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "parsley",
+      "amount": "2 tbsp chopped",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "romaine hearts",
+      "amount": "2",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "mayonnaise",
+      "amount": "½ cup",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "lemon",
+      "amount": "1",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "anchovy fillets",
+      "amount": "2",
+      "section": "Pantry",
+      "have": false
+    },
+    {
+      "name": "Dijon mustard",
+      "amount": "1 tsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "black pepper",
+      "amount": "½ tsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "croutons",
+      "amount": "1.5 cups",
+      "section": "Bakery",
+      "have": false
+    }
+  ],
+  "prep": [],
+  "dietNotes": [],
+  "assumptions": [],
+  "steps": [
+    {
+      "id": "preheat",
+      "lane": "Oven",
+      "name": "Heat the oven to 425 F",
+      "startMinute": 0,
+      "durationMinutes": 15,
+      "doneTest": "The oven reads 425 F",
+      "nudge": "Turn the oven on to 425 F, rack in the middle.",
+      "tip": "",
+      "handsOn": false,
+      "uses": "oven",
+      "ovenF": 425,
+      "adds": [],
+      "after": [],
+      "cues": []
+    },
+    {
+      "id": "roll-meatballs",
+      "lane": "Hands",
+      "name": "Mix and roll the meatballs",
+      "startMinute": 0,
+      "durationMinutes": 12,
+      "doneTest": "16 meatballs on an oiled sheet pan",
+      "nudge": "Mix everything with your hands just until it holds together, then roll 16 meatballs onto an oiled sheet pan.",
+      "tip": "Wet hands keep the mix from sticking.",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": [
+        "1 lb ground beef",
+        "½ cup breadcrumbs",
+        "½ cup grated parmesan",
+        "1 egg",
+        "2 cloves garlic, grated",
+        "1 tsp kosher salt",
+        "1 tsp dried oregano"
+      ],
+      "after": [],
+      "cues": [],
+      "dish": "spaghetti"
+    },
+    {
+      "id": "dice-onion",
+      "lane": "Hands",
+      "name": "Dice the onion and slice the garlic",
+      "startMinute": 12,
+      "durationMinutes": 5,
+      "doneTest": "The onion is diced and the garlic sliced",
+      "nudge": "Dice the onion and thinly slice the garlic for the sauce.",
+      "tip": "",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": ["1 yellow onion, diced", "4 cloves garlic, sliced"],
+      "after": [],
+      "cues": [],
+      "dish": "spaghetti"
+    },
+    {
+      "id": "bake-meatballs",
+      "lane": "Oven",
+      "name": "Bake the meatballs",
+      "startMinute": 15,
+      "durationMinutes": 20,
+      "doneTest": "Browned all over",
+      "nudge": "Meatballs into the oven.",
+      "tip": "",
+      "handsOn": false,
+      "uses": "oven",
+      "ovenF": 425,
+      "adds": [],
+      "after": ["roll-meatballs", "preheat"],
+      "cues": [
+        {
+          "afterMinutes": 15,
+          "text": "Browned? They finish cooking in the sauce."
+        }
+      ],
+      "dish": "spaghetti"
+    },
+    {
+      "id": "sauce",
+      "lane": "Stove",
+      "name": "Start the sauce",
+      "startMinute": 17,
+      "durationMinutes": 18,
+      "doneTest": "The sauce has thickened a little",
+      "nudge": "Soften the onion and garlic in the oil with the pepper flakes, then add the tomatoes and salt and let it bubble gently.",
+      "tip": "",
+      "handsOn": true,
+      "uses": "burner",
+      "ovenF": null,
+      "adds": [
+        "2 tbsp olive oil",
+        "a pinch of red pepper flakes",
+        "1 can (28 oz) crushed tomatoes",
+        "1 tsp kosher salt"
+      ],
+      "after": ["dice-onion"],
+      "cues": [
+        {
+          "afterMinutes": 8,
+          "text": "Onion soft? Pour in the tomatoes and salt."
+        }
+      ],
+      "dish": "spaghetti"
+    },
+    {
+      "id": "garlic-butter",
+      "lane": "Hands",
+      "name": "Make the garlic bread",
+      "startMinute": 22,
+      "durationMinutes": 8,
+      "doneTest": "The bread is buttered edge to edge, on a sheet pan",
+      "nudge": "Mash the butter with the garlic and parsley, spread it on the cut sides of the bread, and set it on a sheet pan.",
+      "tip": "Cold butter tears the bread. Ten seconds in the microwave softens it.",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": [
+        "1 baguette, split lengthwise",
+        "4 tbsp butter, softened",
+        "2 cloves garlic, grated",
+        "2 tbsp parsley, chopped"
+      ],
+      "after": [],
+      "cues": [],
+      "dish": "garlic-bread"
+    },
+    {
+      "id": "dressing",
+      "lane": "Hands",
+      "name": "Whisk the Caesar dressing",
+      "startMinute": 30,
+      "durationMinutes": 10,
+      "doneTest": "Smooth, thick, and salty-sharp",
+      "nudge": "Mash the anchovies and garlic to a paste, then whisk in the mayonnaise, parmesan, lemon, mustard and pepper.",
+      "tip": "Thin it with a teaspoon of water if it's too thick to pour.",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": [
+        "2 anchovy fillets, minced",
+        "1 clove garlic, grated",
+        "½ cup mayonnaise",
+        "½ cup grated parmesan",
+        "juice of 1 lemon",
+        "1 tsp Dijon mustard",
+        "½ tsp black pepper"
+      ],
+      "after": [],
+      "cues": [],
+      "dish": "caesar"
+    },
+    {
+      "id": "simmer",
+      "lane": "Stove",
+      "name": "Simmer the meatballs in the sauce",
+      "startMinute": 35,
+      "durationMinutes": 20,
+      "doneTest": "165 F in the middle of a meatball",
+      "nudge": "Drop the meatballs into the sauce, cover, and keep it at a gentle bubble.",
+      "tip": "",
+      "handsOn": false,
+      "uses": "burner",
+      "ovenF": null,
+      "adds": [],
+      "after": ["bake-meatballs", "sauce"],
+      "cues": [
+        {
+          "afterMinutes": 10,
+          "text": "Turn the meatballs so they cook evenly."
+        }
+      ],
+      "dish": "spaghetti"
+    },
+    {
+      "id": "romaine",
+      "lane": "Hands",
+      "name": "Chop the romaine",
+      "startMinute": 40,
+      "durationMinutes": 8,
+      "doneTest": "Dry romaine in a big bowl",
+      "nudge": "Cut the romaine into bite-size pieces, rinse it, and spin it dry.",
+      "tip": "Wet lettuce waters down the dressing. Spin it twice.",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": ["2 romaine hearts"],
+      "after": [],
+      "cues": [],
+      "dish": "caesar"
+    },
+    {
+      "id": "water",
+      "lane": "Stove",
+      "name": "Bring a pot of water to a boil",
+      "startMinute": 40,
+      "durationMinutes": 12,
+      "doneTest": "The water is at a rolling boil",
+      "nudge": "Fill a big pot with water, cover it and bring it to a boil.",
+      "tip": "",
+      "handsOn": false,
+      "uses": "burner",
+      "ovenF": null,
+      "adds": [],
+      "after": [],
+      "cues": [],
+      "dish": "spaghetti"
+    },
+    {
+      "id": "bake-bread",
+      "lane": "Oven",
+      "name": "Bake the garlic bread",
+      "startMinute": 50,
+      "durationMinutes": 10,
+      "doneTest": "Golden at the edges",
+      "nudge": "Garlic bread into the oven, buttered side up.",
+      "tip": "",
+      "handsOn": false,
+      "uses": "oven",
+      "ovenF": 425,
+      "adds": [],
+      "after": ["garlic-butter", "preheat"],
+      "cues": [],
+      "dish": "garlic-bread"
+    },
+    {
+      "id": "pasta",
+      "lane": "Stove",
+      "name": "Cook the spaghetti",
+      "startMinute": 52,
+      "durationMinutes": 10,
+      "doneTest": "Tender with a little bite",
+      "nudge": "Salt the water and add the spaghetti. Stir in the first minute so it doesn't stick.",
+      "tip": "",
+      "handsOn": false,
+      "uses": "burner",
+      "ovenF": null,
+      "adds": ["1 tbsp kosher salt", "1 lb spaghetti"],
+      "after": ["water"],
+      "cues": [
+        {
+          "afterMinutes": 8,
+          "text": "Taste a strand. Scoop out a cup of pasta water before you drain."
+        }
+      ],
+      "dish": "spaghetti"
+    },
+    {
+      "id": "toss",
+      "lane": "Hands",
+      "name": "Toss the spaghetti with the sauce",
+      "startMinute": 62,
+      "durationMinutes": 3,
+      "doneTest": "Every strand is coated",
+      "nudge": "Drain the spaghetti, toss it in the pot with half the sauce and a splash of pasta water, then pile the meatballs and the rest of the sauce on top.",
+      "tip": "",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": ["½ cup pasta water", "¼ cup grated parmesan"],
+      "after": ["pasta", "simmer"],
+      "cues": [],
+      "dish": "spaghetti"
+    },
+    {
+      "id": "dress-caesar",
+      "lane": "Hands",
+      "name": "Dress the Caesar",
+      "startMinute": 65,
+      "durationMinutes": 5,
+      "doneTest": "Every leaf is coated",
+      "nudge": "Toss the romaine with the dressing, then top it with the croutons and parmesan.",
+      "tip": "",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": ["1.5 cups croutons", "¼ cup grated parmesan"],
+      "after": ["romaine", "dressing"],
+      "cues": [],
+      "dish": "caesar"
+    }
+  ]
+}

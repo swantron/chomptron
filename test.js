@@ -820,13 +820,25 @@ assert(
     guide.includes("function addsList"),
   "each step carries what goes in and how much, in cooking amounts, shown on the cook card",
 );
-for (const name of ["roast-chicken", "christmas-dinner"]) {
+const EXAMPLE_NAMES = [
+  "roast-chicken",
+  "christmas-dinner",
+  "enchiladas",
+  "spaghetti-and-meatballs",
+  "pancake-breakfast",
+];
+for (const name of EXAMPLE_NAMES) {
   const example = JSON.parse(
     fs.readFileSync(`./examples/${name}.json`, "utf8"),
   );
+  // Each example's own gear: the enchiladas' rice is in the Instant Pot.
+  const gear = [
+    ...new Set(["oven", "stovetop", ...example.steps.map((s) => s.uses)]),
+  ].filter((id) => !["burner", "hands", "none"].includes(id));
   assert(
-    checkSchedule(example, { items: ["oven", "stovetop"], burners: 4 })
-      .length === 0 &&
+    checkSchedule(example, { items: gear, burners: 4 }).length === 0 &&
+      new RegExp(`"?${name}"?:\\s*"Example: `).test(guide) &&
+      fs.readFileSync("./sitemap.xml", "utf8").includes(`/plans/${name}<`) &&
       normalizeChart(example).steps.every(
         (step) =>
           step.after.length ===
@@ -1615,8 +1627,13 @@ assert(
       );
     };
     assert(
-      same("christmas-dinner") &&
-        same("roast-chicken") &&
+      [
+        "christmas-dinner",
+        "roast-chicken",
+        "enchiladas",
+        "spaghetti-and-meatballs",
+        "pancake-breakfast",
+      ].every(same) &&
         serverCode.includes("Prep is on the clock") &&
         serverCode.includes("optional and not in this plan") &&
         /addPrepTime\(\s*addPreheats\(/.test(serverCode),
@@ -1666,7 +1683,9 @@ assert(
           "½ - ¾ pounds baby bok choy ( both white and green parts diced)",
         ) === "baby bok choy" &&
         shortIngredient("to taste sliced green onion") === "green onion" &&
-        shortIngredient("salt") === "salt",
+        shortIngredient("salt") === "salt" &&
+        shortIngredient("juice of 2 limes") === "lime juice" &&
+        shortIngredient("juice of 1 orange") === "orange juice",
       "an ingredient line shortens to its name, without the measuring",
     );
     assert(

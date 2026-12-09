@@ -2067,6 +2067,10 @@ function moveNowLine() {
 // only saved if the person starts cooking it.
 const EXAMPLES = {
   "roast-chicken": "Example: roast chicken dinner",
+  enchiladas: "Example: chicken enchiladas with rice and a chopped salad",
+  "spaghetti-and-meatballs":
+    "Example: spaghetti and meatballs with garlic bread and Caesar salad",
+  "pancake-breakfast": "Example: pancake breakfast",
   "christmas-dinner": "Example: Christmas prime rib dinner",
 };
 

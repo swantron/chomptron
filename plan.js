@@ -1695,6 +1695,11 @@ function shortIngredient(line) {
     .replace(/\(.*?\)|\(.*$/g, "")
     .split(",")[0]
     .trim();
+  // "juice of 2 limes" -> "lime juice"
+  const squeezed = text.match(
+    /^(juice|zest) of (?:[\d½¼¾.\s-]+|an? |one |two )?(.+?)s?$/i,
+  );
+  if (squeezed) return `${squeezed[2]} ${squeezed[1].toLowerCase()}`;
   for (let i = 0; i < 8; i++) {
     const next = text.replace(/^[\d\s½¼¾⅓⅔⅛.\/–-]+/, "").replace(MEASURE, "");
     if (next === text) break;

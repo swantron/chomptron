@@ -1,0 +1,316 @@
+{
+  "title": "Pancake Breakfast",
+  "summary": "Buttermilk pancakes, oven bacon, soft scrambled eggs and a fruit salad, all hot at once on one stove and one oven.",
+  "serveAt": "09:00",
+  "mealAt": null,
+  "servings": 4,
+  "diet": "",
+  "ask": {
+    "when": false,
+    "people": false
+  },
+  "products": [
+    {
+      "name": "thick-cut bacon",
+      "amount": "1 lb",
+      "section": "Meat",
+      "have": false
+    },
+    {
+      "name": "all-purpose flour",
+      "amount": "2 cups",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "sugar",
+      "amount": "2 tbsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "baking powder",
+      "amount": "2 tsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "baking soda",
+      "amount": "½ tsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "kosher salt",
+      "amount": "1 tsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "buttermilk",
+      "amount": "2 cups",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "eggs",
+      "amount": "10",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "butter",
+      "amount": "6 tbsp, plus more for the pan",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "milk",
+      "amount": "¼ cup",
+      "section": "Dairy",
+      "have": true
+    },
+    {
+      "name": "strawberries",
+      "amount": "1 lb",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "blueberries",
+      "amount": "1 cup",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "kiwis",
+      "amount": "2",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "orange",
+      "amount": "1",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "honey",
+      "amount": "1 tbsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "maple syrup",
+      "amount": "1 cup",
+      "section": "Pantry",
+      "have": true
+    }
+  ],
+  "prep": [],
+  "dietNotes": [],
+  "assumptions": [],
+  "steps": [
+    {
+      "id": "preheat",
+      "lane": "Oven",
+      "name": "Heat the oven to 400 F",
+      "startMinute": 0,
+      "durationMinutes": 15,
+      "doneTest": "The oven reads 400 F",
+      "nudge": "Turn the oven on to 400 F, rack in the middle.",
+      "tip": "",
+      "handsOn": false,
+      "uses": "oven",
+      "ovenF": 400,
+      "adds": [],
+      "after": [],
+      "cues": []
+    },
+    {
+      "id": "lay-bacon",
+      "lane": "Hands",
+      "name": "Lay the bacon on a sheet pan",
+      "startMinute": 0,
+      "durationMinutes": 5,
+      "doneTest": "The bacon is in one layer on a lined pan",
+      "nudge": "Line a sheet pan with foil and lay the bacon in one layer. Touching is fine; overlapping isn't.",
+      "tip": "",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": ["1 lb thick-cut bacon"],
+      "after": [],
+      "cues": []
+    },
+    {
+      "id": "batter",
+      "lane": "Hands",
+      "name": "Mix the pancake batter",
+      "startMinute": 5,
+      "durationMinutes": 8,
+      "doneTest": "Thick and lumpy, with no dry flour",
+      "nudge": "Whisk the dry ingredients in one bowl and the wet in another, then stir them together just until no dry flour shows.",
+      "tip": "Lumps are fine. Overmixing makes tough pancakes.",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": [
+        "2 cups all-purpose flour",
+        "2 tbsp sugar",
+        "2 tsp baking powder",
+        "½ tsp baking soda",
+        "½ tsp kosher salt",
+        "2 cups buttermilk",
+        "2 eggs",
+        "4 tbsp butter, melted"
+      ],
+      "after": [],
+      "cues": []
+    },
+    {
+      "id": "rest-batter",
+      "lane": "Rest",
+      "name": "Let the batter rest",
+      "startMinute": 13,
+      "durationMinutes": 10,
+      "doneTest": "Bubbles on the surface",
+      "nudge": "Leave the batter alone while you make the fruit salad.",
+      "tip": "",
+      "handsOn": false,
+      "uses": "none",
+      "ovenF": null,
+      "adds": [],
+      "after": ["batter"],
+      "cues": []
+    },
+    {
+      "id": "fruit",
+      "lane": "Hands",
+      "name": "Make the fruit salad",
+      "startMinute": 13,
+      "durationMinutes": 12,
+      "doneTest": "The fruit is in a bowl, glossy with juice",
+      "nudge": "Cut the fruit into a bowl, pour on the orange juice and honey, and toss gently.",
+      "tip": "Into the fridge until breakfast.",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": [
+        "1 lb strawberries, hulled and quartered",
+        "1 cup blueberries",
+        "2 kiwis, peeled and sliced",
+        "juice of 1 orange",
+        "1 tbsp honey"
+      ],
+      "after": [],
+      "cues": []
+    },
+    {
+      "id": "bake-bacon",
+      "lane": "Oven",
+      "name": "Bake the bacon",
+      "startMinute": 15,
+      "durationMinutes": 20,
+      "doneTest": "Deep brown and crisp at the edges",
+      "nudge": "Bacon into the oven.",
+      "tip": "",
+      "handsOn": false,
+      "uses": "oven",
+      "ovenF": 400,
+      "adds": [],
+      "after": ["lay-bacon", "preheat"],
+      "cues": [
+        {
+          "afterMinutes": 15,
+          "text": "Check it. Thick-cut can need 5 more minutes."
+        }
+      ]
+    },
+    {
+      "id": "pancakes",
+      "lane": "Stove",
+      "name": "Cook the pancakes",
+      "startMinute": 25,
+      "durationMinutes": 20,
+      "doneTest": "Golden on both sides and springy in the middle",
+      "nudge": "Heat a nonstick pan over medium, butter it, and pour ¼ cup of batter per pancake. Flip when bubbles pop and the edges look dry.",
+      "tip": "Stack the finished pancakes on a plate under a clean towel.",
+      "handsOn": true,
+      "uses": "burner",
+      "ovenF": null,
+      "adds": ["butter for the pan"],
+      "after": ["rest-batter"],
+      "cues": [
+        {
+          "afterMinutes": 10,
+          "text": "Halfway. Wipe the pan and butter it again if it's browning too fast."
+        }
+      ]
+    },
+    {
+      "id": "drain-bacon",
+      "lane": "Hands",
+      "name": "Drain the bacon",
+      "startMinute": 35,
+      "durationMinutes": 2,
+      "doneTest": "The bacon is on paper towels and the oven is off",
+      "nudge": "Bacon out onto paper towels, between pancake batches. Turn the oven off.",
+      "tip": "",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": [],
+      "after": ["bake-bacon"],
+      "cues": []
+    },
+    {
+      "id": "whisk-eggs",
+      "lane": "Hands",
+      "name": "Whisk the eggs",
+      "startMinute": 42,
+      "durationMinutes": 3,
+      "doneTest": "No streaks of white left",
+      "nudge": "Whisk the eggs, milk and salt between the last batches of pancakes.",
+      "tip": "",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": ["8 eggs", "¼ cup milk", "½ tsp kosher salt"],
+      "after": [],
+      "cues": []
+    },
+    {
+      "id": "eggs",
+      "lane": "Stove",
+      "name": "Scramble the eggs",
+      "startMinute": 45,
+      "durationMinutes": 6,
+      "doneTest": "Soft curds, still a little glossy",
+      "nudge": "Melt the butter in the pancake pan over medium-low, add the eggs, and stir slowly with a spatula until just set.",
+      "tip": "Pull them a little early. They keep cooking on the plate.",
+      "handsOn": true,
+      "uses": "burner",
+      "ovenF": null,
+      "adds": ["2 tbsp butter"],
+      "after": ["whisk-eggs", "pancakes"],
+      "cues": []
+    },
+    {
+      "id": "serve",
+      "lane": "Hands",
+      "name": "Set out breakfast",
+      "startMinute": 51,
+      "durationMinutes": 4,
+      "doneTest": "Everything is on the table",
+      "nudge": "Pancakes, bacon, eggs and fruit on the table, with syrup and butter.",
+      "tip": "",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": ["1 cup maple syrup", "butter for the table"],
+      "after": ["pancakes", "drain-bacon", "eggs", "fruit"],
+      "cues": []
+    }
+  ]
+}

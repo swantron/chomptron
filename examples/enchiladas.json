@@ -1,0 +1,455 @@
+{
+  "title": "Chicken Enchiladas with Rice and a Chopped Salad",
+  "summary": "Baked chicken enchiladas, Mexican rice from the Instant Pot, and a crunchy chopped salad with lime dressing, all done together.",
+  "serveAt": "18:30",
+  "mealAt": null,
+  "servings": 4,
+  "diet": "",
+  "ask": {
+    "when": false,
+    "people": false
+  },
+  "dishes": [
+    {
+      "id": "enchiladas",
+      "name": "Chicken enchiladas",
+      "before": 0
+    },
+    {
+      "id": "rice",
+      "name": "Mexican rice",
+      "before": 0
+    },
+    {
+      "id": "salad",
+      "name": "Chopped salad with lime dressing",
+      "before": 0
+    }
+  ],
+  "products": [
+    {
+      "name": "rotisserie chicken",
+      "amount": "1 chicken (3 cups shredded)",
+      "section": "Meat",
+      "have": false
+    },
+    {
+      "name": "yellow onion",
+      "amount": "1",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "garlic",
+      "amount": "2 cloves",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "diced green chiles",
+      "amount": "1 can (4 oz)",
+      "section": "Pantry",
+      "have": false
+    },
+    {
+      "name": "red enchilada sauce",
+      "amount": "2.5 cups",
+      "section": "Pantry",
+      "have": false
+    },
+    {
+      "name": "ground cumin",
+      "amount": "2 tsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "flour tortillas",
+      "amount": "8 (8-inch)",
+      "section": "Bakery",
+      "have": false
+    },
+    {
+      "name": "Monterey Jack",
+      "amount": "2 cups shredded",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "long-grain white rice",
+      "amount": "1.5 cups",
+      "section": "Pantry",
+      "have": false
+    },
+    {
+      "name": "chicken broth",
+      "amount": "1.25 cups",
+      "section": "Pantry",
+      "have": false
+    },
+    {
+      "name": "tomato sauce",
+      "amount": "½ cup",
+      "section": "Pantry",
+      "have": false
+    },
+    {
+      "name": "garlic powder",
+      "amount": "½ tsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "kosher salt",
+      "amount": "1.5 tsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "olive oil",
+      "amount": "4 tbsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "limes",
+      "amount": "3",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "cilantro",
+      "amount": "1 bunch",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "romaine",
+      "amount": "1 head",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "cherry tomatoes",
+      "amount": "1 cup",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "red onion",
+      "amount": "½",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "corn",
+      "amount": "1 cup",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "black beans",
+      "amount": "1 can (15 oz)",
+      "section": "Pantry",
+      "have": false
+    },
+    {
+      "name": "avocado",
+      "amount": "1",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "honey",
+      "amount": "1 tsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "sour cream",
+      "amount": "½ cup",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "green onions",
+      "amount": "2",
+      "section": "Produce",
+      "have": false
+    }
+  ],
+  "prep": [],
+  "dietNotes": [],
+  "assumptions": [],
+  "steps": [
+    {
+      "id": "preheat",
+      "lane": "Oven",
+      "name": "Heat the oven to 375 F",
+      "startMinute": 0,
+      "durationMinutes": 15,
+      "doneTest": "The oven reads 375 F",
+      "nudge": "Turn the oven on to 375 F, rack in the middle.",
+      "tip": "",
+      "handsOn": false,
+      "uses": "oven",
+      "ovenF": 375,
+      "adds": [],
+      "after": [],
+      "cues": [],
+      "dish": "enchiladas"
+    },
+    {
+      "id": "dice-onion",
+      "lane": "Hands",
+      "name": "Dice the onion and mince the garlic",
+      "startMinute": 0,
+      "durationMinutes": 8,
+      "doneTest": "The onion is diced and the garlic minced",
+      "nudge": "Dice the onion and mince the garlic for the filling.",
+      "tip": "",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": ["1 yellow onion, diced", "2 cloves garlic, minced"],
+      "after": [],
+      "cues": [],
+      "dish": "enchiladas"
+    },
+    {
+      "id": "filling",
+      "lane": "Stove",
+      "name": "Cook the filling",
+      "startMinute": 8,
+      "durationMinutes": 10,
+      "doneTest": "The onion is soft and the chicken is coated and hot",
+      "nudge": "Soften the onion and garlic in the oil, then stir in the chicken, chiles, cumin and 1 cup of the sauce.",
+      "tip": "",
+      "handsOn": true,
+      "uses": "burner",
+      "ovenF": null,
+      "adds": [
+        "1 tbsp olive oil",
+        "3 cups shredded rotisserie chicken",
+        "1 can (4 oz) diced green chiles",
+        "1 tsp ground cumin",
+        "1 cup red enchilada sauce"
+      ],
+      "after": ["dice-onion"],
+      "cues": [
+        {
+          "afterMinutes": 5,
+          "text": "Onion soft? Add the chicken, chiles, cumin and sauce."
+        }
+      ],
+      "dish": "enchiladas"
+    },
+    {
+      "id": "roll",
+      "lane": "Hands",
+      "name": "Fill and roll the enchiladas",
+      "startMinute": 18,
+      "durationMinutes": 15,
+      "doneTest": "Eight enchiladas in the dish, sauced and topped with cheese",
+      "nudge": "Spread a little sauce in a 9x13 dish. Roll filling and a pinch of cheese into each tortilla and lay them seam side down, then pour the rest of the sauce over and top with the rest of the cheese.",
+      "tip": "Warm the tortillas 20 seconds in the microwave so they roll without cracking.",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": [
+        "8 flour tortillas",
+        "1.5 cups red enchilada sauce",
+        "2 cups shredded Monterey Jack"
+      ],
+      "after": ["filling"],
+      "cues": [],
+      "dish": "enchiladas"
+    },
+    {
+      "id": "bake",
+      "lane": "Oven",
+      "name": "Bake the enchiladas",
+      "startMinute": 33,
+      "durationMinutes": 25,
+      "doneTest": "The sauce bubbles at the edges and the cheese is melted",
+      "nudge": "Enchiladas into the oven, uncovered.",
+      "tip": "",
+      "handsOn": false,
+      "uses": "oven",
+      "ovenF": 375,
+      "adds": [],
+      "after": ["roll", "preheat"],
+      "cues": [
+        {
+          "afterMinutes": 20,
+          "text": "Bubbling at the edges with the cheese melted? Pull them."
+        }
+      ],
+      "dish": "enchiladas"
+    },
+    {
+      "id": "rinse-rice",
+      "lane": "Hands",
+      "name": "Rinse the rice and load the Instant Pot",
+      "startMinute": 33,
+      "durationMinutes": 5,
+      "doneTest": "Rice, broth and spices in the pot, tomato sauce on top",
+      "nudge": "Rinse the rice until the water runs nearly clear, then put it in the pot with the broth, garlic powder, cumin and salt. Pour the tomato sauce on top.",
+      "tip": "Don't stir the tomato sauce in. On the bottom it can scorch and set off the burn warning.",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": [
+        "1.5 cups long-grain white rice",
+        "1.25 cups chicken broth",
+        "½ tsp garlic powder",
+        "1 tsp ground cumin",
+        "1 tsp kosher salt",
+        "½ cup tomato sauce"
+      ],
+      "after": [],
+      "cues": [],
+      "dish": "rice"
+    },
+    {
+      "id": "rice",
+      "lane": "Instant Pot",
+      "name": "Pressure cook the rice",
+      "startMinute": 38,
+      "durationMinutes": 25,
+      "doneTest": "The pin has dropped after a 10 minute natural release",
+      "nudge": "Lid on, valve to sealing, 4 minutes at high pressure.",
+      "tip": "",
+      "handsOn": false,
+      "uses": "pressure-cooker",
+      "ovenF": null,
+      "adds": [],
+      "after": ["rinse-rice"],
+      "cues": [
+        {
+          "afterMinutes": 12,
+          "text": "Beeped? Leave it. Let the pressure come down on its own for 10 minutes."
+        },
+        {
+          "afterMinutes": 22,
+          "text": "Release whatever pressure is left."
+        }
+      ],
+      "dish": "rice"
+    },
+    {
+      "id": "chop-salad",
+      "lane": "Hands",
+      "name": "Chop the salad",
+      "startMinute": 38,
+      "durationMinutes": 12,
+      "doneTest": "Everything is in the bowl, not dressed yet",
+      "nudge": "Chop the romaine, halve the tomatoes and slice the onion into a big bowl with the corn and beans. Chop all the cilantro and set half of it aside for the rice.",
+      "tip": "Leave the avocado whole until the end so it stays green.",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": [
+        "1 head romaine, chopped",
+        "1 cup cherry tomatoes, halved",
+        "½ red onion, thinly sliced",
+        "1 cup corn",
+        "1 can (15 oz) black beans, rinsed",
+        "¼ cup cilantro, chopped"
+      ],
+      "after": [],
+      "cues": [],
+      "dish": "salad"
+    },
+    {
+      "id": "dressing",
+      "lane": "Hands",
+      "name": "Whisk the lime dressing",
+      "startMinute": 50,
+      "durationMinutes": 5,
+      "doneTest": "It's blended and tastes bright",
+      "nudge": "Shake the oil, lime juice, honey and salt in a jar.",
+      "tip": "Taste it on a lettuce leaf and add lime or salt until it pops.",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": [
+        "3 tbsp olive oil",
+        "juice of 2 limes",
+        "1 tsp honey",
+        "½ tsp kosher salt"
+      ],
+      "after": [],
+      "cues": [],
+      "dish": "salad"
+    },
+    {
+      "id": "rest",
+      "lane": "Rest",
+      "name": "Let the enchiladas rest",
+      "startMinute": 58,
+      "durationMinutes": 5,
+      "doneTest": "The sauce has stopped bubbling",
+      "nudge": "Out of the oven. Give them 5 minutes so they hold together when you serve them.",
+      "tip": "",
+      "handsOn": false,
+      "uses": "none",
+      "ovenF": null,
+      "adds": [],
+      "after": ["bake"],
+      "cues": [],
+      "dish": "enchiladas"
+    },
+    {
+      "id": "fluff-rice",
+      "lane": "Hands",
+      "name": "Fluff the rice",
+      "startMinute": 63,
+      "durationMinutes": 3,
+      "doneTest": "Fluffed, with cilantro all through",
+      "nudge": "Open the pot, fluff the rice with a fork, and fold in the lime juice and cilantro.",
+      "tip": "",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": ["juice of 1 lime", "¼ cup chopped cilantro"],
+      "after": ["rice"],
+      "cues": [],
+      "dish": "rice"
+    },
+    {
+      "id": "dress-salad",
+      "lane": "Hands",
+      "name": "Dress the salad",
+      "startMinute": 66,
+      "durationMinutes": 5,
+      "doneTest": "Every leaf is coated",
+      "nudge": "Dice the avocado into the bowl, pour on the dressing and toss.",
+      "tip": "",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": ["1 avocado, diced"],
+      "after": ["chop-salad", "dressing"],
+      "cues": [],
+      "dish": "salad"
+    },
+    {
+      "id": "serve",
+      "lane": "Hands",
+      "name": "Top the enchiladas and serve",
+      "startMinute": 71,
+      "durationMinutes": 4,
+      "doneTest": "Everything is on the table",
+      "nudge": "Spoon sour cream over the enchiladas, scatter the green onions, and bring it all to the table.",
+      "tip": "",
+      "handsOn": true,
+      "uses": "hands",
+      "ovenF": null,
+      "adds": ["½ cup sour cream", "2 green onions, sliced"],
+      "after": ["rest"],
+      "cues": [],
+      "dish": "enchiladas"
+    }
+  ]
+}

@@ -20,6 +20,39 @@ const PAGES = {
       "Times assume an 8 lb, 4-bone roast and dinner at 6 PM for 8.",
     ],
   },
+  enchiladas: {
+    heading:
+      "Chicken enchiladas, Mexican rice and a chopped salad: a weeknight timeline",
+    description:
+      "Chicken enchiladas in the oven, Mexican rice in the Instant Pot and a chopped salad with lime dressing, timed to finish together. Start at 5:15, eat at 6:30.",
+    intro: [
+      "Three dishes and one cook: the enchiladas need the oven, the rice needs the Instant Pot, and the salad needs your hands, so each one runs while the others wait.",
+      "The filling cooks while the oven heats. Once the enchiladas are in, the rice goes under pressure and you chop the salad. The rice releases on its own while the enchiladas rest, and the avocado is cut last so it stays green.",
+      "Times assume a store-bought rotisserie chicken and dinner at 6:30 PM for 4.",
+    ],
+  },
+  "spaghetti-and-meatballs": {
+    heading:
+      "Spaghetti and meatballs with garlic bread and Caesar salad: a dinner timeline",
+    description:
+      "Meatballs browned in the oven and finished in sauce, spaghetti timed to the sauce, garlic bread and a Caesar salad, all on the table together. Start at 5:20, eat at 6:30.",
+    intro: [
+      "The hard part of spaghetti night is the pasta: it has to come out of the water when the sauce is ready, not 15 minutes before.",
+      "The meatballs brown in a 425 F oven while the sauce starts on the stove, then finish simmering in it. The water goes on while you make the salad, the garlic bread uses the same hot oven, and the spaghetti drains straight into the sauce.",
+      "Times assume dinner at 6:30 PM for 4.",
+    ],
+  },
+  "pancake-breakfast": {
+    heading:
+      "Pancake breakfast timeline: pancakes, bacon, eggs and fruit, all hot at once",
+    description:
+      "Buttermilk pancakes, oven-baked bacon, scrambled eggs and a fruit salad, timed so nothing goes cold. Start at 8:05, eat at 9.",
+    intro: [
+      "Breakfast for four is a timing problem: the pancakes hold the stove the longest, and scrambled eggs are only good for a few minutes.",
+      "The bacon bakes in the oven so it doesn't need a burner. The batter rests while you cut the fruit, the pancakes cook in batches, and the eggs go into the same pan last so they reach the table soft.",
+      "Times assume breakfast at 9 AM for 4.",
+    ],
+  },
   "roast-chicken": {
     heading:
       "Roast chicken dinner timeline: chicken, potatoes, green beans and gravy",
