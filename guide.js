@@ -72,11 +72,12 @@ function siteOf(url) {
 const KIND_EXAMPLES = {
   link: "Paste the link to any recipe page",
   paste: "Paste the ingredients and the steps",
-  describe: "Pulled pork sandwiches with tater tots",
+  describe: "e.g. pulled pork sandwiches with tater tots for 6 on Sunday",
 };
 
-// Empty box: the last pill the person picked, which starts as naming a meal.
-let pickedKind = "describe";
+// Empty box: the last pill the person picked. Nothing is picked on a first visit, so the box
+// doesn't look like a meal is already chosen; typing or pasting picks the pill.
+let pickedKind = null;
 
 function renderInputKind() {
   const input = readInput($("ingredients").value);
@@ -924,15 +925,59 @@ async function replan(people, mealAt) {
   }
 }
 
+// A question chomptron asks in the page, under the button that raised it, instead of a
+// browser pop-up: one sentence and two buttons, the safe one quieter.
+function askInPage(anchor, text, yes, no, onYes) {
+  document.querySelectorAll(".page-ask").forEach((box) => box.remove());
+  const box = document.createElement("div");
+  box.className = "page-ask";
+  box.setAttribute("role", "group");
+  const line = document.createElement("p");
+  line.textContent = text;
+  const go = document.createElement("button");
+  go.type = "button";
+  go.className = "page-ask-yes";
+  go.textContent = yes;
+  const stay = document.createElement("button");
+  stay.type = "button";
+  stay.className = "link-btn page-ask-no";
+  stay.textContent = no;
+  go.addEventListener("click", () => {
+    box.remove();
+    onYes();
+  });
+  stay.addEventListener("click", () => box.remove());
+  const row = document.createElement("div");
+  row.className = "page-ask-row";
+  row.append(go, stay);
+  box.append(line, row);
+  anchor.insertAdjacentElement("afterend", box);
+  go.focus();
+}
+
 function beginCook() {
   if (!session.chart) return;
   const planned = suggestedFrom(session.chart);
   if (planned - Date.now() > 2 * 3600000) {
-    const go = confirm(
-      `This plan starts ${dayTimeLabel(planned)}. Start the clock now anyway?`,
+    // Starting now moves every step, dinner included. Say where dinner lands.
+    const span = ChompPlan.spanMinutes(session.chart);
+    const plate = atMinute(new Date(), span);
+    const serve = ChompPlan.serveDate(session.chart, planned);
+    const was = serve ? `Dinner is planned for ${dayTimeLabel(serve)}. ` : "";
+    askInPage(
+      $("primaryAction"),
+      `${was}Starting the clock now moves every step, and dinner to about ${dayTimeLabel(plate)}.`,
+      "Start now",
+      serve ? `Keep ${dayTimeLabel(serve)}` : "Not yet",
+      startCookNow,
     );
-    if (!go) return;
+    return;
   }
+  startCookNow();
+}
+
+function startCookNow() {
+  if (!session.chart) return;
   unlockAudio();
   session.startedAt = Date.now();
   session.stage = "cook";
@@ -1019,12 +1064,25 @@ function shareChart() {
 
 function backToStart() {
   if (session.stage === "cook" && !finished()) {
-    const leave = confirm("Leave this cook? It stays in Your plans.");
-    if (!leave) return;
-    // Your plans says it was left, not that it's cooking. Opening it again picks the clock up.
-    if (session.id)
-      RecipeManager.updateRecipe(session.id, { leftAt: Date.now() });
+    askInPage(
+      document.querySelector(".new-plan"),
+      "Leave this cook? It stays in Your plans, and opening it picks the clock back up.",
+      "Leave the cook",
+      "Keep cooking",
+      () => {
+        // Your plans says it was left, not that it's cooking.
+        if (session.id)
+          RecipeManager.updateRecipe(session.id, { leftAt: Date.now() });
+        resetToStart();
+      },
+    );
+    return;
   }
+  resetToStart();
+}
+
+function resetToStart() {
+  document.querySelectorAll(".page-ask").forEach((box) => box.remove());
   stopClock();
   session.stage = "start";
   session.chart = null;
@@ -1202,6 +1260,18 @@ function nameList(names) {
   return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
 }
 
+// The earliest work before the cooking day that is still ahead, with its clock time.
+function nextPrep(chart, now) {
+  const start = suggestedFrom(chart);
+  return (
+    chart.prep
+      .filter((item) => item.kind !== "shop")
+      .map((item) => ({ item, at: ChompPlan.prepAt(chart, item) }))
+      .filter(({ at }) => at && at >= now && at < start)
+      .sort((a, b) => a.at - b.at)[0] || null
+  );
+}
+
 // Chomptron stays on the plan and answers the thing you just did.
 function renderChomp() {
   const card = $("chompCard");
@@ -1227,6 +1297,12 @@ function renderChomp() {
     more = "Tell me if that's wrong.";
   } else if (cookIsSoon(chart)) {
     line = "It's time. Start the clock and I'll call the steps.";
+  } else if (nextPrep(chart, now)) {
+    // A multi-day meal: the next job is a card before the day (salt the roast Wednesday), not
+    // the cooking-day start, so say that one.
+    const { item, at } = nextPrep(chart, now);
+    line = `Next: ${item.name}, ${dayTimeLabel(at)}.`;
+    more = `Then I'll take the cook from ${dayTimeLabel(suggestedFrom(chart))}.`;
   } else {
     line = `You're set. I'll take it from ${dayTimeLabel(suggestedFrom(chart))}.`;
     more = "Tap a step and I'll walk you through it.";
@@ -1264,6 +1340,11 @@ function render() {
   renderChomp();
   renderLive();
   renderActions();
+  // At the stove the header holds nothing to tap by mistake; Your plans keeps its copy.
+  const cooking = session.stage === "cook";
+  $("favoriteBtn").hidden = cooking;
+  $("shareBtn").hidden = cooking;
+  document.body.classList.toggle("is-cooking", cooking);
   renderTools();
   announce();
   if (finished()) trackFinish();
@@ -1412,16 +1493,17 @@ function renderClockLine() {
     const start = new Date(session.startedAt);
     const minute = nowMinute();
     const plate = atMinute(start, span);
+    // Started off the plan's own clock: one chip says dinner moved, not two equal facts.
+    const serve = ChompPlan.serveDate(chart, start);
+    const moved = chart.mealAt && serve && Math.abs(serve - plate) > 5 * 60000;
     parts.push(
       minute < 0
         ? `starts ${dayTimeLabel(start)}`
         : `${ChompPlan.formatDuration(minute)} in`,
-      `eat around ${dayTimeLabel(plate)}`,
+      moved
+        ? `eat around ${dayTimeLabel(plate)}, moved from ${dayTimeLabel(serve)}`
+        : `eat around ${dayTimeLabel(plate)}`,
     );
-    const serve = ChompPlan.serveDate(chart, start);
-    if (chart.mealAt && serve && Math.abs(serve - plate) > 5 * 60000) {
-      parts.push(`planned for ${dayTimeLabel(serve)}`);
-    }
   } else {
     parts.push(`${ChompPlan.formatDuration(span)} of cooking`);
     if (needsDay(chart)) {
@@ -1465,20 +1547,21 @@ function dishIndex(id) {
 // or a gap shows before it happens. Oven bars carry their temperature.
 // Times across the chart line up with the clock: lines on the hour (or the half hour, or
 // every 15 minutes for a short cook), not every so many minutes from whenever it started.
-function spanMarks(start, span) {
-  if (hasClock()) return clockMarks(start, span);
+function spanMarks(start, span, visible = span) {
+  if (hasClock()) return clockMarks(start, span, visible);
   const tick =
-    [5, 15, 30, 60, 120, 360, 720, 1440].find((step) => step >= span / 6) ||
+    [5, 15, 30, 60, 120, 360, 720, 1440].find((step) => step >= visible / 6) ||
     1440;
   const marks = [];
   for (let mark = tick; mark < span; mark += tick) marks.push(mark);
   return marks;
 }
 
-function clockMarks(start, span) {
-  // About five marks across the cook: an hour apart for a five-hour roast.
+function clockMarks(start, span, visible = span) {
+  // About five marks across what's drawn: an hour apart for a five-hour roast, closer when a
+  // long wait is folded out of it.
   const tick =
-    [5, 15, 30, 60, 120, 360, 720, 1440].find((step) => step >= span / 6) ||
+    [5, 15, 30, 60, 120, 360, 720, 1440].find((step) => step >= visible / 6) ||
     1440;
   const clock = start.getHours() * 60 + start.getMinutes();
   const offset = tick < 1440 ? (tick - (clock % tick)) % tick : 0;
@@ -1487,13 +1570,21 @@ function clockMarks(start, span) {
   return marks;
 }
 
-function addGridLines(track, marks, span) {
+function addGridLines(track, marks, fit) {
   marks.forEach((mark) => {
-    if (mark <= 0 || mark >= span) return;
+    if (mark <= 0 || mark >= fit.span || fit.folded(mark)) return;
     const line = document.createElement("div");
     line.className = "grid-line";
-    line.style.left = `${(mark / span) * 100}%`;
+    line.style.left = `${fit.at(mark) * 100}%`;
     track.append(line);
+  });
+  // A folded wait shows as a hatched break, so the shortened time never reads as real.
+  fit.folds.forEach((fold) => {
+    const band = document.createElement("div");
+    band.className = "fold-band";
+    band.style.left = `${fit.at(fold.from) * 100}%`;
+    band.style.width = `${(fit.at(fold.to) - fit.at(fold.from)) * 100}%`;
+    track.append(band);
   });
 }
 
@@ -1507,11 +1598,13 @@ function axisTime(date, span) {
 }
 
 // Labels at the clock marks. Near the Now tag a label steps aside rather than hide under it.
-function axisLabels(axis, start, marks, span, minute = null) {
+function axisLabels(axis, start, marks, fit, minute = null) {
+  const span = fit.span;
   marks.forEach((mark) => {
-    if (minute !== null && Math.abs(mark - minute) / span < 0.15) return;
+    if (minute !== null && Math.abs(fit.at(mark) - fit.at(minute)) < 0.15)
+      return;
     const label = document.createElement("span");
-    const at = mark / span;
+    const at = fit.at(mark);
     label.style.left = `${at * 100}%`;
     if (at > 0.85) label.className = "at-end";
     else if (at < 0.06) label.className = "at-start";
@@ -1522,18 +1615,37 @@ function axisLabels(axis, start, marks, span, minute = null) {
   });
 }
 
-function nowPercent(minute, span) {
-  return `${Math.min(100, Math.max(0, (minute / span) * 100))}%`;
+function nowPercent(minute, fit) {
+  return `${fit.at(minute) * 100}%`;
 }
 
 // The start, the round times across the cook, and the moment it finishes.
 // A round mark that would land on either end is left off so two labels don't share a spot.
-function axisMarks(start, span) {
-  const inner = spanMarks(start, span).filter((mark) => {
-    const at = mark / span;
-    return at > 0.12 && at < 0.88;
+function axisMarks(start, fit) {
+  // Each fold's label sits mid-break and is wider than a time, so no time sits next to it,
+  // not even the start.
+  const crowds = (mark) =>
+    fit.folds.some(
+      (fold) =>
+        Math.abs(fit.at(mark) - fit.at((fold.from + fold.to) / 2)) < 0.17,
+    );
+  const inner = spanMarks(start, fit.span, fit.visible).filter((mark) => {
+    const at = fit.at(mark);
+    return !fit.folded(mark) && at > 0.12 && at < 0.88;
   });
-  return [0, ...inner, span];
+  return [0, ...inner, fit.span].filter((mark) => !crowds(mark));
+}
+
+// The time a folded break stands for, written on the axis over it.
+function foldLabels(axis, fit) {
+  fit.folds.forEach((fold) => {
+    const label = document.createElement("span");
+    label.className = "fold-tag";
+    label.style.left = `${fit.at((fold.from + fold.to) / 2) * 100}%`;
+    label.textContent = `⋯ ${ChompPlan.formatDuration(fold.minutes)}`;
+    label.title = `${ChompPlan.formatDuration(fold.minutes)} with nothing to do, drawn short`;
+    axis.append(label);
+  });
 }
 
 // Where the step happens, in the words a cook uses. The temperature rides with the oven.
@@ -1562,8 +1674,13 @@ function stepState(step, status, exact) {
   return "";
 }
 
-function progressOf(step, exact) {
-  const part = (exact - step.startMinute) / step.durationMinutes;
+function progressOf(step, exact, fit) {
+  // Across a folded break the bar isn't drawn to scale, so its fill follows the drawing.
+  const end = step.startMinute + step.durationMinutes;
+  const part = fit
+    ? (fit.at(exact) - fit.at(step.startMinute)) /
+      Math.max(fit.at(end) - fit.at(step.startMinute), 0.0001)
+    : (exact - step.startMinute) / step.durationMinutes;
   return `${Math.round(Math.min(1, Math.max(0, part)) * 100)}%`;
 }
 
@@ -1572,12 +1689,12 @@ function renderChart() {
   const root = $("timeChart");
   root.replaceChildren();
   $("dayHeading").classList.toggle("hidden", session.stage !== "plan");
-  const span = Math.max(ChompPlan.spanMinutes(chart), 1);
+  const fit = ChompPlan.timeScale(chart);
   const start = viewStart();
   const minute = nowMinute();
   const exact = exactMinute();
   const cooking = session.stage === "cook";
-  const marks = spanMarks(start, span);
+  const marks = spanMarks(start, fit.span, fit.visible);
   const slack = ChompPlan.slackOf(chart);
   const menu = chart.dishes.length > 1;
   const flow = ChompPlan.flowOf(chart);
@@ -1607,10 +1724,17 @@ function renderChart() {
     root.append(legend);
   }
 
+  const keys = [];
   if (!cooking && steps.some((step) => slack[step.id] === 0)) {
+    keys.push("Outlined bars set dinner time.");
+  }
+  if (fit.folds.length) {
+    keys.push("Hatched breaks are long waits, drawn short.");
+  }
+  if (keys.length) {
     const key = document.createElement("p");
     key.className = "chart-key";
-    key.textContent = "Outlined bars set dinner time.";
+    key.textContent = keys.join(" ");
     root.append(key);
   }
 
@@ -1619,12 +1743,13 @@ function renderChart() {
   scale.setAttribute("aria-hidden", "true");
   const axis = document.createElement("div");
   axis.className = "chart-axis";
-  axisLabels(axis, start, axisMarks(start, span), span, minute);
+  axisLabels(axis, start, axisMarks(start, fit), fit, minute);
+  foldLabels(axis, fit);
   if (minute !== null) {
     const tag = document.createElement("span");
     tag.className = "now-tag";
     tag.textContent = "Now";
-    tag.style.left = nowPercent(minute, span);
+    tag.style.left = nowPercent(minute, fit);
     axis.append(tag);
   }
   scale.append(axis);
@@ -1675,7 +1800,7 @@ function renderChart() {
 
     const track = document.createElement("div");
     track.className = "track";
-    addGridLines(track, marks, span);
+    addGridLines(track, marks, fit);
     const bar = document.createElement("div");
     bar.className = `bar ${status}`;
     if (menu) {
@@ -1686,22 +1811,24 @@ function renderChart() {
     if (status === "running") {
       bar.dataset.start = String(step.startMinute);
       bar.dataset.length = String(step.durationMinutes);
-      bar.style.setProperty("--progress", progressOf(step, exact));
+      bar.style.setProperty("--progress", progressOf(step, exact, fit));
     }
-    bar.style.left = `${(step.startMinute / span) * 100}%`;
-    bar.style.width = `${Math.max((step.durationMinutes / span) * 100, 1.2)}%`;
+    const from = fit.at(step.startMinute);
+    const to = fit.at(step.startMinute + step.durationMinutes);
+    bar.style.left = `${from * 100}%`;
+    bar.style.width = `${Math.max((to - from) * 100, 1.2)}%`;
     track.append(bar);
     step.cues.forEach((cue) => {
       const clue = document.createElement("div");
       clue.className = "cue-mark";
-      clue.style.left = `${((step.startMinute + cue.afterMinutes) / span) * 100}%`;
+      clue.style.left = `${fit.at(step.startMinute + cue.afterMinutes) * 100}%`;
       clue.title = cue.text;
       track.append(clue);
     });
     if (minute !== null) {
       const line = document.createElement("div");
       line.className = "now-line";
-      line.style.left = nowPercent(minute, span);
+      line.style.left = nowPercent(minute, fit);
       track.append(line);
     }
     row.append(name, track);
@@ -2199,10 +2326,10 @@ function renderActions() {
 
 function moveNowLine() {
   if (!session.chart || session.stage !== "cook") return;
-  const span = Math.max(ChompPlan.spanMinutes(session.chart), 1);
+  const fit = ChompPlan.timeScale(session.chart);
   const minute = nowMinute();
   document.querySelectorAll(".now-line, .now-tag").forEach((line) => {
-    line.style.left = nowPercent(minute, span);
+    line.style.left = nowPercent(minute, fit);
   });
   const exact = exactMinute();
   document.querySelectorAll(".bar.running[data-start]").forEach((bar) => {
@@ -2210,7 +2337,7 @@ function moveNowLine() {
       startMinute: Number(bar.dataset.start),
       durationMinutes: Number(bar.dataset.length),
     };
-    bar.style.setProperty("--progress", progressOf(step, exact));
+    bar.style.setProperty("--progress", progressOf(step, exact, fit));
   });
 }
 
@@ -2224,6 +2351,52 @@ const EXAMPLES = {
   "pancake-breakfast": "Example: pancake breakfast",
   "christmas-dinner": "Example: Christmas prime rib dinner",
 };
+
+// The first screen shows what chomptron makes: the roast chicken plan in miniature, one bar
+// per step on the same folded clock as the real chart. Tapping it opens the full plan.
+async function renderExamplePreview() {
+  const box = $("examplePreview");
+  if (!box) return;
+  try {
+    const response = await fetch("/examples/roast-chicken.json");
+    if (!response.ok) return;
+    const chart = ChompPlan.normalizeChart(await response.json());
+    const fit = ChompPlan.timeScale(chart);
+    const steps = [...chart.steps].sort(
+      (a, b) => a.startMinute - b.startMinute,
+    );
+    const head = document.createElement("span");
+    head.className = "preview-head";
+    head.textContent = `${chart.title}: ${steps.length} steps, ${ChompPlan.formatDuration(fit.span)}, everything on the table at once`;
+    const rows = document.createElement("span");
+    rows.className = "preview-rows";
+    steps.forEach((step) => {
+      const row = document.createElement("span");
+      row.className = "preview-row";
+      const name = document.createElement("span");
+      name.className = "preview-name";
+      name.textContent = step.name;
+      const track = document.createElement("span");
+      track.className = "preview-track";
+      const bar = document.createElement("span");
+      bar.className = `preview-bar${step.uses === "hands" ? " is-hands" : ""}`;
+      const from = fit.at(step.startMinute);
+      const to = fit.at(step.startMinute + step.durationMinutes);
+      bar.style.left = `${from * 100}%`;
+      bar.style.width = `${Math.max((to - from) * 100, 2)}%`;
+      track.append(bar);
+      row.append(name, track);
+      rows.append(row);
+    });
+    const open = document.createElement("span");
+    open.className = "preview-open";
+    open.textContent = "See this plan →";
+    box.replaceChildren(head, rows, open);
+    box.hidden = false;
+  } catch {
+    // Offline or blocked: the example links below still work.
+  }
+}
 
 async function openExample(name = "roast-chicken") {
   if (!EXAMPLES[name]) return;
@@ -2329,6 +2502,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   renderInputKind();
   renderDishes();
+  renderExamplePreview();
   openSharedPlan();
   const example = new URLSearchParams(location.search).get("example");
   if (example && !location.hash) openExample(example);

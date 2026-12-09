@@ -261,7 +261,7 @@
           <textarea
             id="ingredients"
             aria-describedby="sourceLabel"
-            placeholder="Pulled pork sandwiches with tater tots"
+            placeholder="e.g. pulled pork sandwiches with tater tots for 6 on Sunday, or paste a recipe or a link"
             rows="4"
           ></textarea>
           <button
@@ -280,13 +280,21 @@
               maxlength="300"
               autocomplete="off"
               enterkeyhint="go"
-              placeholder="Optional: spicy, vegetarian, tofu for chicken"
+              placeholder="Optional: spicy, vegan, tofu for chicken"
             />
           </label>
           <button id="generateBtn" type="button" onclick="submitGuide()">
             Plan it
           </button>
           <div id="errorMessage" class="error hidden" role="alert"></div>
+          <button
+            type="button"
+            id="examplePreview"
+            class="example-preview"
+            onclick="openExample('roast-chicken')"
+            aria-label="Open the roast chicken example plan"
+            hidden
+          ></button>
           <p class="example-links">
             See an example:
             <button
@@ -335,10 +343,11 @@
               <span class="kitchen-label">Your kitchen:</span>
               <span id="kitchenSummary" class="kitchen-summary"></span>
               <span class="kitchen-edit">Change</span>
+              <span class="kitchen-why"
+                >I only plan with this gear, so the method fits your kitchen.
+                This device remembers it.</span
+              >
             </summary>
-            <p class="kitchen-hint">
-              I only plan with what you have. This device remembers it.
-            </p>
             <div id="kitchenList" class="kitchen-list"></div>
             <label for="burnerInput" class="burner-row"
               >Stovetop burners

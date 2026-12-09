@@ -129,6 +129,101 @@ assert(
   );
 }
 const guide = fs.readFileSync("./guide.js", "utf8");
+{
+  // From the UX critique (8 Dec 2026). The first line names the next job before the day,
+  // not the cooking-day start three days off.
+  const fn = (name) => {
+    const at = guide.indexOf(`function ${name}(`);
+    return guide.slice(at, guide.indexOf("\n}\n", at) + 2);
+  };
+  const start = new Date("2026-12-11T13:00");
+  const stub = {
+    suggestedStart: () => start,
+    prepAt: (chart, item) => item.at,
+  };
+  const nextPrep = new Function(
+    "ChompPlan",
+    `${fn("suggestedFrom")}\n${fn("nextPrep")}\nreturn nextPrep;`,
+  )(stub);
+  const prep = [
+    {
+      name: "Make the pots de creme",
+      kind: "ahead",
+      at: new Date("2026-12-10T19:00"),
+    },
+    { name: "Salt the roast", kind: "ahead", at: new Date("2026-12-09T18:00") },
+    { name: "Buy the roast", kind: "shop", at: new Date("2026-12-09T09:00") },
+  ];
+  const tuesday = new Date("2026-12-08T09:00");
+  assert(
+    nextPrep({ prep }, tuesday).item.name === "Salt the roast" &&
+      nextPrep({ prep }, new Date("2026-12-10T08:00")).item.name ===
+        "Make the pots de creme" &&
+      nextPrep({ prep }, new Date("2026-12-11T09:00")) === null &&
+      guide.includes("line = `Next: ${item.name}, ${dayTimeLabel(at)}.`;"),
+    "for a multi-day meal chomptron's first line is the next card, not the cooking-day start",
+  );
+  const tools = fs.readFileSync("./tools.js", "utf8");
+  const styles = fs.readFileSync("./styles.css", "utf8");
+  assert(
+    guide.includes(
+      "Starting the clock now moves every step, and dinner to about",
+    ) &&
+      guide.includes(", moved from ${dayTimeLabel(serve)}") &&
+      !guide.includes("parts.push(`planned for ${dayTimeLabel(serve)}`)") &&
+      !tools.includes('addEventListener("fullscreenchange"') &&
+      styles.includes("grid-template-columns: 1fr 1fr;") &&
+      styles.includes("body.big-screen #chartPanel {"),
+    "starting early says dinner moves, big screen outlasts fullscreen, and the phone shows all four ways in",
+  );
+  // The rest of the critique: the chart folds a long wait, the first screen shows a plan,
+  // and the cook isn't interrupted by browser pop-ups or header buttons.
+  const html = fs.readFileSync("./index.html", "utf8");
+  assert(
+    guide.includes("let pickedKind = null;") &&
+      html.includes('placeholder="e.g. pulled pork sandwiches') &&
+      html.includes('id="examplePreview"') &&
+      guide.includes("renderExamplePreview();") &&
+      html.includes(
+        "I only plan with this gear, so the method fits your kitchen.",
+      ) &&
+      !/confirm\(/.test(guide) &&
+      guide.includes('askInPage(\n      $("primaryAction"),') &&
+      guide.includes('$("favoriteBtn").hidden = cooking;') &&
+      tools.includes('$("imageBtn").hidden = !chart || Boolean(cooking);') &&
+      styles.includes("body.is-cooking .history-footer") &&
+      guide.includes(
+        'keys.push("Hatched breaks are long waits, drawn short.")',
+      ),
+    "first visit shows a plan, and a cook gets in-page questions and a quiet header",
+  );
+}
+{
+  // The folded clock: a long roast's quiet middle folds; a short cook is drawn to scale.
+  const { timeScale, normalizeChart: norm } = require("./plan");
+  const rib = timeScale(
+    norm(
+      JSON.parse(fs.readFileSync("./examples/christmas-dinner.json", "utf8")),
+    ),
+  );
+  const chicken = timeScale(
+    norm(JSON.parse(fs.readFileSync("./examples/roast-chicken.json", "utf8"))),
+  );
+  assert(
+    rib.folds.length === 1 &&
+      rib.folds[0].from === 20 &&
+      rib.folds[0].to === 160 &&
+      rib.folded(90) &&
+      !rib.folded(170) &&
+      rib.at(0) === 0 &&
+      rib.at(rib.span) === 1 &&
+      1 - rib.at(rib.span - 60) > 0.33 &&
+      rib.at(100) > rib.at(40) &&
+      chicken.folds.length === 0 &&
+      Math.abs(chicken.at(55) - 0.5) < 1e-9,
+    "the Christmas roast's 2 hr 20 min wait folds so the last hour gets a third of the chart",
+  );
+}
 assert(
   serverCode.includes("/api/generate-recipe"),
   "server has recipe generation endpoint",

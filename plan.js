@@ -1846,8 +1846,61 @@ function shortIngredient(line) {
   return text || full;
 }
 
+// A five-hour cook drawn to scale is mostly one roast sitting in the oven, and the last hour
+// (the sear, the jus, the carving) shrinks to slivers. Long stretches where nobody's hands are
+// busy and nothing starts, ends or needs a check are folded to a short break, so the busy
+// parts get the width. at(minute) is where a minute sits across the chart, 0 to 1.
+const FOLD_MIN = 45;
+const FOLD_KEEP = 10;
+const FOLD_PAD = 5;
+function timeScale(chart) {
+  const span = Math.max(spanMinutes(chart), 1);
+  const busy = [];
+  chart.steps.forEach((step) => {
+    const from = Number(step.startMinute) || 0;
+    const to = from + (Number(step.durationMinutes) || 0);
+    if (step.uses === "hands" || step.handsOn) {
+      busy.push([from - FOLD_PAD, to + FOLD_PAD]);
+    } else {
+      busy.push(
+        [from - FOLD_PAD, from + FOLD_PAD],
+        [to - FOLD_PAD, to + FOLD_PAD],
+      );
+    }
+    (step.cues || []).forEach((cue) => {
+      const at = from + (Number(cue.afterMinutes) || 0);
+      busy.push([at - FOLD_PAD, at + FOLD_PAD]);
+    });
+  });
+  busy.sort((a, b) => a[0] - b[0]);
+  const folds = [];
+  let reach = 0;
+  busy.forEach(([from, to]) => {
+    if (from - reach >= FOLD_MIN) {
+      folds.push({ from: reach, to: from, minutes: from - reach });
+    }
+    reach = Math.max(reach, to);
+  });
+  const shown = (minute) =>
+    folds.reduce((x, fold) => {
+      if (minute <= fold.from) return x;
+      const inside = Math.min(minute, fold.to) - fold.from;
+      return x - inside + (inside * FOLD_KEEP) / fold.minutes;
+    }, minute);
+  const total = shown(span);
+  return {
+    span,
+    folds,
+    visible: total,
+    at: (minute) => Math.min(1, Math.max(0, shown(minute) / total)),
+    folded: (minute) =>
+      folds.some((fold) => minute > fold.from && minute < fold.to),
+  };
+}
+
 const ChompPlan = {
   flowOf,
+  timeScale,
   shortIngredient,
   productOf,
   normalizeChart,

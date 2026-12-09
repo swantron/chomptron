@@ -19,7 +19,7 @@ function renderTools() {
   const planning = session.stage === "plan" && chart;
   const cooking = session.stage === "cook" && chart;
   $("calendarBtn").classList.toggle("hidden", !planning || !chart.mealAt);
-  $("imageBtn").hidden = !chart;
+  $("imageBtn").hidden = !chart || Boolean(cooking);
   if (!cooking) {
     document.body.classList.remove("big-screen");
     stopVoice();
@@ -194,13 +194,28 @@ function drawChart(chart, face) {
 
   // Axis: clock times when the plan has a meal time, minutes in otherwise.
   const start = meal ? new Date(meal.getTime() - span * 60000) : null;
-  const tick = ChompPlan.axisTick(span);
+  // The same folded time as the chart: a long wait is a short hatched break.
+  const folded = ChompPlan.timeScale(chart);
+  const xOf = (minute) => barLeft + folded.at(minute) * barWidth;
+  const tick = ChompPlan.axisTick(folded.visible);
   ctx.font = font(18, 500);
   ctx.fillStyle = "#8a7060";
   ctx.strokeStyle = "#eadfd5";
   ctx.lineWidth = 1;
+  folded.folds.forEach((fold) => {
+    const x = xOf(fold.from);
+    const w = xOf(fold.to) - x;
+    ctx.save();
+    ctx.fillStyle = "#f1e7de";
+    ctx.fillRect(x, top - 14, w, steps.length * rowHeight + 14);
+    const label = `⋯ ${ChompPlan.formatDuration(fold.minutes)}`;
+    ctx.fillStyle = "#8a7060";
+    ctx.fillText(label, x + w / 2 - ctx.measureText(label).width / 2, top - 24);
+    ctx.restore();
+  });
   for (let mark = 0; mark <= span; mark += tick) {
-    const x = barLeft + (mark / span) * barWidth;
+    if (folded.folded(mark)) continue;
+    const x = xOf(mark);
     const label = start
       ? clockLabel(new Date(start.getTime() + mark * 60000))
       : mark
@@ -211,7 +226,17 @@ function drawChart(chart, face) {
     ctx.lineTo(x, top + steps.length * rowHeight);
     ctx.stroke();
     const w = ctx.measureText(label).width;
-    ctx.fillText(label, Math.min(x - w / 2, width - left - w), top - 24);
+    // A time that would touch a fold's label keeps its line and drops its words.
+    const crowded = folded.folds.some((fold) => {
+      const middle = (xOf(fold.from) + xOf(fold.to)) / 2;
+      const half =
+        ctx.measureText(`⋯ ${ChompPlan.formatDuration(fold.minutes)}`).width /
+        2;
+      return Math.abs(x - middle) < half + w / 2 + 12;
+    });
+    if (!crowded) {
+      ctx.fillText(label, Math.min(x - w / 2, width - left - w), top - 24);
+    }
   }
 
   steps.forEach((step, index) => {
@@ -220,8 +245,8 @@ function drawChart(chart, face) {
     ctx.fillStyle = "#2b1d14";
     ctx.fillText(fit(ctx, step.name, labelWidth), left, y + 26);
     const dish = chart.dishes.findIndex((d) => d.id === step.dish);
-    const x = barLeft + (step.startMinute / span) * barWidth;
-    const w = Math.max((step.durationMinutes / span) * barWidth, 6);
+    const x = xOf(step.startMinute);
+    const w = Math.max(xOf(step.startMinute + step.durationMinutes) - x, 6);
     ctx.fillStyle = !menu
       ? "#f06a1d"
       : dish >= 0
@@ -291,15 +316,8 @@ function toggleBigScreen() {
   window.scrollTo({ top: 0 });
 }
 
-document.addEventListener("fullscreenchange", () => {
-  if (
-    !document.fullscreenElement &&
-    document.body.classList.contains("big-screen")
-  ) {
-    document.body.classList.remove("big-screen");
-    renderTools();
-  }
-});
+// Escape or a system gesture can drop the browser out of fullscreen; the big layout stays
+// until the cook taps Exit big screen, so the kitchen screen doesn't snap back to the chart.
 
 // ---------- Voice ----------
 

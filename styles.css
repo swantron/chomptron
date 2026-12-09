@@ -1254,7 +1254,9 @@ button.mode-btn.is-active {
 .time-chart {
   position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1.15fr) auto minmax(28%, 1fr);
+  /* Time, then the step with its station under it, then the clock. The clock gets about half
+     the row: it is the part a cook reads across the kitchen. */
+  grid-template-columns: auto minmax(0, 1fr) minmax(48%, 1.25fr);
   column-gap: 12px;
   row-gap: 1px;
   align-items: center;
@@ -1285,7 +1287,7 @@ button.mode-btn.is-active {
 }
 
 .chart-axis {
-  grid-column: 4;
+  grid-column: 3;
   position: relative;
   height: 20px;
   margin: 0;
@@ -1416,6 +1418,29 @@ button.mode-btn.is-active {
   color: var(--secondary-text);
 }
 
+@media (min-width: 721px) {
+  .step-at {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .step-title {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .step-side {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .track {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+}
+
 .step-length {
   white-space: nowrap;
   font-size: 0.8rem;
@@ -1510,6 +1535,24 @@ button.mode-btn.is-active {
   width: 1px;
   background: var(--border-color);
   pointer-events: none;
+}
+
+/* A long wait folded short: hatched, under the bars, so a roast's bar runs straight across. */
+.fold-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 4px,
+    rgba(100, 116, 139, 0.28) 4px 6px
+  );
+}
+
+.chart-axis span.fold-tag {
+  font-weight: 700;
+  letter-spacing: 0.01em;
 }
 
 /* A bar keeps its dish's color through the cook; its state shows in how it's drawn. */
@@ -2184,6 +2227,140 @@ body.dark-mode select option {
   font-size: 0.92rem;
 }
 
+/* Mid-cook, Your plans is for getting back to a plan, not for exports. */
+body.is-cooking .history-footer {
+  display: none;
+}
+
+/* A question asked in the page, under the button that raised it. */
+.page-ask {
+  flex-basis: 100%;
+  margin: 12px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--accent-color);
+  border-radius: 12px;
+  background: var(--control-bg);
+}
+
+.page-ask p {
+  margin: 0 0 12px;
+  font-weight: 600;
+  color: var(--primary-text);
+}
+
+.recipe-actions .page-ask-no {
+  flex: none;
+  min-width: 0;
+}
+
+.page-ask-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+
+.recipe-actions button.page-ask-yes,
+button.page-ask-yes {
+  flex: none;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 22px;
+}
+
+/* Why the line matters, outside the control: the gear changes the method. */
+.kitchen-why {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--secondary-text);
+}
+
+/* The first screen's look at a finished plan. */
+button.example-preview {
+  display: block;
+  width: 100%;
+  margin: 18px 0 8px;
+  padding: 14px 16px;
+  text-align: left;
+  font-family: var(--font-main);
+  font-weight: 400;
+  color: var(--primary-text);
+  background: var(--control-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+button.example-preview:hover {
+  border-color: var(--accent-color);
+  transform: none;
+}
+
+.preview-head {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.preview-rows {
+  display: grid;
+  gap: 3px;
+}
+
+.preview-row {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.preview-name {
+  overflow: hidden;
+  font-size: 0.74rem;
+  color: var(--secondary-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.preview-track {
+  position: relative;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--border-color);
+}
+
+.preview-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: var(--accent-color);
+  opacity: 0.7;
+}
+
+.preview-bar.is-hands {
+  opacity: 1;
+}
+
+.preview-open {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--accent-color);
+}
+
+@media (max-width: 480px) {
+  .preview-row {
+    grid-template-columns: 7.5rem 1fr;
+  }
+}
+
 .kitchen-list {
   display: flex;
   flex-wrap: wrap;
@@ -2811,15 +2988,17 @@ button.kind-pill.is-on {
   color: var(--primary-text);
 }
 
-/* Phone: the three ways in stay on one line. */
+/* Phone: the four ways in sit two by two, so Photo (the one a phone cook reaches for) is
+   never cut off by the card. */
 @media (max-width: 480px) {
   .input-kinds {
-    flex-wrap: nowrap;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 6px;
   }
 
   button.kind-pill {
-    flex: 1 1 auto;
+    justify-content: center;
     padding: 7px 8px;
     font-size: 0.82rem;
     white-space: nowrap;
@@ -2903,6 +3082,15 @@ button.kind-pill.is-on {
   border-radius: 999px;
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
   transition: all var(--transition-speed);
+}
+
+/* Phone: the label sits over a full-width field, so the example tweaks aren't clipped. */
+@media (max-width: 480px) {
+  .tweaks-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
 }
 
 .tweaks-row input::placeholder {
@@ -3268,14 +3456,23 @@ body.big-screen .container {
   min-height: 100vh;
 }
 
+/* The live step sits in the middle of the glass, not as a card at the top of an empty page. */
+body.big-screen #chartPanel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100vh - 250px);
+}
+
 body.big-screen .nudge-card {
   font-size: 1.7rem;
   padding: 28px 32px;
 }
 
+/* Across a kitchen the step fills the glass: the type grows with the screen. */
 body.big-screen .live-step strong {
-  font-size: 2.6rem;
-  line-height: 1.1;
+  font-size: clamp(2.6rem, 6vw, 5.5rem);
+  line-height: 1.05;
 }
 
 body.big-screen .live-meta {
@@ -3288,8 +3485,8 @@ body.big-screen .step-adds li {
 }
 
 body.big-screen .step-action {
-  font-size: 1.6rem;
-  padding: 18px 34px;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  padding: 22px 44px;
 }
 
 body.big-screen #liveStatus {
