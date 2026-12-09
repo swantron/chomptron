@@ -6,7 +6,8 @@
 // installed apps pick up the new version on their next launch.
 
 const SHELL_CACHE = `chomptron-shell-${VERSION}`;
-const FONT_CACHE = "chomptron-fonts";
+// The fonts are in the shell now; the old Google Fonts cache is dropped on activate.
+const OLD_FONT_CACHE = "chomptron-fonts";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -29,7 +30,8 @@ self.addEventListener("activate", (event) => {
           keys
             .filter(
               (key) =>
-                key.startsWith("chomptron-shell-") && key !== SHELL_CACHE,
+                (key.startsWith("chomptron-shell-") && key !== SHELL_CACHE) ||
+                key === OLD_FONT_CACHE,
             )
             .map((key) => caches.delete(key)),
         ),
@@ -57,27 +59,5 @@ self.addEventListener("fetch", (event) => {
         .then((hit) => hit || fetch(request)),
     );
     return;
-  }
-
-  // Google Fonts: serve what's cached, refresh it in the background, so the app keeps its
-  // look offline.
-  if (
-    url.hostname === "fonts.googleapis.com" ||
-    url.hostname === "fonts.gstatic.com"
-  ) {
-    event.respondWith(
-      caches.open(FONT_CACHE).then((cache) =>
-        cache.match(request).then((hit) => {
-          const fresh = fetch(request)
-            .then((response) => {
-              if (response.ok || response.type === "opaque")
-                cache.put(request, response.clone());
-              return response;
-            })
-            .catch(() => hit);
-          return hit || fresh;
-        }),
-      ),
-    );
   }
 });

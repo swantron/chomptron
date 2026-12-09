@@ -12,11 +12,12 @@
     />
     <link rel="canonical" href="https://chomptron.com/privacy" />
     <meta name="robots" content="index, follow" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      href="/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
     <link rel="stylesheet" href="/styles.css" />
   </head>
@@ -75,15 +76,18 @@
         <p>
           I count that a plan was made, a cook started or finished, a plan was
           shared, or an example was opened. The count records the kind of input
-          (a link, pasted text, a photo, a named meal, or a menu) and whether
-          there were tweaks. It does not include what you typed. Those lines sit
-          in Google Cloud Logging for about 30 days.
+          (a link, pasted text, a photo, a named meal, or a menu), whether there
+          were tweaks, the site a linked recipe came from, and how many dishes,
+          links or photos there were. It does not include what you typed. Those
+          lines sit in Google Cloud Logging for about 30 days.
         </p>
         <p>
           Your address is counted in memory so one address can't use the free
           plan up for everyone. That count lasts about an hour on the server
-          that handled the request. I don't build a profile from it. Google
-          Cloud keeps its own request logs for the host.
+          that handled the request. I don't build a profile from it. My own
+          monitoring sees which page was asked for and how long it took, without
+          your address or browser. Google Cloud keeps its own request logs for
+          the host.
         </p>
 
         <h2>Assistants</h2>
@@ -98,6 +102,10 @@
           Gemini is Google's model. I send it the cook so it can write the plan.
           What Google does with an API request is Google's own policy. I don't
           sell what you send, and I don't train a model of my own on it.
+        </p>
+        <p>
+          The fonts on these pages come from chomptron.com, so opening a page
+          doesn't tell Google.
         </p>
 
         <p class="legal-meta">

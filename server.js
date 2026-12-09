@@ -31,6 +31,50 @@ const { planText, shareLink } = require("./plan-text");
 const app = express();
 // Stamp synthetic run ids from watchtron probes onto the server span.
 app.use(syntheticMarkerMiddleware());
+// The HTTP tracing records the visitor's address and browser on every request span. The
+// privacy page says the address is only counted in memory for an hour, so those are blanked
+// on the request's span before it is sent. The page path and timing stay.
+const { context: otelContext } = require("@opentelemetry/api");
+const { getRPCMetadata } = require("@opentelemetry/core");
+const VISITOR_ATTRIBUTES = [
+  "http.client_ip",
+  "net.peer.ip",
+  "net.peer.port",
+  "http.user_agent",
+  "client.address",
+  "client.port",
+  "network.peer.address",
+  "network.peer.port",
+  "user_agent.original",
+];
+// Blanks what is already on the span, and anything the tracing adds when the response ends.
+function blankVisitor(span) {
+  if (!span || typeof span.setAttribute !== "function" || span.visitorBlanked)
+    return;
+  span.visitorBlanked = true;
+  const visitor = (key) => VISITOR_ATTRIBUTES.includes(key);
+  const setOne = span.setAttribute.bind(span);
+  const setMany = span.setAttributes.bind(span);
+  span.setAttribute = (key, value) => setOne(key, visitor(key) ? "" : value);
+  span.setAttributes = (attributes) =>
+    setMany(
+      Object.fromEntries(
+        Object.entries(attributes || {}).map(([key, value]) => [
+          key,
+          visitor(key) ? "" : value,
+        ]),
+      ),
+    );
+  const recorded = span.attributes || {};
+  VISITOR_ATTRIBUTES.forEach((key) => {
+    if (key in recorded) setOne(key, "");
+  });
+}
+app.use((req, res, next) => {
+  const request = getRPCMetadata(otelContext.active());
+  if (request) blankVisitor(request.span);
+  next();
+});
 const port = process.env.PORT || 8080;
 
 // Initialize Gemini
@@ -118,6 +162,8 @@ const SHELL_FILES = {
   "/chomptron_512x512.png": "chomptron_512x512.png",
   "/icons/maskable-512.png": "icons/maskable-512.png",
   "/icons/apple-touch-icon.png": "icons/apple-touch-icon.png",
+  "/fonts/inter-latin.woff2": "fonts/inter-latin.woff2",
+  "/fonts/outfit-latin.woff2": "fonts/outfit-latin.woff2",
 };
 const shellHash = require("crypto").createHash("sha256");
 for (const file of Object.values(SHELL_FILES).concat("sw.js")) {
@@ -143,6 +189,8 @@ const PUBLIC_FILES = new Set([
   "chomptron.png",
   "favicon.png",
   "llms.txt",
+  "fonts/LICENSE-inter.txt",
+  "fonts/LICENSE-outfit.txt",
 ]);
 const publicFiles = express.static(__dirname);
 app.use((req, res, next) => {
@@ -699,7 +747,7 @@ Never invent a day, a time or a headcount. When the person names no day or time,
 Read the details from the person's own words: when they eat, how many people, allergies or diets, and what they already have. Resolve a day such as "Sunday", "tomorrow", or "tonight" against the current date and time given below and write it as mealAt; leave mealAt null when they name no day. Set serveAt to the time they eat. Set servings to the number of people. Copy allergies and diets into diet. Mark what they already have as have true.
 A step's name says what it makes or does to which food ("Mix the glaze", "Roll the meatballs", "Mince the garlic and ginger"), never a catch-all like "Prepare ingredients" or "Prep". Its nudge and tip talk only about that step's own food and adds; work on another step's ingredients belongs to that step. startMinute is minutes after the cook starts. Steps that run together share a startMinute. durationMinutes is a positive integer. doneTest is a check a person can make. nudge is one imperative sentence for the moment the step comes due. tip is one sentence for while their hands are on the step, or an empty string if it only sits. cues are moments inside the step, each with afterMinutes from that step's start and one short sentence. handsOn is false only when nobody has to act. after lists the ids of earlier steps that must be finished before this one can start, such as cutting before roasting; leave it empty when nothing has to come first. Lanes are short stations such as Oven, Pot, Pan, Hands. uses is what the step occupies while it runs: oven, burner, hands (the cook is busy), none (resting, chilling, marinating), or one of grill, griddle, smoker, air-fryer, sous-vide, slow-cooker, pressure-cooker, microwave, stand-mixer. ovenF is the oven temperature in F for an oven step, otherwise null. There is one cook: their hands steps never overlap, so start their next hands step when the last one ends. Dishes share an oven only at the same temperature. Use 4 to 12 steps; a menu of several dishes can use up to 24.
 dishes stays an empty list and every step's dish an empty string, unless the plan is a menu of more than one dish (see the menu rules when they are given).
-Steps are the cooking day only, ending when the food is served. Work that belongs on an earlier day goes in prep, not steps: a refrigerator thaw, a brine, an overnight soak or marinade, a dish made ahead. daysBefore counts back from the day of the meal (0 is the meal's own day, before the first step); time is a 24-hour clock time. kind is thaw, ahead, or other. Never add a shopping trip to prep. A cooking-day lead of a few hours, such as proofing dough or a turkey's roast, stays a step. Prep is on the clock. Knife work (slicing an onion, mincing garlic, grating ginger, trimming and cutting vegetables, cutting meat), mixing a sauce and setting out garnishes are hands steps of their own with honest times, finished before the step that adds those ingredients. Water takes time: a big pot comes to a boil in about 12 minutes, so bringing it to a boil is its own burner step with handsOn false, started early. Cut only what the first cooking step needs before it starts; cut the rest (garnishes, a later pot) while something cooks on its own, the water heats or the oven preheats. Noodles and pasta go into the water so they finish as the food is plated, never 15 minutes early. A moment inside the work is a cue, not a new step: when to flip a fried egg, when to turn a steak, when to pull pasta. Do not drop a timing clue because it is days early or only a few seconds long.
+Steps are the cooking day only, ending when the food is served. Work that belongs on an earlier day goes in prep, not steps: a refrigerator thaw, a brine, an overnight soak or marinade, a dish made ahead. daysBefore counts back from the day of the meal (0 is the meal's own day, before the first step); time is a 24-hour clock time. kind is thaw, ahead, or other. Never add a shopping trip to prep. A cooking-day lead of a few hours, such as proofing dough or a turkey's roast, stays a step. Prep is on the clock. Knife work (slicing an onion, mincing garlic, grating ginger, trimming and cutting vegetables, cutting meat), mixing a sauce and setting out garnishes are hands steps of their own with honest times, finished before the step that adds those ingredients. A knife step says what it cuts in its name and leaves adds empty; the cut food is added at the step where it goes in, so it is never listed twice. Water takes time: a big pot comes to a boil in about 12 minutes, so bringing it to a boil is its own burner step with handsOn false, started early. Cut only what the first cooking step needs before it starts; cut the rest (garnishes, a later pot) while something cooks on its own, the water heats or the oven preheats. Noodles and pasta go into the water so they finish as the food is plated, never 15 minutes early. A moment inside the work is a cue, not a new step: when to flip a fried egg, when to turn a steak, when to pull pasta. Do not drop a timing clue because it is days early or only a few seconds long.
 A refrigerator thaw takes about a day per 4 to 5 pounds for a whole bird and about a day for a pound or two of ground meat. Thawed ground meat and poultry keep 1 to 2 days in the fridge, so start a thaw late enough that the meat is not held longer than that. If there is not enough time before the meal, use a cold-water thaw and say so in assumptions.
 products lists everything the meal uses, each with an amount for the number of people and a store section: Produce, Meat, Seafood, Dairy, Bakery, Frozen, Pantry, or Other. have is true only for what the person said is on hand, plus salt, pepper, cooking oil, and water; everything else is false. When an on-hand item's quantity is unknown, give the amount the meal needs and add an assumption telling the cook to check it.
 Anything the person says they lack, are out of, or need goes on products with have false as concrete items a store sells: "no produce for toppings" means lettuce, tomato, and onion; "no salad kit" means a bagged salad kit. Never leave a gap the person named off products.

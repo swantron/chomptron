@@ -63,6 +63,63 @@ assert(
     serverCode.includes("const PUBLIC_FILES"),
   "only the page's own files are public, not the server code",
 );
+{
+  // Fonts come from this site, so opening a page tells Google nothing (privacy page).
+  const pages = ["index.html", "privacy.html"].map((f) =>
+    fs.readFileSync(`./${f}`, "utf8"),
+  );
+  const css = fs.readFileSync("./styles.css", "utf8");
+  assert(
+    pages.every((page) => !/fonts\.(googleapis|gstatic)\.com/.test(page)) &&
+      !fs.readFileSync("./sw.js", "utf8").includes("fonts.gstatic.com") &&
+      css.includes('url("/fonts/inter-latin.woff2")') &&
+      css.includes('url("/fonts/outfit-latin.woff2")') &&
+      fs.existsSync("./fonts/inter-latin.woff2") &&
+      fs.existsSync("./fonts/outfit-latin.woff2") &&
+      serverCode.includes(
+        '"/fonts/inter-latin.woff2": "fonts/inter-latin.woff2"',
+      ),
+    "the fonts are served from chomptron.com and cached with the app",
+  );
+  // The visitor's address and browser never reach the traces (privacy page).
+  const at = serverCode.indexOf("const VISITOR_ATTRIBUTES");
+  const blank = new Function(
+    `${serverCode.slice(at, serverCode.indexOf("app.use(", at))}\nreturn blankVisitor;`,
+  )();
+  const saved = {};
+  const span = {
+    attributes: {
+      "http.client_ip": "203.0.113.7",
+      "http.user_agent": "Browser/1.0",
+      "http.target": "/plans",
+    },
+    setAttribute(key, value) {
+      saved[key] = value;
+      return this;
+    },
+    setAttributes(attributes) {
+      Object.assign(saved, attributes);
+      return this;
+    },
+  };
+  blank(span);
+  span.setAttributes({ "net.peer.ip": "203.0.113.7", "http.status_code": 200 });
+  assert(
+    saved["http.client_ip"] === "" &&
+      saved["http.user_agent"] === "" &&
+      saved["net.peer.ip"] === "" &&
+      saved["http.status_code"] === 200 &&
+      !("http.target" in saved) &&
+      serverCode.includes("getRPCMetadata(otelContext.active())"),
+    "the request span keeps the page and status but not the visitor's address or browser",
+  );
+  assert(
+    serverCode.includes(
+      "A knife step says what it cuts in its name and leaves adds empty",
+    ),
+    "knife steps don't list the food that a later step adds",
+  );
+}
 const guide = fs.readFileSync("./guide.js", "utf8");
 assert(
   serverCode.includes("/api/generate-recipe"),
