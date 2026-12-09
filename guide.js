@@ -1985,54 +1985,85 @@ function waitingNote(step) {
 
 // The ingredients, tucked under the timeline: what the meal uses, for checking and copying.
 // Chomptron's job is the timing; this isn't a shopping trip.
+// The shopping list, open on the plan: plan the cook, decide, buy, then cook it later. Totals
+// grouped by store aisle, one box per thing; ticking it means you have it, and the plan
+// remembers. What the plan already counted as on hand (salt, oil, what you said you had)
+// sits at the bottom, ticked, in case it isn't. By step is the recipe-card view, for seeing
+// an ingredient split across steps before measuring.
 function renderNeed() {
   const panel = $("needPanel");
   const products = session.chart.products;
   const show = session.stage === "plan" && products.length > 0;
   panel.classList.toggle("hidden", !show);
   if (!show) return;
-  $("needCount").textContent = String(products.length);
+  const toBuy = products.filter((product) => !product.have);
+  $("needCount").textContent = toBuy.length
+    ? `${toBuy.length} to buy`
+    : "You have everything";
   const bySteps =
     needView === "steps" && session.chart.steps.some((s) => s.adds.length);
   $("needStepsTab").setAttribute("aria-selected", String(bySteps));
   $("needTotalsTab").setAttribute("aria-selected", String(!bySteps));
   $("stepIngredients").hidden = !bySteps;
   $("productList").hidden = bySteps;
-  if (bySteps) renderStepIngredients();
+  $("copyListBtn").hidden = !toBuy.length;
+  if (bySteps) {
+    renderStepIngredients();
+    return;
+  }
+  const groups = ChompPlan.SECTIONS.map((section) => ({
+    title: section,
+    items: toBuy.filter((product) => product.section === section),
+  })).filter((group) => group.items.length);
+  const onHand = products.filter((product) => product.have);
+  if (onHand.length) groups.push({ title: "Already on hand", items: onHand });
   $("productList").replaceChildren(
-    ...products
-      .slice()
-      .sort(
-        (a, b) =>
-          ChompPlan.SECTIONS.indexOf(a.section) -
-          ChompPlan.SECTIONS.indexOf(b.section),
-      )
-      .map((product) => {
-        const row = document.createElement("li");
-        row.className = "product-row";
-        const name = document.createElement("span");
-        name.className = "product-name";
-        name.textContent = product.name;
-        row.append(name);
-        if (product.amount) {
-          const amount = document.createElement("span");
-          amount.className = "product-amount";
-          amount.textContent = product.amount;
-          row.append(amount);
-        }
-        return row;
-      }),
+    ...groups.map((group) => {
+      const box = document.createElement("div");
+      box.className = "product-aisle";
+      const title = document.createElement("h4");
+      title.className = "product-section";
+      title.textContent = group.title;
+      const list = document.createElement("ul");
+      list.append(...group.items.map(productRow));
+      box.append(title, list);
+      return box;
+    }),
   );
 }
 
-// The ingredients the way a recipe card groups them: by the step they go in at, in time order.
-// An ingredient that goes in at more than one step (soy sauce in the glaze and the meatballs)
-// shows its total and the other steps, so the cook sees the split before measuring it all
-// into one bowl. Totals is the plain list, for shopping.
-let needView = "steps";
+function productRow(product) {
+  const row = document.createElement("li");
+  row.className = "product-row";
+  row.classList.toggle("is-have", product.have);
+  const label = document.createElement("label");
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.checked = product.have;
+  box.addEventListener("change", () => {
+    product.have = box.checked;
+    rememberChart();
+    renderNeed();
+  });
+  const name = document.createElement("span");
+  name.className = "product-name";
+  name.textContent = product.name;
+  label.append(box, name);
+  row.append(label);
+  if (product.amount) {
+    const amount = document.createElement("span");
+    amount.className = "product-amount";
+    amount.textContent = product.amount;
+    row.append(amount);
+  }
+  return row;
+}
+
+// Totals by aisle open first: the list is for the store. By step is a tap away.
+let needView = "totals";
 
 function setNeedView(view) {
-  needView = view === "totals" ? "totals" : "steps";
+  needView = view === "steps" ? "steps" : "totals";
   renderNeed();
 }
 
@@ -2164,14 +2195,20 @@ function renderStepIngredients() {
   box.replaceChildren(...sections);
 }
 
+// What's left to buy, by aisle, for a notes app or a text to whoever is going to the store.
 function ingredientsText() {
   const chart = session.chart;
-  return [
-    `${chart.title}: ingredients`,
-    ...chart.products.map(
-      (item) => `- ${item.name}${item.amount ? ` (${item.amount})` : ""}`,
-    ),
-  ].join("\n");
+  const toBuy = chart.products.filter((item) => !item.have);
+  const lines = [`${chart.title}: shopping list`];
+  ChompPlan.SECTIONS.forEach((section) => {
+    const items = toBuy.filter((item) => item.section === section);
+    if (!items.length) return;
+    lines.push("", section);
+    items.forEach((item) =>
+      lines.push(`- ${item.name}${item.amount ? ` (${item.amount})` : ""}`),
+    );
+  });
+  return lines.join("\n");
 }
 
 function copyIngredients() {
@@ -2179,7 +2216,7 @@ function copyIngredients() {
   const text = ingredientsText();
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(
-      () => showToast("Ingredients copied."),
+      () => showToast("Shopping list copied."),
       () => showToast("Copy didn't work. Select the list and copy it."),
     );
   } else {

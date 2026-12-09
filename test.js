@@ -223,6 +223,25 @@ const guide = fs.readFileSync("./guide.js", "utf8");
       Math.abs(chicken.at(55) - 0.5) < 1e-9,
     "the Christmas roast's 2 hr 20 min wait folds so the last hour gets a third of the chart",
   );
+  // Plan, decide, buy, cook: the shopping list sits open above the days, by aisle, and
+  // ticking a thing off is saved with the plan.
+  const page = fs.readFileSync("./index.html", "utf8");
+  const code = fs.readFileSync("./guide.js", "utf8");
+  assert(
+    page.indexOf('id="needPanel"') < page.indexOf('id="prepPanel"') &&
+      page.indexOf('id="needPanel"') < page.indexOf('id="timeChart"') &&
+      !/<details id="needPanel"/.test(page) &&
+      page.includes(">Shopping list</h3>") &&
+      code.includes('let needView = "totals";') &&
+      code.includes("product.have = box.checked;\n    rememberChart();") &&
+      code.includes(
+        'groups.push({ title: "Already on hand", items: onHand })',
+      ) &&
+      code.includes(
+        "const toBuy = chart.products.filter((item) => !item.have);",
+      ),
+    "the shopping list is open above the days, by aisle, and remembers what you have",
+  );
 }
 assert(
   serverCode.includes("/api/generate-recipe"),
@@ -1900,7 +1919,7 @@ assert(
         glaze.name === "garlic (minced)" &&
         html.includes('id="stepIngredients"') &&
         html.includes("setNeedView('totals')"),
-      "the ingredients open by step, and oil and lime used at two steps are found at both",
+      "the by-step view finds oil and lime used at two steps at both",
     );
     const recipePage = require("./recipe-page");
     const card = `<script type="application/ld+json">${JSON.stringify({

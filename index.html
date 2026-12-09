@@ -506,6 +506,54 @@
             <ul id="assumptionList"></ul>
           </div>
 
+          <!-- Plan, decide, buy, then cook: what to buy sits open above the days. -->
+          <section
+            id="needPanel"
+            class="need-panel hidden"
+            aria-labelledby="needHeading"
+          >
+            <div class="need-head">
+              <h3 id="needHeading">Shopping list</h3>
+              <span id="needCount" class="need-count"></span>
+            </div>
+            <div
+              class="need-tabs"
+              role="tablist"
+              aria-label="Shopping list view"
+            >
+              <button
+                type="button"
+                role="tab"
+                id="needTotalsTab"
+                class="need-tab"
+                aria-selected="true"
+                onclick="setNeedView('totals')"
+              >
+                By aisle
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="needStepsTab"
+                class="need-tab"
+                aria-selected="false"
+                onclick="setNeedView('steps')"
+              >
+                By step
+              </button>
+            </div>
+            <div id="productList" class="product-list"></div>
+            <div id="stepIngredients" class="step-ingredients" hidden></div>
+            <button
+              type="button"
+              id="copyListBtn"
+              class="link-btn"
+              onclick="copyIngredients()"
+            >
+              Copy what's left to buy
+            </button>
+          </section>
+
           <section id="prepPanel" class="prep-panel hidden">
             <h3>Before the day</h3>
             <ol id="prepList" class="prep-list"></ol>
@@ -565,44 +613,6 @@
               Update the plan
             </button>
           </div>
-
-          <details id="needPanel" class="need-panel hidden">
-            <summary>
-              Ingredients <span id="needCount" class="need-count"></span>
-            </summary>
-            <div class="need-tabs" role="tablist" aria-label="Ingredients view">
-              <button
-                type="button"
-                role="tab"
-                id="needStepsTab"
-                class="need-tab"
-                aria-selected="true"
-                onclick="setNeedView('steps')"
-              >
-                By step
-              </button>
-              <button
-                type="button"
-                role="tab"
-                id="needTotalsTab"
-                class="need-tab"
-                aria-selected="false"
-                onclick="setNeedView('totals')"
-              >
-                Totals
-              </button>
-            </div>
-            <div id="stepIngredients" class="step-ingredients"></div>
-            <ul id="productList" class="product-list" hidden></ul>
-            <button
-              type="button"
-              id="copyListBtn"
-              class="link-btn"
-              onclick="copyIngredients()"
-            >
-              Copy the ingredients
-            </button>
-          </details>
 
           <div class="recipe-actions">
             <button id="primaryAction" type="button">Start cooking now</button>
