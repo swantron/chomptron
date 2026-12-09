@@ -1904,32 +1904,6 @@ function setNeedView(view) {
   renderNeed();
 }
 
-// The product an add line is about: the longest product name inside it ("1 tbsp reduced
-// sodium soy sauce" is the reduced sodium soy sauce), else the add's short name.
-function productOf(line, products) {
-  const text = String(line).toLowerCase();
-  // "limes" on the list is the lime in "juice of 1 lime".
-  const inside = (name) => {
-    const lower = String(name || "").toLowerCase();
-    return (
-      lower &&
-      (text.includes(lower) ||
-        (lower.endsWith("s") && text.includes(lower.slice(0, -1))))
-    );
-  };
-  const named = products
-    .filter((product) => inside(product.name))
-    .sort((a, b) => b.name.length - a.name.length)[0];
-  if (named) return named;
-  const short = ChompPlan.shortIngredient(line).toLowerCase();
-  return (
-    products.find((product) => {
-      const name = product.name.toLowerCase();
-      return name && (name.includes(short) || short.includes(name));
-    }) || null
-  );
-}
-
 // "1 small clove" and "garlic (minced)" from "1 small clove garlic (minced)".
 function splitAdd(line, product) {
   const text = String(line);
@@ -1947,7 +1921,7 @@ function stepIngredientGroups(chart) {
   const groups = steps.map((step) => ({
     step,
     items: step.adds.map((line) => {
-      const product = productOf(line, chart.products);
+      const product = ChompPlan.productOf(line, chart.products);
       return { line, product, ...splitAdd(line, product) };
     }),
   }));

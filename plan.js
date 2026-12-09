@@ -902,7 +902,88 @@ function checkSchedule(raw, kitchenInput) {
       });
   }
 
+  problems.push(...ingredientProblems(chart));
   return [...new Set(problems)].slice(0, 8);
+}
+
+// The product an ingredient line is about: the longest product name inside it ("1 tbsp
+// reduced sodium soy sauce" is the reduced sodium soy sauce; "limes" on the list is the lime
+// in "juice of 1 lime"), else the product that matches the line's short name.
+function productOf(line, products) {
+  const text = String(line).toLowerCase();
+  const inside = (name) => {
+    const lower = String(name || "").toLowerCase();
+    return Boolean(
+      lower &&
+      (text.includes(lower) ||
+        (lower.endsWith("s") && text.includes(lower.slice(0, -1)))),
+    );
+  };
+  const named = products
+    .filter((product) => inside(product.name))
+    .sort((a, b) => b.name.length - a.name.length)[0];
+  if (named) return named;
+  const short = shortIngredient(line).toLowerCase();
+  return (
+    products.find((product) => {
+      const name = String(product.name || "").toLowerCase();
+      return name && short && (name.includes(short) || short.includes(name));
+    }) || null
+  );
+}
+
+// What goes in, checked against the ingredient list. One step adding the same thing twice
+// (1 tbsp and 2 tbsp of soy sauce) is two parts of the recipe merged into one step, so the
+// glaze never gets made on its own. A product no step adds is one the cook is never told to
+// put in (the egg in the meatballs). Work before the day (a dry brine) counts as using it.
+function ingredientProblems(chart) {
+  const products = chart.products || [];
+  if (!products.length) return [];
+  const problems = [];
+  const used = new Set();
+  chart.steps.forEach((step) => {
+    const seen = new Map();
+    step.adds.forEach((line) => {
+      const product = productOf(line, products);
+      if (!product) return;
+      used.add(product);
+      seen.set(product, [...(seen.get(product) || []), line]);
+    });
+    seen.forEach((lines, product) => {
+      if (lines.length < 2) return;
+      problems.push(
+        `"${step.name}" adds ${product.name} ${lines.length} times (${lines.join("; ")}): those are separate parts of the recipe in one step. Give each part its own step with its own adds, and keep the amounts apart.`,
+      );
+    });
+  });
+  // Missing is judged loosely, by the product's main word anywhere the cook reads: "the cream"
+  // in a prep note is the heavy cream, "prime rib" is the bone-in prime rib roast.
+  const words = [
+    ...chart.steps.flatMap((step) => [step.name, step.nudge, ...step.adds]),
+    ...(chart.prep || []).flatMap((item) => [item.name, item.detail]),
+  ]
+    .join(" ")
+    .toLowerCase();
+  const mentioned = (product) => {
+    const names = String(product.name || "")
+      .toLowerCase()
+      .replace(/\(.*?\)/g, "")
+      .split(/[^a-z]+/)
+      .filter((word) => word.length > 2);
+    const main = names[names.length - 1];
+    if (!main) return true;
+    const stem = main.length > 3 ? main.replace(/s$/, "") : main;
+    return new RegExp(`\\b${stem}`).test(words);
+  };
+  const missing = products.filter(
+    (product) => !used.has(product) && !mentioned(product),
+  );
+  if (missing.length) {
+    problems.push(
+      `No step adds ${missing.map((product) => product.name).join(", ")}. Put each in the adds of the step where it goes in.`,
+    );
+  }
+  return problems;
 }
 
 // Whether the words give a clock time, not just a day.
@@ -1711,6 +1792,7 @@ function shortIngredient(line) {
 const ChompPlan = {
   flowOf,
   shortIngredient,
+  productOf,
   normalizeChart,
   slackOf,
   replanLate,

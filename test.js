@@ -1704,7 +1704,7 @@ assert(
     };
     const view = new Function(
       "ChompPlan",
-      `${pickFn("productOf")}\n${pickFn("splitAdd")}\n${pickFn("stepIngredientGroups")}\nreturn { stepIngredientGroups, splitAdd, productOf };`,
+      `${pickFn("splitAdd")}\n${pickFn("stepIngredientGroups")}\nreturn { stepIngredientGroups, splitAdd };`,
     )(require("./plan"));
     const tacos = normalizeChart(
       JSON.parse(fs.readFileSync("./examples/enchiladas.json", "utf8")),
@@ -1768,6 +1768,62 @@ assert(
         ) &&
         serverCode.includes("are options, not changes"),
       "a recipe card's ingredient groups reach the planner, and only when they line up with the list",
+    );
+    // From a live run of the meatball recipe: glaze and meatballs merged into one step, and the
+    // egg never added. Both go back to the planner to fix.
+    const merged = checkSchedule(
+      {
+        products: [
+          { name: "reduced sodium soy sauce", amount: "3 tbsp" },
+          { name: "ground turkey", amount: "1 lb" },
+          { name: "large egg", amount: "1" },
+          { name: "heavy cream", amount: "1 cup" },
+        ],
+        prep: [
+          {
+            name: "Make the custard",
+            detail: "Heat the cream.",
+            daysBefore: 1,
+            time: "18:00",
+          },
+        ],
+        steps: [
+          {
+            id: "mix",
+            name: "Mince and mix",
+            startMinute: 0,
+            durationMinutes: 10,
+            uses: "hands",
+            adds: [
+              "1 tbsp reduced sodium soy sauce",
+              "1 lb ground turkey",
+              "2 tbsp reduced sodium soy sauce",
+            ],
+          },
+          {
+            id: "bake",
+            name: "Bake",
+            startMinute: 10,
+            durationMinutes: 20,
+            uses: "oven",
+            ovenF: 400,
+            after: ["mix"],
+          },
+        ],
+      },
+      { items: ["oven"], burners: 4 },
+    );
+    assert(
+      merged.some((p) =>
+        /"Mince and mix" adds reduced sodium soy sauce 2 times/.test(p),
+      ) &&
+        merged.some(
+          (p) =>
+            p ===
+            "No step adds large egg. Put each in the adds of the step where it goes in.",
+        ) &&
+        !merged.some((p) => /heavy cream|ground turkey/.test(p)),
+      "two parts merged into one step and an ingredient no step adds both go back to the planner",
     );
   }
 }
