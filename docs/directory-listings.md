@@ -1,8 +1,9 @@
 # Directory listing copy — chomptron
 
-Source of truth is `llms.txt`. chomptron is already published to the official
-MCP Registry (`io.github.swantron/chomptron`), which Smithery and PulseMCP
-both pull from.
+Source of truth is `llms.txt`. chomptron is in the official MCP Registry
+(`io.github.swantron/chomptron`), which Smithery and PulseMCP both pull from.
+Check what the registry actually shows, since that's what the directories copy:
+`curl -s "https://registry.modelcontextprotocol.io/v0/servers?search=chomptron"`.
 
 ## Common fields
 
@@ -49,6 +50,8 @@ No auth header needed.
 
 ## Glama (glama.ai)
 
+Listed at https://glama.ai/mcp/servers/swantron/chomptron (seen 2026-12-16).
+
 - Auto-indexes from the GitHub repo URL. Submit
   `https://github.com/swantron/chomptron`.
 - Fill in: one-line capability summary (short description above), transport
@@ -61,10 +64,13 @@ No auth header needed.
 
 ## Official MCP Registry
 
-Already published as `io.github.swantron/chomptron`, version 2.0.0
-(`server.json`). Nothing further to do here unless the tool or endpoint
-changes (then bump the version in `server.json` and republish with
-`mcp-publisher publish`).
+Published as `io.github.swantron/chomptron`, version 2.1.0 (2026-12-17).
+Until then the registry showed 1.0.0 from 2026-09-23, with the old
+description ("Generate a recipe from ingredients on hand…"): 2.0.0 was
+never published. When the tool, its description or the endpoint changes,
+bump the version in `server.json`, run `mcp-publisher publish` (after
+`mcp-publisher login github` if the token has expired; it lasts a few
+weeks), and check the registry with the curl above.
 
 ## PulseMCP (pulsemcp.com/submit)
 

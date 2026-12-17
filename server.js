@@ -415,7 +415,9 @@ const PAGE_REASONS = new Set([
 function assistantError(error) {
   const reason = failureReason(error);
   if (PAGE_REASONS.has(reason)) {
-    return `${friendlyError(error)}\n\nchomptron couldn't read that page. If you can read it, call plan_cook again with recipe set to its ingredient list and steps (for a menu, put that dish's text in its recipe field instead of url). If you can't, call it with meal set to the dish's name.`;
+    // The website's message goes on to tell a person to paste; keep only what went wrong.
+    const what = friendlyError(error).split(/(?<=\.) /)[0];
+    return `${what} If you can read the page, call plan_cook again with recipe set to its ingredient list and steps (for a menu, put that dish's text in its recipe field instead of url). If you can't, call it with meal set to the dish's name.`;
   }
   if (reason === "model_busy") {
     return "chomptron's planner is busy right now. Wait a minute and call plan_cook again with the same arguments.";
@@ -1118,6 +1120,7 @@ async function planFromGoal(body, { req, spend, via }) {
     `You plan a home cook: the work on earlier days and a time chart for the cooking day.
 If the person names a clock time for the meal, set serveAt to that 24-hour time and place the steps so the last step ends at that time. startMinute values stay offsets from the first cooking-day action.
 Cook exactly the dishes the person named. Never add a side, a salad, a slaw or a dessert they didn't ask for. Toppings, condiments and buns that belong to a named dish are part of it, not an extra.
+When the person names two or more dishes for one meal (a main with sides, a breakfast spread), it is a menu: ${MENU_BODY}
 When the person says they don't have something, are out of it, or have "no" of it, they have to buy it: put it on products with have false as concrete items (no produce for toppings means lettuce, tomato and onion).
 Break the cooking day into technical steps a person can run. Start with the hands-on prep (trimming, seasoning, a rub, chopping) before anything goes into the heat. Overlap work that can share a minute, such as heating water while something is chopped. A flip or a turn stays a cue on its step.
 Goal: ${goal}
@@ -1245,12 +1248,16 @@ async function recipeFromImages(body, { req, spend }) {
 // A menu: several recipes, links or named dishes cooked in one kitchen for one meal. One
 // model call plans them together, so the oven, burners and hands are shared, and the same
 // schedule check holds the whole menu to the kitchen.
-const MENU_RULES = `This is a menu of several dishes for one meal. List each dish in dishes as { "id": "short-slug", "name": "the dish", "before": 0, "note": "" }, in the order given, and set every step's dish to the id of the dish it cooks. A step that serves the whole meal (preheating the oven for two dishes, setting the table) has dish "". Keep the dishes separate in the steps: each step works on one dish.
+// The menu rules, also given to a named meal that turns out to be several dishes ("ham,
+// scalloped potatoes and green beans"): without dishes listed, the schedule check can't tell
+// a 5-step plan for four dishes is too thin to cook from.
+const MENU_BODY = `List each dish in dishes as { "id": "short-slug", "name": "the dish", "before": 0, "note": "" }, in the order given, and set every step's dish to the id of the dish it cooks. A step that serves the whole meal (preheating the oven for two dishes, setting the table) has dish "". Keep the dishes separate in the steps: each step works on one dish.
 Plan them as one kitchen: the oven holds one temperature at a time, so group oven dishes by temperature, or cook one early and hold it (a rested roast stays hot under foil for 45 minutes; roast potatoes hold in a 200 F oven). Say how a dish holds in its tip when it finishes early. Use the slowest dish to set the start, and fit the others into its gaps.
 Everything is served together unless the person asks for a course earlier, such as snacks with drinks an hour before: then that dish's before is how many minutes ahead of the meal it is served, and its steps finish by then. A dessert served after the meal is made ahead (prep) or finishes before the meal and holds; say when to serve it in note.
 Break every dish into the steps a cook actually does, as for a single recipe: the hands-on prep (trimming, peeling, chopping, seasoning) before anything goes into the heat; the cooking; a rest for a roast; and a last step to carve, plate or set it out. A dish served cold or at room temperature still gets that last step at its course time. Expect 3 to 6 steps per dish: a menu of 4 dishes usually needs 14 to 22 steps, never fewer than 3 per dish. Hands-on steps belong to a cook and can't overlap for one cook, so fill the gaps while things roast or simmer.
 Food cooked in two stages (potatoes boiled, then mashed; pasta drained, then sauced) goes straight from one stage to the next; never leave it cooling in between.
 Use up to 24 steps for the whole menu. products covers every dish.`;
+const MENU_RULES = `This is a menu of several dishes for one meal. ${MENU_BODY}`;
 
 async function planFromMenu(body, { req, spend, via }) {
   const given = (Array.isArray(body && body.dishes) ? body.dishes : [])

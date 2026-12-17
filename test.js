@@ -1086,6 +1086,15 @@ assert(
   "every failed plan logs why, and an assistant is told the call that will work",
 );
 assert(
+  /async function planFromGoal[\s\S]*?it is a menu: \$\{MENU_BODY\}/.test(
+    serverCode,
+  ) &&
+    serverCode.includes(
+      "const MENU_RULES = `This is a menu of several dishes for one meal. ${MENU_BODY}`",
+    ),
+  "a named meal of several dishes is planned as a menu, so a thin plan is caught",
+);
+assert(
   guide.includes("has passed. I penciled in tomorrow"),
   "a meal time that already passed is called out instead of offered as today",
 );
