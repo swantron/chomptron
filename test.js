@@ -1029,6 +1029,9 @@ const EXAMPLE_NAMES = [
   "enchiladas",
   "spaghetti-and-meatballs",
   "pancake-breakfast",
+  "christmas-ham",
+  "christmas-morning",
+  "new-years-eve",
 ];
 for (const name of EXAMPLE_NAMES) {
   const example = JSON.parse(
@@ -1041,7 +1044,7 @@ for (const name of EXAMPLE_NAMES) {
   assert(
     checkSchedule(example, { items: gear, burners: 4 }).length === 0 &&
       new RegExp(`"?${name}"?:\\s*"Example: `).test(guide) &&
-      fs.readFileSync("./sitemap.xml", "utf8").includes(`/plans/${name}<`) &&
+      require("./plan-pages").sitemapXml().includes(`/plans/${name}<`) &&
       normalizeChart(example).steps.every(
         (step) =>
           step.after.length ===
@@ -1057,6 +1060,30 @@ assert(
     guide.includes('track("cook_started")') &&
     guide.includes('track("cook_finished")'),
   "plans, cooks started and cooks finished are counted, without synthetic probes",
+);
+assert(
+  guide.includes('window.addEventListener("pagehide", trackLeft)') &&
+    guide.includes('track("cook_left", { progress })') &&
+    /function serveNow\(\)[\s\S]*?session\.marks\[step\.id\] = "done"/.test(
+      guide,
+    ) &&
+    !/function serveNow\(\)[\s\S]*?session\.log\[/.test(
+      guide.slice(
+        guide.indexOf("function serveNow()"),
+        guide.indexOf("function markDone("),
+      ),
+    ) &&
+    html.includes('onclick="serveNow()"'),
+  "a cook can call it done once the last step starts, and untimed steps stay out of the review",
+);
+assert(
+  serverCode.includes("reason: failureReason(error)") &&
+    serverCode.split("reason: failureReason(error)").length === 6 &&
+    serverCode.includes("text: assistantError(error)") &&
+    serverCode.includes("call plan_cook again with recipe set to") &&
+    fs.readFileSync("./recipe-page.js", "utf8").includes('"site_blocked"') &&
+    fs.readFileSync("./recipe-page.js", "utf8").includes('"no_recipe"'),
+  "every failed plan logs why, and an assistant is told the call that will work",
 );
 assert(
   guide.includes("has passed. I penciled in tomorrow"),
@@ -1321,8 +1348,8 @@ assert(
       page.includes("The day before, 7:00 PM") &&
       planPage("../server") === null &&
       plansIndex().includes('href="/plans/roast-chicken"') &&
-      fs
-        .readFileSync("./sitemap.xml", "utf8")
+      require("./plan-pages")
+        .sitemapXml()
         .includes("/plans/christmas-dinner") &&
       serverCode.includes('app.get("/plans/:slug"'),
     "the example plans have public pages with the timeline in the HTML",
@@ -2649,7 +2676,7 @@ assert(
   fs.existsSync("./privacy.html") &&
     serverCode.includes('app.get("/privacy"') &&
     html.includes('href="/privacy"') &&
-    fs.readFileSync("./sitemap.xml", "utf8").includes("/privacy"),
+    require("./plan-pages").sitemapXml().includes("/privacy"),
   "the public site has a privacy page",
 );
 
@@ -2734,7 +2761,7 @@ setTimeout(() => {
                 res.headers["cache-control"] === "no-cache",
                 "/sw.js is never served from HTTP cache",
               );
-              photoChecks(finish);
+              photoChecks(() => pageAndEventChecks(finish));
             });
           });
           swReq.on("error", () => {
@@ -2790,6 +2817,64 @@ setTimeout(() => {
             );
           },
         );
+      }
+
+      // The generated sitemap and the holiday pages, served; and a left cook is counted with
+      // how far it got, and nothing else.
+      async function pageAndEventChecks(done) {
+        const base = `http://localhost:${port}`;
+        try {
+          const map = await fetch(`${base}/sitemap.xml`);
+          const xml = await map.text();
+          assert(
+            map.status === 200 &&
+              map.headers.get("content-type").includes("xml") &&
+              xml.includes(
+                "<loc>https://chomptron.com/plans/new-years-eve</loc>",
+              ) &&
+              xml.includes("<lastmod>2026-12-16</lastmod>"),
+            "/sitemap.xml is built from the example pages, with their dates",
+          );
+          const ham = await (await fetch(`${base}/plans/christmas-ham`)).text();
+          const index = await (await fetch(`${base}/plans`)).text();
+          assert(
+            ham.includes("<h2>More holiday plans</h2>") &&
+              ham.includes('href="/plans/christmas-morning"') &&
+              !ham.includes('href="/plans/christmas-ham"') &&
+              index.indexOf("<h2>Holidays</h2>") <
+                index.indexOf("<h2>Any night</h2>"),
+            "holiday plans link each other, and /plans lists them first",
+          );
+          const logged = [];
+          const log = console.log;
+          console.log = (line) => logged.push(String(line));
+          const left = (progress) =>
+            fetch(`${base}/api/event`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ type: "cook_left", progress }),
+            });
+          const good = await left("50-75");
+          const odd = await left("<script>");
+          console.log = log;
+          const lines = logged
+            .filter((line) => line.includes('"cook_left"'))
+            .map((line) => JSON.parse(line));
+          assert(
+            good.status === 204 &&
+              odd.status === 204 &&
+              lines.length === 2 &&
+              lines[0].progress === "50-75" &&
+              !("progress" in lines[1]),
+            "a left cook is counted with how far it got, and an odd value is dropped",
+          );
+        } catch (error) {
+          assert(
+            false,
+            `the sitemap, holiday pages and events answer (${error.message})`,
+          );
+        }
+        done();
       }
 
       function finish() {

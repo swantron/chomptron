@@ -567,8 +567,8 @@ function atMinute(start, minute) {
 
 // Tells the server a plan got used: the moments it can't see on its own. Only the kind of
 // event goes out, nothing about the meal.
-function track(type) {
-  const body = JSON.stringify({ type });
+function track(type, fields = {}) {
+  const body = JSON.stringify({ type, ...fields });
   try {
     if (navigator.sendBeacon) {
       navigator.sendBeacon(
@@ -587,6 +587,37 @@ function track(type) {
     // Counting is best effort; the cook never waits on it.
   }
 }
+
+// A cook left before the end counts once, with how far it got in quarters, so the count
+// shows where cooks stop. Sent when the page goes away or the cook taps Leave the cook.
+function trackLeft() {
+  if (session.stage !== "cook" || !session.chart || session.leftTracked) return;
+  if (finished()) return;
+  session.leftTracked = true;
+  const key = "chomptron_left";
+  const id = `${session.id || session.chart.title}:${session.startedAt}`;
+  try {
+    const left = JSON.parse(localStorage.getItem(key) || "[]");
+    if (left.includes(id)) return;
+    localStorage.setItem(key, JSON.stringify([...left, id].slice(-50)));
+  } catch {
+    // A blocked store still counts this once per page.
+  }
+  const steps = session.chart.steps;
+  const share =
+    steps.filter((step) => statusOf(step) === "done").length / steps.length;
+  const progress =
+    share < 0.25
+      ? "0-25"
+      : share < 0.5
+        ? "25-50"
+        : share < 0.75
+          ? "50-75"
+          : "75-99";
+  track("cook_left", { progress });
+}
+
+window.addEventListener("pagehide", trackLeft);
 
 // A finished cook counts once per saved plan, even across reloads.
 function trackFinish() {
@@ -989,6 +1020,7 @@ function startCookNow() {
   session.alerted = new Set();
   session.alertReady = false;
   session.finishTracked = false;
+  session.leftTracked = false;
   rememberChart();
   track("cook_started");
   render();
@@ -1002,6 +1034,30 @@ function markRunning(id) {
   session.log[id] = { start: exactMinute() };
   rememberChart();
   render();
+}
+
+// Once the last step has begun, the food is as good as out: the cook may stop tapping. This
+// marks what's left done without timing it, so the review and what it teaches the next plan
+// only use steps that were really timed.
+function canServe() {
+  if (session.stage !== "cook" || !session.chart || finished()) return false;
+  const minute = nowMinute();
+  if (minute === null) return false;
+  return (
+    minute >= Math.max(...session.chart.steps.map((step) => step.startMinute))
+  );
+}
+
+function serveNow() {
+  if (!canServe()) return;
+  unlockAudio();
+  session.chart.steps.forEach((step) => {
+    session.marks[step.id] = "done";
+  });
+  rememberChart();
+  render();
+  stopClock();
+  rememberChart();
 }
 
 function markDone(id) {
@@ -1070,6 +1126,7 @@ function backToStart() {
       "Leave the cook",
       "Keep cooking",
       () => {
+        trackLeft();
         // Your plans says it was left, not that it's cooking.
         if (session.id)
           RecipeManager.updateRecipe(session.id, { leftAt: Date.now() });
@@ -2353,6 +2410,7 @@ function renderActions() {
     cooking && session.chart.steps.some((step) => statusOf(step) === "late");
   const soon = !cooking && cookIsSoon(session.chart);
   shift.classList.toggle("hidden", !late);
+  $("eatingBtn").classList.toggle("hidden", !canServe());
   primary.classList.toggle("hidden", cooking);
   primary.classList.toggle("is-early", !cooking && !soon);
   primary.textContent = soon ? "Start cooking now" : "Start the clock early";
@@ -2387,6 +2445,9 @@ const EXAMPLES = {
     "Example: spaghetti and meatballs with garlic bread and Caesar salad",
   "pancake-breakfast": "Example: pancake breakfast",
   "christmas-dinner": "Example: Christmas prime rib dinner",
+  "christmas-ham": "Example: Christmas ham dinner",
+  "christmas-morning": "Example: Christmas morning breakfast",
+  "new-years-eve": "Example: New Year's Eve steak and lobster for two",
 };
 
 // The first screen shows what chomptron makes: the roast chicken plan in miniature, one bar

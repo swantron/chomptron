@@ -1,0 +1,405 @@
+{
+  "title": "New Year's Eve Dinner for Two",
+  "summary": "Pan-seared filet mignon, broiled lobster tails with garlic butter, twice-baked potatoes made the day before, and asparagus, all on the plate at once.",
+  "serveAt": "19:30",
+  "mealAt": null,
+  "servings": 2,
+  "diet": "",
+  "ask": {
+    "when": false,
+    "people": false
+  },
+  "dishes": [
+    {
+      "id": "steak",
+      "name": "Filet mignon",
+      "before": 0
+    },
+    {
+      "id": "lobster",
+      "name": "Broiled lobster tails with garlic butter",
+      "before": 0
+    },
+    {
+      "id": "potatoes",
+      "name": "Twice-baked potatoes",
+      "before": 0
+    },
+    {
+      "id": "asparagus",
+      "name": "Asparagus",
+      "before": 0
+    }
+  ],
+  "products": [
+    {
+      "name": "filet mignon steaks",
+      "amount": "two 8 oz, about 1 1/2 inches thick",
+      "section": "Meat",
+      "have": false
+    },
+    {
+      "name": "lobster tails",
+      "amount": "two 6 oz",
+      "section": "Meat",
+      "have": false
+    },
+    {
+      "name": "russet potatoes",
+      "amount": "2 large",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "sour cream",
+      "amount": "1/4 cup",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "sharp cheddar",
+      "amount": "1 cup shredded",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "chives",
+      "amount": "1 small bunch",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "butter",
+      "amount": "1 stick",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "garlic",
+      "amount": "3 cloves",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "parsley",
+      "amount": "2 tbsp chopped",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "lemon",
+      "amount": "1",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "asparagus",
+      "amount": "1 bunch",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "olive oil",
+      "amount": "2 tbsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "neutral oil",
+      "amount": "1 tbsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "kosher salt",
+      "amount": "2 tsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "black pepper",
+      "amount": "1 tsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "paprika",
+      "amount": "a pinch",
+      "section": "Pantry",
+      "have": true
+    }
+  ],
+  "prep": [
+    {
+      "name": "Thaw the lobster tails if they're frozen",
+      "detail": "Move them to the fridge in a dish; they thaw overnight. Never on the counter.",
+      "daysBefore": 1,
+      "time": "09:00",
+      "kind": "thaw"
+    },
+    {
+      "name": "Bake the potatoes",
+      "detail": "Bake the potatoes at 400 F for about an hour, until a knife slides in, then let them cool 10 minutes.",
+      "daysBefore": 1,
+      "time": "17:00",
+      "kind": "ahead"
+    },
+    {
+      "name": "Fill the twice-baked potatoes",
+      "detail": "Halve them lengthwise and scoop out the insides, leaving a thin wall. Mash with the sour cream, 2 tbsp butter, half the cheddar, most of the chives, salt and pepper. Refill, top with the rest of the cheddar, cover and chill.",
+      "daysBefore": 1,
+      "time": "18:15",
+      "kind": "ahead"
+    },
+    {
+      "name": "Take the steaks out of the fridge",
+      "detail": "Pat them dry and leave them on a plate on the counter for about 45 minutes, so the middle cooks evenly.",
+      "daysBefore": 0,
+      "time": "17:45",
+      "kind": "other"
+    }
+  ],
+  "dietNotes": [],
+  "assumptions": [],
+  "steps": [
+    {
+      "tip": "",
+      "handsOn": false,
+      "ovenF": 425,
+      "adds": [],
+      "after": [],
+      "cues": [],
+      "id": "heat-oven-425",
+      "lane": "Oven",
+      "name": "Heat the oven to 425 F",
+      "startMinute": 0,
+      "durationMinutes": 15,
+      "doneTest": "The oven reads 425 F",
+      "nudge": "Turn the oven on to 425 F with racks in the middle and upper positions.",
+      "uses": "oven"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": ["4 tbsp butter", "3 cloves garlic", "2 tbsp parsley", "1 lemon"],
+      "after": [],
+      "cues": [],
+      "id": "garlic-butter",
+      "lane": "Hands",
+      "name": "Make the garlic butter",
+      "startMinute": 0,
+      "durationMinutes": 8,
+      "doneTest": "Smooth, with the garlic and parsley mixed through",
+      "nudge": "Mince the garlic and mash it into 4 tbsp soft butter with the parsley, the lemon zest and a pinch of salt.",
+      "uses": "hands",
+      "dish": "lobster"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": ["two 6 oz lobster tails", "a pinch of paprika"],
+      "after": ["garlic-butter"],
+      "cues": [],
+      "id": "butterfly-lobster",
+      "lane": "Hands",
+      "name": "Butterfly the lobster tails",
+      "startMinute": 8,
+      "durationMinutes": 12,
+      "doneTest": "The meat sits on top of the shells, buttered",
+      "nudge": "Cut down the top of each shell to the tail with kitchen shears, lift the meat to sit on the shell, spread on half the garlic butter, and dust with paprika. Refrigerate.",
+      "uses": "hands",
+      "dish": "lobster"
+    },
+    {
+      "tip": "They hold their heat well; tent them with foil when they come out.",
+      "handsOn": false,
+      "ovenF": 425,
+      "adds": [],
+      "after": ["heat-oven-425"],
+      "cues": [],
+      "id": "bake-potatoes",
+      "lane": "Oven",
+      "name": "Reheat the twice-baked potatoes",
+      "startMinute": 15,
+      "durationMinutes": 32,
+      "doneTest": "Hot through and golden on top, 165 F in the center",
+      "nudge": "Potatoes onto a small sheet pan on the middle rack.",
+      "uses": "oven",
+      "dish": "potatoes"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": ["1 bunch asparagus", "2 tbsp olive oil"],
+      "after": [],
+      "cues": [],
+      "id": "prep-asparagus",
+      "lane": "Hands",
+      "name": "Trim the asparagus",
+      "startMinute": 20,
+      "durationMinutes": 5,
+      "doneTest": "Trimmed and oiled",
+      "nudge": "Snap off the woody ends and toss the spears with the olive oil and a pinch of salt.",
+      "uses": "hands",
+      "dish": "asparagus"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": [
+        "two 8 oz filet mignon steaks",
+        "1 1/2 tsp kosher salt",
+        "1 tsp black pepper"
+      ],
+      "after": [],
+      "cues": [],
+      "id": "season-steaks",
+      "lane": "Hands",
+      "name": "Season the steaks",
+      "startMinute": 25,
+      "durationMinutes": 3,
+      "doneTest": "Seasoned on every side",
+      "nudge": "Pat the steaks dry again and season them all over with salt and pepper.",
+      "uses": "hands",
+      "dish": "steak"
+    },
+    {
+      "tip": "",
+      "handsOn": false,
+      "ovenF": null,
+      "adds": ["1 tbsp neutral oil"],
+      "after": [],
+      "cues": [],
+      "id": "heat-skillet",
+      "lane": "Burner",
+      "name": "Heat the skillet",
+      "startMinute": 28,
+      "durationMinutes": 6,
+      "doneTest": "The oil shimmers and just starts to smoke",
+      "nudge": "Heat an oven-safe skillet, cast iron if you have one, over high heat with the neutral oil.",
+      "uses": "burner",
+      "dish": "steak"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": [],
+      "after": ["season-steaks", "heat-skillet"],
+      "cues": [],
+      "id": "sear-steaks",
+      "lane": "Burner",
+      "name": "Sear the steaks",
+      "startMinute": 34,
+      "durationMinutes": 6,
+      "doneTest": "A deep brown crust on both sides",
+      "nudge": "Steaks into the hot pan. Don't move them for 2 1/2 minutes, then flip and give the other side 2 1/2 minutes.",
+      "uses": "burner",
+      "dish": "steak"
+    },
+    {
+      "tip": "Go by the thermometer: thicker steaks take a few minutes more.",
+      "handsOn": false,
+      "ovenF": 425,
+      "adds": [],
+      "after": ["sear-steaks"],
+      "cues": [],
+      "id": "finish-steaks",
+      "lane": "Oven",
+      "name": "Finish the steaks in the oven",
+      "startMinute": 40,
+      "durationMinutes": 7,
+      "doneTest": "125 F in the center for medium-rare",
+      "nudge": "Move the skillet to the upper rack.",
+      "uses": "oven",
+      "dish": "steak"
+    },
+    {
+      "tip": "",
+      "handsOn": false,
+      "ovenF": null,
+      "adds": [],
+      "after": ["finish-steaks"],
+      "cues": [],
+      "id": "rest-steaks",
+      "lane": "Resting",
+      "name": "Rest the steaks",
+      "startMinute": 47,
+      "durationMinutes": 12,
+      "doneTest": "They've rested 10 minutes and read about 130 F",
+      "nudge": "Move the steaks to a board, top each with a spoonful of the garlic butter, and tent with foil.",
+      "uses": "none",
+      "dish": "steak"
+    },
+    {
+      "tip": "",
+      "handsOn": false,
+      "ovenF": 500,
+      "adds": [],
+      "after": ["bake-potatoes", "finish-steaks"],
+      "cues": [],
+      "id": "heat-broiler",
+      "lane": "Oven",
+      "name": "Preheat the broiler",
+      "startMinute": 47,
+      "durationMinutes": 4,
+      "doneTest": "The broiler glows",
+      "nudge": "Take the potatoes out and tent them with foil. Move a rack about 6 inches under the broiler and turn it to high.",
+      "uses": "oven"
+    },
+    {
+      "tip": "Lobster goes rubbery fast; check it at 6 minutes.",
+      "handsOn": false,
+      "ovenF": 500,
+      "adds": [],
+      "after": ["butterfly-lobster", "prep-asparagus", "heat-broiler"],
+      "cues": [],
+      "id": "broil-lobster",
+      "lane": "Oven",
+      "name": "Broil the lobster and asparagus",
+      "startMinute": 51,
+      "durationMinutes": 8,
+      "doneTest": "The lobster is white all the way through (140 F) and the asparagus tips are charred",
+      "nudge": "Lobster tails and asparagus onto one sheet pan, under the broiler.",
+      "uses": "oven",
+      "dish": "lobster"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": [],
+      "after": [],
+      "cues": [],
+      "id": "melt-butter",
+      "lane": "Burner",
+      "name": "Melt the dipping butter",
+      "startMinute": 55,
+      "durationMinutes": 3,
+      "doneTest": "Melted and warm",
+      "nudge": "Melt the rest of the garlic butter in a small pan over low heat.",
+      "uses": "burner",
+      "dish": "lobster"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": [],
+      "after": ["rest-steaks", "broil-lobster", "melt-butter"],
+      "cues": [],
+      "id": "plate",
+      "lane": "Hands",
+      "name": "Plate the dinner",
+      "startMinute": 59,
+      "durationMinutes": 5,
+      "doneTest": "Both plates are on the table",
+      "nudge": "Plate each steak with a lobster tail, two potato halves and the asparagus, with the melted butter and lemon wedges on the side. Snip the last chives over the potatoes.",
+      "uses": "hands"
+    }
+  ]
+}

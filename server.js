@@ -207,7 +207,7 @@ app.use((req, res, next) => {
 });
 
 // Example plans as public pages, for people searching "Christmas prime rib timeline".
-const { planPage, plansIndex } = require("./plan-pages");
+const { planPage, plansIndex, sitemapXml } = require("./plan-pages");
 app.get("/plans", (req, res) => {
   res.type("html").send(plansIndex());
 });
@@ -223,10 +223,10 @@ app.get("/privacy", (req, res) => {
   res.sendFile(__dirname + "/privacy.html");
 });
 
-// Serve sitemap.xml with correct content type
+// The sitemap is built from the example pages (plan-pages.js), so a new one can't be left out.
 app.get("/sitemap.xml", (req, res) => {
-  res.set("Content-Type", "application/xml");
-  res.sendFile(__dirname + "/sitemap.xml");
+  res.set("Cache-Control", "public, max-age=3600");
+  res.type("application/xml").send(sitemapXml());
 });
 
 // Serve robots.txt with correct content type
@@ -287,9 +287,12 @@ app.get("/api/usage", (req, res) => {
 const CLIENT_EVENTS = new Set([
   "cook_started",
   "cook_finished",
+  "cook_left",
   "plan_shared",
   "example_opened",
 ]);
+// How far a cook got before it was left, in quarters of its steps.
+const LEFT_PROGRESS = new Set(["0-25", "25-50", "50-75", "75-99"]);
 const eventHits = new Map();
 app.post("/api/event", (req, res) => {
   const type = String((req.body && req.body.type) || "");
@@ -302,7 +305,12 @@ app.post("/api/event", (req, res) => {
   } else if (++hit.count > 60) {
     return res.status(429).end();
   }
-  logEvent(req, type);
+  const progress = String((req.body && req.body.progress) || "");
+  logEvent(
+    req,
+    type,
+    type === "cook_left" && LEFT_PROGRESS.has(progress) ? { progress } : {},
+  );
   res.status(204).end();
 });
 
@@ -382,6 +390,37 @@ function friendlyError(error) {
     return "Something went wrong on my end. Try that again.";
   }
   return message || "The plan could not be built.";
+}
+
+// A short code for why a plan failed, for the plan_failed log line (scripts/usage.sh). Never
+// the link or anything the person typed.
+function failureReason(error) {
+  if (error && error.reason) return error.reason;
+  if (isQuotaError(error)) return "model_quota";
+  if (isBusyError(error)) return "model_busy";
+  if (error && error.status === 400) return "bad_input";
+  return "error";
+}
+
+// The page-reading failures an assistant can get around by reading the page itself.
+const PAGE_REASONS = new Set([
+  "site_blocked",
+  "no_recipe",
+  "site_timeout",
+  "too_big",
+]);
+
+// What an assistant gets back when a plan fails. The website's words tell a person to copy
+// and paste, which an assistant can't do; these tell it the call that will work instead.
+function assistantError(error) {
+  const reason = failureReason(error);
+  if (PAGE_REASONS.has(reason)) {
+    return `${friendlyError(error)}\n\nchomptron couldn't read that page. If you can read it, call plan_cook again with recipe set to its ingredient list and steps (for a menu, put that dish's text in its recipe field instead of url). If you can't, call it with meal set to the dish's name.`;
+  }
+  if (reason === "model_busy") {
+    return "chomptron's planner is busy right now. Wait a minute and call plan_cook again with the same arguments.";
+  }
+  return friendlyError(error);
 }
 
 // Helper function to generate content with retry logic
@@ -663,9 +702,12 @@ function checkMcpBudget() {
     mcpWindowStart = Date.now();
   }
   if (mcpCallsToday >= MCP_DAILY_LIMIT) {
-    throw new Error(
+    const err = new Error(
       `chomptron's daily limit for assistants (${MCP_DAILY_LIMIT} plans) is used up. Try again tomorrow, or plan it at chomptron.com.`,
     );
+    err.status = 429;
+    err.reason = "assistant_limit";
+    throw err;
   }
   mcpCallsToday++;
   saveMcpBudget();
@@ -692,6 +734,7 @@ function checkRestBudget(req) {
       `Hourly recipe limit (${REST_HOURLY_LIMIT}) reached for this address — try again later.`,
     );
     err.status = 429;
+    err.reason = "rate_limited";
     throw err;
   }
   rec.count++;
@@ -996,6 +1039,7 @@ async function chartFromPrompt(prompt, source, context = {}) {
       "The cooking model is not configured on this server.",
     );
     err.status = 503;
+    err.reason = "not_configured";
     throw err;
   }
   usageStats.totalRequests++;
@@ -1296,6 +1340,7 @@ app.post("/api/plan/menu", async (req, res) => {
       input: "menu",
       via: "web",
       status: error.status || 500,
+      reason: failureReason(error),
     });
     sendModelError(res, error);
   }
@@ -1314,6 +1359,7 @@ app.post("/api/plan/build", async (req, res) => {
       input: "describe",
       via: "web",
       status: error.status || 500,
+      reason: failureReason(error),
     });
     sendModelError(res, error);
   }
@@ -1332,6 +1378,7 @@ app.post("/api/plan/translate", async (req, res) => {
       input: req.body && req.body.url ? "link" : "paste",
       via: "web",
       status: error.status || 500,
+      reason: failureReason(error),
     });
     sendModelError(res, error);
   }
@@ -1345,12 +1392,15 @@ app.post(READ_PATH, express.json({ limit: "17mb" }), async (req, res) => {
     });
     res.json({ success: true, recipe, cutOff });
   } catch (error) {
-    logEvent(req, "read_failed", { status: error.status || 500 });
+    logEvent(req, "read_failed", {
+      status: error.status || 500,
+      reason: failureReason(error),
+    });
     sendModelError(res, error);
   }
 });
 
-const mcpServer = new McpServer({ name: "chomptron", version: "2.0.0" });
+const mcpServer = new McpServer({ name: "chomptron", version: "2.1.0" });
 
 // The one MCP tool: an assistant hands chomptron a recipe, a link or a meal, and gets back a
 // timed plan plus a chomptron.com link that opens it ready to cook. Same planner, kitchen
@@ -1372,7 +1422,7 @@ mcpServer.registerTool(
         .max(2000)
         .optional()
         .describe(
-          "A link to a recipe page. Some sites (Allrecipes, Serious Eats, Simply Recipes) block apps; pass the recipe text instead.",
+          "A link to a recipe page. Some sites (Allrecipes, Serious Eats, Simply Recipes, Budget Bytes) block apps: for those, read the page yourself and pass its ingredients and steps as recipe instead.",
         ),
       meal: z
         .string()
@@ -1493,13 +1543,14 @@ mcpServer.registerTool(
               : "paste",
         via: "mcp",
         status: error.status || 500,
+        reason: failureReason(error),
       });
       return {
         isError: true,
         content: [
           {
             type: "text",
-            text: friendlyError(error),
+            text: assistantError(error),
           },
         ],
       };

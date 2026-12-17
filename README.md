@@ -16,7 +16,9 @@ The hosted service needs nothing from a caller. A Gemini key is only for running
 
 Day, time, and headcount come from the words in the box. When they aren't there, chomptron asks. Plans stay in this browser, up to 100. A share link carries the plan in the link itself.
 
-Five worked examples are public pages and open in the app: [roast chicken](https://chomptron.com/plans/roast-chicken), [enchiladas](https://chomptron.com/plans/enchiladas), [spaghetti and meatballs](https://chomptron.com/plans/spaghetti-and-meatballs), [pancake breakfast](https://chomptron.com/plans/pancake-breakfast), [Christmas dinner](https://chomptron.com/plans/christmas-dinner).
+Eight worked examples are public pages and open in the app: [roast chicken](https://chomptron.com/plans/roast-chicken), [enchiladas](https://chomptron.com/plans/enchiladas), [spaghetti and meatballs](https://chomptron.com/plans/spaghetti-and-meatballs), [pancake breakfast](https://chomptron.com/plans/pancake-breakfast), and for the holidays [Christmas prime rib dinner](https://chomptron.com/plans/christmas-dinner), [Christmas ham dinner](https://chomptron.com/plans/christmas-ham), [Christmas morning](https://chomptron.com/plans/christmas-morning) and [New Year's Eve for two](https://chomptron.com/plans/new-years-eve).
+
+To add one: `node scripts/make-example.mjs <slug> "<the meal>"` drafts it with the planner into `examples/<slug>.json`. Read every step and fix what's wrong before it goes up; the drafts are often thin. Then add its words to `PAGES` in `plan-pages.js` (with `updated`, the sitemap's lastmod), its line to `EXAMPLES` in `guide.js`, a start-screen link in `index.html`, and its name to `EXAMPLE_NAMES` in `test.js`. The sitemap is built from `PAGES`.
 
 Some recipe sites refuse apps (Allrecipes, Serious Eats, Simply Recipes, Budget Bytes). Chomptron says so and asks for the text. It does not pretend to be a browser.
 
@@ -69,12 +71,12 @@ Open http://localhost:8080. Key: https://aistudio.google.com/apikey
 - `POST /api/plan/translate` — pasted `recipe` text or a `url`.
 - `POST /api/plan/menu` — `dishes`: 2 to 5 of `{url|recipe|meal}`.
 - `POST /api/recipe/read` — photos of one recipe. The text comes back for the cook to check before a plan is made.
-- `POST /api/event` — `cook_started`, `cook_finished`, `plan_shared`, `example_opened`. The log line is the event, not the meal. Requests with `x-synthetic-run-id` are skipped.
+- `POST /api/event` — `cook_started`, `cook_finished`, `cook_left` (with how far it got, in quarters), `plan_shared`, `example_opened`. The log line is the event, not the meal. Requests with `x-synthetic-run-id` are skipped.
 - `POST /mcp` — the assistant tool above.
 - `GET /plans` and `GET /plans/:slug` — the example pages.
 - `GET /privacy` — the privacy page.
 
-`scripts/usage.sh [days]` totals the event lines from Cloud Logging.
+`scripts/usage.sh [days]` totals the event lines from Cloud Logging, including why plans failed (`reason` on `plan_failed`: `site_blocked`, `no_recipe`, `model_busy`, `rate_limited` and so on) and how far left cooks got. `node scripts/traffic.mjs [days]` counts page views by referring site from Cloud Run's request logs, leaving out our own monitoring (hometron's fleet check and watchtron's prober), and prints no addresses.
 
 ## How it's built
 

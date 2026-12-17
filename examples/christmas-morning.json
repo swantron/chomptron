@@ -1,0 +1,465 @@
+{
+  "title": "Christmas Morning Breakfast",
+  "summary": "Overnight cinnamon rolls and a sausage and egg casserole made the night before, with oven bacon and a winter fruit salad. One oven, little work in the morning.",
+  "serveAt": "09:30",
+  "mealAt": null,
+  "servings": 6,
+  "diet": "",
+  "ask": {
+    "when": false,
+    "people": false
+  },
+  "dishes": [
+    {
+      "id": "rolls",
+      "name": "Overnight cinnamon rolls",
+      "before": 0
+    },
+    {
+      "id": "casserole",
+      "name": "Sausage and egg breakfast casserole",
+      "before": 0
+    },
+    {
+      "id": "bacon",
+      "name": "Oven bacon",
+      "before": 0
+    },
+    {
+      "id": "fruit",
+      "name": "Winter fruit salad",
+      "before": 0
+    }
+  ],
+  "products": [
+    {
+      "name": "all-purpose flour",
+      "amount": "4 cups plus more for rolling",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "instant yeast",
+      "amount": "1 packet (2 1/4 tsp)",
+      "section": "Pantry",
+      "have": false
+    },
+    {
+      "name": "whole milk",
+      "amount": "3 cups",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "butter",
+      "amount": "1 1/2 sticks, plus more for the pans",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "eggs",
+      "amount": "11",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "granulated sugar",
+      "amount": "1/4 cup",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "brown sugar",
+      "amount": "3/4 cup packed",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "ground cinnamon",
+      "amount": "2 tbsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "cream cheese",
+      "amount": "4 oz",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "powdered sugar",
+      "amount": "1 1/2 cups",
+      "section": "Pantry",
+      "have": false
+    },
+    {
+      "name": "vanilla extract",
+      "amount": "1 tsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "breakfast sausage",
+      "amount": "1 lb",
+      "section": "Meat",
+      "have": false
+    },
+    {
+      "name": "day-old bread",
+      "amount": "6 cups, cubed",
+      "section": "Bakery",
+      "have": false
+    },
+    {
+      "name": "sharp cheddar",
+      "amount": "8 oz, shredded",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "dry mustard",
+      "amount": "1 tsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "kosher salt",
+      "amount": "2 tsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "black pepper",
+      "amount": "1/2 tsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "thick-cut bacon",
+      "amount": "1 1/2 lb",
+      "section": "Meat",
+      "have": false
+    },
+    {
+      "name": "oranges",
+      "amount": "3",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "red grapes",
+      "amount": "2 cups",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "kiwis",
+      "amount": "3",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "pomegranate seeds",
+      "amount": "1 cup",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "lime",
+      "amount": "1",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "honey",
+      "amount": "1 tbsp",
+      "section": "Pantry",
+      "have": true
+    }
+  ],
+  "prep": [
+    {
+      "name": "Make the cinnamon roll dough",
+      "detail": "Warm 1 cup milk with 4 tbsp butter to lukewarm. Mix in 4 cups flour, the yeast, the sugar, 1 egg and 1 tsp salt, knead 8 minutes, and let it rise, covered, about an hour, until doubled.",
+      "daysBefore": 1,
+      "time": "16:00",
+      "kind": "ahead"
+    },
+    {
+      "name": "Shape the cinnamon rolls",
+      "detail": "Roll the dough to 12x18 inches, spread with 6 tbsp soft butter, and sprinkle with the brown sugar and cinnamon. Roll up from the long side, cut 12 rolls into a buttered 9x13, cover tightly and refrigerate.",
+      "daysBefore": 1,
+      "time": "17:15",
+      "kind": "ahead"
+    },
+    {
+      "name": "Assemble the casserole",
+      "detail": "Brown and drain the sausage. Layer the bread cubes, sausage and cheddar in a buttered 9x13. Whisk 10 eggs, 2 cups milk, the dry mustard, 1 tsp salt and the pepper, pour it over, press the bread down, cover and refrigerate.",
+      "daysBefore": 1,
+      "time": "19:00",
+      "kind": "ahead"
+    }
+  ],
+  "dietNotes": [],
+  "assumptions": [],
+  "steps": [
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": [],
+      "after": [],
+      "cues": [],
+      "id": "rolls-out",
+      "lane": "Hands",
+      "name": "Set the rolls out to rise",
+      "startMinute": 0,
+      "durationMinutes": 5,
+      "doneTest": "The pan is out, covered, in a warm spot",
+      "nudge": "Take the cinnamon rolls out of the fridge, keep them covered, and set them somewhere warm.",
+      "uses": "hands",
+      "dish": "rolls"
+    },
+    {
+      "tip": "A cold kitchen slows the rise. Somewhere warm, like near (not on) the stove, helps.",
+      "handsOn": false,
+      "ovenF": null,
+      "adds": [],
+      "after": ["rolls-out"],
+      "cues": [],
+      "id": "rise-rolls",
+      "lane": "Resting",
+      "name": "Let the rolls rise",
+      "startMinute": 5,
+      "durationMinutes": 60,
+      "doneTest": "Puffy and pressing against each other, about half again as big",
+      "nudge": "Leave them covered while they warm up and puff.",
+      "uses": "none",
+      "dish": "rolls"
+    },
+    {
+      "tip": "Twenty minutes out of the fridge keeps the center from staying cold in the oven.",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": [],
+      "after": [],
+      "cues": [],
+      "id": "casserole-out",
+      "lane": "Hands",
+      "name": "Take the casserole out of the fridge",
+      "startMinute": 20,
+      "durationMinutes": 5,
+      "doneTest": "It's on the counter, still covered",
+      "nudge": "Take the casserole out and leave it covered on the counter.",
+      "uses": "hands",
+      "dish": "casserole"
+    },
+    {
+      "tip": "",
+      "handsOn": false,
+      "ovenF": 350,
+      "adds": [],
+      "after": [],
+      "cues": [],
+      "id": "heat-oven-350",
+      "lane": "Oven",
+      "name": "Heat the oven to 350 F",
+      "startMinute": 30,
+      "durationMinutes": 15,
+      "doneTest": "The oven reads 350 F",
+      "nudge": "Turn the oven on to 350 F with racks in the upper and lower thirds.",
+      "uses": "oven"
+    },
+    {
+      "tip": "",
+      "handsOn": false,
+      "ovenF": 350,
+      "adds": [],
+      "after": ["casserole-out", "heat-oven-350"],
+      "cues": [
+        {
+          "afterMinutes": 35,
+          "text": "Take the foil off."
+        }
+      ],
+      "id": "bake-casserole",
+      "lane": "Oven",
+      "name": "Bake the casserole",
+      "startMinute": 45,
+      "durationMinutes": 60,
+      "doneTest": "Puffed and set in the middle, 160 F in the center",
+      "nudge": "Casserole into the oven on the lower rack, still covered with foil.",
+      "uses": "oven",
+      "dish": "casserole"
+    },
+    {
+      "tip": "",
+      "handsOn": false,
+      "ovenF": 350,
+      "adds": [],
+      "after": ["rise-rolls", "heat-oven-350"],
+      "cues": [
+        {
+          "afterMinutes": 15,
+          "text": "If the tops are browning fast, lay a sheet of foil over them."
+        }
+      ],
+      "id": "bake-rolls",
+      "lane": "Oven",
+      "name": "Bake the cinnamon rolls",
+      "startMinute": 65,
+      "durationMinutes": 27,
+      "doneTest": "Golden brown, 190 F in the middle roll",
+      "nudge": "Uncover the rolls and put them on the upper rack.",
+      "uses": "oven",
+      "dish": "rolls"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": [
+        "3 oranges",
+        "3 kiwis",
+        "2 cups red grapes",
+        "1 cup pomegranate seeds",
+        "1 lime",
+        "1 tbsp honey"
+      ],
+      "after": [],
+      "cues": [],
+      "id": "fruit-salad",
+      "lane": "Hands",
+      "name": "Make the fruit salad",
+      "startMinute": 65,
+      "durationMinutes": 20,
+      "doneTest": "The fruit is cut, dressed and chilling",
+      "nudge": "Peel and slice the oranges and kiwis, halve the grapes, and toss with the pomegranate seeds, the lime juice and the honey. Chill it.",
+      "uses": "hands",
+      "dish": "fruit"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": ["1 1/2 lb thick-cut bacon"],
+      "after": [],
+      "cues": [],
+      "id": "lay-bacon",
+      "lane": "Hands",
+      "name": "Lay out the bacon",
+      "startMinute": 86,
+      "durationMinutes": 6,
+      "doneTest": "The bacon lies flat in one layer",
+      "nudge": "Line a sheet pan with foil, set a rack on it if you have one, and lay the bacon strips flat without overlapping.",
+      "uses": "hands",
+      "dish": "bacon"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": [
+        "4 oz cream cheese",
+        "2 tbsp butter",
+        "1 1/2 cups powdered sugar",
+        "1 tsp vanilla"
+      ],
+      "after": [],
+      "cues": [],
+      "id": "icing",
+      "lane": "Hands",
+      "name": "Stir the icing",
+      "startMinute": 92,
+      "durationMinutes": 5,
+      "doneTest": "Smooth and spreadable",
+      "nudge": "Beat the softened cream cheese, 2 tbsp soft butter, powdered sugar and vanilla until smooth, adding a splash of milk if it's stiff.",
+      "uses": "hands",
+      "dish": "rolls"
+    },
+    {
+      "tip": "Thinner bacon is done sooner; start checking at 18 minutes.",
+      "handsOn": false,
+      "ovenF": 350,
+      "adds": [],
+      "after": ["lay-bacon", "bake-rolls"],
+      "cues": [],
+      "id": "bake-bacon",
+      "lane": "Oven",
+      "name": "Bake the bacon",
+      "startMinute": 92,
+      "durationMinutes": 25,
+      "doneTest": "Browned and crisp at the edges",
+      "nudge": "Bacon onto the upper rack where the rolls were.",
+      "uses": "oven",
+      "dish": "bacon"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": [],
+      "after": ["bake-rolls", "icing"],
+      "cues": [],
+      "id": "ice-rolls",
+      "lane": "Hands",
+      "name": "Ice the rolls",
+      "startMinute": 97,
+      "durationMinutes": 5,
+      "doneTest": "Iced all over",
+      "nudge": "Spread the icing over the warm rolls so it melts into the swirls.",
+      "uses": "hands",
+      "dish": "rolls"
+    },
+    {
+      "tip": "It stays hot for a good while; the rest firms up the custard.",
+      "handsOn": false,
+      "ovenF": null,
+      "adds": [],
+      "after": ["bake-casserole"],
+      "cues": [],
+      "id": "rest-casserole",
+      "lane": "Resting",
+      "name": "Let the casserole set",
+      "startMinute": 105,
+      "durationMinutes": 10,
+      "doneTest": "It cuts into clean squares",
+      "nudge": "Take the casserole out and let it stand before cutting.",
+      "uses": "none",
+      "dish": "casserole"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": [],
+      "after": ["bake-bacon"],
+      "cues": [],
+      "id": "drain-bacon",
+      "lane": "Hands",
+      "name": "Drain the bacon",
+      "startMinute": 117,
+      "durationMinutes": 3,
+      "doneTest": "It's draining on paper towels",
+      "nudge": "Move the bacon to paper towels.",
+      "uses": "hands",
+      "dish": "bacon"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": [],
+      "after": ["rest-casserole", "drain-bacon", "ice-rolls", "fruit-salad"],
+      "cues": [],
+      "id": "serve-breakfast",
+      "lane": "Hands",
+      "name": "Serve",
+      "startMinute": 120,
+      "durationMinutes": 5,
+      "doneTest": "Everything is on the table",
+      "nudge": "Cut the casserole into squares and bring it out with the cinnamon rolls, bacon and fruit salad.",
+      "uses": "hands"
+    }
+  ]
+}

@@ -9,9 +9,11 @@ const USER_AGENT = "Chomptron/1.0 (+https://chomptron.com)";
 const MAX_BYTES = 3 * 1024 * 1024;
 const TIMEOUT_MS = 10000;
 
-function pageError(message, status = 422) {
+// reason is a short code for the failure log (scripts/usage.sh), never the link itself.
+function pageError(message, status = 422, reason = "bad_link") {
   const error = new Error(message);
   error.status = status;
+  error.reason = reason;
   return error;
 }
 
@@ -62,7 +64,11 @@ async function assertPublicHost(url) {
   try {
     addresses = await dns.lookup(url.hostname, { all: true });
   } catch {
-    throw pageError(`I can't find ${url.hostname}. Check the link.`);
+    throw pageError(
+      `I can't find ${url.hostname}. Check the link.`,
+      422,
+      "site_not_found",
+    );
   }
   if (!addresses.length || addresses.some((a) => isPrivateAddress(a.address))) {
     throw pageError("That link points somewhere chomptron can't go.", 400);
@@ -246,7 +252,7 @@ async function readBody(response) {
     size += value.length;
     if (size > MAX_BYTES) {
       await reader.cancel();
-      throw pageError("That page is too big to read.");
+      throw pageError("That page is too big to read.", 422, "too_big");
     }
     chunks.push(value);
   }
@@ -267,7 +273,11 @@ async function fetchRecipePage(raw) {
         headers: { "User-Agent": USER_AGENT, Accept: "text/html" },
       });
     } catch {
-      throw pageError(`${site} didn't answer. Paste the recipe text instead.`);
+      throw pageError(
+        `${site} didn't answer. Paste the recipe text instead.`,
+        422,
+        "site_timeout",
+      );
     }
     if (response.status >= 300 && response.status < 400) {
       const next = response.headers.get("location");
@@ -278,12 +288,16 @@ async function fetchRecipePage(raw) {
     if (!response.ok) {
       throw pageError(
         `${site} blocks apps from reading its pages. Open the recipe there, copy the ingredients and steps, and paste them here.`,
+        422,
+        "site_blocked",
       );
     }
     const recipe = recipeFromHtml(await readBody(response));
     if (!recipe) {
       throw pageError(
         `I couldn't find a recipe on that ${site} page. Paste the recipe text instead.`,
+        422,
+        "no_recipe",
       );
     }
     return { ...recipe, url: url.toString(), site };

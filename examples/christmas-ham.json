@@ -1,0 +1,541 @@
+{
+  "title": "Christmas Ham Dinner",
+  "summary": "A brown sugar and Dijon glazed spiral ham, scalloped potatoes, green beans with toasted almonds and warm rolls, from one oven.",
+  "serveAt": "17:00",
+  "mealAt": null,
+  "servings": 8,
+  "diet": "",
+  "ask": {
+    "when": false,
+    "people": false
+  },
+  "dishes": [
+    {
+      "id": "ham",
+      "name": "Glazed spiral ham",
+      "before": 0
+    },
+    {
+      "id": "potatoes",
+      "name": "Scalloped potatoes",
+      "before": 0
+    },
+    {
+      "id": "beans",
+      "name": "Green beans with toasted almonds",
+      "before": 0
+    },
+    {
+      "id": "rolls",
+      "name": "Dinner rolls",
+      "before": 0
+    }
+  ],
+  "products": [
+    {
+      "name": "spiral-cut ham, fully cooked, bone-in",
+      "amount": "one 8 lb half ham",
+      "section": "Meat",
+      "have": false
+    },
+    {
+      "name": "brown sugar",
+      "amount": "1/2 cup packed",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "Dijon mustard",
+      "amount": "2 tbsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "honey",
+      "amount": "2 tbsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "orange juice",
+      "amount": "1/4 cup",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "ground cloves",
+      "amount": "1/4 tsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "Yukon Gold potatoes",
+      "amount": "4 lb",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "heavy cream",
+      "amount": "2 cups",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "whole milk",
+      "amount": "1 cup",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "garlic",
+      "amount": "3 cloves",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "fresh thyme",
+      "amount": "4 sprigs",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "Gruyere cheese",
+      "amount": "6 oz, grated",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "butter",
+      "amount": "6 tbsp",
+      "section": "Dairy",
+      "have": false
+    },
+    {
+      "name": "kosher salt",
+      "amount": "1 tbsp plus more for the water",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "black pepper",
+      "amount": "1 tsp",
+      "section": "Pantry",
+      "have": true
+    },
+    {
+      "name": "green beans",
+      "amount": "2 lb",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "sliced almonds",
+      "amount": "1/2 cup",
+      "section": "Pantry",
+      "have": false
+    },
+    {
+      "name": "lemon",
+      "amount": "1",
+      "section": "Produce",
+      "have": false
+    },
+    {
+      "name": "dinner rolls",
+      "amount": "16",
+      "section": "Bakery",
+      "have": false
+    }
+  ],
+  "prep": [
+    {
+      "name": "Thaw the ham if it's frozen",
+      "detail": "Move it to the fridge now. An 8 lb ham takes about two days to thaw in the fridge; never thaw it on the counter.",
+      "daysBefore": 3,
+      "time": "18:00",
+      "kind": "thaw"
+    },
+    {
+      "name": "Take the ham out of the fridge",
+      "detail": "An hour on the counter, still wrapped, so the center heats through without drying the outside.",
+      "daysBefore": 0,
+      "time": "13:00",
+      "kind": "other"
+    }
+  ],
+  "dietNotes": [],
+  "assumptions": [],
+  "steps": [
+    {
+      "tip": "",
+      "handsOn": false,
+      "ovenF": 325,
+      "adds": [],
+      "after": [],
+      "cues": [],
+      "id": "heat-oven-325",
+      "lane": "Oven",
+      "name": "Heat the oven to 325 F",
+      "startMinute": 0,
+      "durationMinutes": 15,
+      "doneTest": "The oven reads 325 F",
+      "nudge": "Turn the oven on to 325 F with racks in the lower and middle positions.",
+      "uses": "oven"
+    },
+    {
+      "tip": "Cut side down and tightly covered keeps the slices from drying out.",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": ["one 8 lb spiral-cut ham"],
+      "after": [],
+      "cues": [],
+      "id": "wrap-ham",
+      "lane": "Hands",
+      "name": "Wrap the ham",
+      "startMinute": 0,
+      "durationMinutes": 10,
+      "doneTest": "The ham is cut side down, sealed under foil",
+      "nudge": "Set the ham cut side down in a roasting pan, pour 1/2 cup water around it, and cover the pan tightly with foil.",
+      "uses": "hands",
+      "dish": "ham"
+    },
+    {
+      "tip": "It's already cooked: you're only heating it, about 12 minutes a pound. Go by the thermometer.",
+      "handsOn": false,
+      "ovenF": 325,
+      "adds": [],
+      "after": ["heat-oven-325", "wrap-ham"],
+      "cues": [
+        {
+          "afterMinutes": 75,
+          "text": "Check the center. Pull it at 135 F; the glaze takes it to 140 F."
+        }
+      ],
+      "id": "bake-ham",
+      "lane": "Oven",
+      "name": "Heat the ham through",
+      "startMinute": 15,
+      "durationMinutes": 105,
+      "doneTest": "135 F in the thickest part, away from the bone",
+      "nudge": "Ham into the oven on the lower rack, still covered.",
+      "uses": "oven",
+      "dish": "ham"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": ["4 lb Yukon Gold potatoes", "3 cloves garlic"],
+      "after": [],
+      "cues": [],
+      "id": "slice-potatoes",
+      "lane": "Hands",
+      "name": "Slice the potatoes",
+      "startMinute": 15,
+      "durationMinutes": 20,
+      "doneTest": "The slices are thin and even and the garlic is minced",
+      "nudge": "Peel the potatoes and slice them 1/8 inch thick, by mandoline or knife. Mince the garlic.",
+      "uses": "hands",
+      "dish": "potatoes"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": [
+        "2 cups heavy cream",
+        "1 cup whole milk",
+        "4 sprigs thyme",
+        "2 tsp kosher salt",
+        "1 tsp black pepper"
+      ],
+      "after": [],
+      "cues": [],
+      "id": "warm-cream",
+      "lane": "Burner",
+      "name": "Warm the cream",
+      "startMinute": 35,
+      "durationMinutes": 8,
+      "doneTest": "Steaming, with small bubbles at the edge",
+      "nudge": "Heat the cream, milk, garlic, thyme, 2 tsp salt and the pepper in a saucepan until it steams. Don't let it boil over.",
+      "uses": "burner",
+      "dish": "potatoes"
+    },
+    {
+      "tip": "Warm cream gives the potatoes a head start in a 325 F oven.",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": ["2 tbsp butter", "6 oz Gruyere, grated"],
+      "after": ["slice-potatoes", "warm-cream"],
+      "cues": [],
+      "id": "layer-potatoes",
+      "lane": "Hands",
+      "name": "Layer the potatoes",
+      "startMinute": 43,
+      "durationMinutes": 10,
+      "doneTest": "The cream comes most of the way up the potatoes, foil on",
+      "nudge": "Butter a 9x13 dish. Layer the slices with the Gruyere in three layers, pull out the thyme sprigs, pour the hot cream over, and cover with foil.",
+      "uses": "hands",
+      "dish": "potatoes"
+    },
+    {
+      "tip": "",
+      "handsOn": false,
+      "ovenF": 325,
+      "adds": [],
+      "after": ["layer-potatoes"],
+      "cues": [],
+      "id": "bake-potatoes",
+      "lane": "Oven",
+      "name": "Bake the potatoes, covered",
+      "startMinute": 53,
+      "durationMinutes": 67,
+      "doneTest": "A knife slides through the middle with little resistance",
+      "nudge": "Potatoes into the oven on the middle rack, foil on.",
+      "uses": "oven",
+      "dish": "potatoes"
+    },
+    {
+      "tip": "It thickens as it cools; warm it for a minute before brushing if it's set.",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": [
+        "1/2 cup brown sugar",
+        "2 tbsp Dijon mustard",
+        "2 tbsp honey",
+        "1/4 cup orange juice",
+        "1/4 tsp ground cloves"
+      ],
+      "after": [],
+      "cues": [],
+      "id": "make-glaze",
+      "lane": "Burner",
+      "name": "Make the glaze",
+      "startMinute": 75,
+      "durationMinutes": 8,
+      "doneTest": "Glossy and syrupy",
+      "nudge": "Simmer the brown sugar, Dijon, honey, orange juice and cloves in a small pan, stirring, until it's glossy and coats a spoon.",
+      "uses": "burner",
+      "dish": "ham"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": ["2 lb green beans", "1 lemon"],
+      "after": [],
+      "cues": [],
+      "id": "trim-beans",
+      "lane": "Hands",
+      "name": "Trim the green beans",
+      "startMinute": 85,
+      "durationMinutes": 15,
+      "doneTest": "The beans are trimmed and the lemon zested and juiced",
+      "nudge": "Snap or cut the stem ends off the beans. Zest and juice the lemon.",
+      "uses": "hands",
+      "dish": "beans"
+    },
+    {
+      "tip": "They go from golden to burnt fast; don't walk away.",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": ["1/2 cup sliced almonds"],
+      "after": [],
+      "cues": [],
+      "id": "toast-almonds",
+      "lane": "Burner",
+      "name": "Toast the almonds",
+      "startMinute": 100,
+      "durationMinutes": 5,
+      "doneTest": "Golden and fragrant",
+      "nudge": "Toast the almonds in a dry skillet over medium heat, shaking the pan, then tip them onto a plate to cool.",
+      "uses": "burner",
+      "dish": "beans"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": [],
+      "after": ["bake-ham", "make-glaze"],
+      "cues": [],
+      "id": "glaze-ham",
+      "lane": "Hands",
+      "name": "Glaze the ham",
+      "startMinute": 120,
+      "durationMinutes": 5,
+      "doneTest": "The glaze is over the top and between the slices",
+      "nudge": "Take the ham out and the foil off. Brush the glaze over the top and between the slices. Take the foil off the potatoes and leave them in.",
+      "uses": "hands",
+      "dish": "ham"
+    },
+    {
+      "tip": "",
+      "handsOn": false,
+      "ovenF": 400,
+      "adds": [],
+      "after": ["bake-ham"],
+      "cues": [],
+      "id": "heat-oven-400",
+      "lane": "Oven",
+      "name": "Heat the oven to 400 F",
+      "startMinute": 120,
+      "durationMinutes": 10,
+      "doneTest": "The oven reads 400 F",
+      "nudge": "Turn the oven up to 400 F. The potatoes stay in, uncovered.",
+      "uses": "oven"
+    },
+    {
+      "tip": "",
+      "handsOn": false,
+      "ovenF": 400,
+      "adds": [],
+      "after": ["glaze-ham", "heat-oven-400"],
+      "cues": [],
+      "id": "finish-ham",
+      "lane": "Oven",
+      "name": "Set the glaze",
+      "startMinute": 130,
+      "durationMinutes": 12,
+      "doneTest": "The glaze bubbles and darkens at the edges, 140 F in the center",
+      "nudge": "Ham back in, uncovered, on the lower rack.",
+      "uses": "oven",
+      "dish": "ham"
+    },
+    {
+      "tip": "",
+      "handsOn": false,
+      "ovenF": 400,
+      "adds": [],
+      "after": ["bake-potatoes", "heat-oven-400"],
+      "cues": [],
+      "id": "brown-potatoes",
+      "lane": "Oven",
+      "name": "Brown the potatoes",
+      "startMinute": 130,
+      "durationMinutes": 20,
+      "doneTest": "Golden on top and bubbling at the edges",
+      "nudge": "Potatoes stay on the middle rack, uncovered.",
+      "uses": "oven",
+      "dish": "potatoes"
+    },
+    {
+      "tip": "",
+      "handsOn": false,
+      "ovenF": null,
+      "adds": [],
+      "after": [],
+      "cues": [],
+      "id": "water-beans",
+      "lane": "Burner",
+      "name": "Boil the bean water",
+      "startMinute": 132,
+      "durationMinutes": 14,
+      "doneTest": "A rolling boil",
+      "nudge": "Fill a big pot with water, salt it well, and bring it to a boil over high heat.",
+      "uses": "burner",
+      "dish": "beans"
+    },
+    {
+      "tip": "Resting keeps the juices in the slices; it stays hot under foil.",
+      "handsOn": false,
+      "ovenF": null,
+      "adds": [],
+      "after": ["finish-ham"],
+      "cues": [],
+      "id": "rest-ham",
+      "lane": "Resting",
+      "name": "Rest the ham",
+      "startMinute": 142,
+      "durationMinutes": 15,
+      "doneTest": "It has rested 15 minutes",
+      "nudge": "Move the ham to a board and tent it loosely with foil.",
+      "uses": "none",
+      "dish": "ham"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": [],
+      "after": ["trim-beans", "water-beans"],
+      "cues": [],
+      "id": "cook-beans",
+      "lane": "Burner",
+      "name": "Cook the green beans",
+      "startMinute": 146,
+      "durationMinutes": 5,
+      "doneTest": "Bright green and tender-crisp",
+      "nudge": "Beans into the boiling water.",
+      "uses": "burner",
+      "dish": "beans"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": ["4 tbsp butter"],
+      "after": ["cook-beans", "toast-almonds"],
+      "cues": [],
+      "id": "dress-beans",
+      "lane": "Hands",
+      "name": "Dress the green beans",
+      "startMinute": 151,
+      "durationMinutes": 4,
+      "doneTest": "Glossy with butter, almonds through them",
+      "nudge": "Drain the beans and toss them in the pot with 4 tbsp butter, the lemon zest and juice, and the almonds. Salt to taste.",
+      "uses": "hands",
+      "dish": "beans"
+    },
+    {
+      "tip": "Ten minutes lets the sauce thicken so it serves in squares.",
+      "handsOn": false,
+      "ovenF": null,
+      "adds": [],
+      "after": ["brown-potatoes"],
+      "cues": [],
+      "id": "rest-potatoes",
+      "lane": "Resting",
+      "name": "Let the potatoes set",
+      "startMinute": 150,
+      "durationMinutes": 10,
+      "doneTest": "The cream has thickened around the slices",
+      "nudge": "Take the potatoes out and let them stand.",
+      "uses": "none",
+      "dish": "potatoes"
+    },
+    {
+      "tip": "",
+      "handsOn": false,
+      "ovenF": 400,
+      "adds": ["16 dinner rolls"],
+      "after": ["brown-potatoes"],
+      "cues": [],
+      "id": "warm-rolls",
+      "lane": "Oven",
+      "name": "Warm the rolls",
+      "startMinute": 150,
+      "durationMinutes": 7,
+      "doneTest": "Warm all the way through",
+      "nudge": "Wrap the rolls in foil and put them in the 400 F oven.",
+      "uses": "oven",
+      "dish": "rolls"
+    },
+    {
+      "tip": "",
+      "handsOn": true,
+      "ovenF": null,
+      "adds": [],
+      "after": ["rest-ham", "dress-beans", "rest-potatoes", "warm-rolls"],
+      "cues": [],
+      "id": "serve-ham",
+      "lane": "Hands",
+      "name": "Serve",
+      "startMinute": 160,
+      "durationMinutes": 8,
+      "doneTest": "Everything is on the table",
+      "nudge": "Cut along the bone so the spiral slices fall free, and bring the ham out with the potatoes, green beans and rolls.",
+      "uses": "hands"
+    }
+  ]
+}

@@ -83,6 +83,17 @@ module.exports = [
     },
   },
   {
+    // Scripts run by hand: node scripts/traffic.mjs, scripts/make-example.mjs
+    files: ["scripts/**/*.mjs"],
+    languageOptions: {
+      ecmaVersion: 2024,
+      sourceType: "module",
+      globals: {
+        ...globals.node,
+      },
+    },
+  },
+  {
     files: ["sw.js"],
     languageOptions: {
       sourceType: "script",

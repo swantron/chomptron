@@ -74,12 +74,15 @@
 
         <h2>What I count</h2>
         <p>
-          I count that a plan was made, a cook started or finished, a plan was
-          shared, or an example was opened. The count records the kind of input
-          (a link, pasted text, a photo, a named meal, or a menu), whether there
-          were tweaks, the site a linked recipe came from, and how many dishes,
-          links or photos there were. It does not include what you typed. Those
-          lines sit in Google Cloud Logging for about 30 days.
+          I count that a plan was made or failed, a cook started, finished or
+          was left, a plan was shared, or an example was opened. The count
+          records the kind of input (a link, pasted text, a photo, a named meal,
+          or a menu), whether there were tweaks, the site a linked recipe came
+          from, and how many dishes, links or photos there were. A failed plan
+          records why in a word, such as "site blocked" or "planner busy". A
+          cook that was left records how far it got, in quarters. It does not
+          include what you typed. Those lines sit in Google Cloud Logging for
+          about 30 days.
         </p>
         <p>
           Your address is counted in memory so one address can't use the free
@@ -87,7 +90,8 @@
           that handled the request. I don't build a profile from it. My own
           monitoring sees which page was asked for and how long it took, without
           your address or browser. Google Cloud keeps its own request logs for
-          the host.
+          the host. I only count them, to see which pages get read and which
+          sites sent people here, never to follow one person.
         </p>
 
         <h2>Assistants</h2>
@@ -109,7 +113,7 @@
         </p>
 
         <p class="legal-meta">
-          Joseph Swanson runs chomptron. 8 December 2026.
+          Joseph Swanson runs chomptron. 16 December 2026.
         </p>
       </main>
     </div>

@@ -8,9 +8,12 @@ const { normalizeChart, spanMinutes, formatDuration } = require("./plan");
 
 const SITE = "https://chomptron.com";
 
-// The words around each plan. The plan itself comes from the example file.
+// The words around each plan. The plan itself comes from the example file. updated is the
+// day the plan or its words last changed: it's the page's lastmod in the sitemap.
 const PAGES = {
   "christmas-dinner": {
+    updated: "2026-12-16",
+    group: "holiday",
     heading: "Christmas prime rib dinner: a timeline for one oven",
     description:
       "A minute-by-minute timeline for prime rib, roast potatoes and Brussels sprouts on Christmas, built for a single home oven. Start at 1 PM, eat at 6.",
@@ -21,6 +24,7 @@ const PAGES = {
     ],
   },
   enchiladas: {
+    updated: "2026-12-08",
     heading:
       "Chicken enchiladas, Mexican rice and a chopped salad: a weeknight timeline",
     description:
@@ -32,6 +36,7 @@ const PAGES = {
     ],
   },
   "spaghetti-and-meatballs": {
+    updated: "2026-12-08",
     heading:
       "Spaghetti and meatballs with garlic bread and Caesar salad: a dinner timeline",
     description:
@@ -43,6 +48,7 @@ const PAGES = {
     ],
   },
   "pancake-breakfast": {
+    updated: "2026-12-08",
     heading:
       "Pancake breakfast timeline: pancakes, bacon, eggs and fruit, all hot at once",
     description:
@@ -53,7 +59,45 @@ const PAGES = {
       "Times assume breakfast at 9 AM for 4.",
     ],
   },
+  "christmas-ham": {
+    updated: "2026-12-16",
+    group: "holiday",
+    heading: "Christmas ham dinner: a timeline for one oven",
+    description:
+      "A glazed spiral ham, scalloped potatoes, green beans with toasted almonds and warm rolls, timed for one home oven. Start a little after 2, eat at 5.",
+    intro: [
+      "A spiral ham is already cooked, so the work is heating it through without drying it out, while the scalloped potatoes need the same oven for well over an hour.",
+      "Both go in at 325 F, the ham sealed under foil. When the ham reaches 135 F it gets the glaze, the oven goes up to 400 F, and the glaze sets while the potatoes brown on top. The ham rests while the green beans boil and the rolls warm.",
+      "Times assume an 8 lb half ham out of the fridge for an hour, and dinner at 5 PM for 8.",
+    ],
+  },
+  "christmas-morning": {
+    updated: "2026-12-16",
+    group: "holiday",
+    heading:
+      "Christmas morning breakfast timeline: cinnamon rolls, egg casserole and bacon",
+    description:
+      "Overnight cinnamon rolls and a sausage and egg casserole made the night before, oven bacon and a fruit salad, all ready together. Start at 7:25, eat at 9:30.",
+    intro: [
+      "Christmas morning is no time to be making dough. The work happens the night before: the cinnamon rolls are shaped and chilled, and the casserole soaks overnight.",
+      "In the morning the rolls rise on the counter while the casserole bakes. The rolls share the 350 F oven, then the bacon takes their rack. The rolls are iced while warm, and the casserole rests while the bacon finishes.",
+      "Times assume breakfast at 9:30 AM for 6.",
+    ],
+  },
+  "new-years-eve": {
+    updated: "2026-12-16",
+    group: "holiday",
+    heading: "New Year's Eve dinner for two: steak and lobster, timed together",
+    description:
+      "Pan-seared filet mignon, broiled lobster tails with garlic butter, twice-baked potatoes and asparagus, all on the plate at once. Start at 6:26, eat at 7:30.",
+    intro: [
+      "Steak and lobster both cook in minutes and both suffer if they wait, so the trick is the order: the steaks rest while the lobster broils.",
+      "The twice-baked potatoes are made the day before and reheat at 425 F while you prep the lobster and asparagus. The steaks sear on the stove and finish in the same oven, then the broiler takes the lobster and asparagus while the steaks rest under garlic butter.",
+      "Times assume 8 oz filets about 1 1/2 inches thick, 6 oz lobster tails, and dinner at 7:30 PM for 2.",
+    ],
+  },
   "roast-chicken": {
+    updated: "2026-12-05",
     heading:
       "Roast chicken dinner timeline: chicken, potatoes, green beans and gravy",
     description:
@@ -203,6 +247,7 @@ ${steps}
 </ol>
 <h2>Ingredients</h2>
 <ul>${products}</ul>
+${related(slug)}
 <p class="note">Have a different menu, or a second oven? <a href="/">Plan your own</a>: paste the recipes or name the dishes, and chomptron fits them into your kitchen.</p>
 <footer>chomptron plans the cook, then calls every step. <a href="/plans">More example plans</a></footer>
 </main>
@@ -210,13 +255,33 @@ ${steps}
 </html>`;
 }
 
+// A holiday page links the other holiday plans: someone planning Christmas dinner may be
+// planning Christmas morning too.
+function related(slug) {
+  const group = PAGES[slug].group;
+  if (!group) return "";
+  const others = Object.entries(PAGES).filter(
+    ([other, page]) => other !== slug && page.group === group,
+  );
+  if (!others.length) return "";
+  return `<h2>More holiday plans</h2>
+<ul>${others.map(([other, page]) => `<li><a href="/plans/${other}">${escape(page.heading)}</a></li>`).join("")}</ul>`;
+}
+
 function plansIndex() {
-  const items = Object.entries(PAGES)
-    .map(
-      ([slug, page]) =>
-        `<li><a href="/plans/${slug}">${escape(page.heading)}</a><p>${escape(page.description)}</p></li>`,
-    )
-    .join("\n");
+  const item = ([slug, page]) =>
+    `<li><a href="/plans/${slug}">${escape(page.heading)}</a><p>${escape(page.description)}</p></li>`;
+  const entries = Object.entries(PAGES);
+  const holiday = entries.filter(([, page]) => page.group === "holiday");
+  const everyday = entries.filter(([, page]) => page.group !== "holiday");
+  const items = `<h2>Holidays</h2>
+<ul>
+${holiday.map(item).join("\n")}
+</ul>
+<h2>Any night</h2>
+<ul>
+${everyday.map(item).join("\n")}
+</ul>`;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -239,13 +304,61 @@ li p { margin: 4px 0 0; }
 <main>
 <a href="/"><strong>chomptron</strong></a>
 <h1>Example cooking timelines</h1>
-<ul>
 ${items}
-</ul>
 <p><a href="/">Plan your own</a></p>
 </main>
 </body>
 </html>`;
 }
 
-module.exports = { planPage, plansIndex, PAGES };
+// The sitemap, built from PAGES so a new example can't be left out. The fixed pages keep
+// their own dates; bump one when that page changes.
+const FIXED_PAGES = [
+  { path: "", updated: "2026-12-16", changefreq: "weekly", priority: "1.0" },
+  {
+    path: "/privacy",
+    updated: "2026-12-16",
+    changefreq: "yearly",
+    priority: "0.3",
+  },
+  {
+    path: "/llms.txt",
+    updated: "2026-09-22",
+    changefreq: "monthly",
+    priority: "0.5",
+  },
+];
+
+function sitemapXml() {
+  const examples = Object.entries(PAGES).map(([slug, page]) => ({
+    path: `/plans/${slug}`,
+    updated: page.updated,
+    changefreq: "yearly",
+    priority: "0.8",
+  }));
+  const newest = examples
+    .map((e) => e.updated)
+    .sort()
+    .pop();
+  const urls = [
+    ...FIXED_PAGES,
+    { path: "/plans", updated: newest, changefreq: "monthly", priority: "0.7" },
+    ...examples,
+  ];
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls
+  .map(
+    (u) => `  <url>
+    <loc>${SITE}${u.path}</loc>
+    <lastmod>${u.updated}</lastmod>
+    <changefreq>${u.changefreq}</changefreq>
+    <priority>${u.priority}</priority>
+  </url>`,
+  )
+  .join("\n")}
+</urlset>
+`;
+}
+
+module.exports = { planPage, plansIndex, sitemapXml, PAGES };

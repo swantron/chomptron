@@ -337,6 +337,32 @@
               Christmas dinner
             </button>
           </p>
+          <p class="example-links">
+            For the holidays:
+            <button
+              type="button"
+              class="link-btn"
+              onclick="openExample('christmas-ham')"
+            >
+              Christmas ham
+            </button>
+            ·
+            <button
+              type="button"
+              class="link-btn"
+              onclick="openExample('christmas-morning')"
+            >
+              Christmas morning
+            </button>
+            ·
+            <button
+              type="button"
+              class="link-btn"
+              onclick="openExample('new-years-eve')"
+            >
+              New Year's Eve for two
+            </button>
+          </p>
 
           <details id="kitchenBox" class="kitchen-box">
             <summary>
@@ -623,6 +649,14 @@
               onclick="shiftChart()"
             >
               Shift the rest
+            </button>
+            <button
+              id="eatingBtn"
+              type="button"
+              class="btn-secondary hidden"
+              onclick="serveNow()"
+            >
+              We're eating
             </button>
           </div>
           <button
