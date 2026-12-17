@@ -10,3 +10,4 @@ key.json
 .github
 eslint.config.js
 .prettierignore
+evals

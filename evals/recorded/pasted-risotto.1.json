@@ -1,0 +1,197 @@
+{
+  "meal": "pasted-risotto",
+  "run": 1,
+  "ms": 6245,
+  "recordedAt": "2026-12-17T20:46:21.312Z",
+  "chart": {
+    "title": "Mushroom Risotto",
+    "summary": "A creamy, flavorful arborio rice dish cooked with sautéed mushrooms, onions, and parmesan.",
+    "serveAt": "19:00",
+    "mealAt": "2026-12-19T19:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "arborio rice",
+        "amount": "1 1/2 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "chicken stock",
+        "amount": "6 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "mushrooms",
+        "amount": "12 oz",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "onion",
+        "amount": "1",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "white wine",
+        "amount": "1/2 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "parmesan",
+        "amount": "3/4 cup",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "butter",
+        "amount": "3 tbsp",
+        "section": "Dairy",
+        "have": false
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Check if onion and mushrooms are fresh and stock is available."
+    ],
+    "dishes": [],
+    "steps": [
+      {
+        "id": "warm-stock",
+        "lane": "Burner 1",
+        "name": "Warm the stock",
+        "startMinute": 0,
+        "durationMinutes": 10,
+        "doneTest": "Stock is hot",
+        "nudge": "Place the stock in a saucepan over low heat.",
+        "tip": "Keep the stock warm throughout the cooking process.",
+        "adds": ["6 cups chicken stock"],
+        "handsOn": false,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "prep-veg",
+        "lane": "Hands",
+        "name": "Dice onion and slice mushrooms",
+        "startMinute": 0,
+        "durationMinutes": 10,
+        "doneTest": "Vegetables are chopped",
+        "nudge": "Dice the onion and slice the mushrooms.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "saute-mushrooms",
+        "lane": "Burner 2",
+        "name": "Saute mushrooms",
+        "startMinute": 10,
+        "durationMinutes": 8,
+        "doneTest": "Mushrooms are browned",
+        "nudge": "Sauté mushrooms in 1 tbsp butter until browned.",
+        "tip": "Remove the mushrooms from the pan once browned.",
+        "adds": ["12 oz mushrooms", "1 tbsp butter"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-veg"],
+        "dish": ""
+      },
+      {
+        "id": "cook-onion-rice",
+        "lane": "Burner 2",
+        "name": "Cook onion and toast rice",
+        "startMinute": 18,
+        "durationMinutes": 7,
+        "doneTest": "Rice is toasted",
+        "nudge": "Cook onion in 1 tbsp butter until soft, then toast rice.",
+        "tip": "Toast the rice until the edges are translucent.",
+        "adds": ["1 onion", "1 tbsp butter", "1 1/2 cups arborio rice"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [
+          {
+            "afterMinutes": 5,
+            "text": "Add rice to toast."
+          }
+        ],
+        "after": ["saute-mushrooms"],
+        "dish": ""
+      },
+      {
+        "id": "add-wine",
+        "lane": "Burner 2",
+        "name": "Add wine",
+        "startMinute": 25,
+        "durationMinutes": 5,
+        "doneTest": "Wine is absorbed",
+        "nudge": "Pour in the wine and stir until absorbed.",
+        "tip": "",
+        "adds": ["1/2 cup white wine"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["cook-onion-rice"],
+        "dish": ""
+      },
+      {
+        "id": "add-stock",
+        "lane": "Burner 2",
+        "name": "Add stock gradually",
+        "startMinute": 30,
+        "durationMinutes": 20,
+        "doneTest": "Rice is creamy and just tender",
+        "nudge": "Add warm stock a ladle at a time, stirring constantly.",
+        "tip": "Wait for each ladle of stock to be absorbed before adding more.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["add-wine", "warm-stock"],
+        "dish": ""
+      },
+      {
+        "id": "finish-risotto",
+        "lane": "Burner 2",
+        "name": "Stir in final ingredients",
+        "startMinute": 50,
+        "durationMinutes": 2,
+        "doneTest": "Risotto is fully incorporated",
+        "nudge": "Stir in the mushrooms, parmesan, and remaining butter.",
+        "tip": "Serve immediately.",
+        "adds": ["3/4 cup parmesan", "1 tbsp butter"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["add-stock", "saute-mushrooms"],
+        "dish": ""
+      }
+    ],
+    "source": "translate"
+  }
+}

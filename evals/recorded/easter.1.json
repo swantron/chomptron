@@ -1,0 +1,289 @@
+{
+  "meal": "easter",
+  "run": 1,
+  "ms": 8714,
+  "recordedAt": "2026-12-17T20:45:37.683Z",
+  "chart": {
+    "title": "Roast Leg of Lamb Dinner",
+    "summary": "A traditional roast lamb dinner served with roasted potatoes, glazed carrots, and deviled eggs.",
+    "serveAt": "13:00",
+    "mealAt": "2026-12-19T13:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 8,
+    "products": [
+      {
+        "name": "leg of lamb",
+        "amount": "5 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "potatoes",
+        "amount": "4 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "carrots",
+        "amount": "2 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "eggs",
+        "amount": "12",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "mayonnaise",
+        "amount": "0.5 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "dijon mustard",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "butter",
+        "amount": "4 tbsp",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "brown sugar",
+        "amount": "3 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "rosemary",
+        "amount": "1 bunch",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "1 head",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "olive oil",
+        "amount": "0.5 cup",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [
+      {
+        "id": "hard-boil-eggs",
+        "name": "Hard boil eggs",
+        "detail": "Boil eggs for 10 minutes, cool in ice water, peel, and store in the fridge.",
+        "daysBefore": 1,
+        "time": "18:00",
+        "kind": "ahead"
+      }
+    ],
+    "dietNotes": [],
+    "assumptions": [
+      "The lamb is boneless or semi-boneless for an even roast.",
+      "The oven is large enough to fit both the lamb rack and potato tray."
+    ],
+    "dishes": [
+      {
+        "id": "lamb",
+        "name": "roast leg of lamb",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "potatoes",
+        "name": "roasted potatoes",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "carrots",
+        "name": "glazed carrots",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "eggs",
+        "name": "deviled eggs",
+        "before": 60,
+        "note": "Serve as appetizer 60 minutes before meal.",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "egg-fill",
+        "lane": "Hands",
+        "name": "Mix deviled egg filling",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "Smooth filling",
+        "nudge": "Mix yolks with mayo and mustard.",
+        "tip": "Keep chilled in the fridge.",
+        "adds": ["12 eggs", "0.5 cup mayonnaise", "2 tbsp dijon mustard"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "eggs"
+      },
+      {
+        "id": "plate-eggs",
+        "lane": "Hands",
+        "name": "Plate deviled eggs",
+        "startMinute": 15,
+        "durationMinutes": 5,
+        "doneTest": "Eggs on platter",
+        "nudge": "Pipe filling into eggs.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["egg-fill"],
+        "dish": "eggs"
+      },
+      {
+        "id": "prep-lamb",
+        "lane": "Hands",
+        "name": "Season lamb",
+        "startMinute": 20,
+        "durationMinutes": 10,
+        "doneTest": "Lamb seasoned",
+        "nudge": "Rub lamb with oil, garlic, and rosemary.",
+        "tip": "",
+        "adds": ["5 lb leg of lamb", "1 head garlic", "1 bunch rosemary"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "lamb"
+      },
+      {
+        "id": "cook-lamb",
+        "lane": "Oven",
+        "name": "Roast lamb",
+        "startMinute": 30,
+        "durationMinutes": 120,
+        "doneTest": "130 F internal",
+        "nudge": "Put lamb in oven.",
+        "tip": "Rest for 30 minutes, covered.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "ovenF": 375,
+        "cues": [],
+        "after": ["prep-lamb"],
+        "dish": "lamb"
+      },
+      {
+        "id": "prep-potatoes",
+        "lane": "Hands",
+        "name": "Cut potatoes",
+        "startMinute": 30,
+        "durationMinutes": 10,
+        "doneTest": "Potatoes cubed",
+        "nudge": "Dice potatoes into chunks.",
+        "tip": "",
+        "adds": ["4 lb potatoes"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "potatoes"
+      },
+      {
+        "id": "cook-potatoes",
+        "lane": "Oven",
+        "name": "Roast potatoes",
+        "startMinute": 60,
+        "durationMinutes": 90,
+        "doneTest": "Golden brown",
+        "nudge": "Put potatoes in oven.",
+        "tip": "If done early, hold in 200 F oven.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "ovenF": 375,
+        "cues": [],
+        "after": ["prep-potatoes"],
+        "dish": "potatoes"
+      },
+      {
+        "id": "prep-carrots",
+        "lane": "Hands",
+        "name": "Trim carrots",
+        "startMinute": 120,
+        "durationMinutes": 5,
+        "doneTest": "Carrots trimmed",
+        "nudge": "Trim the carrots.",
+        "tip": "",
+        "adds": ["2 lb carrots"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "carrots"
+      },
+      {
+        "id": "cook-carrots",
+        "lane": "Burner",
+        "name": "Glaze carrots",
+        "startMinute": 125,
+        "durationMinutes": 25,
+        "doneTest": "Tender and glossy",
+        "nudge": "Simmer carrots with butter and sugar.",
+        "tip": "",
+        "adds": ["4 tbsp butter", "3 tbsp brown sugar"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-carrots"],
+        "dish": "carrots"
+      },
+      {
+        "id": "serve-lamb",
+        "lane": "Hands",
+        "name": "Carve lamb",
+        "startMinute": 150,
+        "durationMinutes": 10,
+        "doneTest": "Lamb carved",
+        "nudge": "Slice the rested lamb.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["cook-lamb"],
+        "dish": "lamb"
+      }
+    ],
+    "source": "build"
+  }
+}

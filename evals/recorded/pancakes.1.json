@@ -1,0 +1,242 @@
+{
+  "meal": "pancakes",
+  "run": 1,
+  "ms": 7156,
+  "recordedAt": "2026-12-17T20:44:03.205Z",
+  "chart": {
+    "title": "Buttermilk Pancakes and Bacon Breakfast",
+    "summary": "A classic morning spread of fluffy buttermilk pancakes and crispy bacon served together.",
+    "serveAt": "09:00",
+    "mealAt": "2026-12-19T09:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "all-purpose flour",
+        "amount": "2 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "sugar",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "baking powder",
+        "amount": "2 tsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "baking soda",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "salt",
+        "amount": "0.5 tsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "buttermilk",
+        "amount": "2 cups",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "eggs",
+        "amount": "2",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "butter",
+        "amount": "4 tbsp",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "bacon",
+        "amount": "12 slices",
+        "section": "Meat",
+        "have": false
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "The cook should check if staples like salt and oil are on hand."
+    ],
+    "dishes": [
+      {
+        "id": "pancakes",
+        "name": "Buttermilk pancakes",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "bacon",
+        "name": "Bacon",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "dry-mix",
+        "lane": "Hands",
+        "name": "Combine dry ingredients",
+        "startMinute": 0,
+        "durationMinutes": 3,
+        "doneTest": "Dry ingredients whisked together",
+        "nudge": "Whisk the flour, sugar, baking powder, baking soda, and salt in a large bowl.",
+        "tip": "Sifting is optional but helps with lightness.",
+        "adds": [
+          "2 cups all-purpose flour",
+          "2 tbsp sugar",
+          "2 tsp baking powder",
+          "1 tsp baking soda",
+          "0.5 tsp salt"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "pancakes"
+      },
+      {
+        "id": "wet-mix",
+        "lane": "Hands",
+        "name": "Whisk wet ingredients",
+        "startMinute": 3,
+        "durationMinutes": 3,
+        "doneTest": "Wet ingredients combined",
+        "nudge": "In a separate bowl, whisk the buttermilk, eggs, and 2 tbsp melted butter.",
+        "tip": "Ensure butter is slightly cooled to avoid scrambling eggs.",
+        "adds": ["2 cups buttermilk", "2 eggs", "2 tbsp butter"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["dry-mix"],
+        "dish": "pancakes"
+      },
+      {
+        "id": "batter-prep",
+        "lane": "Hands",
+        "name": "Fold wet into dry",
+        "startMinute": 6,
+        "durationMinutes": 3,
+        "doneTest": "Batter is just combined",
+        "nudge": "Pour the wet ingredients into the dry and stir until just combined.",
+        "tip": "Lumps are expected and preferred for fluffy pancakes.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["wet-mix"],
+        "dish": "pancakes"
+      },
+      {
+        "id": "bacon-cold-start",
+        "lane": "Stovetop",
+        "name": "Arrange bacon in skillet",
+        "startMinute": 9,
+        "durationMinutes": 2,
+        "doneTest": "Bacon arranged in pan",
+        "nudge": "Lay the bacon slices in a large cold skillet without overlapping.",
+        "tip": "Using a cold pan renders the fat better for crispiness.",
+        "adds": ["12 slices bacon"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["batter-prep"],
+        "dish": "bacon"
+      },
+      {
+        "id": "cook-bacon",
+        "lane": "Stovetop",
+        "name": "Fry the bacon",
+        "startMinute": 11,
+        "durationMinutes": 12,
+        "doneTest": "Bacon is golden and crispy",
+        "nudge": "Turn the heat to medium and cook the bacon until crisp, turning once.",
+        "tip": "Place cooked bacon on a paper towel-lined plate to drain fat.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["bacon-cold-start"],
+        "dish": "bacon"
+      },
+      {
+        "id": "plate-bacon",
+        "lane": "Hands",
+        "name": "Prepare bacon for serving",
+        "startMinute": 23,
+        "durationMinutes": 2,
+        "doneTest": "Bacon plated",
+        "nudge": "Transfer the cooked bacon to a serving platter and keep warm near the stove.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["cook-bacon"],
+        "dish": "bacon"
+      },
+      {
+        "id": "cook-pancakes",
+        "lane": "Stovetop",
+        "name": "Cook batches of pancakes",
+        "startMinute": 25,
+        "durationMinutes": 20,
+        "doneTest": "Pancakes are golden and set",
+        "nudge": "Heat a greased skillet over medium and ladle portions of batter to cook.",
+        "tip": "Flip each pancake when bubbles form and edges look dry.",
+        "adds": ["2 tbsp butter"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["batter-prep"],
+        "dish": "pancakes"
+      },
+      {
+        "id": "serve",
+        "lane": "Hands",
+        "name": "Serve pancakes and bacon",
+        "startMinute": 45,
+        "durationMinutes": 1,
+        "doneTest": "Meal served",
+        "nudge": "Arrange the warm pancakes with the bacon on plates and serve immediately.",
+        "tip": "Keep pancakes warm in a low oven if necessary.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["plate-bacon", "cook-pancakes"],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

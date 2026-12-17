@@ -1,0 +1,200 @@
+{
+  "meal": "two-dish",
+  "run": 1,
+  "ms": 3325,
+  "recordedAt": "2026-12-17T20:46:09.435Z",
+  "chart": {
+    "title": "Roasted Pork and Brussels Sprouts",
+    "summary": "A simple meal of oven-roasted pork chops and crispy Brussels sprouts, both cooked simultaneously in the oven.",
+    "serveAt": "18:30",
+    "mealAt": "2026-12-19T18:30",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "pork chops",
+        "amount": "4 bone-in chops",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "Brussels sprouts",
+        "amount": "1.5 lbs",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "olive oil",
+        "amount": "4 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "garlic powder",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "salt",
+        "amount": "1 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "black pepper",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "The pork chops are fresh and not frozen.",
+      "The pork chops are approximately 1-inch thick for consistent roasting."
+    ],
+    "dishes": [
+      {
+        "id": "pork-chops",
+        "name": "pork chops",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "roasted-brussels-sprouts",
+        "name": "roasted Brussels sprouts",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-brussels",
+        "lane": "Hands",
+        "name": "Trim and halve Brussels sprouts",
+        "startMinute": 0,
+        "durationMinutes": 10,
+        "doneTest": "Brussels sprouts are halved and trimmed",
+        "nudge": "Trim the ends and cut the Brussels sprouts in half.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "roasted-brussels-sprouts"
+      },
+      {
+        "id": "season-pork",
+        "lane": "Hands",
+        "name": "Season pork chops",
+        "startMinute": 10,
+        "durationMinutes": 5,
+        "doneTest": "Pork chops are seasoned",
+        "nudge": "Season both sides of the pork chops with salt, pepper, and garlic powder.",
+        "tip": "",
+        "adds": [
+          "4 bone-in chops",
+          "1 tsp garlic powder",
+          "0.5 tbsp salt",
+          "0.5 tsp black pepper"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-brussels"],
+        "dish": "pork-chops"
+      },
+      {
+        "id": "season-brussels",
+        "lane": "Hands",
+        "name": "Toss Brussels sprouts with oil and seasoning",
+        "startMinute": 15,
+        "durationMinutes": 5,
+        "doneTest": "Brussels sprouts are coated in oil and spices",
+        "nudge": "Toss the sprouts with olive oil, remaining salt, and remaining pepper.",
+        "tip": "",
+        "adds": [
+          "1.5 lbs Brussels sprouts",
+          "4 tbsp olive oil",
+          "0.5 tbsp salt",
+          "0.5 tsp black pepper"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["season-pork"],
+        "dish": "roasted-brussels-sprouts"
+      },
+      {
+        "id": "roast-all",
+        "lane": "Oven",
+        "name": "Roast pork and Brussels sprouts",
+        "startMinute": 20,
+        "durationMinutes": 30,
+        "doneTest": "Pork internal temperature 145 F, sprouts tender",
+        "nudge": "Place the pork chops and Brussels sprouts into the preheated oven.",
+        "tip": "Roast on separate baking sheets to ensure even cooking.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "ovenF": 400,
+        "cues": [
+          {
+            "afterMinutes": 15,
+            "text": "Stir the Brussels sprouts for even browning."
+          }
+        ],
+        "after": ["season-brussels"],
+        "dish": ""
+      },
+      {
+        "id": "rest-pork",
+        "lane": "Hands",
+        "name": "Rest pork chops",
+        "startMinute": 50,
+        "durationMinutes": 5,
+        "doneTest": "Pork is rested",
+        "nudge": "Remove the pork from the oven and let it rest on a cutting board.",
+        "tip": "Cover with foil to keep warm while plating.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "none",
+        "ovenF": null,
+        "cues": [],
+        "after": ["roast-all"],
+        "dish": "pork-chops"
+      },
+      {
+        "id": "plate-meal",
+        "lane": "Hands",
+        "name": "Plate the meal",
+        "startMinute": 55,
+        "durationMinutes": 5,
+        "doneTest": "Meal is served",
+        "nudge": "Arrange the pork chops and Brussels sprouts on plates.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["rest-pork"],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

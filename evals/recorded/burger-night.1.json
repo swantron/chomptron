@@ -1,0 +1,307 @@
+{
+  "meal": "burger-night",
+  "run": 1,
+  "ms": 8028,
+  "recordedAt": "2026-12-17T20:45:09.419Z",
+  "chart": {
+    "title": "Burger Night Menu",
+    "summary": "A classic meal of burgers with oven fries and a side of coleslaw.",
+    "serveAt": "18:00",
+    "mealAt": "2026-12-19T18:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 6,
+    "products": [
+      {
+        "name": "ground beef",
+        "amount": "2.5 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "hamburger buns",
+        "amount": "6",
+        "section": "Bakery",
+        "have": false
+      },
+      {
+        "name": "russet potatoes",
+        "amount": "3 lbs",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "green cabbage",
+        "amount": "1 small head",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "carrots",
+        "amount": "2",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "mayonnaise",
+        "amount": "0.5 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "apple cider vinegar",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "lettuce",
+        "amount": "1 head",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "tomato",
+        "amount": "2",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "olive oil",
+        "amount": "4 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "salt",
+        "amount": "2 tsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "black pepper",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Check that you have enough mayonnaise and vinegar on hand for the coleslaw dressing."
+    ],
+    "dishes": [
+      {
+        "id": "burgers",
+        "name": "burgers",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "fries",
+        "name": "oven fries",
+        "before": 0,
+        "note": "Hold in a 200 F oven if finished early.",
+        "sourceUrl": null
+      },
+      {
+        "id": "slaw",
+        "name": "coleslaw",
+        "before": 0,
+        "note": "Keep chilled until serving.",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-slaw-veg",
+        "lane": "Hands",
+        "name": "Shred cabbage and carrots",
+        "startMinute": 0,
+        "durationMinutes": 10,
+        "doneTest": "Vegetables are shredded.",
+        "nudge": "Slice the cabbage and grate the carrots.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "slaw"
+      },
+      {
+        "id": "mix-slaw",
+        "lane": "Hands",
+        "name": "Mix coleslaw dressing",
+        "startMinute": 10,
+        "durationMinutes": 5,
+        "doneTest": "Slaw is mixed.",
+        "nudge": "Combine shredded vegetables with mayonnaise, vinegar, salt, and pepper.",
+        "tip": "Cover and chill in the fridge.",
+        "adds": [
+          "1 small head green cabbage",
+          "2 carrots",
+          "0.5 cup mayonnaise",
+          "2 tbsp apple cider vinegar",
+          "0.5 tsp salt",
+          "0.25 tsp black pepper"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-slaw-veg"],
+        "dish": "slaw"
+      },
+      {
+        "id": "prep-fries",
+        "lane": "Hands",
+        "name": "Slice potatoes",
+        "startMinute": 15,
+        "durationMinutes": 10,
+        "doneTest": "Potatoes are in wedges.",
+        "nudge": "Slice potatoes into even wedges.",
+        "tip": "",
+        "adds": ["3 lbs russet potatoes"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "fries"
+      },
+      {
+        "id": "season-fries",
+        "lane": "Hands",
+        "name": "Season potatoes",
+        "startMinute": 25,
+        "durationMinutes": 5,
+        "doneTest": "Potatoes are coated.",
+        "nudge": "Toss potato wedges with oil, 0.75 tsp salt, and 0.5 tsp black pepper.",
+        "tip": "",
+        "adds": ["2 tbsp olive oil", "0.75 tsp salt", "0.5 tsp black pepper"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-fries"],
+        "dish": "fries"
+      },
+      {
+        "id": "bake-fries",
+        "lane": "Oven",
+        "name": "Bake fries",
+        "startMinute": 30,
+        "durationMinutes": 45,
+        "doneTest": "Fries are tender.",
+        "nudge": "Bake potatoes on a sheet pan.",
+        "tip": "Flip halfway through.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "ovenF": 425,
+        "cues": [
+          {
+            "afterMinutes": 22,
+            "text": "Flip the fries."
+          }
+        ],
+        "after": ["season-fries"],
+        "dish": "fries"
+      },
+      {
+        "id": "prep-burgers",
+        "lane": "Hands",
+        "name": "Form burger patties",
+        "startMinute": 75,
+        "durationMinutes": 10,
+        "doneTest": "Patties are shaped.",
+        "nudge": "Form beef into 6 patties and press a dimple in the center.",
+        "tip": "",
+        "adds": ["2.5 lb ground beef"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "burgers"
+      },
+      {
+        "id": "prep-toppings",
+        "lane": "Hands",
+        "name": "Slice burger toppings",
+        "startMinute": 85,
+        "durationMinutes": 5,
+        "doneTest": "Toppings ready.",
+        "nudge": "Slice lettuce and tomatoes.",
+        "tip": "",
+        "adds": ["1 head lettuce", "2 tomato"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-burgers"],
+        "dish": "burgers"
+      },
+      {
+        "id": "cook-burgers",
+        "lane": "Stovetop",
+        "name": "Cook burgers",
+        "startMinute": 90,
+        "durationMinutes": 10,
+        "doneTest": "Patties reach 160 F.",
+        "nudge": "Cook patties on a hot skillet.",
+        "tip": "",
+        "adds": ["0.75 tsp salt", "0.25 tsp black pepper"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-toppings"],
+        "dish": "burgers"
+      },
+      {
+        "id": "toast-buns",
+        "lane": "Stovetop",
+        "name": "Toast buns",
+        "startMinute": 100,
+        "durationMinutes": 5,
+        "doneTest": "Buns are toasted.",
+        "nudge": "Toast buns in the skillet.",
+        "tip": "",
+        "adds": ["6 hamburger buns"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["cook-burgers"],
+        "dish": "burgers"
+      },
+      {
+        "id": "plate-meal",
+        "lane": "Hands",
+        "name": "Assemble and serve",
+        "startMinute": 105,
+        "durationMinutes": 5,
+        "doneTest": "Food is on plates.",
+        "nudge": "Assemble burgers with toppings and serve with hot fries and cold slaw.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["toast-buns", "bake-fries"],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

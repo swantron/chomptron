@@ -1,0 +1,178 @@
+{
+  "meal": "pasted-chicken-thighs",
+  "run": 1,
+  "ms": 3038,
+  "recordedAt": "2026-12-17T20:46:12.474Z",
+  "chart": {
+    "title": "Lemon Garlic Chicken Thighs",
+    "summary": "Crispy seared chicken thighs roasted with lemon and garlic.",
+    "serveAt": "18:30",
+    "mealAt": "2026-12-19T18:30",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "bone-in chicken thighs",
+        "amount": "8",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "4 cloves",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "lemon",
+        "amount": "1",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "olive oil",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "dried thyme",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "salt",
+        "amount": "to taste",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "pepper",
+        "amount": "to taste",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [],
+    "dishes": [],
+    "steps": [
+      {
+        "id": "preheat-oven",
+        "lane": "Oven",
+        "name": "Heat the oven",
+        "startMinute": 0,
+        "durationMinutes": 10,
+        "doneTest": "Oven reaches 425 F",
+        "nudge": "Turn the oven on to 425 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "ovenF": 425,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "prep-thighs",
+        "lane": "Hands",
+        "name": "Season the chicken",
+        "startMinute": 10,
+        "durationMinutes": 5,
+        "doneTest": "Chicken seasoned with salt, pepper, and thyme",
+        "nudge": "Pat the thighs dry and season them.",
+        "tip": "Ensure the skin is very dry for a better sear.",
+        "adds": [
+          "8 bone-in chicken thighs",
+          "1 tsp dried thyme",
+          "to taste salt",
+          "to taste pepper"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["preheat-oven"],
+        "dish": ""
+      },
+      {
+        "id": "sear-thighs",
+        "lane": "Stovetop",
+        "name": "Sear chicken",
+        "startMinute": 15,
+        "durationMinutes": 8,
+        "doneTest": "Skin is golden",
+        "nudge": "Sear the thighs skin-side down in the skillet.",
+        "tip": "Do not crowd the pan; use the burner on medium-high heat.",
+        "adds": ["2 tbsp olive oil"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-thighs"],
+        "dish": ""
+      },
+      {
+        "id": "prep-aromatics",
+        "lane": "Hands",
+        "name": "Mince garlic and zest lemon",
+        "startMinute": 15,
+        "durationMinutes": 5,
+        "doneTest": "Garlic minced and lemon prepped",
+        "nudge": "Mince the garlic, zest and juice the lemon.",
+        "tip": "",
+        "adds": ["4 cloves garlic", "1 lemon"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "roast-chicken",
+        "lane": "Oven",
+        "name": "Roast chicken",
+        "startMinute": 23,
+        "durationMinutes": 25,
+        "doneTest": "Internal temperature reaches 175 F",
+        "nudge": "Flip the chicken, add aromatics, and move to the oven.",
+        "tip": "Distribute the garlic, lemon zest, and juice evenly over the thighs.",
+        "adds": ["4 cloves garlic", "1 lemon"],
+        "handsOn": true,
+        "uses": "oven",
+        "ovenF": 425,
+        "cues": [],
+        "after": ["sear-thighs", "prep-aromatics"],
+        "dish": ""
+      },
+      {
+        "id": "rest-chicken",
+        "lane": "Hands",
+        "name": "Rest chicken",
+        "startMinute": 48,
+        "durationMinutes": 5,
+        "doneTest": "Chicken rested for 5 minutes",
+        "nudge": "Remove the skillet from the oven and let rest.",
+        "tip": "Resting ensures the juices redistribute for tender meat.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "none",
+        "ovenF": null,
+        "cues": [],
+        "after": ["roast-chicken"],
+        "dish": ""
+      }
+    ],
+    "source": "translate"
+  }
+}

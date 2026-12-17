@@ -1,0 +1,265 @@
+{
+  "meal": "game-day",
+  "run": 1,
+  "ms": 9444,
+  "recordedAt": "2026-12-17T20:46:06.109Z",
+  "chart": {
+    "title": "Game Day Appetizers",
+    "summary": "A collection of crowd-pleasing snacks served at 15:00 for 10 people.",
+    "serveAt": "15:00",
+    "mealAt": "2026-12-19T15:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 10,
+    "products": [
+      {
+        "name": "chicken wings",
+        "amount": "5 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "baking powder",
+        "amount": "3 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "salt",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "buffalo sauce",
+        "amount": "12 oz",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "processed cheese",
+        "amount": "32 oz",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "canned diced green chilies",
+        "amount": "8 oz",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "milk",
+        "amount": "0.5 cup",
+        "section": "Dairy",
+        "have": true
+      },
+      {
+        "name": "russet potatoes",
+        "amount": "10 medium",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "bacon slices",
+        "amount": "10 strips",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "shredded cheddar cheese",
+        "amount": "2 cups",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "sour cream",
+        "amount": "1 cup",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "green onions",
+        "amount": "1 bunch",
+        "section": "Produce",
+        "have": false
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Check that you have enough baking powder and milk on hand."
+    ],
+    "dishes": [
+      {
+        "id": "wings",
+        "name": "chicken wings in the oven",
+        "before": 0,
+        "note": "Hold in a 200 F oven if finished early.",
+        "sourceUrl": null
+      },
+      {
+        "id": "queso",
+        "name": "queso dip on the stove",
+        "before": 0,
+        "note": "Keep warm in a small slow cooker if available, otherwise serve immediately.",
+        "sourceUrl": null
+      },
+      {
+        "id": "skins",
+        "name": "loaded potato skins",
+        "before": 0,
+        "note": "Hold in a 200 F oven if finished early.",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-skins",
+        "lane": "Hands",
+        "name": "Scrub and bake potatoes",
+        "startMinute": 0,
+        "durationMinutes": 60,
+        "doneTest": "fork tender",
+        "nudge": "Scrub the potatoes, poke with a fork, and place directly on oven racks.",
+        "tip": "Use your oven at 400 F for the best skin texture.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "oven",
+        "ovenF": 400,
+        "cues": [],
+        "after": [],
+        "dish": "skins"
+      },
+      {
+        "id": "prep-wings",
+        "lane": "Hands",
+        "name": "Season chicken wings",
+        "startMinute": 60,
+        "durationMinutes": 15,
+        "doneTest": "wings coated evenly",
+        "nudge": "Pat wings dry and toss with baking powder and salt.",
+        "tip": "Baking powder is the secret to crispy oven wings.",
+        "adds": ["5 lb chicken wings", "3 tbsp baking powder", "2 tbsp salt"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-skins"],
+        "dish": "wings"
+      },
+      {
+        "id": "cook-wings",
+        "lane": "Oven",
+        "name": "Roast chicken wings",
+        "startMinute": 75,
+        "durationMinutes": 45,
+        "doneTest": "golden brown and crispy",
+        "nudge": "Place wings on a wire rack over a baking sheet and bake.",
+        "tip": "Keep the oven at 400 F.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "ovenF": 400,
+        "cues": [],
+        "after": ["prep-wings"],
+        "dish": "wings"
+      },
+      {
+        "id": "finish-wings",
+        "lane": "Hands",
+        "name": "Toss wings in sauce",
+        "startMinute": 120,
+        "durationMinutes": 5,
+        "doneTest": "wings coated",
+        "nudge": "Remove wings from oven and toss with buffalo sauce.",
+        "tip": "Hold wings in a 200 F oven until serving.",
+        "adds": ["12 oz buffalo sauce"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["cook-wings"],
+        "dish": "wings"
+      },
+      {
+        "id": "prep-skins-fill",
+        "lane": "Hands",
+        "name": "Scoop and fill potatoes",
+        "startMinute": 125,
+        "durationMinutes": 20,
+        "doneTest": "skins filled",
+        "nudge": "Slice potatoes in half, scoop out centers, and fill with cheese and cooked bacon.",
+        "tip": "Use pre-cooked bacon strips chopped into bits.",
+        "adds": ["10 strips bacon slices", "2 cups shredded cheddar cheese"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["finish-wings"],
+        "dish": "skins"
+      },
+      {
+        "id": "cook-skins",
+        "lane": "Oven",
+        "name": "Crisp potato skins",
+        "startMinute": 145,
+        "durationMinutes": 15,
+        "doneTest": "cheese melted and bubbly",
+        "nudge": "Put the filled skins back in the oven.",
+        "tip": "Keep the oven at 400 F.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "ovenF": 400,
+        "cues": [],
+        "after": ["prep-skins-fill"],
+        "dish": "skins"
+      },
+      {
+        "id": "cook-queso",
+        "lane": "Burner",
+        "name": "Melt queso dip",
+        "startMinute": 145,
+        "durationMinutes": 15,
+        "doneTest": "smooth and melted",
+        "nudge": "Combine cheese, chilies, and milk in a saucepan over medium-low heat.",
+        "tip": "Stir frequently to prevent scorching.",
+        "adds": [
+          "32 oz processed cheese",
+          "8 oz canned diced green chilies",
+          "0.5 cup milk"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-skins-fill"],
+        "dish": "queso"
+      },
+      {
+        "id": "finish-skins",
+        "lane": "Hands",
+        "name": "Garnish skins",
+        "startMinute": 160,
+        "durationMinutes": 5,
+        "doneTest": "toppings applied",
+        "nudge": "Top skins with sour cream and sliced green onions.",
+        "tip": "Serve immediately.",
+        "adds": ["1 cup sour cream", "1 bunch green onions"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["cook-skins"],
+        "dish": "skins"
+      }
+    ],
+    "source": "build"
+  }
+}

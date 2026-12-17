@@ -1,0 +1,174 @@
+{
+  "meal": "pot-roast",
+  "run": 1,
+  "ms": 4264,
+  "recordedAt": "2026-12-17T20:44:11.828Z",
+  "chart": {
+    "title": "Pot Roast with Carrots and Potatoes",
+    "summary": "A classic one-pot braised beef meal served with tender root vegetables.",
+    "serveAt": "18:00",
+    "mealAt": "2026-12-19T18:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 6,
+    "products": [
+      {
+        "name": "chuck roast",
+        "amount": "4 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "carrots",
+        "amount": "1 lb, peeled and cut into chunks",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "potatoes",
+        "amount": "1.5 lb, peeled and quartered",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "yellow onion",
+        "amount": "2 large, chopped",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "beef broth",
+        "amount": "32 oz",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "4 cloves, minced",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "dried thyme",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "cooking oil",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "The pot roast uses a large Dutch oven suitable for both searing on the stovetop and braising in the oven."
+    ],
+    "dishes": [],
+    "steps": [
+      {
+        "id": "prep-veg",
+        "lane": "Hands",
+        "name": "Chop vegetables",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "Carrots, potatoes, and onions prepped",
+        "nudge": "Peel and chop the carrots, potatoes, and onions.",
+        "tip": "Keep the pieces large so they don't turn to mush during the long cook.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "sear-meat",
+        "lane": "Stovetop",
+        "name": "Sear the chuck roast",
+        "startMinute": 15,
+        "durationMinutes": 15,
+        "doneTest": "Meat is browned on all sides",
+        "nudge": "Heat oil in the Dutch oven and sear the roast until browned on all sides.",
+        "tip": "Get a deep brown crust for the best flavor.",
+        "adds": ["4 lb chuck roast", "2 tbsp cooking oil"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-veg"],
+        "dish": ""
+      },
+      {
+        "id": "assemble-pot",
+        "lane": "Stovetop",
+        "name": "Assemble roast and aromatics",
+        "startMinute": 30,
+        "durationMinutes": 5,
+        "doneTest": "Vegetables and liquid added to the pot",
+        "nudge": "Remove meat, sauté onions and garlic in the same pot, then return meat and add broth and thyme.",
+        "tip": "Scrape the bottom of the pot to release the browned bits.",
+        "adds": [
+          "2 large yellow onion",
+          "4 cloves garlic",
+          "32 oz beef broth",
+          "1 tsp dried thyme"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["sear-meat"],
+        "dish": ""
+      },
+      {
+        "id": "braise",
+        "lane": "Oven",
+        "name": "Braise the roast",
+        "startMinute": 35,
+        "durationMinutes": 210,
+        "doneTest": "Meat is fork tender",
+        "nudge": "Place the covered pot in the 300 F oven for 3.5 hours.",
+        "tip": "If the roast is done early, turn the oven down to 200 F to hold it.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "ovenF": 300,
+        "cues": [
+          {
+            "afterMinutes": 150,
+            "text": "Add the carrots and potatoes to the pot and recover."
+          }
+        ],
+        "after": ["assemble-pot"],
+        "dish": ""
+      },
+      {
+        "id": "serve",
+        "lane": "Hands",
+        "name": "Platter and serve",
+        "startMinute": 245,
+        "durationMinutes": 5,
+        "doneTest": "Everything is on the table",
+        "nudge": "Slice or shred the meat and serve with the vegetables and cooking juices.",
+        "tip": "Use a slotted spoon to serve the vegetables.",
+        "adds": ["1 lb carrots", "1.5 lb potatoes"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["braise"],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

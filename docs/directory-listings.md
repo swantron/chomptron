@@ -64,7 +64,7 @@ Listed at https://glama.ai/mcp/servers/swantron/chomptron (seen 2026-12-16).
 
 ## Official MCP Registry
 
-Published as `io.github.swantron/chomptron`, version 2.1.0 (2026-12-17).
+Published as `io.github.swantron/chomptron`, version 2.1.0 (2026-12-17). `server.json` is at 3.0.0 (the `steps` input) and needs publishing once it's deployed.
 Until then the registry showed 1.0.0 from 2026-09-23, with the old
 description ("Generate a recipe from ingredients on hand…"): 2.0.0 was
 never published. When the tool, its description or the endpoint changes,

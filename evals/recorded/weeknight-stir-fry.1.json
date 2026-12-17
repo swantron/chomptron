@@ -1,0 +1,214 @@
+{
+  "meal": "weeknight-stir-fry",
+  "run": 1,
+  "ms": 5521,
+  "recordedAt": "2026-12-17T20:43:29.974Z",
+  "chart": {
+    "title": "Chicken and Broccoli Stir Fry with Rice",
+    "summary": "A classic weeknight-style stir-fry featuring tender chicken and crisp broccoli served over steamed rice.",
+    "serveAt": "18:30",
+    "mealAt": "2026-12-19T18:30",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "boneless skinless chicken breasts",
+        "amount": "1.5 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "broccoli florets",
+        "amount": "1 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "long grain white rice",
+        "amount": "2 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "soy sauce",
+        "amount": "0.5 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "sesame oil",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "3 cloves",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "fresh ginger",
+        "amount": "1 tbsp minced",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "cornstarch",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "vegetable oil",
+        "amount": "3 tbsp",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Assumes all listed ingredients are not on hand and must be purchased."
+    ],
+    "dishes": [
+      {
+        "id": "rice",
+        "name": "steamed rice",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "stirfry",
+        "name": "chicken and broccoli stir fry",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "rice-cook",
+        "lane": "Stovetop",
+        "name": "Cook rice",
+        "startMinute": 0,
+        "durationMinutes": 30,
+        "doneTest": "rice is tender and water is absorbed",
+        "nudge": "Add 2 cups rice and 4 cups water to a pot, bring to a boil, then simmer covered.",
+        "tip": "Keep the lid tight to trap steam.",
+        "adds": ["2 cups long grain white rice"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "rice"
+      },
+      {
+        "id": "prep-veg-meat",
+        "lane": "Hands",
+        "name": "Chop chicken, broccoli, and aromatics",
+        "startMinute": 5,
+        "durationMinutes": 20,
+        "doneTest": "all items chopped and ready",
+        "nudge": "Cut chicken into bite-sized pieces and chop garlic and ginger.",
+        "tip": "Keep chicken and vegetables in separate bowls.",
+        "adds": [
+          "1.5 lb boneless skinless chicken breasts",
+          "1 lb broccoli florets",
+          "3 cloves garlic",
+          "1 tbsp fresh ginger"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "stirfry"
+      },
+      {
+        "id": "make-sauce",
+        "lane": "Hands",
+        "name": "Mix stir-fry sauce",
+        "startMinute": 25,
+        "durationMinutes": 5,
+        "doneTest": "cornstarch dissolved",
+        "nudge": "Whisk soy sauce, sesame oil, and cornstarch in a small bowl.",
+        "tip": "Ensure the cornstarch is fully incorporated.",
+        "adds": ["0.5 cup soy sauce", "2 tbsp sesame oil", "2 tbsp cornstarch"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-veg-meat"],
+        "dish": "stirfry"
+      },
+      {
+        "id": "cook-chicken",
+        "lane": "Stovetop",
+        "name": "Sear chicken",
+        "startMinute": 30,
+        "durationMinutes": 8,
+        "doneTest": "chicken is browned and cooked through",
+        "nudge": "Heat vegetable oil in a large pan and sear the chicken.",
+        "tip": "Don't overcrowd the pan; work in batches if necessary.",
+        "adds": [
+          "3 tbsp vegetable oil",
+          "1.5 lb boneless skinless chicken breasts"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["make-sauce", "rice-cook"],
+        "dish": "stirfry"
+      },
+      {
+        "id": "cook-veg",
+        "lane": "Stovetop",
+        "name": "Sauté broccoli and aromatics",
+        "startMinute": 38,
+        "durationMinutes": 7,
+        "doneTest": "broccoli is tender-crisp",
+        "nudge": "Add broccoli, garlic, and ginger to the pan and stir-fry.",
+        "tip": "Keep the heat high for a good sear.",
+        "adds": [
+          "1 lb broccoli florets",
+          "3 cloves garlic",
+          "1 tbsp fresh ginger"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["cook-chicken"],
+        "dish": "stirfry"
+      },
+      {
+        "id": "finish-stirfry",
+        "lane": "Stovetop",
+        "name": "Combine and glaze",
+        "startMinute": 45,
+        "durationMinutes": 5,
+        "doneTest": "sauce thickened and coats everything",
+        "nudge": "Add chicken back to the pan and pour over the sauce, stirring until thickened.",
+        "tip": "Serve immediately over the hot rice.",
+        "adds": ["0.5 cup soy sauce", "2 tbsp sesame oil", "2 tbsp cornstarch"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["cook-veg"],
+        "dish": "stirfry"
+      }
+    ],
+    "source": "build"
+  }
+}

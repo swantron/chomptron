@@ -1,0 +1,346 @@
+{
+  "meal": "steak-night",
+  "run": 1,
+  "ms": 9556,
+  "recordedAt": "2026-12-17T20:44:54.008Z",
+  "chart": {
+    "title": "Ribeye Steak Dinner",
+    "summary": "A classic menu of seared ribeye steaks, crispy baked potatoes, creamy spinach, and a crisp wedge salad.",
+    "serveAt": "19:30",
+    "mealAt": "2026-12-19T19:30",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 2,
+    "products": [
+      {
+        "name": "ribeye steaks",
+        "amount": "2 (10 oz each)",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "russet potatoes",
+        "amount": "2",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "fresh spinach",
+        "amount": "10 oz",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "heavy cream",
+        "amount": "0.5 cup",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "butter",
+        "amount": "4 tbsp",
+        "section": "Dairy",
+        "have": true
+      },
+      {
+        "name": "iceberg lettuce",
+        "amount": "1 head",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "blue cheese crumbles",
+        "amount": "0.25 cup",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "bacon slices",
+        "amount": "2",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "2 cloves",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "salt",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "black pepper",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "olive oil",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Steaks are approximately 1.5 inches thick.",
+      "Potatoes are of medium size."
+    ],
+    "dishes": [
+      {
+        "id": "ribeye",
+        "name": "Ribeye steaks",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "potatoes",
+        "name": "Baked potatoes",
+        "before": 0,
+        "note": "Hold in 200F oven after finishing if ready early.",
+        "sourceUrl": null
+      },
+      {
+        "id": "spinach",
+        "name": "Creamed spinach",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "wedge",
+        "name": "Wedge salad",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-potatoes",
+        "lane": "Hands",
+        "name": "Wash and prick potatoes",
+        "startMinute": 0,
+        "durationMinutes": 5,
+        "doneTest": "potatoes dry and pierced",
+        "nudge": "Wash the potatoes and prick them all over with a fork.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "potatoes"
+      },
+      {
+        "id": "bake-potatoes",
+        "lane": "Oven",
+        "name": "Bake potatoes",
+        "startMinute": 5,
+        "durationMinutes": 60,
+        "doneTest": "tender when squeezed",
+        "nudge": "Place potatoes directly on the oven rack.",
+        "tip": "Check for tenderness after 50 minutes.",
+        "adds": ["2 russet potatoes"],
+        "handsOn": false,
+        "uses": "oven",
+        "ovenF": 400,
+        "cues": [],
+        "after": ["prep-potatoes"],
+        "dish": "potatoes"
+      },
+      {
+        "id": "prep-steak",
+        "lane": "Hands",
+        "name": "Season steaks",
+        "startMinute": 65,
+        "durationMinutes": 5,
+        "doneTest": "steaks seasoned",
+        "nudge": "Season the steaks generously with salt and black pepper.",
+        "tip": "Let them come to room temperature while sitting.",
+        "adds": [
+          "2 (10 oz each) ribeye steaks",
+          "0.5 tsp salt",
+          "0.5 tsp black pepper"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["bake-potatoes"],
+        "dish": "ribeye"
+      },
+      {
+        "id": "prep-spinach",
+        "lane": "Hands",
+        "name": "Chop garlic for spinach",
+        "startMinute": 70,
+        "durationMinutes": 5,
+        "doneTest": "garlic minced",
+        "nudge": "Mince the 2 cloves of garlic.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-steak"],
+        "dish": "spinach"
+      },
+      {
+        "id": "prep-wedge",
+        "lane": "Hands",
+        "name": "Cut lettuce and bacon",
+        "startMinute": 75,
+        "durationMinutes": 5,
+        "doneTest": "lettuce and bacon ready",
+        "nudge": "Cut lettuce into wedges and slice bacon into pieces.",
+        "tip": "Keep the wedges refrigerated until serving.",
+        "adds": ["1 head iceberg lettuce", "2 bacon slices"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-spinach"],
+        "dish": "wedge"
+      },
+      {
+        "id": "cook-bacon",
+        "lane": "Burner",
+        "name": "Crisp the bacon",
+        "startMinute": 80,
+        "durationMinutes": 10,
+        "doneTest": "bacon is crispy",
+        "nudge": "Fry the bacon in a skillet until crisp.",
+        "tip": "Remove bacon and keep the fat in the pan for the spinach.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-wedge"],
+        "dish": "wedge"
+      },
+      {
+        "id": "cook-spinach",
+        "lane": "Burner",
+        "name": "Sauté spinach",
+        "startMinute": 90,
+        "durationMinutes": 10,
+        "doneTest": "spinach wilted",
+        "nudge": "Add garlic to the skillet and sauté briefly, then add spinach.",
+        "tip": "",
+        "adds": [
+          "2 cloves garlic",
+          "10 oz fresh spinach",
+          "1 tbsp butter",
+          "0.25 tsp salt"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["cook-bacon"],
+        "dish": "spinach"
+      },
+      {
+        "id": "finish-spinach",
+        "lane": "Burner",
+        "name": "Cream the spinach",
+        "startMinute": 100,
+        "durationMinutes": 5,
+        "doneTest": "thick and creamy",
+        "nudge": "Stir in heavy cream and simmer until thickened.",
+        "tip": "Cover and keep warm on low heat.",
+        "adds": ["0.5 cup heavy cream", "0.25 tsp black pepper"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["cook-spinach"],
+        "dish": "spinach"
+      },
+      {
+        "id": "sear-steak",
+        "lane": "Burner",
+        "name": "Sear steaks",
+        "startMinute": 105,
+        "durationMinutes": 10,
+        "doneTest": "browned crust",
+        "nudge": "Sear the steaks in a hot skillet with olive oil.",
+        "tip": "Don't overcrowd the pan.",
+        "adds": ["2 tbsp olive oil"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["finish-spinach"],
+        "dish": "ribeye"
+      },
+      {
+        "id": "finish-steak",
+        "lane": "Burner",
+        "name": "Baste steaks",
+        "startMinute": 115,
+        "durationMinutes": 5,
+        "doneTest": "internal temp 130F",
+        "nudge": "Add butter to the pan and baste the steaks until cooked.",
+        "tip": "Pull steaks and rest under foil.",
+        "adds": ["3 tbsp butter"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["sear-steak"],
+        "dish": "ribeye"
+      },
+      {
+        "id": "rest-steak",
+        "lane": "Hands",
+        "name": "Rest steaks",
+        "startMinute": 120,
+        "durationMinutes": 5,
+        "doneTest": "juices redistributed",
+        "nudge": "Transfer steaks to a cutting board and let rest.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "none",
+        "ovenF": null,
+        "cues": [],
+        "after": ["finish-steak"],
+        "dish": "ribeye"
+      },
+      {
+        "id": "assemble-wedge",
+        "lane": "Hands",
+        "name": "Assemble wedge salad",
+        "startMinute": 125,
+        "durationMinutes": 5,
+        "doneTest": "salad topped",
+        "nudge": "Top wedges with blue cheese and bacon.",
+        "tip": "Serve immediately.",
+        "adds": ["0.25 cup blue cheese crumbles"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["rest-steak"],
+        "dish": "wedge"
+      }
+    ],
+    "source": "build"
+  }
+}

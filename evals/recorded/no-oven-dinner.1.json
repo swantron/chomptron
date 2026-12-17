@@ -1,0 +1,254 @@
+{
+  "meal": "no-oven-dinner",
+  "run": 1,
+  "ms": 6616,
+  "recordedAt": "2026-12-17T20:46:27.929Z",
+  "chart": {
+    "title": "Chicken Parmesan with Spaghetti and Garlic Bread",
+    "summary": "A classic Italian dinner with breaded chicken, tomato sauce, and spaghetti, served with garlic bread.",
+    "serveAt": "18:30",
+    "mealAt": "2026-12-19T18:30",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "chicken breasts",
+        "amount": "4 halves",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "bread crumbs",
+        "amount": "1 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "parmesan cheese",
+        "amount": "1 cup, grated",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "mozzarella cheese",
+        "amount": "8 oz, shredded",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "marinara sauce",
+        "amount": "24 oz",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "spaghetti",
+        "amount": "12 oz",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "french bread loaf",
+        "amount": "1",
+        "section": "Bakery",
+        "have": false
+      },
+      {
+        "name": "butter",
+        "amount": "4 tbsp",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "4 cloves",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "egg",
+        "amount": "1",
+        "section": "Dairy",
+        "have": false
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "The kitchen has a lid for the pan to melt the cheese on the chicken since there is no oven.",
+      "The chicken breasts will be butterflied thin to cook quickly in a skillet."
+    ],
+    "dishes": [
+      {
+        "id": "chicken-parm",
+        "name": "chicken parmesan",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "spaghetti",
+        "name": "spaghetti",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "garlic-bread",
+        "name": "garlic bread",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-bread",
+        "lane": "Hands",
+        "name": "Prepare garlic butter",
+        "startMinute": 0,
+        "durationMinutes": 5,
+        "doneTest": "butter softened and mixed with garlic",
+        "nudge": "Mince the garlic and mix with softened butter.",
+        "tip": "",
+        "adds": ["4 tbsp butter", "4 cloves garlic", "1 french bread loaf"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "garlic-bread"
+      },
+      {
+        "id": "prep-chicken",
+        "lane": "Hands",
+        "name": "Bread the chicken",
+        "startMinute": 5,
+        "durationMinutes": 10,
+        "doneTest": "chicken coated in egg and crumbs",
+        "nudge": "Dip chicken in beaten egg then bread crumbs.",
+        "tip": "Press crumbs firmly onto the chicken.",
+        "adds": ["4 chicken breasts", "1 egg", "1 cup bread crumbs"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-bread"],
+        "dish": "chicken-parm"
+      },
+      {
+        "id": "boil-water",
+        "lane": "Pot",
+        "name": "Boil water for spaghetti",
+        "startMinute": 15,
+        "durationMinutes": 15,
+        "doneTest": "boiling",
+        "nudge": "Bring a large pot of salted water to boil.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "spaghetti"
+      },
+      {
+        "id": "cook-chicken",
+        "lane": "Pan",
+        "name": "Pan-fry chicken",
+        "startMinute": 15,
+        "durationMinutes": 15,
+        "doneTest": "golden brown and cooked through",
+        "nudge": "Fry chicken in oil until cooked through.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-chicken"],
+        "dish": "chicken-parm"
+      },
+      {
+        "id": "sauce-chicken",
+        "lane": "Pan",
+        "name": "Simmer chicken with sauce and cheese",
+        "startMinute": 30,
+        "durationMinutes": 10,
+        "doneTest": "cheese melted",
+        "nudge": "Add sauce to the pan, top with cheeses, and cover.",
+        "tip": "Use a lid to trap heat and melt cheese.",
+        "adds": [
+          "24 oz marinara sauce",
+          "1 cup parmesan cheese",
+          "8 oz mozzarella cheese"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["cook-chicken"],
+        "dish": "chicken-parm"
+      },
+      {
+        "id": "cook-pasta",
+        "lane": "Pot",
+        "name": "Cook spaghetti",
+        "startMinute": 30,
+        "durationMinutes": 10,
+        "doneTest": "al dente",
+        "nudge": "Add spaghetti to boiling water.",
+        "tip": "",
+        "adds": ["12 oz spaghetti"],
+        "handsOn": false,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["boil-water"],
+        "dish": "spaghetti"
+      },
+      {
+        "id": "toast-bread",
+        "lane": "Pan",
+        "name": "Toast garlic bread",
+        "startMinute": 40,
+        "durationMinutes": 5,
+        "doneTest": "golden brown",
+        "nudge": "Spread garlic butter on bread slices and toast in a dry pan.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["sauce-chicken"],
+        "dish": "garlic-bread"
+      },
+      {
+        "id": "plate-meal",
+        "lane": "Hands",
+        "name": "Plate the meal",
+        "startMinute": 45,
+        "durationMinutes": 5,
+        "doneTest": "everything served",
+        "nudge": "Drain pasta and serve immediately with chicken and bread.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["toast-bread", "cook-pasta"],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "meal": "pasted-banana-bread",
+  "run": 1,
+  "ms": 2590,
+  "recordedAt": "2026-12-17T20:46:15.065Z",
+  "chart": {
+    "title": "Banana bread",
+    "summary": "A classic homemade banana bread baked in a loaf pan.",
+    "serveAt": "15:00",
+    "mealAt": "2026-12-19T15:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 8,
+    "products": [
+      {
+        "name": "ripe bananas",
+        "amount": "6 bananas",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "melted butter",
+        "amount": "2/3 cup",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "sugar",
+        "amount": "1 1/2 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "egg",
+        "amount": "2 eggs",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "vanilla",
+        "amount": "2 tsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "baking soda",
+        "amount": "2 tsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "salt",
+        "amount": "2 pinches",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "flour",
+        "amount": "3 cups",
+        "section": "Pantry",
+        "have": false
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "The recipe yield is doubled to serve 8 people; check if the loaf pan is large enough or use two loaf pans and adjust bake time if needed.",
+      "The cook should verify if they have enough bananas and pantry staples on hand."
+    ],
+    "dishes": [],
+    "steps": [
+      {
+        "id": "preheat-oven",
+        "lane": "Oven",
+        "name": "Preheat oven and prep pan",
+        "startMinute": 0,
+        "durationMinutes": 10,
+        "doneTest": "Oven reaches 350 F",
+        "nudge": "Heat the oven to 350 F and grease two loaf pans with butter.",
+        "tip": "Ensure the butter is thoroughly coated in the pans to prevent sticking.",
+        "adds": ["melted butter"],
+        "handsOn": true,
+        "uses": "oven",
+        "ovenF": 350,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "mash-and-mix",
+        "lane": "Hands",
+        "name": "Mix batter",
+        "startMinute": 10,
+        "durationMinutes": 15,
+        "doneTest": "Batter is just combined",
+        "nudge": "Mash the bananas in a bowl and stir in the butter, sugar, eggs, and vanilla.",
+        "tip": "Do not overmix once you add the flour to keep the bread tender.",
+        "adds": [
+          "6 bananas",
+          "melted butter",
+          "1 1/2 cups sugar",
+          "2 eggs egg",
+          "2 tsp vanilla",
+          "2 tsp baking soda",
+          "2 pinches salt",
+          "3 cups flour"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["preheat-oven"],
+        "dish": ""
+      },
+      {
+        "id": "bake-bread",
+        "lane": "Oven",
+        "name": "Bake banana bread",
+        "startMinute": 25,
+        "durationMinutes": 60,
+        "doneTest": "Skewer comes out clean",
+        "nudge": "Place the loaf pans in the oven.",
+        "tip": "Check the bread at 55 minutes to avoid overbaking.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "ovenF": 350,
+        "cues": [
+          {
+            "afterMinutes": 55,
+            "text": "Check the center with a skewer."
+          }
+        ],
+        "after": ["mash-and-mix"],
+        "dish": ""
+      },
+      {
+        "id": "cool-bread",
+        "lane": "Hands",
+        "name": "Cool and serve",
+        "startMinute": 85,
+        "durationMinutes": 10,
+        "doneTest": "Bread is cool enough to slice",
+        "nudge": "Cool in the pans for 10 minutes before removing to a rack.",
+        "tip": "Letting it cool slightly ensures it slices cleanly without crumbling.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "none",
+        "ovenF": null,
+        "cues": [],
+        "after": ["bake-bread"],
+        "dish": ""
+      }
+    ],
+    "source": "translate"
+  }
+}

@@ -1,0 +1,226 @@
+{
+  "meal": "lasagna",
+  "run": 1,
+  "ms": 10927,
+  "recordedAt": "2026-12-17T20:44:26.494Z",
+  "chart": {
+    "title": "Meat Lasagna Dinner",
+    "summary": "A from-scratch meat lasagna meal for eight, prepared and baked for an 18:00 dinner.",
+    "serveAt": "18:00",
+    "mealAt": "2026-12-19T18:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 8,
+    "products": [
+      {
+        "name": "ground beef",
+        "amount": "2 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "yellow onion",
+        "amount": "1 large",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "4 cloves",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "crushed tomatoes",
+        "amount": "2 cans (28 oz each)",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "tomato paste",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "lasagna noodles",
+        "amount": "1 box (16 oz)",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "ricotta cheese",
+        "amount": "32 oz",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "mozzarella cheese",
+        "amount": "16 oz shredded",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "parmesan cheese",
+        "amount": "4 oz grated",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "egg",
+        "amount": "1 large",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "dried oregano",
+        "amount": "1 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "olive oil",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [
+      {
+        "id": "thaw-ground-beef",
+        "name": "Thaw ground beef",
+        "detail": "If frozen, move 2 lb ground beef to the refrigerator.",
+        "daysBefore": 1,
+        "time": "18:00",
+        "kind": "thaw"
+      }
+    ],
+    "dietNotes": [],
+    "assumptions": [
+      "Assumes the ground beef is fresh or thawed in the refrigerator by the start of the cooking day."
+    ],
+    "dishes": [],
+    "steps": [
+      {
+        "id": "chop-aromatics",
+        "lane": "Hands",
+        "name": "Dice onion and mince garlic",
+        "startMinute": 0,
+        "durationMinutes": 10,
+        "doneTest": "Onions are diced, garlic is minced.",
+        "nudge": "Prepare the vegetables for the meat sauce.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "cook-meat-sauce",
+        "lane": "Pot",
+        "name": "Brown meat and simmer sauce",
+        "startMinute": 10,
+        "durationMinutes": 60,
+        "doneTest": "Sauce is thickened and meat is cooked.",
+        "nudge": "Brown the beef in olive oil and simmer with tomatoes, paste, and oregano.",
+        "tip": "Stir in tomato paste and dried oregano.",
+        "adds": [
+          "2 lb ground beef",
+          "1 large yellow onion",
+          "4 cloves garlic",
+          "2 cans (28 oz each) crushed tomatoes",
+          "2 tbsp tomato paste",
+          "1 tbsp dried oregano",
+          "2 tbsp olive oil"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["chop-aromatics"],
+        "dish": ""
+      },
+      {
+        "id": "prep-cheese-filling",
+        "lane": "Hands",
+        "name": "Mix ricotta filling",
+        "startMinute": 70,
+        "durationMinutes": 5,
+        "doneTest": "Ricotta, egg, and parmesan are smooth.",
+        "nudge": "Combine the cheeses and egg in a bowl.",
+        "tip": "Add the egg to help set the layers.",
+        "adds": [
+          "32 oz ricotta cheese",
+          "4 oz grated parmesan cheese",
+          "1 large egg"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["cook-meat-sauce"],
+        "dish": ""
+      },
+      {
+        "id": "boil-noodles",
+        "lane": "Pot",
+        "name": "Boil noodles",
+        "startMinute": 90,
+        "durationMinutes": 15,
+        "doneTest": "Noodles are al dente.",
+        "nudge": "Boil the lasagna noodles.",
+        "tip": "Drain immediately and use while warm to prevent sticking without stacking.",
+        "adds": ["1 box (16 oz) lasagna noodles"],
+        "handsOn": false,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-cheese-filling"],
+        "dish": ""
+      },
+      {
+        "id": "assemble-lasagna",
+        "lane": "Hands",
+        "name": "Assemble layers",
+        "startMinute": 90,
+        "durationMinutes": 15,
+        "doneTest": "Lasagna is layered in the baking dish.",
+        "nudge": "Assemble the lasagna in a deep baking dish with sauce, noodles, ricotta mixture, and mozzarella.",
+        "tip": "Spread a thin layer of meat sauce on the bottom first to prevent sticking.",
+        "adds": ["16 oz shredded mozzarella cheese"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "bake-lasagna",
+        "lane": "Oven",
+        "name": "Bake lasagna",
+        "startMinute": 105,
+        "durationMinutes": 75,
+        "doneTest": "Bubbly and golden brown on top.",
+        "nudge": "Bake the lasagna at 375 F.",
+        "tip": "Let it rest for 15 minutes before slicing to ensure layers firm up.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "ovenF": 375,
+        "cues": [],
+        "after": ["assemble-lasagna"],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

@@ -1,0 +1,239 @@
+{
+  "meal": "pad-thai",
+  "run": 1,
+  "ms": 3736,
+  "recordedAt": "2026-12-17T20:44:15.565Z",
+  "chart": {
+    "title": "Shrimp Pad Thai",
+    "summary": "Classic Thai rice noodles with shrimp, tofu, bean sprouts, and a tamarind-based sauce.",
+    "serveAt": "19:00",
+    "mealAt": "2026-12-19T19:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 2,
+    "products": [
+      {
+        "name": "rice noodles",
+        "amount": "4 oz",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "shrimp, peeled and deveined",
+        "amount": "0.5 lb",
+        "section": "Seafood",
+        "have": false
+      },
+      {
+        "name": "firm tofu",
+        "amount": "0.25 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "bean sprouts",
+        "amount": "2 cups",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "garlic chives",
+        "amount": "0.5 cup chopped",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "roasted peanuts",
+        "amount": "0.25 cup chopped",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "tamarind concentrate",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "fish sauce",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "palm sugar",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "eggs",
+        "amount": "2",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "shallots",
+        "amount": "2 tbsp minced",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "vegetable oil",
+        "amount": "3 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "lime",
+        "amount": "1",
+        "section": "Produce",
+        "have": false
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": ["The shrimp is raw and fresh or fully thawed."],
+    "dishes": [],
+    "steps": [
+      {
+        "id": "prep-ingredients",
+        "lane": "Hands",
+        "name": "Prepare sauce and aromatics",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "Sauce mixed and veg chopped",
+        "nudge": "Mix the sauce and chop the shallots, chives, and peanuts.",
+        "tip": "Whisk tamarind, fish sauce, and palm sugar in a small bowl until dissolved.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "soak-noodles",
+        "lane": "Pot",
+        "name": "Soak rice noodles",
+        "startMinute": 15,
+        "durationMinutes": 20,
+        "doneTest": "Noodles are flexible but firm",
+        "nudge": "Soak noodles in warm water until pliable.",
+        "tip": "Do not boil them, or they will turn to mush in the wok.",
+        "adds": ["4 oz rice noodles"],
+        "handsOn": false,
+        "uses": "none",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-ingredients"],
+        "dish": ""
+      },
+      {
+        "id": "fry-tofu-shrimp",
+        "lane": "Burner",
+        "name": "Sear tofu and shrimp",
+        "startMinute": 35,
+        "durationMinutes": 10,
+        "doneTest": "Shrimp pink and tofu golden",
+        "nudge": "Sauté the tofu cubes and shrimp in vegetable oil.",
+        "tip": "Remove everything from the wok once cooked and set aside.",
+        "adds": [
+          "0.25 lb firm tofu",
+          "0.5 lb shrimp, peeled and deveined",
+          "1 tbsp vegetable oil"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["soak-noodles"],
+        "dish": ""
+      },
+      {
+        "id": "scramble-eggs",
+        "lane": "Burner",
+        "name": "Cook aromatics and eggs",
+        "startMinute": 45,
+        "durationMinutes": 5,
+        "doneTest": "Eggs scrambled and fragrant",
+        "nudge": "Fry shallots, then scramble eggs in the same wok.",
+        "tip": "Push eggs to the side to make room for noodles.",
+        "adds": ["2 tbsp minced shallots", "2 eggs", "1 tbsp vegetable oil"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["fry-tofu-shrimp"],
+        "dish": ""
+      },
+      {
+        "id": "toss-noodles",
+        "lane": "Burner",
+        "name": "Toss noodles with sauce",
+        "startMinute": 50,
+        "durationMinutes": 5,
+        "doneTest": "Noodles coated and tender",
+        "nudge": "Add drained noodles and sauce to the wok.",
+        "tip": "Use tongs to toss constantly so noodles absorb the sauce evenly.",
+        "adds": [
+          "2 tbsp tamarind concentrate",
+          "2 tbsp fish sauce",
+          "2 tbsp palm sugar"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["scramble-eggs", "water-toss-noodles"],
+        "dish": ""
+      },
+      {
+        "id": "final-assembly",
+        "lane": "Burner",
+        "name": "Finish and plate Pad Thai",
+        "startMinute": 55,
+        "durationMinutes": 5,
+        "doneTest": "All ingredients combined and hot",
+        "nudge": "Fold in the shrimp, tofu, sprouts, and chives.",
+        "tip": "Plate immediately and garnish with peanuts and lime wedges.",
+        "adds": [
+          "2 cups bean sprouts",
+          "0.5 cup chopped garlic chives",
+          "0.25 cup chopped roasted peanuts",
+          "1 lime"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["toss-noodles"],
+        "dish": ""
+      },
+      {
+        "id": "water-toss-noodles",
+        "lane": "Burner",
+        "name": "Bring a pot of water to a boil",
+        "startMinute": 38,
+        "durationMinutes": 12,
+        "doneTest": "The water is at a rolling boil",
+        "nudge": "Fill a big pot with water, cover it and bring it to a boil.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

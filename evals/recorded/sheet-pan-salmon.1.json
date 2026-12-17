@@ -1,0 +1,202 @@
+{
+  "meal": "sheet-pan-salmon",
+  "run": 1,
+  "ms": 3999,
+  "recordedAt": "2026-12-17T20:43:48.208Z",
+  "chart": {
+    "title": "Sheet Pan Salmon, Roasted Potatoes, and Asparagus",
+    "summary": "A cohesive sheet pan dinner with roasted salmon, crisp potatoes, and tender-crisp asparagus.",
+    "serveAt": "19:00",
+    "mealAt": "2026-12-19T19:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 2,
+    "products": [
+      {
+        "name": "salmon fillets",
+        "amount": "2 fillets (6 oz each)",
+        "section": "Seafood",
+        "have": false
+      },
+      {
+        "name": "baby potatoes",
+        "amount": "0.5 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "asparagus",
+        "amount": "0.5 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "olive oil",
+        "amount": "3 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "lemon",
+        "amount": "1 whole",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "dried oregano",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "salt",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "black pepper",
+        "amount": "0.5 tsp",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Check if baby potatoes are small enough to roast in 30 minutes; if large, quarter them."
+    ],
+    "dishes": [
+      {
+        "id": "potatoes",
+        "name": "Roasted Potatoes",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "salmon",
+        "name": "Sheet Pan Salmon",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "asparagus",
+        "name": "Roasted Asparagus",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-veg",
+        "lane": "Hands",
+        "name": "Wash and cut vegetables",
+        "startMinute": 0,
+        "durationMinutes": 10,
+        "doneTest": "potatoes halved, asparagus trimmed",
+        "nudge": "Wash and halve the baby potatoes and trim the woody ends off the asparagus.",
+        "tip": "Keep the potatoes and asparagus in separate piles for different cooking times.",
+        "adds": ["0.5 lb baby potatoes", "0.5 lb asparagus"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "potatoes"
+      },
+      {
+        "id": "oven-preheat",
+        "lane": "Oven",
+        "name": "Preheat oven",
+        "startMinute": 10,
+        "durationMinutes": 10,
+        "doneTest": "oven reaches 400 F",
+        "nudge": "Set the oven to 400 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "ovenF": 400,
+        "cues": [],
+        "after": ["prep-veg"],
+        "dish": ""
+      },
+      {
+        "id": "roast-potatoes",
+        "lane": "Oven",
+        "name": "Roast potatoes",
+        "startMinute": 20,
+        "durationMinutes": 20,
+        "doneTest": "potatoes are tender",
+        "nudge": "Toss potatoes with 1.5 tbsp olive oil, 0.5 tsp salt, 0.25 tsp pepper, and 0.5 tsp oregano on a sheet pan.",
+        "tip": "Spread the potatoes in a single layer so they crisp properly.",
+        "adds": [
+          "0.5 lb baby potatoes",
+          "1.5 tbsp olive oil",
+          "0.5 tsp salt",
+          "0.25 tsp black pepper",
+          "0.5 tsp dried oregano"
+        ],
+        "handsOn": true,
+        "uses": "oven",
+        "ovenF": 400,
+        "cues": [],
+        "after": ["oven-preheat"],
+        "dish": "potatoes"
+      },
+      {
+        "id": "prep-salmon",
+        "lane": "Hands",
+        "name": "Season salmon",
+        "startMinute": 40,
+        "durationMinutes": 5,
+        "doneTest": "salmon seasoned",
+        "nudge": "Season the salmon fillets with remaining salt, pepper, oregano, and slices of lemon.",
+        "tip": "Keep the salmon cool while the potatoes roast.",
+        "adds": [
+          "2 fillets (6 oz each) salmon fillets",
+          "0.5 tsp salt",
+          "0.25 tsp black pepper",
+          "0.5 tsp dried oregano",
+          "1 whole lemon"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["roast-potatoes"],
+        "dish": "salmon"
+      },
+      {
+        "id": "roast-salmon-asparagus",
+        "lane": "Oven",
+        "name": "Roast salmon and asparagus",
+        "startMinute": 45,
+        "durationMinutes": 15,
+        "doneTest": "salmon flakes easily with a fork",
+        "nudge": "Push potatoes to one side, add salmon and asparagus to the sheet pan, drizzling asparagus with remaining oil.",
+        "tip": "The asparagus will be tender-crisp in 15 minutes at this temperature.",
+        "adds": [
+          "2 fillets (6 oz each) salmon fillets",
+          "0.5 lb asparagus",
+          "1.5 tbsp olive oil"
+        ],
+        "handsOn": true,
+        "uses": "oven",
+        "ovenF": 400,
+        "cues": [],
+        "after": ["roast-potatoes", "prep-salmon"],
+        "dish": "salmon"
+      }
+    ],
+    "source": "build"
+  }
+}

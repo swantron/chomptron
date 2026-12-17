@@ -714,6 +714,30 @@ function addPrepTime(raw) {
 // wrong. Returns plain sentences, empty when the schedule holds. Takes the model's raw plan.
 function checkSchedule(raw, kitchenInput, source) {
   const chart = normalizeChart(raw, { keepBrokenAfter: true });
+  const problems = checkTiming(raw, kitchenInput);
+  const steps = chart.steps;
+  // A menu planned as a few big lumps can't be cooked from: each dish needs its prep, its
+  // cooking and its serving as steps of their own.
+  const cookedDishes = chart.dishes.filter((dish) =>
+    steps.some((s) => s.dish === dish.id),
+  );
+  if (cookedDishes.length >= 2 && steps.length < cookedDishes.length * 2.5) {
+    const thin = cookedDishes
+      .filter((dish) => steps.filter((s) => s.dish === dish.id).length < 3)
+      .map((dish) => dish.name);
+    problems.push(
+      `${steps.length} steps is too few for ${cookedDishes.length} dishes. Break ${thin.join(", ")} into the steps a cook does: the prep (peeling, trimming, seasoning), the cooking, a rest for a roast, and plating or carving, each its own step. Never put two dishes in one step.`,
+    );
+  }
+
+  problems.push(...ingredientProblems(chart), ...groupProblems(chart, source));
+  return [...new Set(problems)].slice(0, 8);
+}
+
+// The schedule rules alone: order, the oven, burners and gear, one cook's hands, food left
+// waiting, and prep on the day. A solved plan must always pass these.
+function checkTiming(raw, kitchenInput) {
+  const chart = normalizeChart(raw, { keepBrokenAfter: true });
   const kitchen = normalizeKitchen(kitchenInput) || DEFAULT_KITCHEN;
   const has = (id) => kitchen.items.includes(id);
   const steps = chart.steps;
@@ -811,7 +835,7 @@ function checkSchedule(raw, kitchenInput, source) {
   });
 
   // One cook has two hands: their hands-on steps can't overlap by more than a few minutes.
-  const hands = steps.filter((s) => s.uses === "hands");
+  const hands = steps.filter(usesHands);
   overlaps(hands, 1).forEach((o) => {
     if (o.to - o.from > 5) {
       problems.push(
@@ -830,13 +854,9 @@ function checkSchedule(raw, kitchenInput, source) {
       if (!before || !heats(before) || step.uses === "none") return;
       if (before.dish !== step.dish) return;
       const gap = step.startMinute - end(before);
-      const held =
-        /warm|hot|hold|cover|lid|low oven|200 F|cool|chill|room temp/i.test(
-          `${before.tip} ${before.nudge}`,
-        );
-      if (gap > 20 && !held) {
+      if (gap > allowedWait(before, 20, STAGE_HELD)) {
         problems.push(
-          `"${before.name}" ends at minute ${end(before)} but "${step.name}" doesn't pick it up until minute ${step.startMinute}, so it sits ${gap} minutes going cold. Run them back to back or say how it holds.`,
+          `"${before.name}" ends at minute ${end(before)} but "${step.name}" doesn't pick it up until minute ${step.startMinute}, so it sits ${gap} minutes going cold. Run them back to back, or say how it holds and set its holdMinutes.`,
         );
       }
     });
@@ -854,14 +874,14 @@ function checkSchedule(raw, kitchenInput, source) {
     const cooked =
       !["hands", "none", "sous-vide"].includes(step.uses) && !isPreheat(step);
     const waitedOn = steps.some((other) => other.after.includes(step.id));
-    const held =
-      /warm|hot|hold|rest|cover|tent|foil|low oven|200 F|cool|chill|room temp/i.test(
-        `${step.tip} ${step.nudge}`,
-      );
     const due = servedAt(step);
-    if (cooked && !waitedOn && due - end(step) > 30 && !held) {
+    if (
+      cooked &&
+      !waitedOn &&
+      due - end(step) > allowedWait(step, 30, SERVE_HELD)
+    ) {
       problems.push(
-        `"${step.name}" is done at minute ${end(step)}, ${due - end(step)} minutes before it is served at minute ${due}, and nothing keeps it warm. Move it later or say how to hold it.`,
+        `"${step.name}" is done at minute ${end(step)}, ${due - end(step)} minutes before it is served at minute ${due}, and nothing keeps it warm. Move it later, or say how to hold it and set its holdMinutes.`,
       );
     }
     if (end(step) > due + 1 && due < finish) {
@@ -870,20 +890,6 @@ function checkSchedule(raw, kitchenInput, source) {
       );
     }
   });
-
-  // A menu planned as a few big lumps can't be cooked from: each dish needs its prep, its
-  // cooking and its serving as steps of their own.
-  const cookedDishes = chart.dishes.filter((dish) =>
-    steps.some((s) => s.dish === dish.id),
-  );
-  if (cookedDishes.length >= 2 && steps.length < cookedDishes.length * 2.5) {
-    const thin = cookedDishes
-      .filter((dish) => steps.filter((s) => s.dish === dish.id).length < 3)
-      .map((dish) => dish.name);
-    problems.push(
-      `${steps.length} steps is too few for ${cookedDishes.length} dishes. Break ${thin.join(", ")} into the steps a cook does: the prep (peeling, trimming, seasoning), the cooking, a rest for a roast, and plating or carving, each its own step. Never put two dishes in one step.`,
-    );
-  }
 
   // Work on the meal's own day happens before cooking starts, or it's a step.
   const serve = parseClock(raw && raw.serveAt);
@@ -904,8 +910,35 @@ function checkSchedule(raw, kitchenInput, source) {
       });
   }
 
-  problems.push(...ingredientProblems(chart), ...groupProblems(chart, source));
-  return [...new Set(problems)].slice(0, 8);
+  return [...new Set(problems)];
+}
+
+// How long cooked food sits, in total, between coming off the heat and the next step that
+// handles it (or its course being served). A measure for the evals, not a rule.
+function foodWaitMinutes(raw) {
+  const chart = normalizeChart(raw, { keepBrokenAfter: true });
+  const steps = chart.steps;
+  const end = (s) => s.startMinute + s.durationMinutes;
+  const finish = Math.max(0, ...steps.map(end));
+  let total = 0;
+  steps.forEach((step) => {
+    if (["hands", "none", "sous-vide"].includes(step.uses) || isPreheat(step))
+      return;
+    const next = steps.filter(
+      (other) =>
+        other.after.includes(step.id) &&
+        other.uses !== "none" &&
+        other.dish === step.dish,
+    );
+    const dish = chart.dishes.find((d) => d.id === step.dish);
+    const due = next.length
+      ? Math.min(...next.map((other) => other.startMinute))
+      : dish && dish.before
+        ? finish - dish.before
+        : finish;
+    total += Math.max(0, due - end(step));
+  });
+  return total;
 }
 
 // The product an ingredient line is about: the longest product name inside it ("1 tbsp
@@ -1124,6 +1157,35 @@ function normalizeNotes(raw, max) {
     .slice(0, max);
 }
 
+const ATTENDED_USES = ["burner", "griddle", "grill"];
+const DEFAULT_LANES = {
+  oven: "Oven",
+  burner: "Stove",
+  hands: "Hands",
+  none: "Waiting",
+};
+
+function holdOf(value) {
+  if (value === null || value === undefined || value === "") return null;
+  const minutes = Math.round(Number(value));
+  return Number.isFinite(minutes) ? Math.max(0, Math.min(240, minutes)) : null;
+}
+
+// How long a step's food may wait, in checkTiming and the solver alike: its holdMinutes plus a
+// few minutes for plating when the model gave one; otherwise the default, or no limit when its
+// words say how it holds.
+const HOLD_GRACE = 10;
+function allowedWait(step, fallback, heldWords) {
+  if (step.holdMinutes !== null && step.holdMinutes !== undefined)
+    return step.holdMinutes + HOLD_GRACE;
+  return heldWords.test(`${step.tip} ${step.nudge}`) ? Infinity : fallback;
+}
+const STAGE_HELD =
+  /warm|hot|hold|cover|lid|low oven|200 F|cool|chill|room temp/i;
+const SERVE_HELD =
+  /warm|hot|hold|rest|cover|tent|foil|low oven|200 F|cool|chill|room temp/i;
+const usesHands = (step) => step.uses === "hands" || step.attended === true;
+
 function normalizeChart(raw, options = {}) {
   const source = raw && raw.source === "translate" ? "translate" : "build";
   const incoming = Array.isArray(raw && raw.steps) ? raw.steps : [];
@@ -1143,7 +1205,10 @@ function normalizeChart(raw, options = {}) {
     );
     steps.push({
       id,
-      lane: cleanLine(step.lane, 24) || "Hands",
+      // A step with no lane gets one that says what it uses, so reading the chart again
+      // (the solver, a saved plan) never turns a rest into the cook's work.
+      lane:
+        cleanLine(step.lane, 24) || DEFAULT_LANES[stepUses(step)] || "Hands",
       name: cleanLine(step.name, 80) || "Step",
       startMinute,
       durationMinutes,
@@ -1159,6 +1224,11 @@ function normalizeChart(raw, options = {}) {
         .slice(0, 12),
       handsOn: step.handsOn !== false,
       uses: stepUses(step),
+      // A stove, griddle or grill step the cook stands at: it takes their hands too.
+      attended:
+        step.attended === true && ATTENDED_USES.includes(stepUses(step)),
+      // How long its food can wait once done; null when the model didn't say.
+      holdMinutes: holdOf(step.holdMinutes),
       ovenF: stepUses(step) === "oven" ? stepOvenF(step) : null,
       cues: normalizeCues(step.cues, durationMinutes),
       after: (Array.isArray(step.after) ? step.after : [])
@@ -1934,6 +2004,16 @@ const ChompPlan = {
   saysTime,
   resolveDay,
   checkSchedule,
+  checkTiming,
+  foodWaitMinutes,
+  stepUses,
+  usesHands,
+  allowedWait,
+  STAGE_HELD,
+  SERVE_HELD,
+  isPreheat,
+  stepOvenF,
+  SINGLE_USE,
   addPreheats,
   addPrepTime,
   saysWhen,

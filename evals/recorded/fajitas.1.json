@@ -1,0 +1,300 @@
+{
+  "meal": "fajitas",
+  "run": 1,
+  "ms": 8434,
+  "recordedAt": "2026-12-17T20:45:17.854Z",
+  "chart": {
+    "title": "Chicken Fajitas with Mexican Rice and Refried Beans",
+    "summary": "A full-flavored Mexican-inspired dinner with seasoned chicken fajitas, fluffy rice, and creamy refried beans.",
+    "serveAt": "18:30",
+    "mealAt": "2026-12-19T18:30",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "chicken breast",
+        "amount": "1.5 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "bell peppers",
+        "amount": "3 whole",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "yellow onion",
+        "amount": "2 whole",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "flour tortillas",
+        "amount": "8 small",
+        "section": "Bakery",
+        "have": false
+      },
+      {
+        "name": "long grain white rice",
+        "amount": "1 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "canned pinto beans",
+        "amount": "2 cans (15 oz each)",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "tomato sauce",
+        "amount": "0.5 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "3 cloves",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "vegetable oil",
+        "amount": "4 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "fajita seasoning",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": false
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Check quantity of pantry staples like oil and seasoning on hand."
+    ],
+    "dishes": [
+      {
+        "id": "chicken-fajitas",
+        "name": "Chicken Fajitas",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "mexican-rice",
+        "name": "Mexican Rice",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "refried-beans",
+        "name": "Refried Beans",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-veg",
+        "lane": "Hands",
+        "name": "Slice peppers and onions",
+        "startMinute": 0,
+        "durationMinutes": 10,
+        "doneTest": "Peppers and onions sliced",
+        "nudge": "Slice all peppers and onions into strips.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "chicken-fajitas"
+      },
+      {
+        "id": "prep-garlic",
+        "lane": "Hands",
+        "name": "Mince garlic",
+        "startMinute": 10,
+        "durationMinutes": 5,
+        "doneTest": "Garlic minced",
+        "nudge": "Mince all three cloves of garlic.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "refried-beans"
+      },
+      {
+        "id": "prep-chicken",
+        "lane": "Hands",
+        "name": "Slice and season chicken",
+        "startMinute": 15,
+        "durationMinutes": 10,
+        "doneTest": "Chicken seasoned",
+        "nudge": "Slice the chicken breast into strips and toss with fajita seasoning.",
+        "tip": "",
+        "adds": ["1.5 lb chicken breast", "2 tbsp fajita seasoning"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-veg"],
+        "dish": "chicken-fajitas"
+      },
+      {
+        "id": "rice-saut",
+        "lane": "Burner 1",
+        "name": "Sauté rice",
+        "startMinute": 25,
+        "durationMinutes": 5,
+        "doneTest": "Rice is golden",
+        "nudge": "Sauté the rice in 2 tbsp oil until golden.",
+        "tip": "",
+        "adds": ["1 cup long grain white rice", "2 tbsp vegetable oil"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-chicken"],
+        "dish": "mexican-rice"
+      },
+      {
+        "id": "rice-simmer",
+        "lane": "Burner 1",
+        "name": "Simmer rice",
+        "startMinute": 30,
+        "durationMinutes": 20,
+        "doneTest": "Liquid absorbed",
+        "nudge": "Stir in tomato sauce and water, cover and simmer.",
+        "tip": "",
+        "adds": ["0.5 cup tomato sauce"],
+        "handsOn": false,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["rice-saut"],
+        "dish": "mexican-rice"
+      },
+      {
+        "id": "beans-cook",
+        "lane": "Burner 2",
+        "name": "Cook beans",
+        "startMinute": 30,
+        "durationMinutes": 10,
+        "doneTest": "Beans heated through",
+        "nudge": "Heat beans with minced garlic in a pan.",
+        "tip": "",
+        "adds": ["2 cans (15 oz each) pinto beans", "3 cloves garlic"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-garlic"],
+        "dish": "refried-beans"
+      },
+      {
+        "id": "beans-mash",
+        "lane": "Burner 2",
+        "name": "Mash and hold beans",
+        "startMinute": 40,
+        "durationMinutes": 5,
+        "doneTest": "Beans mashed",
+        "nudge": "Mash the beans with a fork and turn heat to lowest setting.",
+        "tip": "The beans will stay warm on very low heat.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["beans-cook"],
+        "dish": "refried-beans"
+      },
+      {
+        "id": "chicken-cook",
+        "lane": "Burner 3",
+        "name": "Sauté chicken",
+        "startMinute": 45,
+        "durationMinutes": 10,
+        "doneTest": "Chicken browned",
+        "nudge": "Sauté chicken in 2 tbsp oil until browned.",
+        "tip": "",
+        "adds": ["2 tbsp vegetable oil"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-chicken"],
+        "dish": "chicken-fajitas"
+      },
+      {
+        "id": "veg-cook",
+        "lane": "Burner 3",
+        "name": "Cook vegetables",
+        "startMinute": 55,
+        "durationMinutes": 10,
+        "doneTest": "Vegetables tender",
+        "nudge": "Sauté peppers and onions in the same pan until tender.",
+        "tip": "",
+        "adds": ["3 whole bell peppers", "2 whole yellow onion"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["chicken-cook"],
+        "dish": "chicken-fajitas"
+      },
+      {
+        "id": "combine-fajitas",
+        "lane": "Burner 3",
+        "name": "Combine fajitas",
+        "startMinute": 65,
+        "durationMinutes": 5,
+        "doneTest": "Everything hot",
+        "nudge": "Return chicken to the pan and toss with vegetables.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["veg-cook"],
+        "dish": "chicken-fajitas"
+      },
+      {
+        "id": "warm-tortillas",
+        "lane": "Oven",
+        "name": "Warm tortillas",
+        "startMinute": 70,
+        "durationMinutes": 10,
+        "doneTest": "Tortillas warm",
+        "nudge": "Wrap tortillas in foil and warm in oven.",
+        "tip": "Oven preheated to 200 F.",
+        "adds": ["8 small flour tortillas"],
+        "handsOn": false,
+        "uses": "oven",
+        "ovenF": 200,
+        "cues": [],
+        "after": ["combine-fajitas"],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

@@ -3,7 +3,7 @@
   "name": "io.github.swantron/chomptron",
   "title": "chomptron",
   "description": "Turn a recipe, link or meal into a timed home-kitchen cooking plan, with a link to cook it. Free.",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "websiteUrl": "https://chomptron.com",
   "repository": {
     "url": "https://github.com/swantron/chomptron",

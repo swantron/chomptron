@@ -1,0 +1,23 @@
+{
+  "planner": {
+    "plans": 30,
+    "clean": 24,
+    "timingClean": 28,
+    "problems": 6,
+    "timing": 2,
+    "span": 4446,
+    "wait": 1512,
+    "thin": 20
+  },
+  "solver": {
+    "plans": 30,
+    "clean": 26,
+    "timingClean": 28,
+    "problems": 4,
+    "timing": 2,
+    "span": 4200,
+    "wait": 986,
+    "thin": 20
+  },
+  "slowestSolveMs": 6
+}

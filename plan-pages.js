@@ -317,13 +317,13 @@ const FIXED_PAGES = [
   { path: "", updated: "2026-12-16", changefreq: "weekly", priority: "1.0" },
   {
     path: "/privacy",
-    updated: "2026-12-16",
+    updated: "2026-12-17",
     changefreq: "yearly",
     priority: "0.3",
   },
   {
     path: "/llms.txt",
-    updated: "2026-09-22",
+    updated: "2026-12-17",
     changefreq: "monthly",
     priority: "0.5",
   },

@@ -1,0 +1,307 @@
+{
+  "meal": "smoker-brisket",
+  "run": 1,
+  "ms": 5097,
+  "recordedAt": "2026-12-17T20:46:45.322Z",
+  "chart": {
+    "title": "Smoked Brisket Menu",
+    "summary": "A slow-smoked beef brisket paired with creamy macaroni and cheese and savory baked beans, served at 18:00.",
+    "serveAt": "18:00",
+    "mealAt": "2026-12-19T18:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 12,
+    "products": [
+      {
+        "name": "beef brisket",
+        "amount": "12 lb, packer-cut",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "rub spices (paprika, salt, pepper, garlic powder)",
+        "amount": "1 cup total",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "elbow macaroni",
+        "amount": "2 lb",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "cheddar cheese",
+        "amount": "2 lb",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "milk",
+        "amount": "4 cups",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "butter",
+        "amount": "1 cup",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "flour",
+        "amount": "0.5 cup",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "canned navy beans",
+        "amount": "6 cans (15 oz each)",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "bacon",
+        "amount": "1 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "onion",
+        "amount": "2 large",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "brown sugar",
+        "amount": "1 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "molasses",
+        "amount": "0.5 cup",
+        "section": "Pantry",
+        "have": false
+      }
+    ],
+    "prep": [
+      {
+        "id": "trim-and-season-brisket",
+        "name": "Trim and season brisket",
+        "detail": "Trim excess fat to 1/4 inch and rub thoroughly with spice blend.",
+        "daysBefore": 1,
+        "time": "18:00",
+        "kind": "other"
+      }
+    ],
+    "dietNotes": [],
+    "assumptions": [
+      "The brisket requires 12-14 hours of smoking time.",
+      "A standard smoker is available to maintain 225 F for the duration."
+    ],
+    "dishes": [
+      {
+        "id": "brisket",
+        "name": "Smoked brisket",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "mac-cheese",
+        "name": "Mac and cheese",
+        "before": 0,
+        "note": "Holds in a 200 F oven for up to an hour.",
+        "sourceUrl": null
+      },
+      {
+        "id": "beans",
+        "name": "Baked beans",
+        "before": 0,
+        "note": "Holds in a 200 F oven.",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "smoke-brisket",
+        "lane": "Smoker",
+        "name": "Smoke brisket",
+        "startMinute": 0,
+        "durationMinutes": 720,
+        "doneTest": "internal temp 203 F and probe tender",
+        "nudge": "Place brisket in preheated smoker.",
+        "tip": "Maintain smoker temperature between 225-250 F.",
+        "adds": [
+          "12 lb, packer-cut beef brisket",
+          "1 cup total rub spices (paprika, salt, pepper, garlic powder)"
+        ],
+        "handsOn": true,
+        "uses": "smoker",
+        "ovenF": null,
+        "cues": [
+          {
+            "afterMinutes": 600,
+            "text": "Check internal temperature."
+          }
+        ],
+        "after": [],
+        "dish": "brisket"
+      },
+      {
+        "id": "rest-brisket",
+        "lane": "Hands",
+        "name": "Rest brisket",
+        "startMinute": 720,
+        "durationMinutes": 60,
+        "doneTest": "meat is rested",
+        "nudge": "Wrap brisket in foil and towels and let rest in a cooler.",
+        "tip": "Resting is crucial for retaining moisture.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "none",
+        "ovenF": null,
+        "cues": [],
+        "after": ["smoke-brisket"],
+        "dish": "brisket"
+      },
+      {
+        "id": "prep-beans-mac",
+        "lane": "Hands",
+        "name": "Chop onions and bacon",
+        "startMinute": 730,
+        "durationMinutes": 20,
+        "doneTest": "onions and bacon chopped",
+        "nudge": "Dice onions and chop bacon for the beans.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "cook-beans",
+        "lane": "Stovetop",
+        "name": "Simmer beans",
+        "startMinute": 750,
+        "durationMinutes": 45,
+        "doneTest": "thickened and bubbly",
+        "nudge": "Sauté bacon and onions, then combine with beans and seasonings in a pot.",
+        "tip": "Add sugar and molasses, simmer gently.",
+        "adds": [
+          "6 cans (15 oz each) canned navy beans",
+          "1 lb bacon",
+          "2 large onion",
+          "1 cup brown sugar",
+          "0.5 cup molasses"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-beans-mac"],
+        "dish": "beans"
+      },
+      {
+        "id": "boil-pasta",
+        "lane": "Stovetop",
+        "name": "Boil macaroni",
+        "startMinute": 805,
+        "durationMinutes": 10,
+        "doneTest": "pasta al dente",
+        "nudge": "Boil macaroni in salted water.",
+        "tip": "",
+        "adds": ["2 lb elbow macaroni"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-beans-mac", "water-boil-pasta"],
+        "dish": "mac-cheese"
+      },
+      {
+        "id": "make-sauce",
+        "lane": "Stovetop",
+        "name": "Prepare cheese sauce",
+        "startMinute": 770,
+        "durationMinutes": 15,
+        "doneTest": "sauce is smooth",
+        "nudge": "Make a roux with butter and flour, stir in milk and melt cheese.",
+        "tip": "Whisk constantly to avoid lumps.",
+        "adds": [
+          "1 cup butter",
+          "0.5 cup flour",
+          "4 cups milk",
+          "2 lb cheddar cheese"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "mac-cheese"
+      },
+      {
+        "id": "bake-mac",
+        "lane": "Oven",
+        "name": "Bake mac and cheese",
+        "startMinute": 785,
+        "durationMinutes": 30,
+        "doneTest": "golden and bubbly",
+        "nudge": "Combine pasta and sauce in dish and bake.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "ovenF": 350,
+        "cues": [],
+        "after": ["make-sauce"],
+        "dish": "mac-cheese"
+      },
+      {
+        "id": "serve",
+        "lane": "Hands",
+        "name": "Slice and plate",
+        "startMinute": 815,
+        "durationMinutes": 25,
+        "doneTest": "everything ready",
+        "nudge": "Slice brisket, place beans and mac and cheese on the table.",
+        "tip": "Ensure brisket is sliced against the grain.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["bake-mac", "cook-beans", "rest-brisket"],
+        "dish": ""
+      },
+      {
+        "id": "water-boil-pasta",
+        "lane": "Stovetop",
+        "name": "Bring a pot of water to a boil",
+        "startMinute": 793,
+        "durationMinutes": 12,
+        "doneTest": "The water is at a rolling boil",
+        "nudge": "Fill a big pot with water, cover it and bring it to a boil.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

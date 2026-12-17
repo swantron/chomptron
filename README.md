@@ -30,7 +30,9 @@ MCP Streamable HTTP, no authentication:
 claude mcp add --transport http chomptron https://chomptron.com/mcp
 ```
 
-One tool, `plan_cook`. Give exactly one of `recipe`, `url`, `meal`, or `dishes` (2 to 5). Optional: `tweaks`, `people`, `mealAt`, `now` (local `YYYY-MM-DDTHH:MM`), `kitchen`, `burners`. The answer is the plan as text plus a `https://chomptron.com/#plan=…` link that opens cook mode.
+One tool, `plan_cook`. Give exactly one of `recipe`, `url`, `meal`, `dishes` (2 to 5), or `steps`. Optional: `tweaks`, `people`, `mealAt`, `now` (local `YYYY-MM-DDTHH:MM`), `kitchen`, `burners`. The answer is the plan as text plus a `https://chomptron.com/#plan=…` link that opens cook mode.
+
+`steps` is for an assistant that already worked the cook out: up to 24 steps with `id`, `name`, `durationMinutes`, `uses`, and optionally `ovenF`, `after`, `dish`, `attended`, `holdMinutes`, `adds`, `doneTest`, `nudge`, `tip`, and no start times. chomptron times them with the solver and lists anything that still can't fit. There's no model call, so it isn't charged to the daily budget.
 
 The website allows 30 plans an hour per address (`REST_HOURLY_RECIPE_LIMIT`). Assistants share 20 plans a day per server instance (`MCP_DAILY_RECIPE_LIMIT`), stored in `MCP_BUDGET_FILE` so a restart of that instance does not reset the count. Registry manifest: `server.json` (`io.github.swantron/chomptron`). Listing copy: `llms.txt` and `docs/directory-listings.md`.
 
@@ -58,6 +60,7 @@ Open http://localhost:8080. Key: https://aistudio.google.com/apikey
 | `REST_HOURLY_RECIPE_LIMIT` | `30`                             | Website plans per address per hour.                            |
 | `MCP_DAILY_RECIPE_LIMIT`   | `20`                             | Assistant plans per instance per day.                          |
 | `MCP_BUDGET_FILE`          | `/tmp/chomptron-mcp-budget.json` | Where that daily count is kept.                                |
+| `PLANNER`                  | `solver`                         | `legacy` keeps the model's own step times (see below).         |
 | `WATCHTRON_OTLP_ENDPOINT`  |                                  | Optional. Tracing stays off until this is set.                 |
 
 `GET /ready` reports the model in use. `GET /api/usage` reports counts for this process.
@@ -80,9 +83,19 @@ Open http://localhost:8080. Key: https://aistudio.google.com/apikey
 
 ## How it's built
 
-Node.js 24 and Express on Cloud Run. The page is HTML, CSS, and four scripts: `guide.js` runs the cook, `plan.js` is the schedule check (shared with the server), `app.js` keeps history and theme, `tools.js` is the calendar, the picture, voice, and the review. `recipe-page.js` reads a linked page. `plan-text.js` is the text an assistant receives. `plan-pages.js` renders the examples.
+Node.js 24 and Express on Cloud Run. The page is HTML, CSS, and five scripts: `guide.js` runs the cook, `plan.js` is the chart and the schedule check, `solve.js` is the scheduler (both shared with the server), `app.js` keeps history and theme, `tools.js` is the calendar, the picture, voice, and the review. `recipe-page.js` reads a linked page. `plan-text.js` is the text an assistant receives. `plan-pages.js` renders the examples.
 
-The schedule check runs after the model answers: one oven temperature at a time, burner count, one pair of hands, time to boil water, knife work on the clock, and food that would go cold. A miss is repaired once.
+The model writes the steps: what each does, how long it takes, what it uses (oven and temperature, a burner, the cook's hands, gear), what must come first, whether the cook has to stand at a stove step (`attended`), and how long its food can wait (`holdMinutes`). `solve.js` decides when each starts. It schedules backward from serving time, so food finishes late and fresh, and keeps the kitchen's rules: one oven at one temperature (two with a second oven), at most three dishes in an oven, the burners there are, one-at-a-time gear, and one cook's hands. It adds the oven heats itself: 15 minutes from cold, 10 to climb 50 F or more, 5 for the broiler. Within a dish the model's order stands; across dishes the solver decides. It tries a few hundred priority orders (seeded, so the same plan always comes out the same) and keeps the shortest, with a heavy cost for food waiting past its hold. A menu solves in a few milliseconds.
+
+`checkTiming` in `plan.js` is the solver's test: every rule it checks, the solver keeps (`test.js` runs it on random plans). `checkSchedule` adds what only the model can fix: too few steps for a menu, ingredients that never go in. A plan that fails goes back to the model once. Code also adds knife work and time to boil water before solving.
+
+In cook mode, "Shift the rest" re-plans with the same solver on the phone: what's done stays, a late step runs at least five more minutes, and everything still to come is placed again from now, as near its old time as the kitchen allows. Dinner moves only by what can't be absorbed.
+
+`PLANNER=legacy` turns the solver off on the server: the model's own times stand, patched by code (oven preheats, prep time) and checked.
+
+### Evals
+
+`evals/meals.json` is a fixed set of meals: single dishes, named menus, menus, pasted recipes, and odd kitchens. `node scripts/eval.mjs --record` asks the planner for each (`CHOMPTRON_URL=https://chomptron.com` to use the live one; it waits out the 30-an-hour limit and skips what's saved) and saves the plans in `evals/recorded/`. `node scripts/eval.mjs` scores them with no model call: problems, timing problems, span, minutes food waits, and thin menus, each as the planner made it and as the solver re-times it. `--verbose` prints a line per plan, `--baseline` saves the totals to `evals/baseline.json`.
 
 Plans, the kitchen, and the last cook's timing live in `localStorage` on that device. The service worker caches the app shell. GitHub Actions on `main` runs format, lint, and tests, then builds the image and deploys. `.buildkite/pipeline.yml` runs the same three checks in parallel on the `gcp` queue and does not deploy.
 

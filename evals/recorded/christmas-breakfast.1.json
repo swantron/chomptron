@@ -1,0 +1,255 @@
+{
+  "meal": "christmas-breakfast",
+  "run": 1,
+  "ms": 7585,
+  "recordedAt": "2026-12-17T20:44:44.451Z",
+  "chart": {
+    "title": "Christmas Morning Breakfast",
+    "summary": "A festive breakfast featuring pre-made cinnamon rolls, a savory egg casserole, crispy oven-baked bacon, and fresh fruit salad.",
+    "serveAt": "09:30",
+    "mealAt": "2026-12-19T09:30",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 6,
+    "products": [
+      {
+        "name": "cinnamon rolls",
+        "amount": "12 count",
+        "section": "Bakery",
+        "have": true
+      },
+      {
+        "name": "sausage breakfast casserole",
+        "amount": "6 servings",
+        "section": "Meat",
+        "have": true
+      },
+      {
+        "name": "bacon",
+        "amount": "1 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "assorted fresh fruit",
+        "amount": "2 lbs",
+        "section": "Produce",
+        "have": false
+      }
+    ],
+    "prep": [
+      {
+        "id": "assemble-sausage-and-egg-casserole",
+        "name": "Assemble sausage and egg casserole",
+        "detail": "Prepare the casserole in a baking dish and refrigerate overnight.",
+        "daysBefore": 1,
+        "time": "20:00",
+        "kind": "ahead"
+      },
+      {
+        "id": "prepare-cinnamon-rolls",
+        "name": "Prepare cinnamon rolls",
+        "detail": "Prepare rolls in a pan ready to proof/bake, covered in the fridge.",
+        "daysBefore": 1,
+        "time": "20:00",
+        "kind": "ahead"
+      }
+    ],
+    "dietNotes": [],
+    "assumptions": [
+      "Casserole and cinnamon rolls are assembled and stored in refrigerator-safe baking dishes.",
+      "Bacon strips are standard thickness for conventional oven timing."
+    ],
+    "dishes": [
+      {
+        "id": "rolls",
+        "name": "cinnamon rolls",
+        "before": 0,
+        "note": "Serve warm from the oven.",
+        "sourceUrl": null
+      },
+      {
+        "id": "casserole",
+        "name": "sausage breakfast casserole",
+        "before": 0,
+        "note": "Let stand for 5 minutes before serving.",
+        "sourceUrl": null
+      },
+      {
+        "id": "bacon",
+        "name": "oven-baked bacon",
+        "before": 0,
+        "note": "Keep warm under foil.",
+        "sourceUrl": null
+      },
+      {
+        "id": "fruit",
+        "name": "fruit salad",
+        "before": 0,
+        "note": "Serve chilled.",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-fruit",
+        "lane": "Hands",
+        "name": "Wash and chop fruit",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "Fruit is uniform, bite-sized pieces",
+        "nudge": "Wash, peel, and chop the fresh fruit.",
+        "tip": "Keep the bowl covered in the refrigerator until ready to serve.",
+        "adds": ["2 lbs assorted fresh fruit"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "fruit"
+      },
+      {
+        "id": "plate-fruit",
+        "lane": "Hands",
+        "name": "Plate fruit salad",
+        "startMinute": 15,
+        "durationMinutes": 5,
+        "doneTest": "Fruit is arranged in a serving bowl",
+        "nudge": "Transfer the fruit salad to a serving dish.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-fruit"],
+        "dish": "fruit"
+      },
+      {
+        "id": "preheat-oven",
+        "lane": "Oven",
+        "name": "Preheat oven",
+        "startMinute": 20,
+        "durationMinutes": 10,
+        "doneTest": "Oven at 375 F",
+        "nudge": "Set the oven to 375 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "ovenF": 375,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "bake-casserole",
+        "lane": "Oven",
+        "name": "Bake casserole",
+        "startMinute": 30,
+        "durationMinutes": 45,
+        "doneTest": "Center is firm and top is golden",
+        "nudge": "Put the casserole into the oven.",
+        "tip": "Check for doneness after 40 minutes.",
+        "adds": ["6 servings sausage breakfast casserole"],
+        "handsOn": true,
+        "uses": "oven",
+        "ovenF": 375,
+        "cues": [],
+        "after": ["preheat-oven"],
+        "dish": "casserole"
+      },
+      {
+        "id": "rest-casserole",
+        "lane": "Hands",
+        "name": "Rest casserole",
+        "startMinute": 75,
+        "durationMinutes": 5,
+        "doneTest": "Casserole set for serving",
+        "nudge": "Remove the casserole from the oven and cover with foil.",
+        "tip": "Resting helps the eggs set firmly.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "none",
+        "ovenF": null,
+        "cues": [],
+        "after": ["bake-casserole"],
+        "dish": "casserole"
+      },
+      {
+        "id": "bake-bacon",
+        "lane": "Oven",
+        "name": "Bake bacon",
+        "startMinute": 80,
+        "durationMinutes": 15,
+        "doneTest": "Bacon is crispy",
+        "nudge": "Place bacon on a parchment-lined sheet pan in the oven.",
+        "tip": "Watch closely as bacon renders quickly.",
+        "adds": ["1 lb bacon"],
+        "handsOn": true,
+        "uses": "oven",
+        "ovenF": 375,
+        "cues": [],
+        "after": ["rest-casserole"],
+        "dish": "bacon"
+      },
+      {
+        "id": "plate-bacon",
+        "lane": "Hands",
+        "name": "Plate bacon",
+        "startMinute": 95,
+        "durationMinutes": 5,
+        "doneTest": "Bacon drained on paper towels",
+        "nudge": "Transfer the bacon to a serving platter.",
+        "tip": "Serve immediately while crisp.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["bake-bacon"],
+        "dish": "bacon"
+      },
+      {
+        "id": "bake-rolls",
+        "lane": "Oven",
+        "name": "Bake cinnamon rolls",
+        "startMinute": 100,
+        "durationMinutes": 20,
+        "doneTest": "Golden brown and risen",
+        "nudge": "Bake the cinnamon rolls.",
+        "tip": "Glaze while still warm.",
+        "adds": ["12 count cinnamon rolls"],
+        "handsOn": true,
+        "uses": "oven",
+        "ovenF": 375,
+        "cues": [],
+        "after": ["bake-bacon"],
+        "dish": "rolls"
+      },
+      {
+        "id": "plate-rolls",
+        "lane": "Hands",
+        "name": "Serve rolls",
+        "startMinute": 120,
+        "durationMinutes": 5,
+        "doneTest": "Rolls plated",
+        "nudge": "Arrange the rolls on a serving tray.",
+        "tip": "Ensure the icing is melted into the rolls.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["bake-rolls"],
+        "dish": "rolls"
+      }
+    ],
+    "source": "build"
+  }
+}

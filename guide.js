@@ -1072,13 +1072,17 @@ function markDone(id) {
   }
 }
 
-// A step running long moves only what waits on it, and only by what its slack can't soak
-// up. Worked out on the phone, so it's instant and works with no signal.
+// A step running long: the solver places everything still to come again, fitting this kitchen
+// (the oven's temperature, burners, one cook's hands), as near its old time as it can, and
+// moves dinner only by what nothing else can soak up. Worked out on the phone, so it's instant
+// and works with no signal. The older push-back is kept for a page without solve.js.
 function shiftChart() {
   if (!session.chart) return;
   const minute = nowMinute();
   if (minute === null) return;
-  const result = ChompPlan.replanLate(session.chart, minute, session.marks);
+  const result = globalThis.ChompSolve
+    ? ChompSolve.replan(session.chart, minute, session.marks, readKitchen())
+    : ChompPlan.replanLate(session.chart, minute, session.marks);
   if (!result.late.length) return;
   session.chart = result.chart;
   const lateNames = nameList(result.late.map((step) => lowerFirst(step.name)));

@@ -10,7 +10,7 @@
 
 ## Tool
 
-- `plan_cook`: give exactly one of `recipe` (pasted text), `url` (a recipe page), `meal` (plain words), or `dishes` (2 to 5 of those, for a menu such as a holiday dinner cooked together). Optional: `tweaks` (a diet, spice level or swap, such as "vegetarian, spicy" or "kosher"), `people`, `mealAt` and `now` (the person's local time, `YYYY-MM-DDTHH:MM`), `kitchen` (equipment ids) and `burners`. Returns the plan as text and a chomptron.com link that opens it in cook mode, where each step is timed and chimes when it's due.
+- `plan_cook`: give exactly one of `recipe` (pasted text), `url` (a recipe page), `meal` (plain words), `dishes` (2 to 5 of those, for a menu such as a holiday dinner cooked together), or `steps` (steps you already worked out, without start times: chomptron schedules them to fit one oven, the burners and one cook's hands, adds the oven heats, and says what can't fit). Optional: `tweaks` (a diet, spice level or swap, such as "vegetarian, spicy" or "kosher"), `people`, `mealAt` and `now` (the person's local time, `YYYY-MM-DDTHH:MM`), `kitchen` (equipment ids) and `burners`. Returns the plan as text and a chomptron.com link that opens it in cook mode, where each step is timed and chimes when it's due, and the rest re-plans if a step runs long.
 
 ## Limits
 

@@ -23,6 +23,7 @@ module.exports = [
       globals: {
         ...globals.browser,
         ChompPlan: "readonly",
+        ChompSolve: "readonly",
         RecipeManager: "readonly",
         showError: "readonly",
         showToast: "readonly",

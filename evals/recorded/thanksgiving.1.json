@@ -1,0 +1,355 @@
+{
+  "meal": "thanksgiving",
+  "run": 1,
+  "ms": 11112,
+  "recordedAt": "2026-12-17T20:45:28.968Z",
+  "chart": {
+    "title": "Thanksgiving Dinner",
+    "summary": "A full Thanksgiving feast for 10 people featuring roast turkey, mashed potatoes, stuffing, and green bean casserole.",
+    "serveAt": "16:00",
+    "mealAt": "2026-12-19T16:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 10,
+    "products": [
+      {
+        "name": "14 lb whole turkey",
+        "amount": "1",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "butter",
+        "amount": "1 lb",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "herbs (thyme, rosemary, sage)",
+        "amount": "1 bunch each",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "potatoes",
+        "amount": "5 lbs",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "heavy cream",
+        "amount": "1 cup",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "stuffing mix",
+        "amount": "2 boxes (12 oz each)",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "chicken broth",
+        "amount": "4 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "celery",
+        "amount": "4 stalks",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "onions",
+        "amount": "3",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "green beans",
+        "amount": "3 lbs",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "cream of mushroom soup",
+        "amount": "2 cans (10.5 oz each)",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "fried onions",
+        "amount": "1 canister (6 oz)",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "pumpkin pie",
+        "amount": "1",
+        "section": "Bakery",
+        "have": false
+      }
+    ],
+    "prep": [
+      {
+        "id": "thaw-turkey",
+        "name": "Thaw turkey",
+        "detail": "Place frozen turkey in the refrigerator on a tray.",
+        "daysBefore": 3,
+        "time": "09:00",
+        "kind": "thaw"
+      },
+      {
+        "id": "bake-pumpkin-pie",
+        "name": "Bake pumpkin pie",
+        "detail": "Bake the pie and let it cool completely before storing in the fridge.",
+        "daysBefore": 1,
+        "time": "18:00",
+        "kind": "ahead"
+      }
+    ],
+    "dietNotes": [],
+    "assumptions": [
+      "The 14 lb turkey is fully thawed by the morning of the 19th.",
+      "The 14 lb turkey roasts in 3 hours and 30 minutes at 325 F."
+    ],
+    "dishes": [
+      {
+        "id": "turkey",
+        "name": "roast turkey",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "potatoes",
+        "name": "mashed potatoes",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "stuffing",
+        "name": "stuffing baked in a dish",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "casserole",
+        "name": "green bean casserole",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "pie",
+        "name": "pumpkin pie",
+        "before": 0,
+        "note": "Serve as dessert after the meal.",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-turkey",
+        "lane": "Hands",
+        "name": "Season turkey",
+        "startMinute": 0,
+        "durationMinutes": 20,
+        "doneTest": "Turkey is seasoned and buttered",
+        "nudge": "Rub the turkey with softened butter and herbs.",
+        "tip": "Pat turkey dry first for crispy skin.",
+        "adds": [
+          "14 lb whole turkey",
+          "0.5 lb butter",
+          "1 bunch each herbs (thyme, rosemary, sage)"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "turkey"
+      },
+      {
+        "id": "roast-turkey",
+        "lane": "Oven",
+        "name": "Roast turkey",
+        "startMinute": 20,
+        "durationMinutes": 210,
+        "doneTest": "165 F in the thigh",
+        "nudge": "Place the turkey in the oven at 325 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "ovenF": 325,
+        "cues": [
+          {
+            "afterMinutes": 190,
+            "text": "Check temperature."
+          }
+        ],
+        "after": ["prep-turkey"],
+        "dish": "turkey"
+      },
+      {
+        "id": "prep-stuffing",
+        "lane": "Hands",
+        "name": "Prepare stuffing",
+        "startMinute": 30,
+        "durationMinutes": 15,
+        "doneTest": "Stuffing in baking dish",
+        "nudge": "Sauté celery and onions then mix with broth and stuffing mix.",
+        "tip": "",
+        "adds": [
+          "4 stalks celery",
+          "onions",
+          "2 boxes (12 oz each) stuffing mix",
+          "4 cups chicken broth"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "stuffing"
+      },
+      {
+        "id": "prep-casserole",
+        "lane": "Hands",
+        "name": "Prepare casserole",
+        "startMinute": 45,
+        "durationMinutes": 15,
+        "doneTest": "Casserole in baking dish",
+        "nudge": "Combine green beans and soup in a baking dish.",
+        "tip": "",
+        "adds": [
+          "3 lbs green beans",
+          "2 cans (10.5 oz each) cream of mushroom soup"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "casserole"
+      },
+      {
+        "id": "peel-potatoes",
+        "lane": "Hands",
+        "name": "Peel and chop potatoes",
+        "startMinute": 60,
+        "durationMinutes": 20,
+        "doneTest": "Potatoes cubed",
+        "nudge": "Peel and chop the potatoes.",
+        "tip": "",
+        "adds": ["5 lbs potatoes"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "potatoes"
+      },
+      {
+        "id": "turkey-rest",
+        "lane": "Oven",
+        "name": "Rest turkey",
+        "startMinute": 230,
+        "durationMinutes": 30,
+        "doneTest": "Resting complete",
+        "nudge": "Remove turkey from oven and let it rest.",
+        "tip": "Resting is crucial for juicy meat.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "none",
+        "ovenF": null,
+        "cues": [],
+        "after": ["roast-turkey"],
+        "dish": "turkey"
+      },
+      {
+        "id": "bake-sides",
+        "lane": "Oven",
+        "name": "Bake sides",
+        "startMinute": 230,
+        "durationMinutes": 45,
+        "doneTest": "Stuffing and casserole golden",
+        "nudge": "Bake stuffing and casserole at 350 F.",
+        "tip": "Crank oven to 350 F once turkey is out.",
+        "adds": ["fried onions"],
+        "handsOn": false,
+        "uses": "oven",
+        "ovenF": 350,
+        "cues": [
+          {
+            "afterMinutes": 35,
+            "text": "Top with fried onions."
+          }
+        ],
+        "after": ["roast-turkey"],
+        "dish": "stuffing"
+      },
+      {
+        "id": "boil-potatoes",
+        "lane": "Pot",
+        "name": "Boil potatoes",
+        "startMinute": 235,
+        "durationMinutes": 25,
+        "doneTest": "Potatoes tender",
+        "nudge": "Boil the potatoes in salted water.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["peel-potatoes"],
+        "dish": "potatoes"
+      },
+      {
+        "id": "mash-potatoes",
+        "lane": "Pot",
+        "name": "Mash potatoes",
+        "startMinute": 260,
+        "durationMinutes": 10,
+        "doneTest": "Potatoes smooth",
+        "nudge": "Mash potatoes with butter and heavy cream.",
+        "tip": "Cover to hold heat until service.",
+        "adds": ["butter", "1 cup heavy cream"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["boil-potatoes"],
+        "dish": "potatoes"
+      },
+      {
+        "id": "carve-turkey",
+        "lane": "Hands",
+        "name": "Carve turkey",
+        "startMinute": 260,
+        "durationMinutes": 10,
+        "doneTest": "Turkey carved",
+        "nudge": "Carve the rested turkey.",
+        "tip": "Use a sharp knife.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["turkey-rest"],
+        "dish": "turkey"
+      }
+    ],
+    "source": "build"
+  }
+}

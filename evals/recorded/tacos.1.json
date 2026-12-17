@@ -1,0 +1,161 @@
+{
+  "meal": "tacos",
+  "run": 1,
+  "ms": 3116,
+  "recordedAt": "2026-12-17T20:43:56.048Z",
+  "chart": {
+    "title": "Ground beef tacos",
+    "summary": "A simple meal of seasoned ground beef with fresh taco toppings served at 18:00.",
+    "serveAt": "18:00",
+    "mealAt": "2026-12-19T18:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 6,
+    "products": [
+      {
+        "name": "ground beef",
+        "amount": "2 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "taco shells",
+        "amount": "12",
+        "section": "Bakery",
+        "have": false
+      },
+      {
+        "name": "taco seasoning",
+        "amount": "2 packets",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "lettuce",
+        "amount": "1 head",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "tomatoes",
+        "amount": "3 medium",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "onion",
+        "amount": "1 medium",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "shredded cheddar cheese",
+        "amount": "8 oz",
+        "section": "Dairy",
+        "have": false
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": ["The 2 lb of ground beef is thawed and ready to cook."],
+    "dishes": [],
+    "steps": [
+      {
+        "id": "prep-vegetables",
+        "lane": "Hands",
+        "name": "Chop lettuce, tomatoes, and onion",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "Vegetables are chopped into small pieces for toppings.",
+        "nudge": "Chop the lettuce, tomatoes, and onion and set them aside in small bowls.",
+        "tip": "Use a sharp knife for clean cuts on the tomatoes.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "cook-beef",
+        "lane": "Stovetop",
+        "name": "Brown ground beef",
+        "startMinute": 15,
+        "durationMinutes": 10,
+        "doneTest": "Beef is browned and no longer pink.",
+        "nudge": "Add ground beef to the pan over medium-high heat and cook until browned.",
+        "tip": "Drain excess fat after browning to ensure the tacos aren't greasy.",
+        "adds": ["2 lb ground beef"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-vegetables"],
+        "dish": ""
+      },
+      {
+        "id": "season-beef",
+        "lane": "Stovetop",
+        "name": "Simmer beef with seasoning",
+        "startMinute": 25,
+        "durationMinutes": 5,
+        "doneTest": "Sauce is thickened and meat is fully coated.",
+        "nudge": "Add the taco seasoning and water as per packet instructions to the browned beef.",
+        "tip": "Lower heat to medium-low while it simmers to keep it warm.",
+        "adds": ["2 packets taco seasoning"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": ["cook-beef"],
+        "dish": ""
+      },
+      {
+        "id": "heat-shells",
+        "lane": "Oven",
+        "name": "Warm taco shells",
+        "startMinute": 50,
+        "durationMinutes": 10,
+        "doneTest": "Shells are warm and crisp.",
+        "nudge": "Place taco shells in the oven to warm up.",
+        "tip": "Keep a close eye so they do not burn.",
+        "adds": ["12 taco shells"],
+        "handsOn": false,
+        "uses": "oven",
+        "ovenF": 350,
+        "cues": [],
+        "after": ["season-beef"],
+        "dish": ""
+      },
+      {
+        "id": "serve",
+        "lane": "Hands",
+        "name": "Assemble taco station",
+        "startMinute": 60,
+        "durationMinutes": 1,
+        "doneTest": "All items are on the table for serving.",
+        "nudge": "Set out the meat, shells, lettuce, tomatoes, onions, and cheese.",
+        "tip": "Have everyone assemble their own tacos.",
+        "adds": [
+          "1 head lettuce",
+          "3 medium tomatoes",
+          "1 medium onion",
+          "8 oz shredded cheddar cheese"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["heat-shells"],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

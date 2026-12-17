@@ -1,0 +1,283 @@
+{
+  "meal": "second-oven-feast",
+  "run": 1,
+  "ms": 8382,
+  "recordedAt": "2026-12-17T20:46:40.224Z",
+  "chart": {
+    "title": "Prime Rib Dinner",
+    "summary": "A classic prime rib roast served with Yorkshire puddings, roasted root vegetables, and a red wine gravy.",
+    "serveAt": "17:00",
+    "mealAt": "2026-12-19T17:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 10,
+    "products": [
+      {
+        "name": "prime rib roast (bone-in)",
+        "amount": "10 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "flour",
+        "amount": "1.5 cups",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "eggs",
+        "amount": "6",
+        "section": "Dairy",
+        "have": true
+      },
+      {
+        "name": "whole milk",
+        "amount": "1.5 cups",
+        "section": "Dairy",
+        "have": true
+      },
+      {
+        "name": "beef drippings or oil",
+        "amount": "0.5 cup",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "carrots",
+        "amount": "1 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "parsnips",
+        "amount": "1 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "red wine",
+        "amount": "1 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "beef stock",
+        "amount": "3 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "thyme",
+        "amount": "1 bunch",
+        "section": "Produce",
+        "have": false
+      }
+    ],
+    "prep": [
+      {
+        "id": "season-the-prime-rib",
+        "name": "Season the prime rib",
+        "detail": "Rub the roast with salt, pepper, and chopped thyme. Place on a rack in a roasting pan and refrigerate uncovered.",
+        "daysBefore": 1,
+        "time": "18:00",
+        "kind": "ahead"
+      }
+    ],
+    "dietNotes": [],
+    "assumptions": [
+      "The roast is fresh and not frozen.",
+      "The 10 lb roast fits in the oven alongside the vegetable tray."
+    ],
+    "dishes": [
+      {
+        "id": "prime-rib",
+        "name": "prime rib roast",
+        "before": 0,
+        "note": "Resting under foil keeps it hot for 45 minutes.",
+        "sourceUrl": null
+      },
+      {
+        "id": "yorkshire",
+        "name": "Yorkshire puddings",
+        "before": 0,
+        "note": "Served hot from the oven.",
+        "sourceUrl": null
+      },
+      {
+        "id": "veg",
+        "name": "roasted root vegetables",
+        "before": 0,
+        "note": "Hold in a 200 F oven once finished.",
+        "sourceUrl": null
+      },
+      {
+        "id": "gravy",
+        "name": "gravy",
+        "before": 0,
+        "note": "Served warm.",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-veg",
+        "lane": "Hands",
+        "name": "Peel and chop vegetables",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "Vegetables are cut into 1-inch chunks",
+        "nudge": "Peel and chop the carrots and parsnips.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "veg"
+      },
+      {
+        "id": "mix-batter",
+        "lane": "Hands",
+        "name": "Mix Yorkshire pudding batter",
+        "startMinute": 15,
+        "durationMinutes": 10,
+        "doneTest": "Batter is smooth and rested",
+        "nudge": "Whisk flour, eggs, and milk until smooth, then set aside to rest.",
+        "tip": "The batter must be at room temperature before baking.",
+        "adds": ["1.5 cups flour", "6 eggs", "1.5 cups whole milk"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "yorkshire"
+      },
+      {
+        "id": "start-roast",
+        "lane": "Oven",
+        "name": "Sear the prime rib",
+        "startMinute": 25,
+        "durationMinutes": 20,
+        "doneTest": "Surface is seared",
+        "nudge": "Put the prime rib in the 450 F oven to sear.",
+        "tip": "",
+        "adds": ["10 lb prime rib roast (bone-in)"],
+        "handsOn": true,
+        "uses": "oven",
+        "ovenF": 450,
+        "cues": [],
+        "after": ["mix-batter"],
+        "dish": "prime-rib"
+      },
+      {
+        "id": "roast-meat",
+        "lane": "Oven",
+        "name": "Roast the prime rib",
+        "startMinute": 45,
+        "durationMinutes": 155,
+        "doneTest": "Thermometer hits 125 F",
+        "nudge": "Reduce oven temperature to 325 F and continue roasting.",
+        "tip": "Use a meat thermometer in the thickest part.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "ovenF": 325,
+        "cues": [],
+        "after": ["start-roast"],
+        "dish": "prime-rib"
+      },
+      {
+        "id": "roast-veg",
+        "lane": "Oven",
+        "name": "Roast root vegetables",
+        "startMinute": 120,
+        "durationMinutes": 60,
+        "doneTest": "Vegetables are tender",
+        "nudge": "Toss vegetables with oil and thyme then put in oven.",
+        "tip": "Keep warm in a 200 F oven after finished.",
+        "adds": ["1 lb carrots", "1 lb parsnips"],
+        "handsOn": true,
+        "uses": "oven",
+        "ovenF": 325,
+        "cues": [],
+        "after": ["prep-veg"],
+        "dish": "veg"
+      },
+      {
+        "id": "rest-meat",
+        "lane": "None",
+        "name": "Rest the prime rib",
+        "startMinute": 200,
+        "durationMinutes": 40,
+        "doneTest": "Roast is rested",
+        "nudge": "Remove roast from oven and tent with foil.",
+        "tip": "The temperature will rise during the rest.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "none",
+        "ovenF": null,
+        "cues": [],
+        "after": ["roast-meat"],
+        "dish": "prime-rib"
+      },
+      {
+        "id": "make-gravy",
+        "lane": "Stovetop",
+        "name": "Prepare red wine gravy",
+        "startMinute": 200,
+        "durationMinutes": 20,
+        "doneTest": "Gravy is thickened",
+        "nudge": "Deglaze pan with wine, add stock and simmer until thickened.",
+        "tip": "Use the drippings from the roast.",
+        "adds": ["1 cup red wine", "3 cups beef stock"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "gravy"
+      },
+      {
+        "id": "bake-yorkshire",
+        "lane": "Oven",
+        "name": "Bake Yorkshire puddings",
+        "startMinute": 220,
+        "durationMinutes": 20,
+        "doneTest": "Puddings are puffed and golden",
+        "nudge": "Heat fat in muffin tin at 425 F, pour in batter, and bake.",
+        "tip": "Do not open oven door.",
+        "adds": ["0.5 cup beef drippings or oil"],
+        "handsOn": true,
+        "uses": "oven",
+        "ovenF": 425,
+        "cues": [],
+        "after": ["make-gravy"],
+        "dish": "yorkshire"
+      },
+      {
+        "id": "plate",
+        "lane": "Hands",
+        "name": "Carve and serve",
+        "startMinute": 240,
+        "durationMinutes": 1,
+        "doneTest": "Meal is served",
+        "nudge": "Carve the roast and serve with sides.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["bake-yorkshire"],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

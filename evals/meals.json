@@ -1,0 +1,426 @@
+[
+  {
+    "id": "weeknight-stir-fry",
+    "kind": "goal",
+    "people": 4,
+    "at": "18:30",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "goal": "chicken and broccoli stir fry with rice"
+  },
+  {
+    "id": "spaghetti-meatballs",
+    "kind": "goal",
+    "people": 4,
+    "at": "18:00",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "goal": "spaghetti and meatballs"
+  },
+  {
+    "id": "sheet-pan-salmon",
+    "kind": "goal",
+    "people": 2,
+    "at": "19:00",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "goal": "sheet pan salmon with roasted potatoes and asparagus"
+  },
+  {
+    "id": "roast-chicken",
+    "kind": "goal",
+    "people": 4,
+    "at": "18:00",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "goal": "a whole roast chicken"
+  },
+  {
+    "id": "tacos",
+    "kind": "goal",
+    "people": 6,
+    "at": "18:00",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "goal": "ground beef tacos"
+  },
+  {
+    "id": "pancakes",
+    "kind": "goal",
+    "people": 4,
+    "at": "09:00",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "goal": "buttermilk pancakes and bacon"
+  },
+  {
+    "id": "chili",
+    "kind": "goal",
+    "people": 8,
+    "at": "17:30",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "goal": "beef chili, simmered"
+  },
+  {
+    "id": "pot-roast",
+    "kind": "goal",
+    "people": 6,
+    "at": "18:00",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "goal": "pot roast with carrots and potatoes"
+  },
+  {
+    "id": "pad-thai",
+    "kind": "goal",
+    "people": 2,
+    "at": "19:00",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "goal": "shrimp pad thai"
+  },
+  {
+    "id": "lasagna",
+    "kind": "goal",
+    "people": 8,
+    "at": "18:00",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "goal": "meat lasagna from scratch"
+  },
+  {
+    "id": "ham-dinner",
+    "kind": "goal",
+    "people": 8,
+    "at": "17:00",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "goal": "Christmas ham dinner: a spiral-cut glazed ham, scalloped potatoes, green beans with toasted almonds, and dinner rolls"
+  },
+  {
+    "id": "christmas-breakfast",
+    "kind": "goal",
+    "people": 6,
+    "at": "09:30",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "goal": "Christmas morning breakfast: overnight cinnamon rolls made the night before, a sausage and egg breakfast casserole assembled the night before, oven-baked bacon, and a fruit salad"
+  },
+  {
+    "id": "steak-night",
+    "kind": "goal",
+    "people": 2,
+    "at": "19:30",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "goal": "ribeye steaks, baked potatoes, creamed spinach and a wedge salad"
+  },
+  {
+    "id": "pot-roast-menu",
+    "kind": "goal",
+    "people": 6,
+    "at": "18:00",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "goal": "pot roast with carrots and potatoes, dinner rolls, and a green salad"
+  },
+  {
+    "id": "burger-night",
+    "kind": "goal",
+    "people": 6,
+    "at": "18:00",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "goal": "burgers, oven fries and coleslaw"
+  },
+  {
+    "id": "fajitas",
+    "kind": "goal",
+    "people": 4,
+    "at": "18:30",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "goal": "chicken fajitas with Mexican rice and refried beans"
+  },
+  {
+    "id": "thanksgiving",
+    "kind": "menu",
+    "people": 10,
+    "at": "16:00",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "dishes": [
+      {
+        "meal": "roast turkey, 14 lb"
+      },
+      {
+        "meal": "mashed potatoes"
+      },
+      {
+        "meal": "stuffing baked in a dish"
+      },
+      {
+        "meal": "green bean casserole"
+      },
+      {
+        "meal": "pumpkin pie made the day before"
+      }
+    ]
+  },
+  {
+    "id": "easter",
+    "kind": "menu",
+    "people": 8,
+    "at": "13:00",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "dishes": [
+      {
+        "meal": "roast leg of lamb"
+      },
+      {
+        "meal": "roasted potatoes"
+      },
+      {
+        "meal": "glazed carrots"
+      },
+      {
+        "meal": "deviled eggs"
+      }
+    ]
+  },
+  {
+    "id": "dinner-party",
+    "kind": "menu",
+    "people": 6,
+    "at": "19:30",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "dishes": [
+      {
+        "meal": "braised short ribs"
+      },
+      {
+        "meal": "creamy polenta"
+      },
+      {
+        "meal": "roasted broccolini"
+      },
+      {
+        "meal": "chocolate mousse made ahead"
+      }
+    ]
+  },
+  {
+    "id": "brunch",
+    "kind": "menu",
+    "people": 8,
+    "at": "10:30",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "dishes": [
+      {
+        "meal": "quiche lorraine"
+      },
+      {
+        "meal": "roasted breakfast potatoes"
+      },
+      {
+        "meal": "blueberry muffins"
+      },
+      {
+        "meal": "fruit salad"
+      }
+    ]
+  },
+  {
+    "id": "game-day",
+    "kind": "menu",
+    "people": 10,
+    "at": "15:00",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "dishes": [
+      {
+        "meal": "chicken wings in the oven"
+      },
+      {
+        "meal": "queso dip on the stove"
+      },
+      {
+        "meal": "loaded potato skins"
+      }
+    ]
+  },
+  {
+    "id": "two-dish",
+    "kind": "menu",
+    "people": 4,
+    "at": "18:30",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "dishes": [
+      {
+        "meal": "pork chops"
+      },
+      {
+        "meal": "roasted Brussels sprouts"
+      }
+    ]
+  },
+  {
+    "id": "pasted-chicken-thighs",
+    "kind": "recipe",
+    "people": 4,
+    "at": "18:30",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "recipe": "Lemon garlic chicken thighs\nServes 4\nIngredients\n- 8 bone-in chicken thighs\n- 4 cloves garlic, minced\n- 1 lemon, zested and juiced\n- 2 tbsp olive oil\n- 1 tsp dried thyme\n- salt and pepper\nSteps\n1. Heat the oven to 425 F.\n2. Pat the thighs dry and season with salt, pepper and thyme.\n3. Sear skin side down in an oven-safe skillet over medium-high heat until golden, about 8 minutes.\n4. Flip, add the garlic, lemon zest and juice.\n5. Roast in the oven until the thighs reach 175 F, about 25 minutes.\n6. Rest 5 minutes before serving."
+  },
+  {
+    "id": "pasted-banana-bread",
+    "kind": "recipe",
+    "people": 8,
+    "at": "15:00",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "recipe": "Banana bread\nMakes one loaf\nIngredients\n- 3 ripe bananas\n- 1/3 cup melted butter\n- 3/4 cup sugar\n- 1 egg\n- 1 tsp vanilla\n- 1 tsp baking soda\n- pinch of salt\n- 1 1/2 cups flour\nSteps\n1. Heat the oven to 350 F and butter a loaf pan.\n2. Mash the bananas, then stir in the butter, sugar, egg and vanilla.\n3. Stir in the baking soda and salt, then the flour until just combined.\n4. Bake 55 to 60 minutes, until a skewer comes out clean.\n5. Cool in the pan 10 minutes, then on a rack before slicing."
+  },
+  {
+    "id": "pasted-risotto",
+    "kind": "recipe",
+    "people": 4,
+    "at": "19:00",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 4
+    },
+    "recipe": "Mushroom risotto\nServes 4\nIngredients\n- 1 1/2 cups arborio rice\n- 6 cups chicken stock\n- 12 oz mushrooms, sliced\n- 1 onion, diced\n- 1/2 cup white wine\n- 3/4 cup grated parmesan\n- 3 tbsp butter\nSteps\n1. Warm the stock in a saucepan.\n2. Saute the mushrooms in 1 tbsp butter until browned, 8 minutes; set aside.\n3. Cook the onion in 1 tbsp butter until soft, 5 minutes. Add the rice and toast 2 minutes.\n4. Add the wine and stir until absorbed.\n5. Add stock a ladle at a time, stirring, until the rice is creamy and just tender, about 20 minutes.\n6. Stir in the mushrooms, parmesan and the last butter. Serve at once."
+  },
+  {
+    "id": "no-oven-dinner",
+    "kind": "goal",
+    "people": 4,
+    "at": "18:30",
+    "kitchen": {
+      "items": ["stovetop", "microwave"],
+      "burners": 4
+    },
+    "goal": "chicken parmesan with spaghetti and garlic bread"
+  },
+  {
+    "id": "two-burner-pasta",
+    "kind": "goal",
+    "people": 4,
+    "at": "19:00",
+    "kitchen": {
+      "items": ["oven", "stovetop"],
+      "burners": 2
+    },
+    "goal": "pasta carbonara with a side of sauteed green beans and garlic bread"
+  },
+  {
+    "id": "second-oven-feast",
+    "kind": "goal",
+    "people": 10,
+    "at": "17:00",
+    "kitchen": {
+      "items": ["oven", "second-oven", "stovetop"],
+      "burners": 4
+    },
+    "goal": "prime rib roast, Yorkshire puddings, roasted root vegetables and gravy"
+  },
+  {
+    "id": "smoker-brisket",
+    "kind": "goal",
+    "people": 12,
+    "at": "18:00",
+    "kitchen": {
+      "items": ["oven", "stovetop", "smoker"],
+      "burners": 4
+    },
+    "goal": "smoked brisket with mac and cheese and baked beans"
+  },
+  {
+    "id": "air-fryer-dinner",
+    "kind": "goal",
+    "people": 3,
+    "at": "18:00",
+    "kitchen": {
+      "items": ["stovetop", "air-fryer", "microwave"],
+      "burners": 4
+    },
+    "goal": "air fryer chicken tenders, fries and corn on the cob"
+  },
+  {
+    "id": "griddle-burgers",
+    "kind": "goal",
+    "people": 8,
+    "at": "18:00",
+    "kitchen": {
+      "items": ["oven", "stovetop", "griddle"],
+      "burners": 4
+    },
+    "goal": "smash burgers on the griddle with grilled onions and tater tots"
+  },
+  {
+    "id": "slow-cooker",
+    "kind": "goal",
+    "people": 6,
+    "at": "18:00",
+    "kitchen": {
+      "items": ["oven", "stovetop", "slow-cooker"],
+      "burners": 4
+    },
+    "goal": "slow cooker pulled pork sandwiches with coleslaw and cornbread"
+  }
+]

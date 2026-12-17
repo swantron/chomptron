@@ -811,6 +811,183 @@ assert(
   kept.chart === dinner && !kept.late.length,
   "nothing late, nothing moves",
 );
+
+console.log("\nSolver tests:");
+{
+  const Solve = require("./solve.js");
+  const Plan = require("./plan.js");
+  const fullKitchen = {
+    items: Plan.KITCHEN.map((item) => item.id).filter(
+      (id) => id !== "second-oven",
+    ),
+    burners: 4,
+  };
+  // The re-plan mid-cook: same answers as the old push-back where it was right.
+  const late = Solve.replan(dinner, 210, { turkey: "running" }, fullKitchen);
+  assert(
+    late.chart.steps.find((step) => step.id === "rest").startMinute === 215 &&
+      late.moved.map((step) => step.id).join() === "rest" &&
+      late.delay === 20,
+    "the solver's re-plan moves the rest behind a late turkey, and dinner by the overrun",
+  );
+  assert(
+    late.chart.steps.find((step) => step.id === "water").startMinute === 150,
+    "a due step that doesn't wait on the late one stays put",
+  );
+  const calm = Solve.replan(
+    dinner,
+    210,
+    { turkey: "done", rest: "done" },
+    fullKitchen,
+  );
+  assert(
+    calm.chart === dinner && !calm.late.length,
+    "nothing late, no re-plan",
+  );
+  // A late ham in a one-oven kitchen: the oven still has to climb to 400 F afterward.
+  const ham = JSON.parse(
+    fs.readFileSync("examples/christmas-ham.json", "utf8"),
+  );
+  const hamMarks = {};
+  ham.steps.forEach((step) => {
+    if (step.startMinute + step.durationMinutes <= 115)
+      hamMarks[step.id] = "done";
+  });
+  hamMarks["bake-ham"] = "running";
+  const hamLate = Solve.replan(ham, 125, hamMarks, fullKitchen);
+  const heat = hamLate.chart.steps.find((step) => step.id === "heat-oven-400");
+  assert(
+    hamLate.delay === 10 &&
+      heat.startMinute === 130 &&
+      !Plan.checkTiming(hamLate.chart, fullKitchen).length,
+    "a late ham re-plans with the oven heat after it, and the plan still fits",
+  );
+  // Every example plan, re-timed, still fits the kitchen and gets no longer by much.
+  fs.readdirSync("examples").forEach((file) => {
+    const chart = JSON.parse(fs.readFileSync(`examples/${file}`, "utf8"));
+    const solved = Solve.solveChart(chart, fullKitchen);
+    assert(
+      solved.solved &&
+        !Plan.checkTiming(solved.chart, fullKitchen).length &&
+        Plan.spanMinutes(solved.chart) <= Plan.spanMinutes(chart) + 6,
+      `the solver re-times ${file} to fit, about as short`,
+    );
+  });
+  const twice = [1, 2].map((run) =>
+    JSON.stringify(Solve.solveChart(ham, fullKitchen).chart.steps, null, run),
+  );
+  assert(
+    twice[0].replace(/\s/g, "") === twice[1].replace(/\s/g, ""),
+    "the solver gives the same plan every time",
+  );
+  // A broiler heats in minutes: no 10-minute climb before it.
+  const broil = Solve.solveChart(
+    {
+      steps: [
+        {
+          id: "roast",
+          name: "Roast the potatoes",
+          startMinute: 0,
+          durationMinutes: 30,
+          uses: "oven",
+          ovenF: 400,
+        },
+        {
+          id: "broil",
+          name: "Broil the fish",
+          startMinute: 30,
+          durationMinutes: 6,
+          uses: "oven",
+          ovenF: 550,
+          after: ["roast"],
+        },
+      ],
+    },
+    fullKitchen,
+  ).chart.steps;
+  assert(
+    broil.find((step) => step.id === "heat-broiler").durationMinutes === 5,
+    "the broiler gets a 5-minute preheat",
+  );
+  // Random plans: whatever the steps, the solved plan breaks no hard kitchen rule: order, the
+  // oven's temperatures and load, burners, one-at-a-time gear, one cook's hands.
+  let seed = 11;
+  const random = () => {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return seed / 2147483648;
+  };
+  const pick = (list) => list[Math.floor(random() * list.length)];
+  let broken = 0;
+  let slowest = 0;
+  for (let round = 0; round < 150; round++) {
+    const twoOvens = random() < 0.2;
+    const kitchen = {
+      items: [
+        "oven",
+        "stovetop",
+        "air-fryer",
+        ...(twoOvens ? ["second-oven"] : []),
+      ],
+      burners: 1 + Math.floor(random() * 4),
+    };
+    const count = 3 + Math.floor(random() * 18);
+    const dishes = Math.floor(random() * 4);
+    const steps = [];
+    for (let i = 0; i < count; i++) {
+      const uses = pick([
+        "oven",
+        "oven",
+        "burner",
+        "burner",
+        "hands",
+        "hands",
+        "none",
+        "air-fryer",
+      ]);
+      steps.push({
+        id: `s${i}`,
+        name: `Step ${i}`,
+        startMinute: Math.floor(random() * 120),
+        durationMinutes: 2 + Math.floor(random() * 60),
+        uses,
+        attended: uses === "burner" && random() < 0.5,
+        ovenF: uses === "oven" ? pick([325, 350, 375, 400, 425, 450]) : null,
+        dish: dishes > 1 ? `d${Math.floor(random() * dishes)}` : "",
+        after: steps
+          .filter(() => random() < 0.15)
+          .map((other) => other.id)
+          .slice(0, 3),
+      });
+    }
+    const chart = {
+      title: "Random",
+      dishes:
+        dishes > 1
+          ? [...Array(dishes)].map((_, k) => ({
+              id: `d${k}`,
+              name: `Dish ${k}`,
+            }))
+          : [],
+      steps,
+    };
+    const solved = Solve.solveChart(chart, kitchen);
+    slowest = Math.max(slowest, solved.ms);
+    // Waits are soft: a random plan can force food to sit. Everything else is a hard rule.
+    const problems = Plan.checkTiming(solved.chart, kitchen).filter(
+      (line) => !/going cold|nothing keeps it warm/.test(line),
+    );
+    if (!solved.solved || problems.length) {
+      broken++;
+      if (broken === 1) console.log(problems);
+    }
+  }
+  assert(
+    broken === 0,
+    `150 random plans all solve to fit their kitchen (${broken} broke)`,
+  );
+  assert(slowest < 500, `the slowest random solve is quick (${slowest} ms)`);
+}
+
 const morning = new Date(2026, 10, 26, 9, 0, 0);
 const start = suggestedStart(dinner, morning);
 assert(start.getHours() === 12, "a 4:00 plate starts at noon");
@@ -962,6 +1139,18 @@ assert(
     !serverCode.includes('app.post("/api/plan/shift"') &&
     guide.includes("ChompPlan.replanLate("),
   "a menu plans in one call, and a late cook re-plans on the phone",
+);
+assert(
+  guide.includes("ChompSolve.replan(") &&
+    html.indexOf('src="plan.js"') < html.indexOf('src="solve.js"') &&
+    html.indexOf('src="solve.js"') < html.indexOf('src="guide.js"') &&
+    serverCode.includes('"/solve.js": "solve.js"'),
+  "cook mode re-plans with the solver, loaded after plan.js and cached for offline",
+);
+assert(
+  serverCode.includes("solveChart(addPrepTime(raw), kitchen)") &&
+    serverCode.includes('process.env.PLANNER === "legacy"'),
+  "drafts are timed by the solver unless PLANNER=legacy",
 );
 assert(
   !html.includes('id="mealDayInput"') &&
@@ -2877,10 +3066,88 @@ setTimeout(() => {
               !("progress" in lines[1]),
             "a left cook is counted with how far it got, and an odd value is dropped",
           );
+          // An assistant's own steps are timed with no model call.
+          const call = await fetch(`${base}/mcp`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json, text/event-stream",
+              "x-synthetic-run-id": "test",
+            },
+            body: JSON.stringify({
+              jsonrpc: "2.0",
+              id: 1,
+              method: "tools/call",
+              params: {
+                name: "plan_cook",
+                arguments: {
+                  title: "Steak and potatoes",
+                  people: 2,
+                  steps: [
+                    {
+                      id: "scrub",
+                      name: "Scrub the potatoes",
+                      durationMinutes: 5,
+                      uses: "hands",
+                      dish: "potatoes",
+                    },
+                    {
+                      id: "bake",
+                      name: "Bake the potatoes",
+                      durationMinutes: 60,
+                      uses: "oven",
+                      ovenF: 425,
+                      dish: "potatoes",
+                      after: ["scrub"],
+                    },
+                    {
+                      id: "sear",
+                      name: "Sear the steaks",
+                      durationMinutes: 8,
+                      uses: "burner",
+                      attended: true,
+                      dish: "steak",
+                    },
+                    {
+                      id: "rest",
+                      name: "Rest the steaks",
+                      durationMinutes: 8,
+                      uses: "none",
+                      dish: "steak",
+                      after: ["sear"],
+                    },
+                    {
+                      id: "plate",
+                      name: "Plate dinner",
+                      durationMinutes: 4,
+                      uses: "hands",
+                      after: ["bake", "rest"],
+                    },
+                  ],
+                },
+              },
+            }),
+          });
+          const reply = await call.text();
+          const message = JSON.parse(
+            reply.includes("data: ")
+              ? reply.split("data: ")[1].split("\n")[0]
+              : reply,
+          );
+          const text = message.result.content[0].text;
+          assert(
+            !message.result.isError &&
+              text.includes("Heat the oven to 425 F") &&
+              text.indexOf("Sear the steaks") <
+                text.indexOf("Rest the steaks") &&
+              text.indexOf("Rest the steaks") < text.indexOf("Plate dinner") &&
+              !text.includes("still doesn't fit"),
+            "plan_cook times an assistant's own steps, adding the oven heat",
+          );
         } catch (error) {
           assert(
             false,
-            `the sitemap, holiday pages and events answer (${error.message})`,
+            `the sitemap, holiday pages, events and steps answer (${error.message})`,
           );
         }
         done();

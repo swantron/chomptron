@@ -1,0 +1,174 @@
+{
+  "meal": "roast-chicken",
+  "run": 1,
+  "ms": 4721,
+  "recordedAt": "2026-12-17T20:43:52.930Z",
+  "chart": {
+    "title": "Whole Roast Chicken Dinner",
+    "summary": "A classic whole roasted chicken served with roasted root vegetables.",
+    "serveAt": "18:00",
+    "mealAt": "2026-12-19T18:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "whole chicken",
+        "amount": "1 (4 lb) bird",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "carrots",
+        "amount": "1 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "potatoes",
+        "amount": "1 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "fresh thyme",
+        "amount": "1 bunch",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "lemon",
+        "amount": "1 whole",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "butter",
+        "amount": "4 tbsp",
+        "section": "Dairy",
+        "have": true
+      },
+      {
+        "name": "olive oil",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "salt",
+        "amount": "2 tsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "black pepper",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [
+      {
+        "id": "thaw-chicken",
+        "name": "Thaw chicken",
+        "detail": "If frozen, move the whole chicken from the freezer to the refrigerator in a leak-proof container.",
+        "daysBefore": 2,
+        "time": "09:00",
+        "kind": "thaw"
+      }
+    ],
+    "dietNotes": [],
+    "assumptions": [
+      "Assumes the chicken is fully thawed before starting prep on Saturday morning."
+    ],
+    "dishes": [],
+    "steps": [
+      {
+        "id": "prep-veg",
+        "lane": "Hands",
+        "name": "Chop vegetables",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "Vegetables cut into uniform chunks",
+        "nudge": "Peel and chop the potatoes and carrots into 1-inch pieces.",
+        "tip": "Keep the pieces roughly the same size for even roasting.",
+        "adds": ["1 lb potatoes", "1 lb carrots"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "prep-chicken",
+        "lane": "Hands",
+        "name": "Season the chicken",
+        "startMinute": 15,
+        "durationMinutes": 15,
+        "doneTest": "Chicken buttered and seasoned",
+        "nudge": "Pat the chicken dry, rub with butter, and stuff with half the lemon and thyme.",
+        "tip": "Ensure the skin is very dry for crispier results.",
+        "adds": [
+          "1 (4 lb) bird",
+          "4 tbsp butter",
+          "1 whole lemon",
+          "1 bunch fresh thyme",
+          "2 tsp salt",
+          "1 tsp black pepper"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-veg"],
+        "dish": ""
+      },
+      {
+        "id": "roast",
+        "lane": "Oven",
+        "name": "Roast chicken and vegetables",
+        "startMinute": 30,
+        "durationMinutes": 90,
+        "doneTest": "Chicken reaches 165 F in the thigh",
+        "nudge": "Place the chicken in a roasting pan and surround it with the vegetables tossed in olive oil.",
+        "tip": "Place the vegetables under the chicken to soak up the drippings.",
+        "adds": ["2 tbsp olive oil"],
+        "handsOn": false,
+        "uses": "oven",
+        "ovenF": 400,
+        "cues": [
+          {
+            "afterMinutes": 75,
+            "text": "Check if vegetables are tender and chicken is golden."
+          }
+        ],
+        "after": ["prep-chicken"],
+        "dish": ""
+      },
+      {
+        "id": "rest-and-serve",
+        "lane": "Hands",
+        "name": "Rest and carve chicken",
+        "startMinute": 120,
+        "durationMinutes": 15,
+        "doneTest": "Chicken carved and ready to plate",
+        "nudge": "Remove the chicken from the oven and let it rest under foil for 15 minutes before carving.",
+        "tip": "Resting ensures the juices redistribute throughout the meat.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "none",
+        "ovenF": null,
+        "cues": [],
+        "after": ["roast"],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

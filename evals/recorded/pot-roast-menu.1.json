@@ -1,0 +1,243 @@
+{
+  "meal": "pot-roast-menu",
+  "run": 1,
+  "ms": 7381,
+  "recordedAt": "2026-12-17T20:45:01.390Z",
+  "chart": {
+    "title": "Pot Roast Dinner",
+    "summary": "A classic Sunday pot roast served with carrots, potatoes, warm rolls, and a fresh green salad.",
+    "serveAt": "18:00",
+    "mealAt": "2026-12-19T18:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 6,
+    "products": [
+      {
+        "name": "beef chuck roast",
+        "amount": "4 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "carrots",
+        "amount": "1 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "potatoes",
+        "amount": "1.5 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "yellow onion",
+        "amount": "1",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "beef broth",
+        "amount": "2 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "dinner rolls",
+        "amount": "6",
+        "section": "Bakery",
+        "have": false
+      },
+      {
+        "name": "mixed salad greens",
+        "amount": "6 cups",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "balsamic vinaigrette",
+        "amount": "0.5 cup",
+        "section": "Pantry",
+        "have": false
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Beef chuck roast is fresh and not frozen.",
+      "Pot roast will be cooked in a Dutch oven on the stovetop and finished in the oven."
+    ],
+    "dishes": [
+      {
+        "id": "pot-roast",
+        "name": "pot roast with carrots and potatoes",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "rolls",
+        "name": "dinner rolls",
+        "before": 0,
+        "note": "Serve warm with the roast.",
+        "sourceUrl": null
+      },
+      {
+        "id": "salad",
+        "name": "green salad",
+        "before": 0,
+        "note": "Keep chilled until ready to serve.",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "sear-roast",
+        "lane": "Stovetop",
+        "name": "Sear the beef",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "Beef is browned on all sides",
+        "nudge": "Sear the beef in a large heavy pot on the stovetop.",
+        "tip": "Pat the meat dry before seasoning for a better crust.",
+        "adds": ["4 lb beef chuck roast"],
+        "handsOn": true,
+        "uses": "burner",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "pot-roast"
+      },
+      {
+        "id": "prep-veg",
+        "lane": "Hands",
+        "name": "Chop the vegetables",
+        "startMinute": 15,
+        "durationMinutes": 15,
+        "doneTest": "Vegetables are chopped",
+        "nudge": "Cut the carrots, potatoes, and onion into large chunks.",
+        "tip": "",
+        "adds": ["1 lb carrots", "1.5 lb potatoes", "1 yellow onion"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["sear-roast"],
+        "dish": "pot-roast"
+      },
+      {
+        "id": "braise-start",
+        "lane": "Oven",
+        "name": "Braise the roast",
+        "startMinute": 30,
+        "durationMinutes": 150,
+        "doneTest": "Meat is fork-tender",
+        "nudge": "Add broth and vegetables to the pot and place in the oven.",
+        "tip": "Cover the pot tightly with a lid.",
+        "adds": ["2 cups beef broth"],
+        "handsOn": true,
+        "uses": "oven",
+        "ovenF": 325,
+        "cues": [
+          {
+            "afterMinutes": 140,
+            "text": "Check for tenderness."
+          }
+        ],
+        "after": ["prep-veg"],
+        "dish": "pot-roast"
+      },
+      {
+        "id": "salad-wash",
+        "lane": "Hands",
+        "name": "Prepare the salad greens",
+        "startMinute": 150,
+        "durationMinutes": 5,
+        "doneTest": "Greens are clean and dry",
+        "nudge": "Place the salad greens into a large serving bowl.",
+        "tip": "Keep the bowl in the fridge until ready to serve.",
+        "adds": ["6 cups mixed salad greens"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "salad"
+      },
+      {
+        "id": "salad-dress",
+        "lane": "Hands",
+        "name": "Dress the salad",
+        "startMinute": 175,
+        "durationMinutes": 5,
+        "doneTest": "Salad is tossed",
+        "nudge": "Toss the greens with the vinaigrette.",
+        "tip": "",
+        "adds": ["0.5 cup balsamic vinaigrette"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["salad-wash"],
+        "dish": "salad"
+      },
+      {
+        "id": "roll-prep",
+        "lane": "Hands",
+        "name": "Arrange rolls",
+        "startMinute": 170,
+        "durationMinutes": 5,
+        "doneTest": "Rolls are on a sheet",
+        "nudge": "Arrange the rolls on a baking sheet.",
+        "tip": "",
+        "adds": ["6 dinner rolls"],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "rolls"
+      },
+      {
+        "id": "roll-heat",
+        "lane": "Oven",
+        "name": "Warm the rolls",
+        "startMinute": 175,
+        "durationMinutes": 5,
+        "doneTest": "Rolls are heated through",
+        "nudge": "Place rolls into the oven to warm.",
+        "tip": "These warm quickly at the end of the roast cooking time.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "ovenF": 325,
+        "cues": [],
+        "after": ["roll-prep"],
+        "dish": "rolls"
+      },
+      {
+        "id": "serve",
+        "lane": "Hands",
+        "name": "Carve and serve",
+        "startMinute": 180,
+        "durationMinutes": 1,
+        "doneTest": "Dinner is served",
+        "nudge": "Remove the roast and rolls from the oven and serve immediately.",
+        "tip": "Slice the beef against the grain for maximum tenderness.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "ovenF": null,
+        "cues": [],
+        "after": ["braise-start", "salad-dress", "roll-heat"],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}
