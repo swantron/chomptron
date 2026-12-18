@@ -95,7 +95,7 @@ In cook mode, "Shift the rest" re-plans with the same solver on the phone: what'
 
 ### Evals
 
-`evals/meals.json` is a fixed set of meals: single dishes, named menus, menus, pasted recipes, and odd kitchens. `node scripts/eval.mjs --record` asks the planner for each (`CHOMPTRON_URL=https://chomptron.com` to use the live one; it waits out the 30-an-hour limit and skips what's saved) and saves the plans in `evals/recorded/`. `node scripts/eval.mjs` scores them with no model call: problems, timing problems, span, minutes food waits, and thin menus, each as the planner made it and as the solver re-times it. `--verbose` prints a line per plan, `--baseline` saves the totals to `evals/baseline.json`.
+`evals/meals.json` is a fixed set of meals: single dishes, named menus, menus, pasted recipes, and odd kitchens. `node scripts/eval.mjs --record` asks the planner for each (`CHOMPTRON_URL=https://chomptron.com` to use the live one; it waits out the 30-an-hour limit and skips what's saved) and saves the plans in `evals/recorded/`. `node scripts/eval.mjs` scores them with no model call: problems, timing problems, span, minutes food waits, and menus with two dishes cooked as one step, each as the planner made it and as the solver re-times it. `--verbose` prints a line per plan, `--baseline` saves the totals to `evals/baseline.json`.
 
 Plans, the kitchen, and the last cook's timing live in `localStorage` on that device. The service worker caches the app shell. GitHub Actions on `main` runs format, lint, and tests, then builds the image and deploys. `.buildkite/pipeline.yml` runs the same three checks in parallel on the `gcp` queue and does not deploy.
 

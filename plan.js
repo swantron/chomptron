@@ -730,8 +730,32 @@ function checkSchedule(raw, kitchenInput, source) {
     );
   }
 
+  // In a menu, cooking belongs to a dish: "Bake the stuffing and the casserole" as one step
+  // can't be timed, held or checked off dish by dish. Two dishes in the oven at once are two
+  // steps that run together.
+  if (cookedDishes.length >= 2) {
+    mergedSteps(chart).forEach((step) =>
+      problems.push(
+        `"${step.name}" cooks for no dish. Give it the dish it cooks, or split it into one step per dish; steps for two dishes can run at the same time.`,
+      ),
+    );
+  }
+
   problems.push(...ingredientProblems(chart), ...groupProblems(chart, source));
   return [...new Set(problems)].slice(0, 8);
+}
+
+// Cooking steps in a menu that belong to no dish (the oven heats and a pot of water aside).
+function mergedSteps(raw) {
+  const chart = normalizeChart(raw, { keepBrokenAfter: true });
+  if (chart.dishes.length < 2) return [];
+  return chart.steps.filter(
+    (step) =>
+      !step.dish &&
+      !["hands", "none"].includes(step.uses) &&
+      !isPreheat(step) &&
+      !isWaterStep(step),
+  );
 }
 
 // The schedule rules alone: order, the oven, burners and gear, one cook's hands, food left
@@ -2006,6 +2030,7 @@ const ChompPlan = {
   checkSchedule,
   checkTiming,
   foodWaitMinutes,
+  mergedSteps,
   stepUses,
   usesHands,
   allowedWait,

@@ -99,25 +99,18 @@ async function record() {
   }
 }
 
-// What a plan scores. Lower is better everywhere but steps per dish.
+// What a plan scores. Lower is better.
 function score(chart, kitchen) {
   const problems = plan.checkSchedule(chart, kitchen);
   const timing = plan.checkTiming(chart, kitchen);
   const steps = chart.steps;
-  const dishes = (chart.dishes || []).filter((d) =>
-    steps.some((s) => s.dish === d.id),
-  );
   return {
     problems: problems.length,
     timing: timing.length,
     span: plan.spanMinutes(chart),
     wait: plan.foodWaitMinutes(chart),
     steps: steps.length,
-    perDish: dishes.length
-      ? Math.min(
-          ...dishes.map((d) => steps.filter((s) => s.dish === d.id).length),
-        )
-      : null,
+    merged: plan.mergedSteps(chart).length,
     timingText: timing,
   };
 }
@@ -156,7 +149,8 @@ function summary(rows, side) {
     timing: sum("timing"),
     span: sum("span"),
     wait: sum("wait"),
-    thin: list.filter((r) => r.perDish !== null && r.perDish < 3).length,
+    // Menus with a cooking step for no dish: two dishes cooked as one.
+    merged: list.filter((r) => r.merged).length,
   };
 }
 

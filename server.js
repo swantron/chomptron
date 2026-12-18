@@ -1004,6 +1004,15 @@ function planContext(body) {
   };
 }
 
+// What the repair may change. With the solver, times are set in code afterward, so the model
+// fixes the steps themselves: split a dish into the steps a cook does, put each ingredient in
+// the step it goes in, give a step its dish, fix a link or a hold. The legacy planner also
+// moves steps.
+const REPAIR_HOW =
+  PLANNER === "legacy"
+    ? "Fix these problems: move steps, reorder them, or change a method so it fits the kitchen. Keep everything else the same, including the dishes, products and prep. Return the whole corrected plan as one JSON object."
+    : "Fix these problems. Add or split steps where a dish needs more of them, put each ingredient in the adds of the step where it goes in, give every cooking step its dish, and fix after links, holdMinutes or a method where a problem calls for it. chomptron sets every step's time again afterward, so don't move steps to fix timing. Keep the dishes, products and prep unless a problem is about them. Return the whole corrected plan as one JSON object.";
+
 // Times a draft. With the solver, every start time is decided in code (oven heats included),
 // so the kitchen rules hold whenever the steps fit at all. The legacy path keeps the model's
 // times and patches what code can: oven preheats, prep time, water that needs to boil.
@@ -1033,7 +1042,7 @@ ${JSON.stringify(draft)}
 It breaks these rules:
 ${problems.map((problem) => `- ${problem}`).join("\n")}
 
-Fix these problems: move steps, reorder them, or change a method so it fits the kitchen. Keep everything else the same, including the dishes, products and prep. Return the whole corrected plan as one JSON object.`),
+${REPAIR_HOW}`),
     );
     const repaired = timed(fixed, kitchen);
     const left = checkSchedule(repaired, kitchen, source);

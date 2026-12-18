@@ -880,6 +880,63 @@ console.log("\nSolver tests:");
     twice[0].replace(/\s/g, "") === twice[1].replace(/\s/g, ""),
     "the solver gives the same plan every time",
   );
+  // A menu's cooking belongs to a dish: one step for two dishes goes back to the model.
+  const merged = {
+    dishes: [
+      { id: "stuffing", name: "Stuffing" },
+      { id: "casserole", name: "Green bean casserole" },
+    ],
+    steps: [
+      {
+        id: "mix",
+        name: "Mix the stuffing",
+        startMinute: 0,
+        durationMinutes: 10,
+        uses: "hands",
+        dish: "stuffing",
+      },
+      {
+        id: "beans",
+        name: "Assemble the casserole",
+        startMinute: 10,
+        durationMinutes: 10,
+        uses: "hands",
+        dish: "casserole",
+      },
+      {
+        id: "both",
+        name: "Bake stuffing and casserole",
+        startMinute: 20,
+        durationMinutes: 30,
+        uses: "oven",
+        ovenF: 350,
+        after: ["mix", "beans"],
+      },
+      {
+        id: "water",
+        name: "Bring a pot of water to a boil",
+        startMinute: 0,
+        durationMinutes: 12,
+        uses: "burner",
+      },
+      {
+        id: "plate",
+        name: "Plate the meal",
+        startMinute: 50,
+        durationMinutes: 5,
+        uses: "hands",
+      },
+    ],
+  };
+  assert(
+    Plan.mergedSteps(merged)
+      .map((step) => step.id)
+      .join() === "both" &&
+      Plan.checkSchedule(merged, fullKitchen).some((line) =>
+        line.startsWith('"Bake stuffing and casserole" cooks for no dish'),
+      ),
+    "a menu step that cooks two dishes at once goes back to be split; water and plating don't",
+  );
   // A broiler heats in minutes: no 10-minute climb before it.
   const broil = Solve.solveChart(
     {
@@ -1151,6 +1208,12 @@ assert(
   serverCode.includes("solveChart(addPrepTime(raw), kitchen)") &&
     serverCode.includes('process.env.PLANNER === "legacy"'),
   "drafts are timed by the solver unless PLANNER=legacy",
+);
+assert(
+  serverCode.includes("${REPAIR_HOW}") &&
+    serverCode.includes("Add or split steps where a dish needs more of them") &&
+    serverCode.includes("don't move steps to fix timing"),
+  "with the solver, a repair fixes the steps and leaves the times to code",
 );
 assert(
   !html.includes('id="mealDayInput"') &&
