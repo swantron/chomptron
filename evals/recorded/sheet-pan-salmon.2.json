@@ -129,10 +129,7 @@
         "doneTest": "potatoes halved and asparagus trimmed",
         "nudge": "Halve the baby potatoes and trim the woody ends off the asparagus.",
         "tip": "Keep the potatoes and asparagus in separate piles.",
-        "adds": [
-          "baby potatoes",
-          "asparagus"
-        ],
+        "adds": ["baby potatoes", "asparagus"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -163,9 +160,7 @@
         "holdMinutes": 20,
         "ovenF": 400,
         "cues": [],
-        "after": [
-          "heat-oven-400"
-        ],
+        "after": ["heat-oven-400"],
         "dish": "potatoes"
       },
       {
@@ -177,19 +172,14 @@
         "doneTest": "garlic minced and lemon sliced",
         "nudge": "Mince the garlic and slice half the lemon into rounds; juice the other half.",
         "tip": "You can do this while the potatoes are roasting.",
-        "adds": [
-          "garlic",
-          "lemon"
-        ],
+        "adds": ["garlic", "lemon"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 30,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "roast-potatoes"
-        ],
+        "after": ["roast-potatoes"],
         "dish": "salmon"
       },
       {
@@ -215,10 +205,7 @@
         "holdMinutes": 0,
         "ovenF": 400,
         "cues": [],
-        "after": [
-          "roast-potatoes",
-          "prep-salmon-seasoning"
-        ],
+        "after": ["roast-potatoes", "prep-salmon-seasoning"],
         "dish": "salmon"
       },
       {
@@ -237,9 +224,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "add-salmon-asparagus"
-        ],
+        "after": ["add-salmon-asparagus"],
         "dish": ""
       }
     ],

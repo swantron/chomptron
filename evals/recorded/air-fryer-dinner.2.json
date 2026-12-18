@@ -129,9 +129,7 @@
         "doneTest": "golden and crisp",
         "nudge": "Place frozen fries in the air fryer at 400 F.",
         "tip": "Shake the basket halfway through to ensure even browning.",
-        "adds": [
-          "1 lb frozen french fries"
-        ],
+        "adds": ["1 lb frozen french fries"],
         "handsOn": false,
         "uses": "air-fryer",
         "attended": false,
@@ -143,9 +141,7 @@
             "text": "Shake the fries."
           }
         ],
-        "after": [
-          "prep-tenders"
-        ],
+        "after": ["prep-tenders"],
         "dish": "fries"
       },
       {
@@ -157,19 +153,14 @@
         "doneTest": "tender kernels",
         "nudge": "Place buttered corn in the air fryer at 375 F.",
         "tip": "Wrap in foil to hold warmth after cooking.",
-        "adds": [
-          "3 ears corn on the cob",
-          "3 tbsp butter"
-        ],
+        "adds": ["3 ears corn on the cob", "3 tbsp butter"],
         "handsOn": true,
         "uses": "air-fryer",
         "attended": false,
         "holdMinutes": 45,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-fries"
-        ],
+        "after": ["cook-fries"],
         "dish": "corn"
       },
       {
@@ -181,9 +172,7 @@
         "doneTest": "165 F internal temperature",
         "nudge": "Place tenders in the air fryer at 380 F, lightly sprayed with oil.",
         "tip": "Do not overcrowd the basket; cook in batches if necessary.",
-        "adds": [
-          "1 can cooking oil spray"
-        ],
+        "adds": ["1 can cooking oil spray"],
         "handsOn": true,
         "uses": "air-fryer",
         "attended": false,
@@ -195,9 +184,7 @@
             "text": "Flip the tenders."
           }
         ],
-        "after": [
-          "cook-corn"
-        ],
+        "after": ["cook-corn"],
         "dish": "tenders"
       },
       {
@@ -216,9 +203,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-tenders"
-        ],
+        "after": ["cook-tenders"],
         "dish": ""
       }
     ],

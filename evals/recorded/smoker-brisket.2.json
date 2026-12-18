@@ -120,9 +120,7 @@
         "doneTest": "smoker at 225 F",
         "nudge": "Fire up the smoker to 225 F.",
         "tip": "Ensure airflow is clear for steady smoke.",
-        "adds": [
-          "2 bags wood chunks for smoking"
-        ],
+        "adds": ["2 bags wood chunks for smoking"],
         "handsOn": true,
         "uses": "smoker",
         "attended": false,
@@ -141,10 +139,7 @@
         "doneTest": "internal temperature 165 F",
         "nudge": "Place the prepared brisket in the smoker.",
         "tip": "Monitor the internal temperature closely.",
-        "adds": [
-          "12 lb, packer cut beef brisket",
-          "1 cup BBQ rub"
-        ],
+        "adds": ["12 lb, packer cut beef brisket", "1 cup BBQ rub"],
         "handsOn": false,
         "uses": "smoker",
         "attended": false,
@@ -156,9 +151,7 @@
             "text": "Check for bark formation."
           }
         ],
-        "after": [
-          "start-smoker"
-        ],
+        "after": ["start-smoker"],
         "dish": "brisket"
       },
       {
@@ -177,9 +170,7 @@
         "holdMinutes": 60,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "smoke-brisket"
-        ],
+        "after": ["smoke-brisket"],
         "dish": "brisket"
       },
       {
@@ -198,9 +189,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "rest-wrap-brisket"
-        ],
+        "after": ["rest-wrap-brisket"],
         "dish": "brisket"
       },
       {
@@ -262,10 +251,7 @@
         "holdMinutes": 20,
         "ovenF": 350,
         "cues": [],
-        "after": [
-          "make-sauce",
-          "heat-oven-350"
-        ],
+        "after": ["make-sauce", "heat-oven-350"],
         "dish": "mac-and-cheese"
       },
       {
@@ -277,9 +263,7 @@
         "doneTest": "beans piping hot",
         "nudge": "Pour beans into a pot and heat on the stovetop.",
         "tip": "Stir frequently to avoid burning.",
-        "adds": [
-          "4 cans (28 oz each) canned baked beans"
-        ],
+        "adds": ["4 cans (28 oz each) canned baked beans"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
@@ -298,9 +282,7 @@
         "doneTest": "pasta tender",
         "nudge": "Boil the macaroni in salted water.",
         "tip": "Drain and keep warm.",
-        "adds": [
-          "2 lb macaroni pasta"
-        ],
+        "adds": ["2 lb macaroni pasta"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,

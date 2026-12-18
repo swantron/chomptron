@@ -148,20 +148,14 @@
         "doneTest": "Beef is browned and drained",
         "nudge": "Brown the beef in the pot.",
         "tip": "Drain off excess fat.",
-        "adds": [
-          "2.5 lb ground beef",
-          "1 tbsp salt",
-          "1 tsp black pepper"
-        ],
+        "adds": ["2.5 lb ground beef", "1 tbsp salt", "1 tsp black pepper"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "chop-aromatics"
-        ],
+        "after": ["chop-aromatics"],
         "dish": ""
       },
       {
@@ -173,18 +167,14 @@
         "doneTest": "Vegetables are softened",
         "nudge": "Sauté the chopped vegetables.",
         "tip": "",
-        "adds": [
-          "2 tbsp vegetable oil"
-        ],
+        "adds": ["2 tbsp vegetable oil"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "brown-beef"
-        ],
+        "after": ["brown-beef"],
         "dish": ""
       },
       {
@@ -208,9 +198,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "saut-vegetables"
-        ],
+        "after": ["saut-vegetables"],
         "dish": ""
       },
       {
@@ -234,9 +222,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "add-spices"
-        ],
+        "after": ["add-spices"],
         "dish": ""
       },
       {
@@ -264,9 +250,7 @@
             "text": "Stir the chili."
           }
         ],
-        "after": [
-          "add-liquids-and-beans"
-        ],
+        "after": ["add-liquids-and-beans"],
         "dish": ""
       },
       {
@@ -285,9 +269,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "simmer-chili"
-        ],
+        "after": ["simmer-chili"],
         "dish": ""
       }
     ],

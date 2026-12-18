@@ -80,9 +80,7 @@
     ],
     "prep": [],
     "dietNotes": [],
-    "assumptions": [
-      "I assume you have salt, pepper, and cooking oil."
-    ],
+    "assumptions": ["I assume you have salt, pepper, and cooking oil."],
     "dishes": [
       {
         "id": "steak",
@@ -142,9 +140,7 @@
         "doneTest": "Potatoes clean and pricked",
         "nudge": "Scrub the potatoes and prick them with a fork.",
         "tip": "",
-        "adds": [
-          "2 russet potatoes"
-        ],
+        "adds": ["2 russet potatoes"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -170,10 +166,7 @@
         "holdMinutes": 30,
         "ovenF": 400,
         "cues": [],
-        "after": [
-          "prep-potatoes",
-          "heat-oven-400"
-        ],
+        "after": ["prep-potatoes", "heat-oven-400"],
         "dish": "potatoes"
       },
       {
@@ -185,10 +178,7 @@
         "doneTest": "Vegetables ready",
         "nudge": "Cut the lettuce into wedges and halve the cherry tomatoes.",
         "tip": "",
-        "adds": [
-          "1 head iceberg lettuce",
-          "1/2 cup cherry tomatoes"
-        ],
+        "adds": ["1 head iceberg lettuce", "1/2 cup cherry tomatoes"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -207,10 +197,7 @@
         "doneTest": "Ingredients ready",
         "nudge": "Rinse and trim the spinach, and mince the garlic.",
         "tip": "",
-        "adds": [
-          "10 oz fresh spinach",
-          "2 cloves garlic"
-        ],
+        "adds": ["10 oz fresh spinach", "2 cloves garlic"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -229,10 +216,7 @@
         "doneTest": "Internal temp 130F",
         "nudge": "Sear the steaks in a hot pan.",
         "tip": "Use your meat pan set.",
-        "adds": [
-          "2 (10 oz each) ribeye steaks",
-          "2 tbsp butter"
-        ],
+        "adds": ["2 (10 oz each) ribeye steaks", "2 tbsp butter"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
@@ -251,9 +235,7 @@
         "doneTest": "Bacon crisp",
         "nudge": "Fry the bacon in a pan.",
         "tip": "",
-        "adds": [
-          "4 strips bacon"
-        ],
+        "adds": ["4 strips bacon"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
@@ -272,19 +254,14 @@
         "doneTest": "Salads plated",
         "nudge": "Top the lettuce wedges with bacon, tomatoes, and blue cheese.",
         "tip": "Keep cold until serving.",
-        "adds": [
-          "1/4 cup blue cheese crumbles"
-        ],
+        "adds": ["1/4 cup blue cheese crumbles"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 30,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "fry-bacon",
-          "prep-salad-items"
-        ],
+        "after": ["fry-bacon", "prep-salad-items"],
         "dish": "salad"
       },
       {
@@ -303,9 +280,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "sear-steak"
-        ],
+        "after": ["sear-steak"],
         "dish": "steak"
       },
       {
@@ -317,20 +292,14 @@
         "doneTest": "Spinach creamy",
         "nudge": "Sauté garlic, wilt spinach, and add cream.",
         "tip": "",
-        "adds": [
-          "1/2 cup heavy cream",
-          "2 tbsp butter"
-        ],
+        "adds": ["1/2 cup heavy cream", "2 tbsp butter"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 5,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-spinach-garlic",
-          "rest-steak"
-        ],
+        "after": ["prep-spinach-garlic", "rest-steak"],
         "dish": "spinach"
       },
       {
@@ -349,10 +318,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "rest-steak",
-          "cook-spinach-cream"
-        ],
+        "after": ["rest-steak", "cook-spinach-cream"],
         "dish": ""
       }
     ],

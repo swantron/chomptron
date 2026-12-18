@@ -168,11 +168,7 @@
         "doneTest": "Ingredients are sliced",
         "nudge": "Slice chicken, peppers, and onions.",
         "tip": "",
-        "adds": [
-          "1.5 lb chicken breast",
-          "3 bell peppers",
-          "2 yellow onion"
-        ],
+        "adds": ["1.5 lb chicken breast", "3 bell peppers", "2 yellow onion"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -191,18 +187,14 @@
         "doneTest": "Beans creamy",
         "nudge": "Heat beans in oil and mash with spices.",
         "tip": "Use a sturdy masher.",
-        "adds": [
-          "cooking oil"
-        ],
+        "adds": ["cooking oil"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 30,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-beans"
-        ],
+        "after": ["prep-beans"],
         "dish": "beans"
       },
       {
@@ -214,9 +206,7 @@
         "doneTest": "Liquid absorbed",
         "nudge": "Sauté rice briefly in oil then add broth and sauce to simmer.",
         "tip": "Keep covered.",
-        "adds": [
-          "cooking oil"
-        ],
+        "adds": ["cooking oil"],
         "handsOn": false,
         "uses": "burner",
         "attended": false,
@@ -228,9 +218,7 @@
             "text": "Check liquid levels."
           }
         ],
-        "after": [
-          "prep-rice"
-        ],
+        "after": ["prep-rice"],
         "dish": "rice"
       },
       {
@@ -249,9 +237,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-beans"
-        ],
+        "after": ["cook-beans"],
         "dish": "beans"
       },
       {
@@ -263,18 +249,14 @@
         "doneTest": "Chicken browned",
         "nudge": "Sear chicken and vegetables in oil.",
         "tip": "",
-        "adds": [
-          "cooking oil"
-        ],
+        "adds": ["cooking oil"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 5,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-fajita"
-        ],
+        "after": ["prep-fajita"],
         "dish": "fajitas"
       },
       {
@@ -286,18 +268,14 @@
         "doneTest": "Tortillas warm",
         "nudge": "Warm tortillas and plate components.",
         "tip": "Wrap tortillas in a warm cloth.",
-        "adds": [
-          "8 flour tortillas"
-        ],
+        "adds": ["8 flour tortillas"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-fajitas"
-        ],
+        "after": ["cook-fajitas"],
         "dish": "fajitas"
       },
       {
@@ -316,9 +294,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-rice"
-        ],
+        "after": ["cook-rice"],
         "dish": "rice"
       }
     ],

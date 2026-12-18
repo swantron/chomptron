@@ -166,18 +166,14 @@
         "doneTest": "Golden brown",
         "nudge": "Fry the breaded chicken in oil over medium heat until golden on both sides.",
         "tip": "Use medium heat so the breading doesn't burn before the center is cooked.",
-        "adds": [
-          "0.5 cup olive oil"
-        ],
+        "adds": ["0.5 cup olive oil"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 5,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-chicken"
-        ],
+        "after": ["prep-chicken"],
         "dish": "chicken-parm"
       },
       {
@@ -189,18 +185,14 @@
         "doneTest": "Al dente",
         "nudge": "Add spaghetti to the boiling water and cook until al dente.",
         "tip": "",
-        "adds": [
-          "1 lb spaghetti"
-        ],
+        "adds": ["1 lb spaghetti"],
         "handsOn": false,
         "uses": "burner",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "boil-water"
-        ],
+        "after": ["boil-water"],
         "dish": "spaghetti"
       },
       {
@@ -223,9 +215,7 @@
         "holdMinutes": 5,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-chicken"
-        ],
+        "after": ["cook-chicken"],
         "dish": "chicken-parm"
       },
       {
@@ -244,9 +234,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-pasta"
-        ],
+        "after": ["cook-pasta"],
         "dish": "spaghetti"
       },
       {
@@ -258,9 +246,7 @@
         "doneTest": "Golden brown",
         "nudge": "Toast the garlic bread in a skillet until crisp.",
         "tip": "Watch the heat, as bread toasts quickly.",
-        "adds": [
-          "1 loaf garlic bread"
-        ],
+        "adds": ["1 loaf garlic bread"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
@@ -286,11 +272,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "assemble-chicken",
-          "cook-garlic-bread",
-          "sauce-pasta"
-        ],
+        "after": ["assemble-chicken", "cook-garlic-bread", "sauce-pasta"],
         "dish": ""
       }
     ],

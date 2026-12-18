@@ -129,9 +129,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-meatballs"
-        ],
+        "after": ["prep-meatballs"],
         "dish": "meatballs"
       },
       {
@@ -143,9 +141,7 @@
         "doneTest": "Meatballs are cooked through",
         "nudge": "Pour marinara sauce over the meatballs and lower the heat to a simmer.",
         "tip": "Cover the skillet to keep the sauce from splashing.",
-        "adds": [
-          "24 oz marinara sauce"
-        ],
+        "adds": ["24 oz marinara sauce"],
         "handsOn": false,
         "uses": "burner",
         "attended": false,
@@ -157,9 +153,7 @@
             "text": "The meatballs should be fully cooked."
           }
         ],
-        "after": [
-          "brown-meatballs"
-        ],
+        "after": ["brown-meatballs"],
         "dish": "meatballs"
       },
       {
@@ -190,18 +184,14 @@
         "doneTest": "Pasta is al dente",
         "nudge": "Drop the spaghetti into the boiling water.",
         "tip": "Taste a strand at 9 minutes to check for texture.",
-        "adds": [
-          "12 oz spaghetti pasta"
-        ],
+        "adds": ["12 oz spaghetti pasta"],
         "handsOn": false,
         "uses": "burner",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "boil-water"
-        ],
+        "after": ["boil-water"],
         "dish": "spaghetti"
       },
       {
@@ -213,19 +203,14 @@
         "doneTest": "Pasta and meatballs are plated",
         "nudge": "Drain pasta, toss with a little sauce, and serve topped with meatballs and fresh parsley.",
         "tip": "Garnish with extra parmesan if desired.",
-        "adds": [
-          "2 tbsp fresh parsley"
-        ],
+        "adds": ["2 tbsp fresh parsley"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "simmer-sauce",
-          "cook-pasta"
-        ],
+        "after": ["simmer-sauce", "cook-pasta"],
         "dish": ""
       }
     ],

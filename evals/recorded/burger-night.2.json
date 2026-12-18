@@ -80,9 +80,7 @@
     ],
     "prep": [],
     "dietNotes": [],
-    "assumptions": [
-      "The ground beef is fresh or fully thawed."
-    ],
+    "assumptions": ["The ground beef is fresh or fully thawed."],
     "dishes": [
       {
         "id": "burgers",
@@ -116,10 +114,7 @@
         "doneTest": "Vegetables are shredded",
         "nudge": "Shred the cabbage and grate the carrots.",
         "tip": "",
-        "adds": [
-          "1 head green cabbage",
-          "2 carrots"
-        ],
+        "adds": ["1 head green cabbage", "2 carrots"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -138,9 +133,7 @@
         "doneTest": "Potatoes are sliced into batons",
         "nudge": "Slice the potatoes into batons and toss with oil, salt, and pepper.",
         "tip": "",
-        "adds": [
-          "3 lb russet potatoes"
-        ],
+        "adds": ["3 lb russet potatoes"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -178,19 +171,14 @@
         "doneTest": "Dressing is incorporated",
         "nudge": "Mix the shredded vegetables with mayonnaise and vinegar.",
         "tip": "Cover and keep in the fridge until dinner.",
-        "adds": [
-          "0.5 cup mayonnaise",
-          "2 tbsp apple cider vinegar"
-        ],
+        "adds": ["0.5 cup mayonnaise", "2 tbsp apple cider vinegar"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 120,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-slaw"
-        ],
+        "after": ["prep-slaw"],
         "dish": "slaw"
       },
       {
@@ -214,10 +202,7 @@
             "text": "Turn the fries."
           }
         ],
-        "after": [
-          "prep-fries",
-          "heat-oven-425"
-        ],
+        "after": ["prep-fries", "heat-oven-425"],
         "dish": "fries"
       },
       {
@@ -253,9 +238,7 @@
         "doneTest": "Internal temperature of 160F",
         "nudge": "Cook the burger patties in a large skillet over medium-high heat until done.",
         "tip": "Toast the buns in the skillet once the burgers are done.",
-        "adds": [
-          "6 hamburger buns"
-        ],
+        "adds": ["6 hamburger buns"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
@@ -267,9 +250,7 @@
             "text": "Flip the patties."
           }
         ],
-        "after": [
-          "prep-burgers"
-        ],
+        "after": ["prep-burgers"],
         "dish": "burgers"
       },
       {
@@ -288,11 +269,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-burgers",
-          "bake-fries",
-          "mix-slaw"
-        ],
+        "after": ["cook-burgers", "bake-fries", "mix-slaw"],
         "dish": ""
       }
     ],

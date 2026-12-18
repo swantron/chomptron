@@ -146,9 +146,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "mix-pancake-dry"
-        ],
+        "after": ["mix-pancake-dry"],
         "dish": "buttermilk-pancakes"
       },
       {
@@ -167,9 +165,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "mix-pancake-wet"
-        ],
+        "after": ["mix-pancake-wet"],
         "dish": "buttermilk-pancakes"
       },
       {
@@ -181,9 +177,7 @@
         "doneTest": "bacon is crisp",
         "nudge": "Lay the bacon in the preheated pan and start cooking.",
         "tip": "Start in a cold or slightly warm pan, then turn to medium. Drain excess grease as needed.",
-        "adds": [
-          "1 lb bacon"
-        ],
+        "adds": ["1 lb bacon"],
         "handsOn": false,
         "uses": "burner",
         "attended": true,
@@ -226,10 +220,7 @@
         "doneTest": "pancakes are golden brown and cooked through",
         "nudge": "Pour batter onto the hot griddle to cook the pancakes.",
         "tip": "About 1/4 cup of batter per pancake. Cook for 2-3 minutes per side, until bubbles form and pop. Add butter to the griddle between batches.",
-        "adds": [
-          "4 tbsp butter, for cooking",
-          "maple syrup, for serving"
-        ],
+        "adds": ["4 tbsp butter, for cooking", "maple syrup, for serving"],
         "handsOn": false,
         "uses": "burner",
         "attended": false,
@@ -241,10 +232,7 @@
             "text": "Flip the pancakes."
           }
         ],
-        "after": [
-          "combine-pancake-batter",
-          "heat-griddle"
-        ],
+        "after": ["combine-pancake-batter", "heat-griddle"],
         "dish": "buttermilk-pancakes"
       },
       {
@@ -263,9 +251,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-bacon"
-        ],
+        "after": ["cook-bacon"],
         "dish": "bacon"
       },
       {
@@ -277,19 +263,14 @@
         "doneTest": "food served",
         "nudge": "It's time to serve the pancakes and bacon!",
         "tip": "Serve hot with butter and maple syrup.",
-        "adds": [
-          "maple syrup"
-        ],
+        "adds": ["maple syrup"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "drain-bacon",
-          "cook-pancakes"
-        ],
+        "after": ["drain-bacon", "cook-pancakes"],
         "dish": ""
       }
     ],

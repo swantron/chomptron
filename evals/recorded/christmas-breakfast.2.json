@@ -148,9 +148,7 @@
         "holdMinutes": 15,
         "ovenF": 350,
         "cues": [],
-        "after": [
-          "heat-oven-350"
-        ],
+        "after": ["heat-oven-350"],
         "dish": "casserole"
       },
       {
@@ -162,9 +160,7 @@
         "doneTest": "Bacon is crispy.",
         "nudge": "Lay bacon strips on a sheet pan and bake in the oven alongside the casserole.",
         "tip": "Keep the oven door closed to maintain heat.",
-        "adds": [
-          "12 slices bacon"
-        ],
+        "adds": ["12 slices bacon"],
         "handsOn": true,
         "uses": "oven",
         "attended": false,
@@ -183,9 +179,7 @@
         "doneTest": "Fruit is chopped and combined.",
         "nudge": "Wash, peel, and chop the seasonal fruit into bite-sized pieces.",
         "tip": "",
-        "adds": [
-          "1 lb assorted seasonal fruit"
-        ],
+        "adds": ["1 lb assorted seasonal fruit"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -211,11 +205,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-fruit",
-          "bake-main",
-          "bake-bacon"
-        ],
+        "after": ["prep-fruit", "bake-main", "bake-bacon"],
         "dish": ""
       }
     ],

@@ -122,9 +122,7 @@
         "doneTest": "Rice is tender and water is absorbed",
         "nudge": "Add 4 cups of water and 2 cups of rice to a pot, bring to a boil, then cover and simmer.",
         "tip": "Keep the lid on tightly to ensure even steaming.",
-        "adds": [
-          "2 cups white rice"
-        ],
+        "adds": ["2 cups white rice"],
         "handsOn": true,
         "uses": "burner",
         "attended": false,
@@ -143,20 +141,14 @@
         "doneTest": "Sauce is smooth",
         "nudge": "Whisk together the soy sauce, sesame oil, and cornstarch in a small bowl.",
         "tip": "Ensure the cornstarch is fully dissolved to prevent lumps.",
-        "adds": [
-          "soy sauce",
-          "sesame oil",
-          "cornstarch"
-        ],
+        "adds": ["soy sauce", "sesame oil", "cornstarch"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 60,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-stir-fry"
-        ],
+        "after": ["prep-stir-fry"],
         "dish": "stir-fry"
       },
       {
@@ -168,18 +160,14 @@
         "doneTest": "Chicken is cooked through",
         "nudge": "Heat oil in a large pan and sear the chicken strips until golden and cooked.",
         "tip": "Remove chicken from the pan once done to keep it tender.",
-        "adds": [
-          "boneless skinless chicken breast"
-        ],
+        "adds": ["boneless skinless chicken breast"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 10,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-stir-fry"
-        ],
+        "after": ["prep-stir-fry"],
         "dish": "stir-fry"
       },
       {
@@ -191,20 +179,14 @@
         "doneTest": "Broccoli is tender-crisp",
         "nudge": "Add broccoli, ginger, and garlic to the pan, sauté until bright green.",
         "tip": "Add a splash of water if the broccoli needs help steaming.",
-        "adds": [
-          "broccoli florets",
-          "garlic",
-          "fresh ginger"
-        ],
+        "adds": ["broccoli florets", "garlic", "fresh ginger"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-chicken"
-        ],
+        "after": ["cook-chicken"],
         "dish": "stir-fry"
       },
       {
@@ -228,11 +210,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-chicken",
-          "cook-veg",
-          "mix-sauce"
-        ],
+        "after": ["cook-chicken", "cook-veg", "mix-sauce"],
         "dish": "stir-fry"
       }
     ],

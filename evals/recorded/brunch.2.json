@@ -209,10 +209,7 @@
         "holdMinutes": 60,
         "ovenF": 375,
         "cues": [],
-        "after": [
-          "muffin-prep",
-          "heat-oven-375"
-        ],
+        "after": ["muffin-prep", "heat-oven-375"],
         "dish": "muffins"
       },
       {
@@ -224,9 +221,7 @@
         "doneTest": "Bacon crisp",
         "nudge": "Fry bacon on the stovetop.",
         "tip": "",
-        "adds": [
-          "12 oz bacon"
-        ],
+        "adds": ["12 oz bacon"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
@@ -245,20 +240,14 @@
         "doneTest": "Mixture smooth",
         "nudge": "Whisk eggs, cream, and cheese.",
         "tip": "",
-        "adds": [
-          "12 eggs",
-          "2 cups heavy cream",
-          "8 oz gruyere cheese"
-        ],
+        "adds": ["12 eggs", "2 cups heavy cream", "8 oz gruyere cheese"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-bacon"
-        ],
+        "after": ["prep-bacon"],
         "dish": "quiche"
       },
       {
@@ -270,18 +259,14 @@
         "doneTest": "Quiche assembled",
         "nudge": "Place bacon into crusts and pour over egg mixture.",
         "tip": "",
-        "adds": [
-          "2 pie crusts"
-        ],
+        "adds": ["2 pie crusts"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-quiche-mix"
-        ],
+        "after": ["prep-quiche-mix"],
         "dish": "quiche"
       },
       {
@@ -300,10 +285,7 @@
         "holdMinutes": 20,
         "ovenF": 375,
         "cues": [],
-        "after": [
-          "bake-muffins",
-          "fill-quiche"
-        ],
+        "after": ["bake-muffins", "fill-quiche"],
         "dish": "quiche"
       },
       {
@@ -315,19 +297,14 @@
         "doneTest": "Potatoes cubed",
         "nudge": "Dice potatoes and season.",
         "tip": "",
-        "adds": [
-          "3 lbs yellow potatoes",
-          "2 sprigs fresh rosemary"
-        ],
+        "adds": ["3 lbs yellow potatoes", "2 sprigs fresh rosemary"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "bake-quiche"
-        ],
+        "after": ["bake-quiche"],
         "dish": "potatoes"
       },
       {
@@ -346,9 +323,7 @@
         "holdMinutes": 15,
         "ovenF": 400,
         "cues": [],
-        "after": [
-          "prep-potatoes"
-        ],
+        "after": ["prep-potatoes"],
         "dish": "potatoes"
       },
       {
@@ -360,9 +335,7 @@
         "doneTest": "Fruit ready",
         "nudge": "Take fruit out and portion into bowls.",
         "tip": "",
-        "adds": [
-          "2 lbs mixed fruit"
-        ],
+        "adds": ["2 lbs mixed fruit"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,

@@ -139,9 +139,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-veg"
-        ],
+        "after": ["prep-veg"],
         "dish": ""
       },
       {
@@ -165,10 +163,7 @@
             "text": "Check temperature of the thigh."
           }
         ],
-        "after": [
-          "prep-bird",
-          "heat-oven-400"
-        ],
+        "after": ["prep-bird", "heat-oven-400"],
         "dish": ""
       },
       {
@@ -187,9 +182,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "roast-bird"
-        ],
+        "after": ["roast-bird"],
         "dish": ""
       }
     ],

@@ -195,10 +195,7 @@
         "holdMinutes": 30,
         "ovenF": 400,
         "cues": [],
-        "after": [
-          "prep-lamb",
-          "heat-oven-400"
-        ],
+        "after": ["prep-lamb", "heat-oven-400"],
         "dish": "lamb"
       },
       {
@@ -210,10 +207,7 @@
         "doneTest": "Filling is smooth",
         "nudge": "Halve the pre-boiled eggs and mix yolks with mayonnaise and mustard.",
         "tip": "",
-        "adds": [
-          "4 tbsp mayonnaise",
-          "1 tsp dijon mustard"
-        ],
+        "adds": ["4 tbsp mayonnaise", "1 tsp dijon mustard"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -232,9 +226,7 @@
         "doneTest": "Potatoes seasoned",
         "nudge": "Chop potatoes and toss with olive oil and salt.",
         "tip": "",
-        "adds": [
-          "3 lb potatoes"
-        ],
+        "adds": ["3 lb potatoes"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -253,18 +245,14 @@
         "doneTest": "Eggs ready",
         "nudge": "Pipe filling into egg whites and sprinkle with paprika.",
         "tip": "Hold in the fridge until ready to serve.",
-        "adds": [
-          "1 tsp paprika"
-        ],
+        "adds": ["1 tsp paprika"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 45,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-eggs"
-        ],
+        "after": ["prep-eggs"],
         "dish": "eggs"
       },
       {
@@ -283,9 +271,7 @@
         "holdMinutes": 15,
         "ovenF": 400,
         "cues": [],
-        "after": [
-          "prep-potatoes"
-        ],
+        "after": ["prep-potatoes"],
         "dish": "potatoes"
       },
       {
@@ -297,9 +283,7 @@
         "doneTest": "Carrots ready",
         "nudge": "Trim and peel the carrots.",
         "tip": "",
-        "adds": [
-          "2 lb carrots"
-        ],
+        "adds": ["2 lb carrots"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -318,20 +302,14 @@
         "doneTest": "Carrots tender",
         "nudge": "Sauté carrots with butter, brown sugar, and minced garlic.",
         "tip": "Keep covered until serving to hold heat.",
-        "adds": [
-          "4 tbsp butter",
-          "2 tbsp brown sugar",
-          "garlic"
-        ],
+        "adds": ["4 tbsp butter", "2 tbsp brown sugar", "garlic"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 15,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-carrots"
-        ],
+        "after": ["prep-carrots"],
         "dish": "carrots"
       },
       {
@@ -350,9 +328,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "roast-lamb"
-        ],
+        "after": ["roast-lamb"],
         "dish": "lamb"
       },
       {
@@ -371,11 +347,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "carve-lamb",
-          "roast-potatoes",
-          "cook-carrots"
-        ],
+        "after": ["carve-lamb", "roast-potatoes", "cook-carrots"],
         "dish": ""
       }
     ],

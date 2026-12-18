@@ -170,18 +170,14 @@
         "doneTest": "Roast is browned",
         "nudge": "Place prime rib in oven to sear.",
         "tip": "",
-        "adds": [
-          "10 lb prime rib roast (bone-in)"
-        ],
+        "adds": ["10 lb prime rib roast (bone-in)"],
         "handsOn": true,
         "uses": "oven",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": 450,
         "cues": [],
-        "after": [
-          "heat-oven-450"
-        ],
+        "after": ["heat-oven-450"],
         "dish": "rib"
       },
       {
@@ -224,10 +220,7 @@
             "text": "Check internal temperature."
           }
         ],
-        "after": [
-          "roast-rib-start",
-          "heat-oven-325"
-        ],
+        "after": ["roast-rib-start", "heat-oven-325"],
         "dish": "rib"
       },
       {
@@ -239,10 +232,7 @@
         "doneTest": "Vegetables are chopped",
         "nudge": "Peel and chop carrots and parsnips.",
         "tip": "",
-        "adds": [
-          "2 lb carrots",
-          "1.5 lb parsnips"
-        ],
+        "adds": ["2 lb carrots", "1.5 lb parsnips"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -268,9 +258,7 @@
         "holdMinutes": 30,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "roast-rib-finish"
-        ],
+        "after": ["roast-rib-finish"],
         "dish": "rib"
       },
       {
@@ -282,18 +270,14 @@
         "doneTest": "Vegetables are tender",
         "nudge": "Toss vegetables with oil and roast in second oven.",
         "tip": "Keep warm at 200 F if done early.",
-        "adds": [
-          "4 tbsp cooking oil"
-        ],
+        "adds": ["4 tbsp cooking oil"],
         "handsOn": true,
         "uses": "oven",
         "attended": false,
         "holdMinutes": 45,
         "ovenF": 350,
         "cues": [],
-        "after": [
-          "prep-roots-work"
-        ],
+        "after": ["prep-roots-work"],
         "dish": "roots"
       },
       {
@@ -316,9 +300,7 @@
         "holdMinutes": 120,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-roots-work"
-        ],
+        "after": ["prep-roots-work"],
         "dish": "yorkshire"
       },
       {
@@ -337,9 +319,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "rest-rib"
-        ],
+        "after": ["rest-rib"],
         "dish": "rib"
       },
       {
@@ -363,9 +343,7 @@
         "holdMinutes": 30,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "rest-rib"
-        ],
+        "after": ["rest-rib"],
         "dish": "gravy"
       },
       {
@@ -384,9 +362,7 @@
         "holdMinutes": 5,
         "ovenF": 400,
         "cues": [],
-        "after": [
-          "roast-rib-finish"
-        ],
+        "after": ["roast-rib-finish"],
         "dish": "yorkshire"
       },
       {
@@ -405,12 +381,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "carve",
-          "cook-roots",
-          "make-gravy",
-          "bake-yorkshire"
-        ],
+        "after": ["carve", "cook-roots", "make-gravy", "bake-yorkshire"],
         "dish": ""
       }
     ],

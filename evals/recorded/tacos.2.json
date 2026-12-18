@@ -107,10 +107,7 @@
         "doneTest": "Onion is finely chopped and garlic is minced.",
         "nudge": "Finely chop the onion and mince the garlic.",
         "tip": "",
-        "adds": [
-          "1 medium onion",
-          "2 cloves garlic"
-        ],
+        "adds": ["1 medium onion", "2 cloves garlic"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -129,18 +126,14 @@
         "doneTest": "Ground beef is browned and drained.",
         "nudge": "Add the ground beef to the skillet and brown it.",
         "tip": "Drain off excess grease after browning.",
-        "adds": [
-          "2 lb ground beef"
-        ],
+        "adds": ["2 lb ground beef"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "chop-onion-garlic"
-        ],
+        "after": ["chop-onion-garlic"],
         "dish": ""
       },
       {
@@ -166,9 +159,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "brown-beef"
-        ],
+        "after": ["brown-beef"],
         "dish": ""
       },
       {
@@ -180,9 +171,7 @@
         "doneTest": "Taco shells are ready to be filled.",
         "nudge": "Prepare the taco shells according to package directions (if warming them).",
         "tip": "If warming in the oven, place them on a baking sheet at 350F for 5-7 minutes. Otherwise, they can be used at room temperature.",
-        "adds": [
-          "12 taco shells"
-        ],
+        "adds": ["12 taco shells"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -214,10 +203,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-beef-filling",
-          "warm-taco-shells"
-        ],
+        "after": ["cook-beef-filling", "warm-taco-shells"],
         "dish": ""
       }
     ],

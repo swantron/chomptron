@@ -160,9 +160,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-veg"
-        ],
+        "after": ["prep-veg"],
         "dish": "pot-roast"
       },
       {
@@ -174,20 +172,14 @@
         "doneTest": "Liquid is simmering",
         "nudge": "Add broth, onions, and garlic to the pot, cover, and bring to a simmer.",
         "tip": "",
-        "adds": [
-          "2 cups beef broth",
-          "1 large onion",
-          "4 cloves garlic"
-        ],
+        "adds": ["2 cups beef broth", "1 large onion", "4 cloves garlic"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "sear-roast"
-        ],
+        "after": ["sear-roast"],
         "dish": "pot-roast"
       },
       {
@@ -211,9 +203,7 @@
             "text": "Stir the pot roast."
           }
         ],
-        "after": [
-          "braise-start"
-        ],
+        "after": ["braise-start"],
         "dish": "pot-roast"
       },
       {
@@ -225,19 +215,14 @@
         "doneTest": "Vegetables are in the pot",
         "nudge": "Add the prepared carrots and potatoes to the pot.",
         "tip": "",
-        "adds": [
-          "1 lb carrots",
-          "1.5 lb potatoes"
-        ],
+        "adds": ["1 lb carrots", "1.5 lb potatoes"],
         "handsOn": true,
         "uses": "burner",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "simmer-roast"
-        ],
+        "after": ["simmer-roast"],
         "dish": "pot-roast"
       },
       {
@@ -256,9 +241,7 @@
         "holdMinutes": 30,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "add-veg"
-        ],
+        "after": ["add-veg"],
         "dish": "pot-roast"
       },
       {
@@ -289,9 +272,7 @@
         "doneTest": "Greens in bowl",
         "nudge": "Place greens in a bowl and keep chilled.",
         "tip": "Wait to dress until the final step.",
-        "adds": [
-          "6 cups mixed salad greens"
-        ],
+        "adds": ["6 cups mixed salad greens"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -310,18 +291,14 @@
         "doneTest": "Rolls are warm",
         "nudge": "Heat rolls in a 300 F oven.",
         "tip": "",
-        "adds": [
-          "6 dinner rolls"
-        ],
+        "adds": ["6 dinner rolls"],
         "handsOn": true,
         "uses": "oven",
         "attended": false,
         "holdMinutes": 10,
         "ovenF": 300,
         "cues": [],
-        "after": [
-          "heat-oven-300"
-        ],
+        "after": ["heat-oven-300"],
         "dish": "rolls"
       },
       {
@@ -333,20 +310,14 @@
         "doneTest": "Meal is served",
         "nudge": "Dress the salad, carve the beef, and plate everything.",
         "tip": "",
-        "adds": [
-          "0.5 cup salad dressing"
-        ],
+        "adds": ["0.5 cup salad dressing"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "finish-roast",
-          "prep-salad-assembly",
-          "warm-rolls-oven"
-        ],
+        "after": ["finish-roast", "prep-salad-assembly", "warm-rolls-oven"],
         "dish": ""
       }
     ],

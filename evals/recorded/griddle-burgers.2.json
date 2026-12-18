@@ -1,0 +1,236 @@
+{
+  "meal": "griddle-burgers",
+  "run": 2,
+  "ms": 6825,
+  "recordedAt": "2026-12-18T03:08:49.089Z",
+  "chart": {
+    "title": "Smash Burger Meal",
+    "summary": "A menu of smash burgers with grilled onions and crispy tater tots served together.",
+    "serveAt": "18:00",
+    "mealAt": "2026-12-19T18:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 8,
+    "products": [
+      {
+        "name": "ground beef (80/20)",
+        "amount": "4 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "burger buns",
+        "amount": "8 buns",
+        "section": "Bakery",
+        "have": false
+      },
+      {
+        "name": "yellow onions",
+        "amount": "3 large",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "tater tots",
+        "amount": "32 oz",
+        "section": "Frozen",
+        "have": false
+      },
+      {
+        "name": "american cheese slices",
+        "amount": "8 slices",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "salt",
+        "amount": "1 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "black pepper",
+        "amount": "1 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "vegetable oil",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [
+      {
+        "id": "thaw-ground-beef",
+        "name": "Thaw ground beef",
+        "detail": "Move frozen beef from freezer to refrigerator.",
+        "daysBefore": 1,
+        "time": "09:00",
+        "kind": "thaw"
+      }
+    ],
+    "dietNotes": [],
+    "assumptions": [
+      "Check if you have enough space on the griddle to cook 8 burgers at once."
+    ],
+    "dishes": [
+      {
+        "id": "tots",
+        "name": "tater tots",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "burgers",
+        "name": "smash burgers with onions",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-onions",
+        "lane": "Hands",
+        "name": "Slice onions",
+        "startMinute": 0,
+        "durationMinutes": 10,
+        "doneTest": "onions sliced into thin half-moons",
+        "nudge": "Peel and slice the onions.",
+        "tip": "",
+        "adds": ["3 large yellow onions"],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "burgers"
+      },
+      {
+        "id": "heat-oven-425",
+        "lane": "Oven",
+        "name": "Heat the oven to 425 F",
+        "startMinute": 5,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 425 F",
+        "nudge": "Turn the oven on to 425 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 425,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "prep-beef",
+        "lane": "Hands",
+        "name": "Portion beef",
+        "startMinute": 10,
+        "durationMinutes": 5,
+        "doneTest": "beef divided into 16 two-ounce balls",
+        "nudge": "Divide the ground beef into 16 equal balls without packing them tight.",
+        "tip": "Keeping the meat loose makes for a better crust.",
+        "adds": ["4 lb ground beef"],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "burgers"
+      },
+      {
+        "id": "griddle-onions",
+        "lane": "Griddle",
+        "name": "Grill onions",
+        "startMinute": 15,
+        "durationMinutes": 15,
+        "doneTest": "onions are soft and caramelized",
+        "nudge": "Add oil to the griddle and sauté onions until soft.",
+        "tip": "Push onions to the cooler edge of the griddle once done.",
+        "adds": ["3 large yellow onions", "1 tbsp vegetable oil"],
+        "handsOn": true,
+        "uses": "griddle",
+        "attended": true,
+        "holdMinutes": 10,
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-onions"],
+        "dish": "burgers"
+      },
+      {
+        "id": "bake-tots",
+        "lane": "Oven",
+        "name": "Bake tater tots",
+        "startMinute": 20,
+        "durationMinutes": 30,
+        "doneTest": "tots are golden brown and crispy",
+        "nudge": "Spread tots on a baking sheet and put in 425 F oven.",
+        "tip": "Keep them in the warm oven if they finish before the burgers.",
+        "adds": ["32 oz tater tots"],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 15,
+        "ovenF": 425,
+        "cues": [],
+        "after": ["heat-oven-425"],
+        "dish": "tots"
+      },
+      {
+        "id": "smash-burgers",
+        "lane": "Griddle",
+        "name": "Smash and sear burgers",
+        "startMinute": 30,
+        "durationMinutes": 15,
+        "doneTest": "burgers seared and cooked through",
+        "nudge": "Place beef balls on hot griddle and smash thin with a heavy spatula.",
+        "tip": "Season with salt and pepper immediately after smashing.",
+        "adds": ["1 tbsp salt", "1 tbsp black pepper"],
+        "handsOn": true,
+        "uses": "griddle",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-beef", "griddle-onions"],
+        "dish": "burgers"
+      },
+      {
+        "id": "cheese-toast",
+        "lane": "Griddle",
+        "name": "Add cheese and toast buns",
+        "startMinute": 45,
+        "durationMinutes": 5,
+        "doneTest": "cheese melted and buns toasted",
+        "nudge": "Top burgers with cheese and place buns cut-side down on griddle.",
+        "tip": "Stack two patties per bun with onions in between.",
+        "adds": ["8 slices american cheese slices", "8 burger buns"],
+        "handsOn": true,
+        "uses": "griddle",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": ["smash-burgers"],
+        "dish": "burgers"
+      }
+    ],
+    "source": "build"
+  }
+}

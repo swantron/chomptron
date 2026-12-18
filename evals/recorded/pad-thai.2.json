@@ -110,9 +110,7 @@
     ],
     "prep": [],
     "dietNotes": [],
-    "assumptions": [
-      "The tofu is pre-pressed."
-    ],
+    "assumptions": ["The tofu is pre-pressed."],
     "dishes": [],
     "steps": [
       {
@@ -168,9 +166,7 @@
         "holdMinutes": 10,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prepare-pad-thai"
-        ],
+        "after": ["prepare-pad-thai"],
         "dish": ""
       },
       {
@@ -231,9 +227,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prepare-pad-thai"
-        ],
+        "after": ["prepare-pad-thai"],
         "dish": ""
       },
       {
@@ -245,19 +239,14 @@
         "doneTest": "noodles are al dente",
         "nudge": "Boil the rice noodles according to package directions.",
         "tip": "Drain the noodles and rinse with cold water to stop them from cooking and sticking. Set aside.",
-        "adds": [
-          "4 oz flat rice noodles"
-        ],
+        "adds": ["4 oz flat rice noodles"],
         "handsOn": false,
         "uses": "burner",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prepare-pad-thai",
-          "water-cook-noodles"
-        ],
+        "after": ["prepare-pad-thai", "water-cook-noodles"],
         "dish": ""
       },
       {
@@ -269,19 +258,14 @@
         "doneTest": "shrimp are pink and cooked through, eggs are scrambled",
         "nudge": "Push tofu to the side, add shrimp to the pan and cook for 2 minutes. Then push shrimp to the side, add eggs and scramble.",
         "tip": "Cook the shrimp until pink and opaque. Scramble the eggs with the shrimp.",
-        "adds": [
-          "8 oz medium shrimp, peeled and deveined",
-          "2 eggs"
-        ],
+        "adds": ["8 oz medium shrimp, peeled and deveined", "2 eggs"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "stir-fry-aromatics"
-        ],
+        "after": ["stir-fry-aromatics"],
         "dish": ""
       },
       {
@@ -334,9 +318,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "combine-and-sauce"
-        ],
+        "after": ["combine-and-sauce"],
         "dish": ""
       }
     ],

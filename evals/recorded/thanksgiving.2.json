@@ -154,9 +154,7 @@
         "doneTest": "Turkey is seasoned and in the roasting pan",
         "nudge": "Season the turkey and place it in the roasting pan.",
         "tip": "",
-        "adds": [
-          "14 lb whole turkey"
-        ],
+        "adds": ["14 lb whole turkey"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -206,10 +204,7 @@
             "text": "Check the internal temperature."
           }
         ],
-        "after": [
-          "prep-turkey",
-          "heat-oven-325"
-        ],
+        "after": ["prep-turkey", "heat-oven-325"],
         "dish": "turkey"
       },
       {
@@ -236,9 +231,7 @@
         "holdMinutes": 60,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "roast-turkey"
-        ],
+        "after": ["roast-turkey"],
         "dish": ""
       },
       {
@@ -257,9 +250,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "roast-turkey"
-        ],
+        "after": ["roast-turkey"],
         "dish": "turkey"
       },
       {
@@ -271,18 +262,14 @@
         "doneTest": "Sides are bubbly and golden",
         "nudge": "Place stuffing and green bean casserole in the oven at 350 F.",
         "tip": "Hold covered in a 200 F oven if ready early while carving.",
-        "adds": [
-          "fried onions"
-        ],
+        "adds": ["fried onions"],
         "handsOn": false,
         "uses": "oven",
         "attended": false,
         "holdMinutes": 30,
         "ovenF": 350,
         "cues": [],
-        "after": [
-          "prep-sides"
-        ],
+        "after": ["prep-sides"],
         "dish": ""
       },
       {
@@ -294,18 +281,14 @@
         "doneTest": "Potatoes are fork-tender",
         "nudge": "Boil the peeled and chopped potatoes.",
         "tip": "",
-        "adds": [
-          "5 lb potatoes"
-        ],
+        "adds": ["5 lb potatoes"],
         "handsOn": false,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-sides"
-        ],
+        "after": ["prep-sides"],
         "dish": "potatoes"
       },
       {
@@ -317,18 +300,14 @@
         "doneTest": "Potatoes are smooth and creamy",
         "nudge": "Drain potatoes and mash with butter.",
         "tip": "Keep covered in a warm spot until serving.",
-        "adds": [
-          "butter"
-        ],
+        "adds": ["butter"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 15,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "boil-potatoes"
-        ],
+        "after": ["boil-potatoes"],
         "dish": "potatoes"
       },
       {
@@ -347,11 +326,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "carve-turkey",
-          "mash-potatoes",
-          "cook-sides"
-        ],
+        "after": ["carve-turkey", "mash-potatoes", "cook-sides"],
         "dish": ""
       }
     ],

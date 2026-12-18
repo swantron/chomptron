@@ -56,9 +56,7 @@
     ],
     "prep": [],
     "dietNotes": [],
-    "assumptions": [
-      "Pork chops are fresh and not frozen."
-    ],
+    "assumptions": ["Pork chops are fresh and not frozen."],
     "dishes": [
       {
         "id": "pork-chops",
@@ -140,10 +138,7 @@
             "text": "Give the sprouts a shake for even browning."
           }
         ],
-        "after": [
-          "roasted-brussels-sprouts",
-          "heat-oven-400"
-        ],
+        "after": ["roasted-brussels-sprouts", "heat-oven-400"],
         "dish": "roasted-brussels-sprouts"
       },
       {
@@ -192,9 +187,7 @@
             "text": "Flip the chops to sear the other side."
           }
         ],
-        "after": [
-          "pork-chops"
-        ],
+        "after": ["pork-chops"],
         "dish": "pork-chops"
       },
       {
@@ -213,10 +206,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "pork-chops",
-          "roasted-brussels-sprouts"
-        ],
+        "after": ["pork-chops", "roasted-brussels-sprouts"],
         "dish": "pork-chops"
       }
     ],

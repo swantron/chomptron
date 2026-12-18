@@ -176,19 +176,14 @@
         "doneTest": "fork tender",
         "nudge": "Place pierced potatoes directly on oven rack.",
         "tip": "",
-        "adds": [
-          "10 large russet potatoes"
-        ],
+        "adds": ["10 large russet potatoes"],
         "handsOn": true,
         "uses": "oven",
         "attended": false,
         "holdMinutes": 30,
         "ovenF": 400,
         "cues": [],
-        "after": [
-          "prep",
-          "heat-oven-400"
-        ],
+        "after": ["prep", "heat-oven-400"],
         "dish": "skins"
       },
       {
@@ -219,9 +214,7 @@
         "doneTest": "crispy",
         "nudge": "Fry bacon until crispy, then drain on paper towels.",
         "tip": "",
-        "adds": [
-          "10 slices bacon"
-        ],
+        "adds": ["10 slices bacon"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
@@ -240,19 +233,14 @@
         "doneTest": "skins filled",
         "nudge": "Halve potatoes, scoop centers, fill with cheese and bacon.",
         "tip": "Save the potato pulp for another meal.",
-        "adds": [
-          "2 cups, shredded cheddar cheese"
-        ],
+        "adds": ["2 cups, shredded cheddar cheese"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "bake-potatoes",
-          "cook-bacon"
-        ],
+        "after": ["bake-potatoes", "cook-bacon"],
         "dish": "skins"
       },
       {
@@ -264,18 +252,14 @@
         "doneTest": "wings crispy and cheese melted",
         "nudge": "Place wings on one tray and skins on another in the oven.",
         "tip": "Wings hold heat well under foil for 15 minutes.",
-        "adds": [
-          "5 lb chicken wings"
-        ],
+        "adds": ["5 lb chicken wings"],
         "handsOn": true,
         "uses": "oven",
         "attended": false,
         "holdMinutes": 15,
         "ovenF": 425,
         "cues": [],
-        "after": [
-          "prep-skins"
-        ],
+        "after": ["prep-skins"],
         "dish": "wings"
       },
       {
@@ -287,18 +271,14 @@
         "doneTest": "scallions chopped",
         "nudge": "Slice the scallions for garnish.",
         "tip": "",
-        "adds": [
-          "1 bunch scallions"
-        ],
+        "adds": ["1 bunch scallions"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 60,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-later"
-        ],
+        "after": ["prep-later"],
         "dish": "queso"
       },
       {
@@ -333,18 +313,14 @@
         "doneTest": "wings coated",
         "nudge": "Toss the baked wings with buffalo sauce in a bowl.",
         "tip": "",
-        "adds": [
-          "12 oz buffalo sauce"
-        ],
+        "adds": ["12 oz buffalo sauce"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "bake-wings-skins"
-        ],
+        "after": ["bake-wings-skins"],
         "dish": "wings"
       },
       {
@@ -356,20 +332,14 @@
         "doneTest": "ready to serve",
         "nudge": "Arrange wings, skins with sour cream, and queso dip.",
         "tip": "Garnish the queso and skins with chopped scallions.",
-        "adds": [
-          "1 cup sour cream"
-        ],
+        "adds": ["1 cup sour cream"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-queso",
-          "toss-wings",
-          "prep-queso"
-        ],
+        "after": ["cook-queso", "toss-wings", "prep-queso"],
         "dish": ""
       }
     ],

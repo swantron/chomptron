@@ -149,19 +149,14 @@
         "doneTest": "roast is browned on all sides",
         "nudge": "Sear the beef chuck roast.",
         "tip": "Sear the roast on all sides in hot olive oil until deeply browned.",
-        "adds": [
-          "[object Object]",
-          "[object Object]"
-        ],
+        "adds": ["[object Object]", "[object Object]"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-pot-roast"
-        ],
+        "after": ["prep-pot-roast"],
         "dish": ""
       },
       {
@@ -186,10 +181,7 @@
         "holdMinutes": 0,
         "ovenF": 325,
         "cues": [],
-        "after": [
-          "sear-roast",
-          "heat-oven-325"
-        ],
+        "after": ["sear-roast", "heat-oven-325"],
         "dish": ""
       },
       {
@@ -201,18 +193,14 @@
         "doneTest": "gravy is thickened",
         "nudge": "Remove the roast and vegetables from the pot and thicken the gravy.",
         "tip": "Remove the meat and vegetables to a serving platter. Whisk flour into the liquid in the pot to create a gravy and simmer until thickened.",
-        "adds": [
-          "[object Object]"
-        ],
+        "adds": ["[object Object]"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "braise-roast"
-        ],
+        "after": ["braise-roast"],
         "dish": ""
       },
       {
@@ -231,9 +219,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "thicken-gravy"
-        ],
+        "after": ["thicken-gravy"],
         "dish": ""
       }
     ],
