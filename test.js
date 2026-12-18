@@ -2491,7 +2491,7 @@ assert(
     guide.includes(
       '"Give me a recipe, a link, a photo, or just the name of the meal."',
     ) &&
-    html.includes("<h1>Every dish done at the same time.</h1>") &&
+    html.includes("<h1>Dinner is a scheduling problem. I solve it.</h1>") &&
     html.indexOf('class="start-hero"') < html.indexOf('class="bot-say"'),
   "the start page leads with what chomptron does, then how to give it a meal",
 );
