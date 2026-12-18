@@ -147,9 +147,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-ingredients"
-        ],
+        "after": ["prep-ingredients"],
         "dish": "carbonara"
       },
       {
@@ -161,11 +159,7 @@
         "doneTest": "Tender-crisp",
         "nudge": "Cook beans with remaining garlic and olive oil in the same pan.",
         "tip": "Hold warm in a covered bowl until serving.",
-        "adds": [
-          "green beans",
-          "garlic",
-          "1 tbsp olive oil"
-        ],
+        "adds": ["green beans", "garlic", "1 tbsp olive oil"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
@@ -203,18 +197,14 @@
         "doneTest": "Fat rendered and crispy",
         "nudge": "Sauté the meat in the skillet.",
         "tip": "",
-        "adds": [
-          "guanciale or pancetta"
-        ],
+        "adds": ["guanciale or pancetta"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 10,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-ingredients"
-        ],
+        "after": ["prep-ingredients"],
         "dish": "carbonara"
       },
       {
@@ -226,18 +216,14 @@
         "doneTest": "Al dente",
         "nudge": "Add pasta to the boiling water.",
         "tip": "Reserve a cup of pasta water before draining.",
-        "adds": [
-          "1 lb spaghetti"
-        ],
+        "adds": ["1 lb spaghetti"],
         "handsOn": false,
         "uses": "burner",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "boil-water"
-        ],
+        "after": ["boil-water"],
         "dish": "carbonara"
       },
       {
@@ -249,21 +235,14 @@
         "doneTest": "Golden brown",
         "nudge": "Butter bread with half the garlic and bake at 350 F.",
         "tip": "Wrap in foil to hold warm once done.",
-        "adds": [
-          "1 loaf crusty bread",
-          "2 tbsp butter",
-          "garlic"
-        ],
+        "adds": ["1 loaf crusty bread", "2 tbsp butter", "garlic"],
         "handsOn": true,
         "uses": "oven",
         "attended": false,
         "holdMinutes": 30,
         "ovenF": 350,
         "cues": [],
-        "after": [
-          "prep-ingredients",
-          "heat-oven-350"
-        ],
+        "after": ["prep-ingredients", "heat-oven-350"],
         "dish": "bread"
       },
       {
@@ -275,21 +254,14 @@
         "doneTest": "Creamy sauce consistency",
         "nudge": "Mix eggs and cheese, then toss with hot pasta and pancetta off heat.",
         "tip": "Add reserved pasta water to emulsify the sauce.",
-        "adds": [
-          "4 large eggs",
-          "pecorino romano",
-          "2 tsp black pepper"
-        ],
+        "adds": ["4 large eggs", "pecorino romano", "2 tsp black pepper"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-pasta",
-          "cook-pancetta"
-        ],
+        "after": ["cook-pasta", "cook-pancetta"],
         "dish": "carbonara"
       }
     ],

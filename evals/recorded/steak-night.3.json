@@ -168,19 +168,14 @@
         "doneTest": "Potatoes are tender when pierced with a fork.",
         "nudge": "Place pierced potatoes in the oven.",
         "tip": "Potatoes hold well in the oven if turned down to 200 F once tender.",
-        "adds": [
-          "2 large russet potatoes"
-        ],
+        "adds": ["2 large russet potatoes"],
         "handsOn": false,
         "uses": "oven",
         "attended": false,
         "holdMinutes": 30,
         "ovenF": 400,
         "cues": [],
-        "after": [
-          "prep-veg",
-          "heat-oven-400"
-        ],
+        "after": ["prep-veg", "heat-oven-400"],
         "dish": "potatoes"
       },
       {
@@ -192,18 +187,14 @@
         "doneTest": "Bacon is crispy.",
         "nudge": "Cook the bacon in a skillet.",
         "tip": "Save a little rendered fat for the spinach.",
-        "adds": [
-          "4 slices bacon"
-        ],
+        "adds": ["4 slices bacon"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 30,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-veg"
-        ],
+        "after": ["prep-veg"],
         "dish": "salad"
       },
       {
@@ -226,9 +217,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-bacon"
-        ],
+        "after": ["cook-bacon"],
         "dish": "salad"
       },
       {
@@ -240,18 +229,14 @@
         "doneTest": "Internal temp reaches 130 F for medium-rare.",
         "nudge": "Sear the seasoned steaks in a hot pan.",
         "tip": "Let steaks rest for at least 10 minutes before serving.",
-        "adds": [
-          "2 steaks (approx 12 oz each)"
-        ],
+        "adds": ["2 steaks (approx 12 oz each)"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 15,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-veg"
-        ],
+        "after": ["prep-veg"],
         "dish": "steaks"
       },
       {
@@ -288,9 +273,7 @@
         "doneTest": "Meal is served.",
         "nudge": "Plate the rested steaks, potatoes, spinach, and salad.",
         "tip": "Slice a slit in the potatoes and add remaining butter.",
-        "adds": [
-          "2 tbsp butter"
-        ],
+        "adds": ["2 tbsp butter"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,

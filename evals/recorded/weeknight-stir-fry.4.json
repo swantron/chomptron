@@ -121,9 +121,7 @@
         "doneTest": "water absorbed and rice tender",
         "nudge": "Combine 2 cups rice with 4 cups water in a pot, bring to a boil, then cover and simmer.",
         "tip": "Keep covered and undisturbed until the end of the cooking time.",
-        "adds": [
-          "2 cups white rice"
-        ],
+        "adds": ["2 cups white rice"],
         "handsOn": true,
         "uses": "burner",
         "attended": false,
@@ -142,21 +140,14 @@
         "doneTest": "cornstarch fully dissolved",
         "nudge": "Whisk soy sauce, cornstarch, minced garlic, and ginger in a small bowl.",
         "tip": "Ensure the cornstarch is completely lump-free.",
-        "adds": [
-          "soy sauce",
-          "cornstarch",
-          "garlic",
-          "ginger"
-        ],
+        "adds": ["soy sauce", "cornstarch", "garlic", "ginger"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-ingredients"
-        ],
+        "after": ["prep-ingredients"],
         "dish": "stirfry"
       },
       {
@@ -168,19 +159,14 @@
         "doneTest": "chicken is opaque and cooked through",
         "nudge": "Heat oil in a large pan and cook chicken strips until golden brown.",
         "tip": "Work in batches if necessary to avoid crowding the pan.",
-        "adds": [
-          "boneless skinless chicken breasts",
-          "3 tbsp vegetable oil"
-        ],
+        "adds": ["boneless skinless chicken breasts", "3 tbsp vegetable oil"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 5,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-ingredients"
-        ],
+        "after": ["prep-ingredients"],
         "dish": "stirfry"
       },
       {
@@ -192,18 +178,14 @@
         "doneTest": "broccoli is tender-crisp",
         "nudge": "Add broccoli to the pan and stir-fry until vibrant green and tender.",
         "tip": "Add a splash of water if the broccoli needs more help softening.",
-        "adds": [
-          "broccoli florets"
-        ],
+        "adds": ["broccoli florets"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-chicken"
-        ],
+        "after": ["cook-chicken"],
         "dish": "stirfry"
       },
       {
@@ -215,20 +197,14 @@
         "doneTest": "sauce is thickened and bubbling",
         "nudge": "Return chicken to the pan, pour the sauce over everything, and stir until coated and thickened.",
         "tip": "Serve immediately over the prepared rice.",
-        "adds": [
-          "soy sauce",
-          "cornstarch"
-        ],
+        "adds": ["soy sauce", "cornstarch"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-broccoli",
-          "mix-sauce"
-        ],
+        "after": ["cook-broccoli", "mix-sauce"],
         "dish": "stirfry"
       }
     ],

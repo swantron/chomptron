@@ -131,9 +131,7 @@
         "doneTest": "Bacon is crispy",
         "nudge": "Place bacon slices in a cold skillet and turn heat to medium.",
         "tip": "Keep bacon warm on a paper towel-lined plate under foil.",
-        "adds": [
-          "12 slices bacon"
-        ],
+        "adds": ["12 slices bacon"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
@@ -168,9 +166,7 @@
             "text": "Flip the final batch."
           }
         ],
-        "after": [
-          "prep-batter"
-        ],
+        "after": ["prep-batter"],
         "dish": "pancakes"
       },
       {
@@ -189,10 +185,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-bacon",
-          "cook-pancakes"
-        ],
+        "after": ["cook-bacon", "cook-pancakes"],
         "dish": ""
       }
     ],

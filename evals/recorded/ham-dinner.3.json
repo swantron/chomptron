@@ -183,9 +183,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-veg"
-        ],
+        "after": ["prep-veg"],
         "dish": "potatoes"
       },
       {
@@ -197,19 +195,14 @@
         "doneTest": "potatoes tender",
         "nudge": "Place ham and potatoes in the oven at 350F.",
         "tip": "Potatoes can hold in the oven at 200F once done if ham needs more time.",
-        "adds": [
-          "10 lb spiral-cut glazed ham"
-        ],
+        "adds": ["10 lb spiral-cut glazed ham"],
         "handsOn": false,
         "uses": "oven",
         "attended": false,
         "holdMinutes": 30,
         "ovenF": 350,
         "cues": [],
-        "after": [
-          "assemble-potatoes",
-          "heat-oven-350"
-        ],
+        "after": ["assemble-potatoes", "heat-oven-350"],
         "dish": "ham"
       },
       {
@@ -221,9 +214,7 @@
         "doneTest": "beans trimmed",
         "nudge": "Trim the ends of the green beans.",
         "tip": "",
-        "adds": [
-          "2 lb fresh green beans"
-        ],
+        "adds": ["2 lb fresh green beans"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -242,18 +233,14 @@
         "doneTest": "almonds golden",
         "nudge": "Toast almonds in a dry pan on the stove.",
         "tip": "",
-        "adds": [
-          "0.5 cup sliced almonds"
-        ],
+        "adds": ["0.5 cup sliced almonds"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "trim-beans"
-        ],
+        "after": ["trim-beans"],
         "dish": "beans"
       },
       {
@@ -265,9 +252,7 @@
         "doneTest": "rolls warm",
         "nudge": "Put rolls in the oven.",
         "tip": "",
-        "adds": [
-          "8 count dinner rolls"
-        ],
+        "adds": ["8 count dinner rolls"],
         "handsOn": false,
         "uses": "oven",
         "attended": false,
@@ -286,19 +271,14 @@
         "doneTest": "beans tender-crisp",
         "nudge": "Sauté beans with butter and shallot.",
         "tip": "",
-        "adds": [
-          "0.5 cup butter",
-          "1 medium shallot"
-        ],
+        "adds": ["0.5 cup butter", "1 medium shallot"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 10,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "toast-almonds"
-        ],
+        "after": ["toast-almonds"],
         "dish": "beans"
       },
       {
@@ -317,11 +297,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "bake-ham-potatoes",
-          "cook-beans",
-          "heat-rolls"
-        ],
+        "after": ["bake-ham-potatoes", "cook-beans", "heat-rolls"],
         "dish": ""
       }
     ],

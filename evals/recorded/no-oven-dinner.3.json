@@ -148,10 +148,7 @@
         "doneTest": "butter and garlic mixed",
         "nudge": "Mince garlic and mix with butter.",
         "tip": "",
-        "adds": [
-          "4 cloves garlic",
-          "4 tbsp butter"
-        ],
+        "adds": ["4 cloves garlic", "4 tbsp butter"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -177,9 +174,7 @@
         "holdMinutes": 10,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-chicken"
-        ],
+        "after": ["prep-chicken"],
         "dish": "chicken-parm"
       },
       {
@@ -210,19 +205,14 @@
         "doneTest": "cheese melted",
         "nudge": "Pour marinara over chicken, top with mozzarella, and cover until melted.",
         "tip": "Use a lid to trap heat and melt the cheese.",
-        "adds": [
-          "24 oz marinara sauce",
-          "1 cup mozzarella cheese"
-        ],
+        "adds": ["24 oz marinara sauce", "1 cup mozzarella cheese"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 10,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-chicken"
-        ],
+        "after": ["cook-chicken"],
         "dish": "chicken-parm"
       },
       {
@@ -234,18 +224,14 @@
         "doneTest": "pasta is al dente",
         "nudge": "Add spaghetti to the boiling water.",
         "tip": "Set a timer to prevent overcooking.",
-        "adds": [
-          "1 lb spaghetti"
-        ],
+        "adds": ["1 lb spaghetti"],
         "handsOn": false,
         "uses": "burner",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "boil-water"
-        ],
+        "after": ["boil-water"],
         "dish": "spaghetti"
       },
       {
@@ -257,18 +243,14 @@
         "doneTest": "bread is golden and crispy",
         "nudge": "Spread garlic butter on bread slices and toast in a dry skillet.",
         "tip": "Watch closely to avoid burning.",
-        "adds": [
-          "1 loaf french bread"
-        ],
+        "adds": ["1 loaf french bread"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 5,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-bread"
-        ],
+        "after": ["prep-bread"],
         "dish": "garlic-bread"
       }
     ],

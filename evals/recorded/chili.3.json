@@ -88,11 +88,7 @@
         "doneTest": "All vegetables diced and garlic minced",
         "nudge": "Dice the onions and bell peppers, and mince the garlic.",
         "tip": "Keep the onions and peppers in separate piles for cooking timing.",
-        "adds": [
-          "3 large yellow onion",
-          "3 bell pepper",
-          "6 cloves garlic"
-        ],
+        "adds": ["3 large yellow onion", "3 bell pepper", "6 cloves garlic"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -111,18 +107,14 @@
         "doneTest": "Meat fully browned with no pink",
         "nudge": "Brown the ground beef in a large pot over medium-high heat.",
         "tip": "Drain excess fat if there is an excessive amount.",
-        "adds": [
-          "4 lbs ground beef"
-        ],
+        "adds": ["4 lbs ground beef"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-veg"
-        ],
+        "after": ["prep-veg"],
         "dish": ""
       },
       {
@@ -134,19 +126,14 @@
         "doneTest": "Vegetables softened",
         "nudge": "Add the onions and bell peppers to the beef and cook until soft.",
         "tip": "Stir frequently to prevent sticking.",
-        "adds": [
-          "3 large yellow onion",
-          "3 bell pepper"
-        ],
+        "adds": ["3 large yellow onion", "3 bell pepper"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "brown-meat"
-        ],
+        "after": ["brown-meat"],
         "dish": ""
       },
       {
@@ -181,9 +168,7 @@
             "text": "Stir again to ensure nothing sticks to the bottom."
           }
         ],
-        "after": [
-          "saut-veg"
-        ],
+        "after": ["saut-veg"],
         "dish": ""
       }
     ],

@@ -145,11 +145,7 @@
         "doneTest": "batter smooth",
         "nudge": "Mix muffin batter according to box instructions.",
         "tip": "",
-        "adds": [
-          "2 boxes blueberry muffin mix",
-          "1 cup milk",
-          "4 tbsp butter"
-        ],
+        "adds": ["2 boxes blueberry muffin mix", "1 cup milk", "4 tbsp butter"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -246,10 +242,7 @@
             "text": "Flip potatoes."
           }
         ],
-        "after": [
-          "potatoes-prep",
-          "heat-oven-375"
-        ],
+        "after": ["potatoes-prep", "heat-oven-375"],
         "dish": "potatoes"
       },
       {
@@ -261,9 +254,7 @@
         "doneTest": "set center",
         "nudge": "Put quiche and muffin tins in the oven.",
         "tip": "Muffins may finish slightly before quiche.",
-        "adds": [
-          "2 pre-made deep dish crusts"
-        ],
+        "adds": ["2 pre-made deep dish crusts"],
         "handsOn": false,
         "uses": "oven",
         "attended": false,
@@ -275,10 +266,7 @@
             "text": "Remove muffins if golden brown."
           }
         ],
-        "after": [
-          "quiche-prep",
-          "muffins-prep"
-        ],
+        "after": ["quiche-prep", "muffins-prep"],
         "dish": "quiche"
       },
       {
@@ -290,9 +278,7 @@
         "doneTest": "ready to serve",
         "nudge": "Take fruit out of fridge and place in bowl.",
         "tip": "",
-        "adds": [
-          "2 lbs total mixed berries and melon"
-        ],
+        "adds": ["2 lbs total mixed berries and melon"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,

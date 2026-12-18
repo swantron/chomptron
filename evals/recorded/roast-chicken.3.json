@@ -131,18 +131,14 @@
         "doneTest": "Chicken buttered and cavity stuffed.",
         "nudge": "Pat the chicken dry, rub the butter under the skin, and stuff the cavity.",
         "tip": "Tuck the wings and tie the legs for even cooking.",
-        "adds": [
-          "1 whole (4 lb) chicken"
-        ],
+        "adds": ["1 whole (4 lb) chicken"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-aromatics"
-        ],
+        "after": ["prep-aromatics"],
         "dish": ""
       },
       {
@@ -166,10 +162,7 @@
             "text": "Rotate the pan for even roasting."
           }
         ],
-        "after": [
-          "season-chicken",
-          "heat-oven-400"
-        ],
+        "after": ["season-chicken", "heat-oven-400"],
         "dish": ""
       },
       {
@@ -188,9 +181,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "roast-chicken"
-        ],
+        "after": ["roast-chicken"],
         "dish": ""
       }
     ],

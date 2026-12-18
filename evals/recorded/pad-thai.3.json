@@ -125,9 +125,7 @@
         "doneTest": "Noodles are flexible but firm",
         "nudge": "Place rice noodles in a bowl of warm water.",
         "tip": "Do not soak until mushy as they will finish cooking in the wok.",
-        "adds": [
-          "4 oz rice noodles"
-        ],
+        "adds": ["4 oz rice noodles"],
         "handsOn": true,
         "uses": "none",
         "attended": false,
@@ -160,9 +158,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "soak-noodles"
-        ],
+        "after": ["soak-noodles"],
         "dish": ""
       },
       {
@@ -193,20 +189,14 @@
         "doneTest": "Shrimp opaque and pink",
         "nudge": "Sauté shrimp and tofu in oil over high heat.",
         "tip": "Remove cooked shrimp and tofu from the pan to avoid overcooking while the noodles fry.",
-        "adds": [
-          "0.5 lb shrimp",
-          "4 oz firm tofu",
-          "1 tbsp vegetable oil"
-        ],
+        "adds": ["0.5 lb shrimp", "4 oz firm tofu", "1 tbsp vegetable oil"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 5,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-ingredients"
-        ],
+        "after": ["prep-ingredients"],
         "dish": ""
       },
       {
@@ -229,10 +219,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "sear-shrimp-tofu",
-          "water-fry-noodles"
-        ],
+        "after": ["sear-shrimp-tofu", "water-fry-noodles"],
         "dish": ""
       },
       {
@@ -244,20 +231,14 @@
         "doneTest": "Everything piping hot",
         "nudge": "Add shrimp, tofu, bean sprouts, and chives to the pan and toss.",
         "tip": "Toss briefly so bean sprouts stay crunchy.",
-        "adds": [
-          "2 cups bean sprouts",
-          "1/4 cup peanuts",
-          "1 wedge lime"
-        ],
+        "adds": ["2 cups bean sprouts", "1/4 cup peanuts", "1 wedge lime"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "fry-noodles"
-        ],
+        "after": ["fry-noodles"],
         "dish": ""
       }
     ],

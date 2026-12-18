@@ -101,19 +101,14 @@
         "doneTest": "Beef is browned and no longer pink",
         "nudge": "Heat the oil in a large skillet over medium-high heat and add the ground beef.",
         "tip": "Break the beef into small crumbles with a wooden spoon as it cooks.",
-        "adds": [
-          "2 lb ground beef (80/20)",
-          "1 tbsp vegetable oil"
-        ],
+        "adds": ["2 lb ground beef (80/20)", "1 tbsp vegetable oil"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-veg"
-        ],
+        "after": ["prep-veg"],
         "dish": ""
       },
       {
@@ -144,18 +139,14 @@
         "doneTest": "Sauce is thickened and aromatic",
         "nudge": "Drain excess fat, add the taco seasoning packets and water as directed on the packet.",
         "tip": "Stir well to ensure the seasoning is evenly distributed.",
-        "adds": [
-          "2 packets taco seasoning mix"
-        ],
+        "adds": ["2 packets taco seasoning mix"],
         "handsOn": false,
         "uses": "burner",
         "attended": false,
         "holdMinutes": 20,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-beef"
-        ],
+        "after": ["cook-beef"],
         "dish": ""
       },
       {
@@ -167,18 +158,14 @@
         "doneTest": "Shells are warm and crisp",
         "nudge": "Place the taco shells on a baking sheet and put them in the preheated 350 F oven.",
         "tip": "Watch them closely so they do not burn.",
-        "adds": [
-          "18 taco shells"
-        ],
+        "adds": ["18 taco shells"],
         "handsOn": false,
         "uses": "oven",
         "attended": false,
         "holdMinutes": 5,
         "ovenF": 350,
         "cues": [],
-        "after": [
-          "heat-oven-350"
-        ],
+        "after": ["heat-oven-350"],
         "dish": ""
       },
       {
@@ -202,10 +189,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "season-beef",
-          "toast-shells"
-        ],
+        "after": ["season-beef", "toast-shells"],
         "dish": ""
       }
     ],

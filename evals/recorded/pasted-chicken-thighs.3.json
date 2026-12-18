@@ -114,19 +114,14 @@
         "doneTest": "Thighs patted dry and seasoned",
         "nudge": "Pat the 8 chicken thighs dry and season them with salt, pepper, and 1 tsp dried thyme.",
         "tip": "",
-        "adds": [
-          "8 bone-in chicken thighs",
-          "1 tsp dried thyme"
-        ],
+        "adds": ["8 bone-in chicken thighs", "1 tsp dried thyme"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-ingredients"
-        ],
+        "after": ["prep-ingredients"],
         "dish": ""
       },
       {
@@ -138,18 +133,14 @@
         "doneTest": "Skin side is golden brown",
         "nudge": "Sear the thighs skin side down in an oven-safe skillet with 2 tbsp olive oil over medium-high heat.",
         "tip": "Use your oven-safe skillet.",
-        "adds": [
-          "2 tbsp olive oil"
-        ],
+        "adds": ["2 tbsp olive oil"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "season-chicken"
-        ],
+        "after": ["season-chicken"],
         "dish": ""
       },
       {
@@ -161,10 +152,7 @@
         "doneTest": "Internal temperature reaches 175 F",
         "nudge": "Flip the thighs, add the minced garlic, lemon zest, and juice to the skillet, then roast in the oven.",
         "tip": "Use an instant-read thermometer to check the thickest part of the meat.",
-        "adds": [
-          "4 cloves garlic",
-          "1 lemon"
-        ],
+        "adds": ["4 cloves garlic", "1 lemon"],
         "handsOn": true,
         "uses": "oven",
         "attended": false,
@@ -176,10 +164,7 @@
             "text": "Check temperature to see if thighs are approaching 175 F."
           }
         ],
-        "after": [
-          "sear-chicken",
-          "heat-oven-425"
-        ],
+        "after": ["sear-chicken", "heat-oven-425"],
         "dish": ""
       },
       {
@@ -198,9 +183,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "roast-chicken"
-        ],
+        "after": ["roast-chicken"],
         "dish": ""
       }
     ],

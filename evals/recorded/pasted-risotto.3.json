@@ -76,9 +76,7 @@
         "doneTest": "stock is hot",
         "nudge": "Place the stock in a saucepan over low heat.",
         "tip": "",
-        "adds": [
-          "6 cups chicken stock"
-        ],
+        "adds": ["6 cups chicken stock"],
         "handsOn": false,
         "uses": "burner",
         "attended": false,
@@ -135,19 +133,14 @@
         "doneTest": "mushrooms browned",
         "nudge": "Sauté the sliced mushrooms in 1 tbsp butter.",
         "tip": "Set mushrooms aside once browned.",
-        "adds": [
-          "12 oz mushrooms",
-          "1 tbsp butter"
-        ],
+        "adds": ["12 oz mushrooms", "1 tbsp butter"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 20,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep"
-        ],
+        "after": ["prep"],
         "dish": ""
       },
       {
@@ -159,11 +152,7 @@
         "doneTest": "onion is soft and rice is toasted",
         "nudge": "Cook the onion in 1 tbsp butter, then add the rice to toast.",
         "tip": "Stir constantly to prevent burning.",
-        "adds": [
-          "1 onion",
-          "1 tbsp butter",
-          "1 1/2 cups arborio rice"
-        ],
+        "adds": ["1 onion", "1 tbsp butter", "1 1/2 cups arborio rice"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
@@ -175,10 +164,7 @@
             "text": "Add rice to the pan."
           }
         ],
-        "after": [
-          "saute-mushrooms",
-          "prep-later"
-        ],
+        "after": ["saute-mushrooms", "prep-later"],
         "dish": ""
       },
       {
@@ -190,18 +176,14 @@
         "doneTest": "wine absorbed",
         "nudge": "Pour the white wine into the pan and stir.",
         "tip": "",
-        "adds": [
-          "1/2 cup white wine"
-        ],
+        "adds": ["1/2 cup white wine"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-base"
-        ],
+        "after": ["cook-base"],
         "dish": ""
       },
       {
@@ -220,10 +202,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "add-wine",
-          "warm-stock"
-        ],
+        "after": ["add-wine", "warm-stock"],
         "dish": ""
       },
       {
@@ -235,21 +214,14 @@
         "doneTest": "butter melted and ingredients combined",
         "nudge": "Stir in the reserved mushrooms, parmesan, and the final 1 tbsp butter.",
         "tip": "Serve immediately.",
-        "adds": [
-          "3/4 cup grated parmesan",
-          "1 tbsp butter"
-        ],
+        "adds": ["3/4 cup grated parmesan", "1 tbsp butter"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "risotto-finish",
-          "saute-mushrooms",
-          "prep-later"
-        ],
+        "after": ["risotto-finish", "saute-mushrooms", "prep-later"],
         "dish": ""
       }
     ],

@@ -126,9 +126,7 @@
         "doneTest": "potatoes are cut into wedges",
         "nudge": "Cut the potatoes into wedges and toss with oil, salt, and pepper.",
         "tip": "",
-        "adds": [
-          "3 lbs russet potatoes"
-        ],
+        "adds": ["3 lbs russet potatoes"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -166,11 +164,7 @@
         "doneTest": "lettuce, tomatoes, and red onion are sliced",
         "nudge": "Slice the lettuce, tomatoes, and red onion for the burgers.",
         "tip": "",
-        "adds": [
-          "1 head lettuce",
-          "2 large tomato",
-          "1 red onion"
-        ],
+        "adds": ["1 head lettuce", "2 large tomato", "1 red onion"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -201,10 +195,7 @@
             "text": "Flip the fries."
           }
         ],
-        "after": [
-          "prep-fries",
-          "heat-oven-425"
-        ],
+        "after": ["prep-fries", "heat-oven-425"],
         "dish": "fries"
       },
       {
@@ -240,9 +231,7 @@
         "doneTest": "patties are formed and seasoned",
         "nudge": "Shape the ground beef into 6 patties and season with salt and pepper.",
         "tip": "",
-        "adds": [
-          "2.5 lb ground beef"
-        ],
+        "adds": ["2.5 lb ground beef"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -261,9 +250,7 @@
         "doneTest": "internal temperature of 160F",
         "nudge": "Cook the patties on a hot griddle or pan.",
         "tip": "Toast the buns on the same pan after the burgers are done.",
-        "adds": [
-          "6 buns"
-        ],
+        "adds": ["6 buns"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
@@ -275,9 +262,7 @@
             "text": "Flip the patties."
           }
         ],
-        "after": [
-          "form-burgers"
-        ],
+        "after": ["form-burgers"],
         "dish": "burgers"
       },
       {
@@ -296,9 +281,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-burgers"
-        ],
+        "after": ["cook-burgers"],
         "dish": ""
       }
     ],

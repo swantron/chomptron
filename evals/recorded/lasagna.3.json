@@ -158,9 +158,7 @@
             "text": "Add tomato paste and crushed tomatoes."
           }
         ],
-        "after": [
-          "prep-veg"
-        ],
+        "after": ["prep-veg"],
         "dish": ""
       },
       {
@@ -172,20 +170,14 @@
         "doneTest": "Sauce coats the back of a spoon",
         "nudge": "Make the white sauce.",
         "tip": "Whisk constantly to avoid lumps.",
-        "adds": [
-          "4 tbsp butter",
-          "4 tbsp all-purpose flour",
-          "4 cups milk"
-        ],
+        "adds": ["4 tbsp butter", "4 tbsp all-purpose flour", "4 cups milk"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 15,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "make-sauce"
-        ],
+        "after": ["make-sauce"],
         "dish": ""
       },
       {
@@ -197,18 +189,14 @@
         "doneTest": "Noodles al dente",
         "nudge": "Boil the pasta in salted water.",
         "tip": "Drain immediately and layer while warm.",
-        "adds": [
-          "1 box (16 oz) lasagna noodles"
-        ],
+        "adds": ["1 box (16 oz) lasagna noodles"],
         "handsOn": false,
         "uses": "burner",
         "attended": false,
         "holdMinutes": 5,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "make-bechamel"
-        ],
+        "after": ["make-bechamel"],
         "dish": ""
       },
       {
@@ -239,10 +227,7 @@
         "doneTest": "Cheese bubbling and browned",
         "nudge": "Layer the lasagna and bake.",
         "tip": "Layer sauce, noodles, béchamel, and cheese twice.",
-        "adds": [
-          "16 oz mozzarella cheese",
-          "1 cup parmesan cheese"
-        ],
+        "adds": ["16 oz mozzarella cheese", "1 cup parmesan cheese"],
         "handsOn": true,
         "uses": "oven",
         "attended": false,

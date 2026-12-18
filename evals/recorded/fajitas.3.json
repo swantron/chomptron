@@ -130,11 +130,7 @@
         "doneTest": "chicken and veggies sliced",
         "nudge": "Slice chicken breasts, bell peppers, and one onion into strips.",
         "tip": "Use a sharp knife for clean slices.",
-        "adds": [
-          "1.5 lb chicken breast",
-          "3 bell peppers",
-          "1 yellow onion"
-        ],
+        "adds": ["1.5 lb chicken breast", "3 bell peppers", "1 yellow onion"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -153,19 +149,14 @@
         "doneTest": "liquid absorbed and rice tender",
         "nudge": "Simmer the rice with tomato sauce and water.",
         "tip": "Keep covered to ensure even steaming.",
-        "adds": [
-          "1 cup white rice",
-          "8 oz tomato sauce"
-        ],
+        "adds": ["1 cup white rice", "8 oz tomato sauce"],
         "handsOn": false,
         "uses": "burner",
         "attended": false,
         "holdMinutes": 30,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "rice-prep"
-        ],
+        "after": ["rice-prep"],
         "dish": "mexican-rice"
       },
       {
@@ -177,9 +168,7 @@
         "doneTest": "beans hot throughout",
         "nudge": "Empty beans into a saucepan and heat over low.",
         "tip": "Stir occasionally to prevent sticking.",
-        "adds": [
-          "2 cans (15 oz each) canned pinto beans"
-        ],
+        "adds": ["2 cans (15 oz each) canned pinto beans"],
         "handsOn": false,
         "uses": "burner",
         "attended": true,
@@ -198,19 +187,14 @@
         "doneTest": "chicken cooked through",
         "nudge": "Sauté the chicken and vegetables with fajita seasoning.",
         "tip": "Do not overcrowd the pan; work in batches if necessary.",
-        "adds": [
-          "2 packets fajita seasoning",
-          "2 tbsp cooking oil"
-        ],
+        "adds": ["2 packets fajita seasoning", "2 tbsp cooking oil"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 5,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-fajitas"
-        ],
+        "after": ["prep-fajitas"],
         "dish": "chicken-fajitas"
       },
       {
@@ -222,20 +206,14 @@
         "doneTest": "meal plated",
         "nudge": "Warm the tortillas and plate the fajitas, rice, and beans.",
         "tip": "Serve immediately.",
-        "adds": [
-          "8 flour tortillas"
-        ],
+        "adds": ["8 flour tortillas"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-rice",
-          "cook-beans",
-          "cook-fajitas"
-        ],
+        "after": ["cook-rice", "cook-beans", "cook-fajitas"],
         "dish": ""
       }
     ],

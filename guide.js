@@ -90,8 +90,7 @@ function renderInputKind() {
     pill.classList.toggle("is-on", on);
     pill.setAttribute("aria-pressed", on ? "true" : "false");
   });
-  let line =
-    "Give me a recipe, a link, a photo, or just the name of the meal. I'll build the plan and walk you through every step.";
+  let line = "Give me a recipe, a link, a photo, or just the name of the meal.";
   let action = "Plan it";
   if (input.kind === "link") {
     line = `Recipe on ${siteOf(input.url)}. I'll read it from the page.`;
@@ -2501,6 +2500,36 @@ const EXAMPLES = {
 
 // The first screen shows what chomptron makes: the roast chicken plan in miniature, one bar
 // per step on the same folded clock as the real chart. Tapping it opens the full plan.
+function openTweaks(focus = true) {
+  $("tweaksRow").hidden = false;
+  $("tweaksBtn").hidden = true;
+  $("tweaksBtn").setAttribute("aria-expanded", "true");
+  if (focus) $("tweaksInput").focus();
+}
+
+// The example as a schedule, not a list: a row per station (oven, stove, hands), on the
+// clock, ending at dinner. Two things in the oven at once sit on two lines of its row, so
+// the sharing shows.
+const PREVIEW_STATIONS = [
+  ["oven", "Oven"],
+  ["burner", "Stove"],
+  ["hands", "Hands"],
+  ["none", "Resting"],
+];
+
+// "5 PM" on the hour, "5:30" between: short enough for a phone-width axis.
+function previewClock(minutes) {
+  const hour = Math.floor(minutes / 60) % 24;
+  const minute = minutes % 60;
+  const h12 = hour % 12 || 12;
+  if (!minute) return `${h12} ${hour < 12 ? "AM" : "PM"}`;
+  return `${h12}:${String(minute).padStart(2, "0")}`;
+}
+
+function clockOf(minutes) {
+  return `${pad(Math.floor(minutes / 60) % 24)}:${pad(minutes % 60)}`;
+}
+
 async function renderExamplePreview() {
   const box = $("examplePreview");
   if (!box) return;
@@ -2508,37 +2537,79 @@ async function renderExamplePreview() {
     const response = await fetch("/examples/roast-chicken.json");
     if (!response.ok) return;
     const chart = ChompPlan.normalizeChart(await response.json());
-    const fit = ChompPlan.timeScale(chart);
+    const span = ChompPlan.spanMinutes(chart);
+    const serve = toMinutes(chart.serveAt || "18:00");
+    const start = serve - span;
+    const at = (minute) => `${(minute / span) * 100}%`;
     const steps = [...chart.steps].sort(
       (a, b) => a.startMinute - b.startMinute,
     );
+    const oven = steps.find((step) => step.ovenF);
     const head = document.createElement("span");
     head.className = "preview-head";
-    head.textContent = `${chart.title}: ${steps.length} steps, ${ChompPlan.formatDuration(fit.span)}, everything on the table at once`;
-    const rows = document.createElement("span");
-    rows.className = "preview-rows";
-    steps.forEach((step) => {
+    head.textContent = `${chart.title} for ${chart.servings}: start ${timeLabel(clockOf(start))}, eat ${timeLabel(clockOf(serve))}. One oven, everything hot at once.`;
+
+    const grid = document.createElement("span");
+    grid.className = "preview-grid";
+    // The clock along the top: on the hour, or the half hour for a short cook.
+    const axis = document.createElement("span");
+    axis.className = "preview-axis";
+    axis.append(document.createElement("span"));
+    const ticks = document.createElement("span");
+    ticks.className = "preview-ticks";
+    const every = span > 90 ? 60 : 30;
+    for (
+      let clock = Math.ceil(start / every) * every;
+      clock <= serve;
+      clock += every
+    ) {
+      const tick = document.createElement("span");
+      tick.textContent = previewClock(clock);
+      tick.style.left = at(clock - start);
+      ticks.append(tick);
+    }
+    axis.append(ticks);
+    grid.append(axis);
+
+    PREVIEW_STATIONS.forEach(([uses, label]) => {
+      const here = steps.filter((step) => step.uses === uses);
+      if (!here.length) return;
+      // Overlapping steps on one station go on separate lines.
+      const lines = [];
+      const lineOf = new Map();
+      here.forEach((step) => {
+        let line = lines.findIndex((end) => end <= step.startMinute);
+        if (line < 0) line = lines.push(0) - 1;
+        lines[line] = step.startMinute + step.durationMinutes;
+        lineOf.set(step, line);
+      });
       const row = document.createElement("span");
-      row.className = "preview-row";
+      row.className = `preview-row is-${uses}`;
       const name = document.createElement("span");
       name.className = "preview-name";
-      name.textContent = step.name;
+      name.textContent =
+        uses === "oven" && oven ? `${label} ${oven.ovenF}°` : label;
       const track = document.createElement("span");
       track.className = "preview-track";
-      const bar = document.createElement("span");
-      bar.className = `preview-bar${step.uses === "hands" ? " is-hands" : ""}`;
-      const from = fit.at(step.startMinute);
-      const to = fit.at(step.startMinute + step.durationMinutes);
-      bar.style.left = `${from * 100}%`;
-      bar.style.width = `${Math.max((to - from) * 100, 2)}%`;
-      track.append(bar);
+      track.style.setProperty("--lines", lines.length);
+      here.forEach((step) => {
+        const bar = document.createElement("span");
+        bar.className = "preview-bar";
+        // Only a long bar has room for its name; the rest carry it as a tooltip.
+        if (step.durationMinutes >= span * 0.25) bar.textContent = step.name;
+        bar.title = step.name;
+        bar.style.left = at(step.startMinute);
+        bar.style.width = at(step.durationMinutes);
+        bar.style.setProperty("--line", lineOf.get(step));
+        track.append(bar);
+      });
       row.append(name, track);
-      rows.append(row);
+      grid.append(row);
     });
     const open = document.createElement("span");
     open.className = "preview-open";
     open.textContent = "See this plan →";
-    box.replaceChildren(head, rows, open);
+    box.replaceChildren(head, grid, open);
     box.hidden = false;
   } catch {
     // Offline or blocked: the example links below still work.
@@ -2636,6 +2707,8 @@ document.addEventListener("DOMContentLoaded", () => {
     event.preventDefault();
     readPhotos(photos);
   });
+  // A browser that kept a typed tweak across a reload shows it, rather than hide it.
+  if ($("tweaksInput").value.trim()) openTweaks(false);
   $("tweaksInput").addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
       event.preventDefault();

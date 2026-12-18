@@ -739,11 +739,16 @@ function checkRestBudget(req) {
     return;
   }
   if (rec.count >= REST_HOURLY_LIMIT) {
+    const minutes = Math.max(
+      1,
+      Math.ceil((rec.start + 60 * 60 * 1000 - now) / 60000),
+    );
     const err = new Error(
-      `Hourly recipe limit (${REST_HOURLY_LIMIT}) reached for this address — try again later.`,
+      `That's ${REST_HOURLY_LIMIT} plans in an hour from this connection, the most chomptron makes. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`,
     );
     err.status = 429;
     err.reason = "rate_limited";
+    err.retryAfter = minutes * 60;
     throw err;
   }
   rec.count++;
@@ -846,22 +851,29 @@ async function generateJson(prompt) {
 }
 
 function sendModelError(res, error) {
+  // Chomptron's own hourly limit is expected, not a failure: say so plainly, and log it
+  // below ERROR so it doesn't page anyone. It isn't the model's quota either.
+  if (error && error.reason === "rate_limited") {
+    console.warn("Rate limited:", error.message);
+    return res.status(429).json({
+      success: false,
+      error: error.message,
+      retryAfter: error.retryAfter || null,
+    });
+  }
   console.error("Error:", error);
   if (isQuotaError(error)) {
     usageStats.quotaErrors++;
     const retryDelay = extractRetryDelay(error);
     const retrySeconds = retryDelay ? Math.ceil(retryDelay / 1000) : null;
-    let errorMessage = "API quota exceeded. ";
-    if (retrySeconds) {
-      errorMessage += `Please try again in ${retrySeconds} seconds. `;
-    }
-    errorMessage += `Current model: ${GEMINI_MODEL}. `;
+    const wait = retrySeconds
+      ? `Try again in ${retrySeconds} seconds.`
+      : "Try again in a minute.";
     return res.status(429).json({
       success: false,
-      error: errorMessage,
+      error: `Chomptron's cooking model is at capacity right now. ${wait}`,
       retryAfter: retrySeconds,
       quotaExceeded: true,
-      model: GEMINI_MODEL,
     });
   }
   usageStats.otherErrors++;

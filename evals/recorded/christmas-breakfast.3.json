@@ -124,18 +124,14 @@
         "doneTest": "Center is set",
         "nudge": "Place the breakfast casserole into the oven.",
         "tip": "The casserole can hold in the turned-off oven for up to 15 minutes if needed.",
-        "adds": [
-          "1 9x13 pan sausage breakfast casserole"
-        ],
+        "adds": ["1 9x13 pan sausage breakfast casserole"],
         "handsOn": true,
         "uses": "oven",
         "attended": false,
         "holdMinutes": 15,
         "ovenF": 350,
         "cues": [],
-        "after": [
-          "heat-oven-350"
-        ],
+        "after": ["heat-oven-350"],
         "dish": "casserole"
       },
       {
@@ -147,18 +143,14 @@
         "doneTest": "Bacon is crispy",
         "nudge": "Place bacon on a baking sheet and put in the oven alongside the casserole.",
         "tip": "Monitor closely to ensure it reaches desired crispness.",
-        "adds": [
-          "1 lb bacon"
-        ],
+        "adds": ["1 lb bacon"],
         "handsOn": true,
         "uses": "oven",
         "attended": false,
         "holdMinutes": 10,
         "ovenF": 350,
         "cues": [],
-        "after": [
-          "bake-casserole"
-        ],
+        "after": ["bake-casserole"],
         "dish": "bacon"
       },
       {
@@ -170,18 +162,14 @@
         "doneTest": "Rolls are golden brown",
         "nudge": "Remove bacon and place cinnamon rolls in the oven.",
         "tip": "Check for golden brown color before removing.",
-        "adds": [
-          "12 count cinnamon rolls"
-        ],
+        "adds": ["12 count cinnamon rolls"],
         "handsOn": true,
         "uses": "oven",
         "attended": false,
         "holdMinutes": 10,
         "ovenF": 350,
         "cues": [],
-        "after": [
-          "bake-bacon"
-        ],
+        "after": ["bake-bacon"],
         "dish": "rolls"
       },
       {
@@ -193,9 +181,7 @@
         "doneTest": "Fruit is chopped and combined",
         "nudge": "Wash and chop the fruit medley for the salad.",
         "tip": "Keep the fruit salad in the refrigerator until serving time.",
-        "adds": [
-          "2 lbs fresh fruit medley"
-        ],
+        "adds": ["2 lbs fresh fruit medley"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -221,9 +207,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "bake-rolls"
-        ],
+        "after": ["bake-rolls"],
         "dish": ""
       }
     ],

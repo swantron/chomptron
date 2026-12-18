@@ -62,9 +62,7 @@
     ],
     "prep": [],
     "dietNotes": [],
-    "assumptions": [
-      "Check pantry for enough flour and butter."
-    ],
+    "assumptions": ["Check pantry for enough flour and butter."],
     "dishes": [
       {
         "id": "chicken",
@@ -98,9 +96,7 @@
         "doneTest": "potatoes sliced into sticks",
         "nudge": "Wash and cut potatoes into uniform sticks.",
         "tip": "Keep potato sticks in a bowl of cold water until ready to air fry to remove excess starch.",
-        "adds": [
-          "3 medium russet potatoes"
-        ],
+        "adds": ["3 medium russet potatoes"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -131,9 +127,7 @@
             "text": "Shake the fries."
           }
         ],
-        "after": [
-          "prep-fries"
-        ],
+        "after": ["prep-fries"],
         "dish": "fries"
       },
       {
@@ -200,9 +194,7 @@
             "text": "Flip the tenders."
           }
         ],
-        "after": [
-          "cook-fries"
-        ],
+        "after": ["cook-fries"],
         "dish": "chicken"
       },
       {
@@ -214,18 +206,14 @@
         "doneTest": "corn tender",
         "nudge": "Add corn to boiling water.",
         "tip": "",
-        "adds": [
-          "3 ears corn on the cob"
-        ],
+        "adds": ["3 ears corn on the cob"],
         "handsOn": false,
         "uses": "burner",
         "attended": false,
         "holdMinutes": 5,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "heat-water"
-        ],
+        "after": ["heat-water"],
         "dish": "corn"
       },
       {
@@ -237,18 +225,14 @@
         "doneTest": "corn buttered",
         "nudge": "Drain the corn and coat with butter.",
         "tip": "",
-        "adds": [
-          "2 tbsp butter"
-        ],
+        "adds": ["2 tbsp butter"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 5,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-corn"
-        ],
+        "after": ["cook-corn"],
         "dish": "corn"
       },
       {
@@ -267,10 +251,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-chicken",
-          "finish-corn"
-        ],
+        "after": ["cook-chicken", "finish-corn"],
         "dish": ""
       }
     ],

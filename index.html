@@ -207,7 +207,15 @@
 
       <main>
         <section id="startPanel" class="input-section">
-          <h1 class="visually-hidden">Chomptron: plan the cook, then run it</h1>
+          <!-- The promise first: what comes out, before the ways to put a recipe in. -->
+          <div class="start-hero">
+            <h1>Every dish done at the same time.</h1>
+            <p class="start-sub">
+              Tell me the meal and when you eat. I'll time every step around
+              your oven and stovetop, call each one as you cook, and re-plan if
+              something runs long.
+            </p>
+          </div>
           <div class="bot-say">
             <img
               src="/chomptron_192x192.png"
@@ -219,7 +227,6 @@
             <div class="bot-bubble">
               <p id="sourceLabel" aria-live="polite">
                 Give me a recipe, a link, a photo, or just the name of the meal.
-                I'll build the plan and walk you through every step.
               </p>
             </div>
           </div>
@@ -264,15 +271,27 @@
             placeholder="e.g. pulled pork sandwiches with tater tots for 6 on Sunday, or paste a recipe or a link"
             rows="4"
           ></textarea>
-          <button
-            type="button"
-            id="addDishBtn"
-            class="link-btn add-dish"
-            onclick="addDish()"
-          >
-            + Add a second dish
-          </button>
-          <label class="tweaks-row" for="tweaksInput">
+          <div class="box-links">
+            <button
+              type="button"
+              id="tweaksBtn"
+              class="link-btn"
+              aria-expanded="false"
+              aria-controls="tweaksRow"
+              onclick="openTweaks()"
+            >
+              + Tweaks
+            </button>
+            <button
+              type="button"
+              id="addDishBtn"
+              class="link-btn add-dish"
+              onclick="addDish()"
+            >
+              + Add a second dish
+            </button>
+          </div>
+          <label id="tweaksRow" class="tweaks-row" for="tweaksInput" hidden>
             <span class="tweaks-label">Tweaks</span>
             <input
               id="tweaksInput"

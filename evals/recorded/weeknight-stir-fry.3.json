@@ -141,9 +141,7 @@
         "doneTest": "Rice tender",
         "nudge": "Add rice to boiling water, cover, and reduce heat to low.",
         "tip": "",
-        "adds": [
-          "2 cups white rice"
-        ],
+        "adds": ["2 cups white rice"],
         "handsOn": true,
         "uses": "burner",
         "attended": false,
@@ -155,9 +153,7 @@
             "text": "Check if rice has absorbed most water."
           }
         ],
-        "after": [
-          "rice-boil"
-        ],
+        "after": ["rice-boil"],
         "dish": "rice"
       },
       {
@@ -169,18 +165,14 @@
         "doneTest": "Chicken browned",
         "nudge": "Heat oil in a large pan or wok and sear chicken strips.",
         "tip": "",
-        "adds": [
-          "1.5 tbsp vegetable oil"
-        ],
+        "adds": ["1.5 tbsp vegetable oil"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-stir-fry"
-        ],
+        "after": ["prep-stir-fry"],
         "dish": "stir-fry"
       },
       {
@@ -192,19 +184,14 @@
         "doneTest": "Broccoli bright green and tender-crisp",
         "nudge": "Add broccoli to the pan with remaining oil and a splash of water if needed to steam.",
         "tip": "",
-        "adds": [
-          "1 lb broccoli florets",
-          "1.5 tbsp vegetable oil"
-        ],
+        "adds": ["1 lb broccoli florets", "1.5 tbsp vegetable oil"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-chicken"
-        ],
+        "after": ["cook-chicken"],
         "dish": "stir-fry"
       },
       {
@@ -223,10 +210,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-broccoli",
-          "prep-stir-fry"
-        ],
+        "after": ["cook-broccoli", "prep-stir-fry"],
         "dish": "stir-fry"
       },
       {
@@ -245,10 +229,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "rice-cook",
-          "finish-stir-fry"
-        ],
+        "after": ["rice-cook", "finish-stir-fry"],
         "dish": ""
       }
     ],

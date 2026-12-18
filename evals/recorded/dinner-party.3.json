@@ -163,12 +163,7 @@
         "doneTest": "Vegetables are chopped",
         "nudge": "Chop the onions, carrots, celery, and garlic.",
         "tip": "",
-        "adds": [
-          "2 onion",
-          "3 carrots",
-          "3 stalks celery",
-          "1 head garlic"
-        ],
+        "adds": ["2 onion", "3 carrots", "3 stalks celery", "1 head garlic"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -187,18 +182,14 @@
         "doneTest": "Ribs are browned on all sides",
         "nudge": "Brown the short ribs in a heavy pot on the stovetop.",
         "tip": "Use high heat for a good crust.",
-        "adds": [
-          "6 lb beef short ribs"
-        ],
+        "adds": ["6 lb beef short ribs"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-veg"
-        ],
+        "after": ["prep-veg"],
         "dish": "short-ribs"
       },
       {
@@ -229,20 +220,14 @@
         "doneTest": "Meat is fork tender",
         "nudge": "Add wine and broth to the pot and place in the oven.",
         "tip": "Cover tightly; the ribs can hold in the oven with the heat off for 30 minutes.",
-        "adds": [
-          "750 ml red wine",
-          "4 cups beef broth"
-        ],
+        "adds": ["750 ml red wine", "4 cups beef broth"],
         "handsOn": false,
         "uses": "oven",
         "attended": false,
         "holdMinutes": 30,
         "ovenF": 325,
         "cues": [],
-        "after": [
-          "sear-ribs",
-          "heat-oven-325"
-        ],
+        "after": ["sear-ribs", "heat-oven-325"],
         "dish": "short-ribs"
       },
       {
@@ -265,9 +250,7 @@
         "holdMinutes": 15,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "braise-ribs"
-        ],
+        "after": ["braise-ribs"],
         "dish": "polenta"
       },
       {
@@ -298,19 +281,14 @@
         "doneTest": "Broccolini is tender and charred",
         "nudge": "Place broccolini in the oven on a sheet pan.",
         "tip": "Dress with lemon after roasting.",
-        "adds": [
-          "2 bunches broccolini",
-          "1 lemon"
-        ],
+        "adds": ["2 bunches broccolini", "1 lemon"],
         "handsOn": false,
         "uses": "oven",
         "attended": false,
         "holdMinutes": 5,
         "ovenF": 400,
         "cues": [],
-        "after": [
-          "heat-oven-400"
-        ],
+        "after": ["heat-oven-400"],
         "dish": "broccolini"
       }
     ],

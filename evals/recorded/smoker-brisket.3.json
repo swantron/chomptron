@@ -155,9 +155,7 @@
         "holdMinutes": 60,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "brisket-start"
-        ],
+        "after": ["brisket-start"],
         "dish": "brisket"
       },
       {
@@ -169,9 +167,7 @@
         "doneTest": "Beans are bubbly and heated through",
         "nudge": "Pour the canned baked beans into a large pot on the stovetop.",
         "tip": "Simmer on low to prevent sticking.",
-        "adds": [
-          "6 cans (15 oz each) canned baked beans"
-        ],
+        "adds": ["6 cans (15 oz each) canned baked beans"],
         "handsOn": false,
         "uses": "burner",
         "attended": false,
@@ -245,10 +241,7 @@
         "holdMinutes": 60,
         "ovenF": 350,
         "cues": [],
-        "after": [
-          "mac-sauce",
-          "heat-oven-350"
-        ],
+        "after": ["mac-sauce", "heat-oven-350"],
         "dish": "mac-cheese"
       },
       {
@@ -260,9 +253,7 @@
         "doneTest": "Pasta is al dente",
         "nudge": "Boil the macaroni in salted water.",
         "tip": "Drain immediately once cooked.",
-        "adds": [
-          "2 lb macaroni pasta"
-        ],
+        "adds": ["2 lb macaroni pasta"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
@@ -288,11 +279,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "brisket-rest",
-          "mac-bake",
-          "beans-prep"
-        ],
+        "after": ["brisket-rest", "mac-bake", "beans-prep"],
         "dish": ""
       }
     ],

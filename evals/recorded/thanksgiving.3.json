@@ -160,10 +160,7 @@
         "doneTest": "Turkey seasoned",
         "nudge": "Rub the turkey with butter and salt.",
         "tip": "",
-        "adds": [
-          "14 lb whole turkey",
-          "4 tbsp butter"
-        ],
+        "adds": ["14 lb whole turkey", "4 tbsp butter"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -213,10 +210,7 @@
             "text": "Check the thigh for 165 F."
           }
         ],
-        "after": [
-          "prep-turkey",
-          "heat-oven-325"
-        ],
+        "after": ["prep-turkey", "heat-oven-325"],
         "dish": "turkey"
       },
       {
@@ -275,9 +269,7 @@
         "doneTest": "Potatoes in water",
         "nudge": "Peel, chop, and cover potatoes with water.",
         "tip": "",
-        "adds": [
-          "5 lb potatoes"
-        ],
+        "adds": ["5 lb potatoes"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -303,9 +295,7 @@
         "holdMinutes": 60,
         "ovenF": 350,
         "cues": [],
-        "after": [
-          "prep-stuffing"
-        ],
+        "after": ["prep-stuffing"],
         "dish": "stuffing"
       },
       {
@@ -324,9 +314,7 @@
         "holdMinutes": 30,
         "ovenF": 350,
         "cues": [],
-        "after": [
-          "prep-casserole"
-        ],
+        "after": ["prep-casserole"],
         "dish": "casserole"
       },
       {
@@ -350,9 +338,7 @@
             "text": "Check if tender."
           }
         ],
-        "after": [
-          "peel-potatoes"
-        ],
+        "after": ["peel-potatoes"],
         "dish": "potatoes"
       },
       {
@@ -371,9 +357,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "roast-turkey"
-        ],
+        "after": ["roast-turkey"],
         "dish": "turkey"
       },
       {
@@ -385,19 +369,14 @@
         "doneTest": "Mashed",
         "nudge": "Drain and mash potatoes with butter and cream.",
         "tip": "Keep warm until served.",
-        "adds": [
-          "1 lb butter",
-          "1 pint heavy cream"
-        ],
+        "adds": ["1 lb butter", "1 pint heavy cream"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 30,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "boil-potatoes"
-        ],
+        "after": ["boil-potatoes"],
         "dish": "potatoes"
       }
     ],

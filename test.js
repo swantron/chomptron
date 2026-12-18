@@ -300,6 +300,15 @@ assert(
     serverCode.includes("REST_HOURLY_RECIPE_LIMIT"),
   "MCP budget is file-persisted and the website has a server-side hourly cap",
 );
+assert(
+  serverCode.indexOf('error.reason === "rate_limited"') <
+    serverCode.indexOf(
+      "if (isQuotaError(error)) {\n    usageStats.quotaErrors++;\n    const retryDelay = extractRetryDelay(error);\n    const retrySeconds = retryDelay ? Math.ceil(retryDelay / 1000) : null;\n    const wait",
+    ) &&
+    serverCode.includes('console.warn("Rate limited:"') &&
+    !serverCode.includes("Hourly recipe limit"),
+  "the site's own hourly limit says so plainly, below ERROR, never as the model's quota",
+);
 assert(fs.existsSync("./server.json"), "MCP registry manifest exists");
 
 // HTML content validation
@@ -2479,8 +2488,12 @@ assert(
 }
 assert(
   html.includes("Give me a recipe, a link, a photo") &&
-    guide.includes("I'll build the plan and walk you through every step"),
-  "the intro says what chomptron does",
+    guide.includes(
+      '"Give me a recipe, a link, a photo, or just the name of the meal."',
+    ) &&
+    html.includes("<h1>Every dish done at the same time.</h1>") &&
+    html.indexOf('class="start-hero"') < html.indexOf('class="bot-say"'),
+  "the start page leads with what chomptron does, then how to give it a meal",
 );
 assert(!/We'll|we'll/.test(html), "the page speaks as chomptron, not 'we'");
 assert(

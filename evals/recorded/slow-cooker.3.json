@@ -134,9 +134,7 @@
         "doneTest": "Pork is rubbed with salt and pepper",
         "nudge": "Place the pork shoulder in the slow cooker and season well with salt and pepper.",
         "tip": "Trim any excess fat before placing in the slow cooker.",
-        "adds": [
-          "3 lb pork shoulder"
-        ],
+        "adds": ["3 lb pork shoulder"],
         "handsOn": true,
         "uses": "slow-cooker",
         "attended": false,
@@ -167,9 +165,7 @@
             "text": "Check if pork is tender."
           }
         ],
-        "after": [
-          "prep-pork"
-        ],
+        "after": ["prep-pork"],
         "dish": "pork"
       },
       {
@@ -226,10 +222,7 @@
         "doneTest": "Cabbage and carrots are shredded",
         "nudge": "Thinly slice the cabbage and grate the carrots into a large bowl.",
         "tip": "",
-        "adds": [
-          "1 medium head green cabbage",
-          "2 carrots"
-        ],
+        "adds": ["1 medium head green cabbage", "2 carrots"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -255,10 +248,7 @@
         "holdMinutes": 60,
         "ovenF": 400,
         "cues": [],
-        "after": [
-          "prep-cornbread",
-          "heat-oven-400"
-        ],
+        "after": ["prep-cornbread", "heat-oven-400"],
         "dish": "bread"
       },
       {
@@ -270,18 +260,14 @@
         "doneTest": "Pork is pulled and sauced",
         "nudge": "Shred the pork with two forks, discard excess liquid, and mix in barbecue sauce.",
         "tip": "Keep warm in the slow cooker on low.",
-        "adds": [
-          "18 oz barbecue sauce"
-        ],
+        "adds": ["18 oz barbecue sauce"],
         "handsOn": true,
         "uses": "slow-cooker",
         "attended": false,
         "holdMinutes": 20,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-pork"
-        ],
+        "after": ["cook-pork"],
         "dish": "pork"
       },
       {
@@ -293,19 +279,14 @@
         "doneTest": "Dressing is incorporated",
         "nudge": "Whisk mayonnaise and vinegar with a pinch of sugar and salt, then toss with cabbage and carrots.",
         "tip": "Keep in the fridge until serving.",
-        "adds": [
-          "0.5 cup mayonnaise",
-          "2 tbsp apple cider vinegar"
-        ],
+        "adds": ["0.5 cup mayonnaise", "2 tbsp apple cider vinegar"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 90,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-slaw"
-        ],
+        "after": ["prep-slaw"],
         "dish": "slaw"
       },
       {
@@ -317,20 +298,14 @@
         "doneTest": "Meal is plated",
         "nudge": "Toast buns and assemble sandwiches with pulled pork; serve with coleslaw and cornbread.",
         "tip": "",
-        "adds": [
-          "6 buns"
-        ],
+        "adds": ["6 buns"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "finish-pork",
-          "mix-slaw",
-          "bake-cornbread"
-        ],
+        "after": ["finish-pork", "mix-slaw", "bake-cornbread"],
         "dish": ""
       }
     ],

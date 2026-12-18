@@ -129,9 +129,7 @@
         "doneTest": "meatballs are firm and cooked through",
         "nudge": "Place meatballs into a wide pot with the marinara sauce and simmer.",
         "tip": "Turn heat to low to keep the sauce at a gentle simmer without scorching.",
-        "adds": [
-          "24 oz marinara sauce"
-        ],
+        "adds": ["24 oz marinara sauce"],
         "handsOn": false,
         "uses": "burner",
         "attended": false,
@@ -143,9 +141,7 @@
             "text": "Check that meatballs are cooked through."
           }
         ],
-        "after": [
-          "prep-meatballs"
-        ],
+        "after": ["prep-meatballs"],
         "dish": "meatballs"
       },
       {
@@ -176,9 +172,7 @@
         "doneTest": "pasta is al dente",
         "nudge": "Add spaghetti to the boiling water.",
         "tip": "Stir immediately to prevent sticking.",
-        "adds": [
-          "12 oz spaghetti"
-        ],
+        "adds": ["12 oz spaghetti"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
@@ -190,9 +184,7 @@
             "text": "Taste for doneness."
           }
         ],
-        "after": [
-          "boil-water"
-        ],
+        "after": ["boil-water"],
         "dish": "pasta"
       },
       {
@@ -204,19 +196,14 @@
         "doneTest": "food is plated and garnished",
         "nudge": "Drain the pasta and toss with the meatball sauce, then garnish with chopped parsley.",
         "tip": "Distribute meatballs evenly among the four plates.",
-        "adds": [
-          "0.25 cup fresh parsley"
-        ],
+        "adds": ["0.25 cup fresh parsley"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-meatballs",
-          "cook-pasta"
-        ],
+        "after": ["cook-meatballs", "cook-pasta"],
         "dish": ""
       }
     ],

@@ -142,10 +142,7 @@
             "text": "Check with a skewer to see if it comes out clean."
           }
         ],
-        "after": [
-          "mix-batter",
-          "heat-oven-350"
-        ],
+        "after": ["mix-batter", "heat-oven-350"],
         "dish": ""
       },
       {
@@ -164,9 +161,7 @@
         "holdMinutes": 240,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "bake-bread"
-        ],
+        "after": ["bake-bread"],
         "dish": ""
       }
     ],

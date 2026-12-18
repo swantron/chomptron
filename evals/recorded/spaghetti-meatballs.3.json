@@ -148,9 +148,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-veg"
-        ],
+        "after": ["prep-veg"],
         "dish": "meatballs"
       },
       {
@@ -162,18 +160,14 @@
         "doneTest": "Meatballs browned on all sides",
         "nudge": "Heat 1 tbsp olive oil in a large pan and brown the meatballs.",
         "tip": "",
-        "adds": [
-          "3 tbsp olive oil"
-        ],
+        "adds": ["3 tbsp olive oil"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "mix-meatballs"
-        ],
+        "after": ["mix-meatballs"],
         "dish": "meatballs"
       },
       {
@@ -185,20 +179,14 @@
         "doneTest": "Sauce thickened",
         "nudge": "Add the remaining onion, garlic, and crushed tomatoes to the pan with the meatballs.",
         "tip": "Simmer on low to allow flavors to meld.",
-        "adds": [
-          "1 small onion",
-          "garlic",
-          "28 oz canned crushed tomatoes"
-        ],
+        "adds": ["1 small onion", "garlic", "28 oz canned crushed tomatoes"],
         "handsOn": false,
         "uses": "burner",
         "attended": false,
         "holdMinutes": 15,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "brown-meatballs"
-        ],
+        "after": ["brown-meatballs"],
         "dish": "meatballs"
       },
       {
@@ -210,9 +198,7 @@
         "doneTest": "Pasta al dente",
         "nudge": "Drop the spaghetti into a pot of boiling salted water.",
         "tip": "Cook until just tender.",
-        "adds": [
-          "1 lb spaghetti"
-        ],
+        "adds": ["1 lb spaghetti"],
         "handsOn": false,
         "uses": "burner",
         "attended": false,
@@ -231,20 +217,14 @@
         "doneTest": "Plates served",
         "nudge": "Drain the pasta and toss with a little olive oil, then top with meatballs and sauce.",
         "tip": "Garnish with remaining parmesan and fresh parsley.",
-        "adds": [
-          "parmesan cheese",
-          "0.25 cup fresh parsley"
-        ],
+        "adds": ["parmesan cheese", "0.25 cup fresh parsley"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "cook-sauce",
-          "boil-pasta"
-        ],
+        "after": ["cook-sauce", "boil-pasta"],
         "dish": ""
       }
     ],

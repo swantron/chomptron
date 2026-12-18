@@ -76,11 +76,7 @@
         "doneTest": "Vegetables are chopped into large chunks.",
         "nudge": "Peel and chop the carrots and potatoes into 2-inch chunks, and chop the onion.",
         "tip": "",
-        "adds": [
-          "carrots",
-          "potatoes",
-          "yellow onion"
-        ],
+        "adds": ["carrots", "potatoes", "yellow onion"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -118,18 +114,14 @@
         "doneTest": "Roast is browned on all sides.",
         "nudge": "Heat oil in a heavy pot or Dutch oven and sear the beef until browned on all sides.",
         "tip": "",
-        "adds": [
-          "4 lb beef chuck roast"
-        ],
+        "adds": ["4 lb beef chuck roast"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "prep-vegetables"
-        ],
+        "after": ["prep-vegetables"],
         "dish": ""
       },
       {
@@ -160,10 +152,7 @@
             "text": "Check if the meat is tender enough to pull apart."
           }
         ],
-        "after": [
-          "sear-roast",
-          "heat-oven-300"
-        ],
+        "after": ["sear-roast", "heat-oven-300"],
         "dish": ""
       },
       {
@@ -182,9 +171,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "braise-roast"
-        ],
+        "after": ["braise-roast"],
         "dish": ""
       }
     ],

@@ -139,9 +139,7 @@
         "doneTest": "Potatoes cubed and seasoned",
         "nudge": "Chop potatoes into chunks and toss with oil, salt, and pepper on a baking sheet.",
         "tip": "",
-        "adds": [
-          "4 lb, Yukon Gold potatoes"
-        ],
+        "adds": ["4 lb, Yukon Gold potatoes"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -210,11 +208,7 @@
         "holdMinutes": 45,
         "ovenF": 375,
         "cues": [],
-        "after": [
-          "lamb-prep",
-          "potatoes-prep",
-          "heat-oven-375"
-        ],
+        "after": ["lamb-prep", "potatoes-prep", "heat-oven-375"],
         "dish": "lamb"
       },
       {
@@ -226,11 +220,7 @@
         "doneTest": "Eggs filled and garnished",
         "nudge": "Slice pre-boiled eggs, mash yolks with mayo, mustard, and seasonings, and pipe into whites.",
         "tip": "",
-        "adds": [
-          "12 large",
-          "1/2 cup mayonnaise",
-          "2 tbsp dijon mustard"
-        ],
+        "adds": ["12 large", "1/2 cup mayonnaise", "2 tbsp dijon mustard"],
         "handsOn": true,
         "uses": "hands",
         "attended": false,
@@ -249,11 +239,7 @@
         "doneTest": "Carrots tender and glazed",
         "nudge": "Simmer carrots with butter, honey, and water in a skillet.",
         "tip": "Stir occasionally to ensure even coating.",
-        "adds": [
-          "2 lb, baby carrots",
-          "4 tbsp butter",
-          "3 tbsp honey"
-        ],
+        "adds": ["2 lb, baby carrots", "4 tbsp butter", "3 tbsp honey"],
         "handsOn": true,
         "uses": "burner",
         "attended": true,
@@ -279,9 +265,7 @@
         "holdMinutes": 0,
         "ovenF": null,
         "cues": [],
-        "after": [
-          "oven-roast"
-        ],
+        "after": ["oven-roast"],
         "dish": "lamb"
       }
     ],
