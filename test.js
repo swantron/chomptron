@@ -267,6 +267,33 @@ assert(
   "server has recipe generation endpoint",
 );
 assert(serverCode.includes("/health"), "server has health check endpoint");
+{
+  const guideSrc = fs.readFileSync("./guide.js", "utf8");
+  const appSrc = fs.readFileSync("./app.js", "utf8");
+  const css = fs.readFileSync("./styles.css", "utf8");
+  assert(
+    /resumeLiveCook\(\)/.test(guideSrc) &&
+      /planStatus\(record\)\.label === "Cooking now"/.test(guideSrc),
+    "a reload mid-cook goes back into the running cook",
+  );
+  assert(
+    /session\.dishes\.length === 1\)/.test(guideSrc),
+    "one queued dish and an empty box plans that dish",
+  );
+  assert(
+    /currentRecipeId === id\) resetToStart\(\)/.test(appSrc),
+    "deleting the plan on screen closes it",
+  );
+  assert(
+    !/\.chomp-card \{[^}]*position: sticky/.test(css) &&
+      /\.step-side \{\s*grid-column: 2;\s*justify-self: start;/.test(css),
+    "the plan card scrolls with the page, and the phone status pill doesn't stretch",
+  );
+  assert(
+    /!\(cooking && item\.done\)/.test(guideSrc),
+    "work before the day not checked off stays on screen during the cook",
+  );
+}
 assert(serverCode.includes("/ready"), "server has readiness check endpoint");
 assert(serverCode.includes("GoogleGenerativeAI"), "server uses Gemini AI");
 
@@ -2257,6 +2284,32 @@ assert(
         shortIngredient("1 pound 93% lean ground turkey") ===
           "93% lean ground turkey",
       "an ingredient line shortens to its name, without the measuring",
+    );
+    assert(
+      shortIngredient("0.5 lb, peeled and deveined shrimp") === "shrimp" &&
+        shortIngredient("4 cloves, minced garlic") === "garlic" &&
+        shortIngredient("1 tbsp, chopped parsley") === "parsley" &&
+        shortIngredient("1 cup jasmine rice, rinsed") === "jasmine rice" &&
+        shortIngredient("salt, to taste") === "salt",
+      "a measure before the comma comes off, so the chart names the food, not 'lb'",
+    );
+    assert(
+      normalizeChart({
+        title: "x",
+        steps: [{ id: "a", name: "Roast", durationMinutes: 30 }],
+        prep: [
+          {
+            name: "Brine the chicken",
+            daysBefore: 1,
+            kind: "ahead",
+            done: true,
+          },
+          { name: "Thaw", daysBefore: 2, kind: "thaw", done: "yes" },
+        ],
+      })
+        .prep.map((item) => item.done)
+        .join() === "false,true",
+      "a prep item keeps a check-off only when it's really true",
     );
     assert(
       /intoLine\(step, flow\.exits\[step\.id\]\)/.test(guide) &&

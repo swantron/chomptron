@@ -1216,6 +1216,8 @@ function normalizePrep(raw) {
       ),
       time: parseClock(item.time),
       kind: PREP_KINDS.includes(item.kind) ? item.kind : "other",
+      // Checked off by the cook (the brine is in), saved with the plan like a product's have.
+      done: item.done === true,
     });
   });
   return prep.sort(
@@ -1969,26 +1971,27 @@ function flowOf(chart) {
 // "2 tbsp olive oil" -> "olive oil", "one 4 lb chicken" -> "chicken": the name, for a line
 // that says what goes into a step without the measuring.
 const MEASURE =
-  /^(?:to taste|one|two|three|four|six|a|an|about|cups?|tablespoons?|teaspoons?|tbsps?|tbs|tsps?|pounds?|lbs?|ounces?|oz|grams?|g|kg|ml|cloves?|sprigs?|packages?|packs?|cans?|box(?:es)?|bunch(?:es)?|heads?|slices?|pinch(?:es)?|dash(?:es)?|large|medium|small|whole|of|fresh|sliced|diced|minced|chopped|grated)\s+/i;
+  /^(?:to taste|one|two|three|four|six|a|an|about|cups?|tablespoons?|teaspoons?|tbsps?|tbs|tsps?|pounds?|lbs?|ounces?|oz|grams?|g|kg|ml|cloves?|sprigs?|packages?|packs?|cans?|box(?:es)?|bunch(?:es)?|heads?|slices?|pinch(?:es)?|dash(?:es)?|large|medium|small|whole|of|fresh|freshly|finely|roughly|thinly|sliced|diced|minced|chopped|grated|peeled|deveined|trimmed|halved|cubed|shredded|crushed|softened|melted|rinsed|drained|and)(?:\s+|\s*,\s*|$)/i;
 function shortIngredient(line) {
   const full = String(line || "").trim();
-  let text = full
-    .replace(/\(.*?\)|\(.*$/g, "")
-    .split(",")[0]
-    .trim();
+  let text = full.replace(/\(.*?\)|\(.*$/g, "").trim();
+  // The measure comes off before the comma split: "0.5 lb, peeled and deveined shrimp" puts
+  // the food after the comma, and splitting first would leave "lb".
+  for (let i = 0; i < 12; i++) {
+    // A leading number is a measure, unless it's part of the name ("93% lean ground turkey").
+    const next = text
+      .replace(/^(?![\d.]+\s*%)[\d\s½¼¾⅓⅔⅛.\/–-]+/, "")
+      .replace(MEASURE, "")
+      .replace(/^[,\s]+/, "");
+    if (next === text) break;
+    text = next;
+  }
+  text = text.split(",")[0].trim();
   // "juice of 2 limes" -> "lime juice"
   const squeezed = text.match(
     /^(juice|zest) of (?:[\d½¼¾.\s-]+|an? |one |two )?(.+?)s?$/i,
   );
   if (squeezed) return `${squeezed[2]} ${squeezed[1].toLowerCase()}`;
-  for (let i = 0; i < 8; i++) {
-    // A leading number is a measure, unless it's part of the name ("93% lean ground turkey").
-    const next = text
-      .replace(/^(?![\d.]+\s*%)[\d\s½¼¾⅓⅔⅛.\/–-]+/, "")
-      .replace(MEASURE, "");
-    if (next === text) break;
-    text = next;
-  }
   return text || full;
 }
 

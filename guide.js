@@ -118,7 +118,7 @@ function renderInputKind() {
     const total = queued + (input.kind === "empty" ? 0 : 1);
     line =
       input.kind === "empty"
-        ? `Dish ${queued + 1}. A link, a recipe, or its name.${queued >= 2 ? " Or plan the menu as it is." : ""}`
+        ? `Dish ${queued + 1}. A link, a recipe, or its name.${queued >= 2 ? " Or plan the menu as it is." : " Or plan that one on its own."}`
         : `${total} dishes. I'll fit them into one kitchen.`;
     action = total >= 2 ? `Plan the menu (${total} dishes)` : action;
   }
@@ -784,6 +784,18 @@ function showStoredChart(record) {
 }
 
 async function submitGuide() {
+  // One dish queued and the box empty: that dish is the plan. It goes back in the box, so a
+  // failed plan still has it.
+  if (!$("ingredients").value.trim() && session.dishes.length === 1) {
+    const [only] = session.dishes;
+    $("ingredients").value =
+      only.meal ||
+      only.recipe ||
+      [only.url, only.notes].filter(Boolean).join("\n");
+    session.dishes = [];
+    renderDishes();
+    renderInputKind();
+  }
   const text = $("ingredients").value.trim();
   const dishes = [...session.dishes, ...(text ? [dishFromText(text)] : [])];
   if (dishes.length >= 2) {
@@ -1014,6 +1026,9 @@ function startCookNow() {
   unlockAudio();
   session.startedAt = Date.now();
   session.stage = "cook";
+  // An example link would reopen the example on a reload, not this cook.
+  if (location.search.includes("example="))
+    history.replaceState(null, "", location.pathname + location.hash);
   session.marks = {};
   session.log = {};
   session.pickedStep = null;
@@ -1149,7 +1164,11 @@ function backToStart() {
   resetToStart();
 }
 
+const HOME_TITLE = document.title;
+
 function resetToStart() {
+  document.title = HOME_TITLE;
+  document.body.classList.remove("is-cooking");
   document.querySelectorAll(".page-ask").forEach((box) => box.remove());
   stopClock();
   session.stage = "start";
@@ -1333,7 +1352,7 @@ function nextPrep(chart, now) {
   const start = suggestedFrom(chart);
   return (
     chart.prep
-      .filter((item) => item.kind !== "shop")
+      .filter((item) => item.kind !== "shop" && !item.done)
       .map((item) => ({ item, at: ChompPlan.prepAt(chart, item) }))
       .filter(({ at }) => at && at >= now && at < start)
       .sort((a, b) => a.at - b.at)[0] || null
@@ -1352,7 +1371,7 @@ function renderChomp() {
   let more = "";
   const now = new Date();
   const late = chart.prep
-    .filter((item) => item.kind !== "shop")
+    .filter((item) => item.kind !== "shop" && !item.done)
     .find((item) => {
       const at = ChompPlan.prepAt(chart, item);
       return at && at < now;
@@ -1391,6 +1410,8 @@ function render() {
   const chart = session.chart;
   if (!chart) return;
   $("chartTitle").textContent = chart.title;
+  // The tab names the meal on screen, so a cook with several tabs can find it.
+  document.title = `${chart.title} - Chomptron`;
   $("chartSummary").textContent = chart.summary;
   $("chartSummary").hidden = session.stage === "cook";
   const source = session.stage !== "cook" && chart.sourceUrl;
@@ -1523,31 +1544,55 @@ function prepWhen(item) {
 
 function renderPrep() {
   const chart = session.chart;
-  const items = chart.prep.filter((item) => item.kind !== "shop");
-  const show = session.stage === "plan" && items.length > 0;
+  const cooking = session.stage === "cook";
+  // Planning, every job before the day shows. Once the clock runs (started early, say), only
+  // the ones not checked off: the brine the season step counts on shouldn't vanish.
+  const items = chart.prep.filter(
+    (item) => item.kind !== "shop" && !(cooking && item.done),
+  );
+  const show = (session.stage === "plan" || cooking) && items.length > 0;
   $("prepPanel").classList.toggle("hidden", !show);
   const list = $("prepList");
   list.replaceChildren();
   if (!show) return;
+  $("prepHeading").textContent = cooking
+    ? "Not checked off yet"
+    : "Before the day";
+  $("prepNote").hidden = !cooking;
   const now = new Date();
   items.forEach((item) => {
     const row = document.createElement("li");
     row.className = `prep-item kind-${item.kind}`;
+    row.classList.toggle("is-done", item.done);
+    const top = document.createElement("label");
+    top.className = "prep-top";
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = item.done;
+    box.addEventListener("change", () => {
+      item.done = box.checked;
+      rememberChart();
+      render();
+    });
+    const text = document.createElement("span");
+    text.className = "prep-text";
     const when = document.createElement("span");
     when.className = "prep-when";
     when.textContent = prepWhen(item);
     const name = document.createElement("strong");
     name.textContent = item.name;
-    row.append(when, name);
+    text.append(when, name);
+    top.append(box, text);
+    row.append(top);
     const at = ChompPlan.prepAt(chart, item);
-    if (at && at < now) {
+    if (!item.done && at && at < now) {
       row.classList.add("is-past");
       const late = document.createElement("span");
       late.className = "prep-late";
       late.textContent = "This time has passed. Do it now.";
       row.append(late);
     }
-    if (item.detail) {
+    if (item.detail && !item.done) {
       const detail = document.createElement("p");
       detail.textContent = item.detail;
       row.append(detail);
@@ -2724,6 +2769,26 @@ document.addEventListener("DOMContentLoaded", () => {
   renderDishes();
   renderExamplePreview();
   openSharedPlan();
-  const example = new URLSearchParams(location.search).get("example");
+  const params = new URLSearchParams(location.search);
+  const example = params.get("example");
   if (example && !location.hash) openExample(example);
+  else if (
+    !location.hash &&
+    !params.has("ingredients") &&
+    !params.has("recipe")
+  )
+    resumeLiveCook();
 });
+
+// A reload mid-cook (a tap on refresh, the phone dropping the tab) lands back in the cook,
+// clock intact. Only a cook still running counts: one the cook left, or long over, waits in
+// Your plans.
+function resumeLiveCook() {
+  const live = RecipeManager.getRecipes()
+    .filter((record) => planStatus(record).label === "Cooking now")
+    .sort((a, b) => b.startedAt - a.startedAt)[0];
+  if (!live) return;
+  RecipeManager.currentRecipeId = live.id;
+  showStoredChart(live);
+  showToast("Back in your cook. The clock kept running.");
+}

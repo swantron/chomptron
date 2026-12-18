@@ -39,6 +39,8 @@ module.exports = [
         speakAlerts: "readonly",
         readLessons: "readonly",
         askInPage: "readonly",
+        planStatus: "readonly",
+        resetToStart: "readonly",
       },
     },
     rules: {

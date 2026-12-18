@@ -71,11 +71,12 @@ const RecipeManager = {
   clearAll(anchor) {
     askInPage(
       anchor,
-      "Delete every saved plan from this browser? This cannot be undone.",
+      `Delete every saved plan from this browser? This cannot be undone.${this.currentRecipeId ? " The plan on screen closes too." : ""}`,
       "Delete them all",
       "Keep them",
       () => {
         localStorage.removeItem(this.storageKey);
+        if (this.currentRecipeId) resetToStart();
         this.currentRecipeId = null;
         renderHistory();
       },
@@ -912,25 +913,21 @@ function deleteHistoryRecipe(id, card) {
   const recipes = RecipeManager.getRecipes();
   const recipe = recipes.find((r) => r.id === id);
   const name = recipe ? cleanRecipeName(recipe.recipeName) : "this plan";
+  const open = RecipeManager.currentRecipeId === id;
   askInPage(
     card,
-    `Delete ${name} from this browser?`,
+    `Delete ${name} from this browser?${open ? " It's the plan on screen, so it closes too." : ""}`,
     "Delete",
     "Keep it",
     () => removeHistoryRecipe(id),
   );
 }
 
+// Deleting the plan on screen closes it. Left open, its next save looked up an id that was
+// gone and did nothing, so the cook carried on without being saved anywhere.
 function removeHistoryRecipe(id) {
   RecipeManager.deleteRecipe(id);
-  if (RecipeManager.currentRecipeId === id) {
-    RecipeManager.currentRecipeId = null;
-    currentRecipeData = null;
-    document.body.classList.remove("has-recipe");
-    const output = document.getElementById("recipeOutput");
-    if (output) output.classList.add("hidden");
-    updateFavoriteButton();
-  }
+  if (RecipeManager.currentRecipeId === id) resetToStart();
   renderHistory(document.getElementById("historySearch").value);
 }
 
