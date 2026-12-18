@@ -1,0 +1,198 @@
+{
+  "meal": "roast-chicken",
+  "run": 2,
+  "ms": 3956,
+  "recordedAt": "2026-12-18T02:44:28.036Z",
+  "chart": {
+    "title": "Whole Roast Chicken Dinner",
+    "summary": "A classic whole roasted chicken served at 18:00.",
+    "serveAt": "18:00",
+    "mealAt": "2026-12-19T18:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "whole chicken",
+        "amount": "1 whole chicken (approx 4 lb)",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "lemon",
+        "amount": "1 lemon",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "1 head",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "fresh thyme",
+        "amount": "4 sprigs",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "butter",
+        "amount": "4 tbsp",
+        "section": "Dairy",
+        "have": true
+      },
+      {
+        "name": "onion",
+        "amount": "1 yellow onion",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "carrot",
+        "amount": "2 large carrots",
+        "section": "Produce",
+        "have": false
+      }
+    ],
+    "prep": [
+      {
+        "id": "thaw-chicken",
+        "name": "Thaw chicken",
+        "detail": "If the chicken is frozen, move to the refrigerator 2 days before cooking.",
+        "daysBefore": 2,
+        "time": "09:00",
+        "kind": "thaw"
+      }
+    ],
+    "dietNotes": [],
+    "assumptions": [
+      "Assumes the chicken is fully thawed by the morning of the 19th."
+    ],
+    "dishes": [],
+    "steps": [
+      {
+        "id": "prep-veg",
+        "lane": "Hands",
+        "name": "Chop aromatics",
+        "startMinute": 0,
+        "durationMinutes": 10,
+        "doneTest": "Onions and carrots chopped, lemon halved.",
+        "nudge": "Roughly chop the onion and carrots into chunks.",
+        "tip": "Cut the lemon in half and peel the garlic cloves.",
+        "adds": [
+          "1 yellow onion",
+          "2 large carrots",
+          "1 lemon",
+          "1 head garlic"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "heat-oven-400",
+        "lane": "Oven",
+        "name": "Heat the oven to 400 F",
+        "startMinute": 5,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 400 F",
+        "nudge": "Turn the oven on to 400 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 400,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "prep-bird",
+        "lane": "Hands",
+        "name": "Season and stuff chicken",
+        "startMinute": 10,
+        "durationMinutes": 10,
+        "doneTest": "Chicken seasoned and stuffed.",
+        "nudge": "Pat the chicken dry and rub with butter, salt, and pepper.",
+        "tip": "Stuff the cavity with lemon, half the garlic, and thyme sprigs.",
+        "adds": [
+          "1 whole chicken",
+          "4 tbsp butter, softened",
+          "4 sprigs fresh thyme"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-veg"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "roast-bird",
+        "lane": "Oven",
+        "name": "Roast the chicken",
+        "startMinute": 20,
+        "durationMinutes": 90,
+        "doneTest": "Thigh registers 165 F.",
+        "nudge": "Place chicken on a rack over the chopped vegetables in a roasting pan.",
+        "tip": "Roast at 400 F until golden and internal temperature reaches 165 F.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 30,
+        "ovenF": 400,
+        "cues": [
+          {
+            "afterMinutes": 80,
+            "text": "Check temperature of the thigh."
+          }
+        ],
+        "after": [
+          "prep-bird",
+          "heat-oven-400"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "rest-carve",
+        "lane": "Hands",
+        "name": "Rest and carve chicken",
+        "startMinute": 110,
+        "durationMinutes": 20,
+        "doneTest": "Bird is rested and carved.",
+        "nudge": "Remove chicken from the oven and let rest on a cutting board.",
+        "tip": "Tent loosely with foil for 20 minutes before carving.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "none",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "roast-bird"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

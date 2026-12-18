@@ -1,0 +1,226 @@
+{
+  "meal": "tacos",
+  "run": 2,
+  "ms": 19230,
+  "recordedAt": "2026-12-18T02:44:47.267Z",
+  "chart": {
+    "title": "Ground Beef Tacos",
+    "summary": "Simple and satisfying ground beef tacos for a casual meal.",
+    "serveAt": "18:00",
+    "mealAt": "2026-12-19T18:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 6,
+    "products": [
+      {
+        "name": "ground beef",
+        "amount": "2 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "taco seasoning",
+        "amount": "1 packet",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "onion",
+        "amount": "1 medium",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "2 cloves",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "diced tomatoes",
+        "amount": "1 can (10 oz)",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "tomato sauce",
+        "amount": "1/2 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "water",
+        "amount": "1/4 cup",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "taco shells",
+        "amount": "12",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "shredded lettuce",
+        "amount": "4 cups",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "shredded cheese",
+        "amount": "2 cups",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "sour cream",
+        "amount": "1 cup",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "salsa",
+        "amount": "1 cup",
+        "section": "Pantry",
+        "have": false
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "The cook has a large skillet for browning the beef.",
+      "Taco shells can be warmed in the oven if desired, but this plan does not include that step."
+    ],
+    "dishes": [],
+    "steps": [
+      {
+        "id": "chop-onion-garlic",
+        "lane": "Hands",
+        "name": "Chop onion and mince garlic",
+        "startMinute": 0,
+        "durationMinutes": 10,
+        "doneTest": "Onion is finely chopped and garlic is minced.",
+        "nudge": "Finely chop the onion and mince the garlic.",
+        "tip": "",
+        "adds": [
+          "1 medium onion",
+          "2 cloves garlic"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "brown-beef",
+        "lane": "Stovetop",
+        "name": "Brown the ground beef",
+        "startMinute": 10,
+        "durationMinutes": 15,
+        "doneTest": "Ground beef is browned and drained.",
+        "nudge": "Add the ground beef to the skillet and brown it.",
+        "tip": "Drain off excess grease after browning.",
+        "adds": [
+          "2 lb ground beef"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "chop-onion-garlic"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "cook-beef-filling",
+        "lane": "Stovetop",
+        "name": "Cook the beef filling",
+        "startMinute": 25,
+        "durationMinutes": 20,
+        "doneTest": "Beef mixture is simmering and slightly thickened.",
+        "nudge": "Add the chopped onion, minced garlic, taco seasoning, diced tomatoes, and tomato sauce to the browned beef.",
+        "tip": "Stir well to combine all ingredients.",
+        "adds": [
+          "1 medium onion",
+          "2 cloves garlic",
+          "1 packet taco seasoning",
+          "1 can (10 oz) diced tomatoes",
+          "1/2 cup tomato sauce",
+          "1/4 cup water"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "brown-beef"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "warm-taco-shells",
+        "lane": "Hands",
+        "name": "Prepare taco shells",
+        "startMinute": 45,
+        "durationMinutes": 5,
+        "doneTest": "Taco shells are ready to be filled.",
+        "nudge": "Prepare the taco shells according to package directions (if warming them).",
+        "tip": "If warming in the oven, place them on a baking sheet at 350F for 5-7 minutes. Otherwise, they can be used at room temperature.",
+        "adds": [
+          "12 taco shells"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 5,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "assemble-tacos",
+        "lane": "Hands",
+        "name": "Assemble the tacos",
+        "startMinute": 50,
+        "durationMinutes": 15,
+        "doneTest": "Tacos are assembled and ready to serve.",
+        "nudge": "Assemble the tacos by filling the shells with the beef mixture and desired toppings.",
+        "tip": "Layer the beef filling, lettuce, tomatoes, cheese, sour cream, and salsa as desired.",
+        "adds": [
+          "4 cups shredded lettuce",
+          "1 cup diced tomatoes",
+          "2 cups shredded cheese",
+          "1 cup sour cream",
+          "1 cup salsa"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "cook-beef-filling",
+          "warm-taco-shells"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

@@ -1,0 +1,327 @@
+{
+  "meal": "fajitas",
+  "run": 2,
+  "ms": 9317,
+  "recordedAt": "2026-12-18T02:46:24.096Z",
+  "chart": {
+    "title": "Chicken Fajitas with Mexican Rice and Refried Beans",
+    "summary": "A full Mexican-style dinner with seasoned chicken fajitas, fluffy rice, and savory refried beans.",
+    "serveAt": "18:30",
+    "mealAt": "2026-12-19T18:30",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "chicken breast",
+        "amount": "1.5 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "bell peppers",
+        "amount": "3",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "yellow onion",
+        "amount": "2",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "long grain white rice",
+        "amount": "1 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "tomato sauce",
+        "amount": "0.5 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "chicken broth",
+        "amount": "2 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "canned pinto beans",
+        "amount": "2 cans (15 oz each)",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "cumin",
+        "amount": "2 tsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "chili powder",
+        "amount": "2 tsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "flour tortillas",
+        "amount": "8",
+        "section": "Bakery",
+        "have": false
+      },
+      {
+        "name": "cooking oil",
+        "amount": "4 tbsp",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Check that you have sufficient salt, pepper, and cooking oil on hand."
+    ],
+    "dishes": [
+      {
+        "id": "fajitas",
+        "name": "Chicken Fajitas",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "rice",
+        "name": "Mexican Rice",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "beans",
+        "name": "Refried Beans",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-beans",
+        "lane": "Hands",
+        "name": "Open beans and measure spices",
+        "startMinute": 0,
+        "durationMinutes": 5,
+        "doneTest": "Spices ready",
+        "nudge": "Open bean cans and measure spices.",
+        "tip": "",
+        "adds": [
+          "2 cans (15 oz each) canned pinto beans",
+          "2 tsp cumin",
+          "2 tsp chili powder"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "beans"
+      },
+      {
+        "id": "prep-rice",
+        "lane": "Hands",
+        "name": "Measure rice ingredients",
+        "startMinute": 5,
+        "durationMinutes": 5,
+        "doneTest": "Ingredients measured",
+        "nudge": "Gather rice, sauce, and broth.",
+        "tip": "",
+        "adds": [
+          "1 cup long grain white rice",
+          "0.5 cup tomato sauce",
+          "2 cups chicken broth"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "rice"
+      },
+      {
+        "id": "prep-fajita",
+        "lane": "Hands",
+        "name": "Slice chicken and vegetables",
+        "startMinute": 10,
+        "durationMinutes": 15,
+        "doneTest": "Ingredients are sliced",
+        "nudge": "Slice chicken, peppers, and onions.",
+        "tip": "",
+        "adds": [
+          "1.5 lb chicken breast",
+          "3 bell peppers",
+          "2 yellow onion"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "fajitas"
+      },
+      {
+        "id": "cook-beans",
+        "lane": "Burner 2",
+        "name": "Heat and mash refried beans",
+        "startMinute": 25,
+        "durationMinutes": 15,
+        "doneTest": "Beans creamy",
+        "nudge": "Heat beans in oil and mash with spices.",
+        "tip": "Use a sturdy masher.",
+        "adds": [
+          "cooking oil"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 30,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-beans"
+        ],
+        "dish": "beans"
+      },
+      {
+        "id": "cook-rice",
+        "lane": "Burner 1",
+        "name": "Simmer Mexican rice",
+        "startMinute": 40,
+        "durationMinutes": 25,
+        "doneTest": "Liquid absorbed",
+        "nudge": "Sauté rice briefly in oil then add broth and sauce to simmer.",
+        "tip": "Keep covered.",
+        "adds": [
+          "cooking oil"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 20,
+        "ovenF": null,
+        "cues": [
+          {
+            "afterMinutes": 20,
+            "text": "Check liquid levels."
+          }
+        ],
+        "after": [
+          "prep-rice"
+        ],
+        "dish": "rice"
+      },
+      {
+        "id": "plate-beans",
+        "lane": "Hands",
+        "name": "Serve beans",
+        "startMinute": 40,
+        "durationMinutes": 5,
+        "doneTest": "Beans ready",
+        "nudge": "Spoon beans into dishes.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "cook-beans"
+        ],
+        "dish": "beans"
+      },
+      {
+        "id": "cook-fajitas",
+        "lane": "Burner 3",
+        "name": "Sear chicken and vegetables",
+        "startMinute": 45,
+        "durationMinutes": 15,
+        "doneTest": "Chicken browned",
+        "nudge": "Sear chicken and vegetables in oil.",
+        "tip": "",
+        "adds": [
+          "cooking oil"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 5,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-fajita"
+        ],
+        "dish": "fajitas"
+      },
+      {
+        "id": "plate-fajita",
+        "lane": "Hands",
+        "name": "Plate fajitas",
+        "startMinute": 60,
+        "durationMinutes": 5,
+        "doneTest": "Tortillas warm",
+        "nudge": "Warm tortillas and plate components.",
+        "tip": "Wrap tortillas in a warm cloth.",
+        "adds": [
+          "8 flour tortillas"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "cook-fajitas"
+        ],
+        "dish": "fajitas"
+      },
+      {
+        "id": "plate-rice",
+        "lane": "Hands",
+        "name": "Serve rice",
+        "startMinute": 65,
+        "durationMinutes": 5,
+        "doneTest": "Rice ready",
+        "nudge": "Fluff rice and serve.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "cook-rice"
+        ],
+        "dish": "rice"
+      }
+    ],
+    "source": "build"
+  }
+}

@@ -6,6 +6,7 @@
  *   node scripts/eval.mjs                                       score the saved plans
  *   node scripts/eval.mjs --baseline                            ...and save the scores
  *   node scripts/eval.mjs --verbose                             ...with a line per plan
+ *   node scripts/eval.mjs --run 2                               ...only the second recording
  *
  * Recording is the only step that calls the model. It plans against a local server by default
  * (npm start, with GEMINI_API_KEY set); set CHOMPTRON_URL=https://chomptron.com to use the live
@@ -131,6 +132,7 @@ function scoreAll() {
     const saved = JSON.parse(readFileSync(new URL(`recorded/${name}`, root)));
     const meal = meals.find((m) => m.id === saved.meal);
     if (!meal || (only.length && !only.includes(meal.id))) continue;
+    if (flag("run") && saved.run !== Number(flag("run"))) continue;
     const solved = solveChart(saved.chart, meal.kitchen);
     rows.push({
       plan: name.replace(/\.json$/, ""),

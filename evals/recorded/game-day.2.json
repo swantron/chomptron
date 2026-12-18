@@ -1,0 +1,378 @@
+{
+  "meal": "game-day",
+  "run": 2,
+  "ms": 3974,
+  "recordedAt": "2026-12-18T02:47:04.094Z",
+  "chart": {
+    "title": "Game Day Appetizer Feast",
+    "summary": "A collection of crowd-pleasing snacks served together.",
+    "serveAt": "15:00",
+    "mealAt": "2026-12-19T15:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 10,
+    "products": [
+      {
+        "name": "chicken wings",
+        "amount": "5 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "baking powder",
+        "amount": "3 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "salt",
+        "amount": "1 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "buffalo sauce",
+        "amount": "12 oz",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "velveeta cheese",
+        "amount": "32 oz",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "canned diced green chiles",
+        "amount": "8 oz",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "milk",
+        "amount": "0.5 cup",
+        "section": "Dairy",
+        "have": true
+      },
+      {
+        "name": "russet potatoes",
+        "amount": "10 large",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "cheddar cheese",
+        "amount": "2 cups, shredded",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "bacon slices",
+        "amount": "10 slices",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "sour cream",
+        "amount": "1 cup",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "scallions",
+        "amount": "1 bunch",
+        "section": "Produce",
+        "have": false
+      }
+    ],
+    "prep": [
+      {
+        "id": "dry-brine-chicken-wings",
+        "name": "Dry brine chicken wings",
+        "detail": "Toss wings with baking powder and salt, arrange on a wire rack over a tray, and leave uncovered in the fridge.",
+        "daysBefore": 1,
+        "time": "18:00",
+        "kind": "other"
+      }
+    ],
+    "dietNotes": [],
+    "assumptions": [
+      "Chicken wings are fresh and not frozen.",
+      "The oven can fit both the baking sheet of wings and the tray of potato skins simultaneously."
+    ],
+    "dishes": [
+      {
+        "id": "wings",
+        "name": "chicken wings in the oven",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "queso",
+        "name": "queso dip on the stove",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "skins",
+        "name": "loaded potato skins",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "heat-oven-400",
+        "lane": "Oven",
+        "name": "Heat the oven to 400 F",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 400 F",
+        "nudge": "Turn the oven on to 400 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 400,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "prep",
+        "lane": "Hands",
+        "name": "Prep the potato",
+        "startMinute": 10,
+        "durationMinutes": 5,
+        "doneTest": "It's cut and sitting by the stove",
+        "nudge": "Slice 10 large russet potatoes.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "bake-potatoes",
+        "lane": "Oven",
+        "name": "Bake potatoes",
+        "startMinute": 15,
+        "durationMinutes": 60,
+        "doneTest": "fork tender",
+        "nudge": "Place pierced potatoes directly on oven rack.",
+        "tip": "",
+        "adds": [
+          "10 large russet potatoes"
+        ],
+        "handsOn": true,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 30,
+        "ovenF": 400,
+        "cues": [],
+        "after": [
+          "prep",
+          "heat-oven-400"
+        ],
+        "dish": "skins"
+      },
+      {
+        "id": "prep-later",
+        "lane": "Hands",
+        "name": "Prep the scallion",
+        "startMinute": 72,
+        "durationMinutes": 3,
+        "doneTest": "It's cut and sitting by the stove",
+        "nudge": "While that cooks. Slice 1 bunch scallions.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "cook-bacon",
+        "lane": "Stovetop",
+        "name": "Cook bacon",
+        "startMinute": 75,
+        "durationMinutes": 15,
+        "doneTest": "crispy",
+        "nudge": "Fry bacon until crispy, then drain on paper towels.",
+        "tip": "",
+        "adds": [
+          "10 slices bacon"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "skins"
+      },
+      {
+        "id": "prep-skins",
+        "lane": "Hands",
+        "name": "Scoop and fill potatoes",
+        "startMinute": 90,
+        "durationMinutes": 15,
+        "doneTest": "skins filled",
+        "nudge": "Halve potatoes, scoop centers, fill with cheese and bacon.",
+        "tip": "Save the potato pulp for another meal.",
+        "adds": [
+          "2 cups, shredded cheddar cheese"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "bake-potatoes",
+          "cook-bacon"
+        ],
+        "dish": "skins"
+      },
+      {
+        "id": "bake-wings-skins",
+        "lane": "Oven",
+        "name": "Bake wings and skins",
+        "startMinute": 105,
+        "durationMinutes": 45,
+        "doneTest": "wings crispy and cheese melted",
+        "nudge": "Place wings on one tray and skins on another in the oven.",
+        "tip": "Wings hold heat well under foil for 15 minutes.",
+        "adds": [
+          "5 lb chicken wings"
+        ],
+        "handsOn": true,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 15,
+        "ovenF": 425,
+        "cues": [],
+        "after": [
+          "prep-skins"
+        ],
+        "dish": "wings"
+      },
+      {
+        "id": "prep-queso",
+        "lane": "Hands",
+        "name": "Chop garnish",
+        "startMinute": 120,
+        "durationMinutes": 5,
+        "doneTest": "scallions chopped",
+        "nudge": "Slice the scallions for garnish.",
+        "tip": "",
+        "adds": [
+          "1 bunch scallions"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-later"
+        ],
+        "dish": "queso"
+      },
+      {
+        "id": "cook-queso",
+        "lane": "Stovetop",
+        "name": "Melt queso",
+        "startMinute": 125,
+        "durationMinutes": 25,
+        "doneTest": "smooth consistency",
+        "nudge": "Heat Velveeta, milk, and chiles over low heat, stirring often.",
+        "tip": "Keep warm on lowest setting until serving.",
+        "adds": [
+          "32 oz velveeta cheese",
+          "0.5 cup milk",
+          "8 oz canned diced green chiles"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 15,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "queso"
+      },
+      {
+        "id": "toss-wings",
+        "lane": "Hands",
+        "name": "Toss wings",
+        "startMinute": 150,
+        "durationMinutes": 5,
+        "doneTest": "wings coated",
+        "nudge": "Toss the baked wings with buffalo sauce in a bowl.",
+        "tip": "",
+        "adds": [
+          "12 oz buffalo sauce"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "bake-wings-skins"
+        ],
+        "dish": "wings"
+      },
+      {
+        "id": "plate-all",
+        "lane": "Hands",
+        "name": "Plate the meal",
+        "startMinute": 155,
+        "durationMinutes": 10,
+        "doneTest": "ready to serve",
+        "nudge": "Arrange wings, skins with sour cream, and queso dip.",
+        "tip": "Garnish the queso and skins with chopped scallions.",
+        "adds": [
+          "1 cup sour cream"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "cook-queso",
+          "toss-wings",
+          "prep-queso"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

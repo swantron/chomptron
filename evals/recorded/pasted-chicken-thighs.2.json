@@ -1,0 +1,188 @@
+{
+  "meal": "pasted-chicken-thighs",
+  "run": 2,
+  "ms": 2712,
+  "recordedAt": "2026-12-18T02:47:10.137Z",
+  "chart": {
+    "title": "Lemon Garlic Chicken Thighs",
+    "summary": "Crispy seared bone-in chicken thighs roasted with lemon, garlic, and thyme.",
+    "serveAt": "18:30",
+    "mealAt": "2026-12-19T18:30",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "bone-in chicken thighs",
+        "amount": "8",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "4 cloves",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "lemon",
+        "amount": "1",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "olive oil",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "dried thyme",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "salt",
+        "amount": "to taste",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "pepper",
+        "amount": "to taste",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Check quantities of staple pantry items before starting."
+    ],
+    "dishes": [],
+    "steps": [
+      {
+        "id": "prep",
+        "lane": "Hands",
+        "name": "Prep the garlic and lemon",
+        "startMinute": 0,
+        "durationMinutes": 6,
+        "doneTest": "It's cut and sitting by the stove",
+        "nudge": "Slice 4 cloves garlic. Slice 1 lemon.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "heat-oven-425",
+        "lane": "Oven",
+        "name": "Heat the oven to 425 F",
+        "startMinute": 1,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 425 F",
+        "nudge": "Turn the oven on to 425 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 425,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "prep-and-sear-chicken",
+        "lane": "Stovetop",
+        "name": "Season and sear chicken thighs",
+        "startMinute": 6,
+        "durationMinutes": 10,
+        "doneTest": "Skin is golden brown",
+        "nudge": "Pat the chicken dry, season, and sear in an oven-safe skillet.",
+        "tip": "Place the chicken skin side down in the skillet over medium-high heat.",
+        "adds": [
+          "8 bone-in chicken thighs",
+          "2 tbsp olive oil",
+          "1 tsp dried thyme",
+          "to taste salt",
+          "to taste pepper"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [
+          {
+            "afterMinutes": 8,
+            "text": "Flip the chicken thighs."
+          }
+        ],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "add-aromatics-and-roast",
+        "lane": "Oven",
+        "name": "Roast chicken thighs",
+        "startMinute": 16,
+        "durationMinutes": 25,
+        "doneTest": "Internal temperature reaches 175 F",
+        "nudge": "Add the aromatics to the skillet and roast until done.",
+        "tip": "Spread the minced garlic, lemon zest, and juice over the chicken before placing the skillet in the oven.",
+        "adds": [
+          "4 cloves garlic",
+          "1 lemon"
+        ],
+        "handsOn": true,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 5,
+        "ovenF": 425,
+        "cues": [],
+        "after": [
+          "prep-and-sear-chicken",
+          "prep",
+          "heat-oven-425"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "rest-chicken",
+        "lane": "Hands",
+        "name": "Rest chicken",
+        "startMinute": 41,
+        "durationMinutes": 5,
+        "doneTest": "5 minutes have passed",
+        "nudge": "Take the skillet out of the oven and let it rest.",
+        "tip": "The chicken can rest in the skillet on the stovetop.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "none",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "add-aromatics-and-roast"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "translate"
+  }
+}

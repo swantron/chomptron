@@ -1,0 +1,224 @@
+{
+  "meal": "christmas-breakfast",
+  "run": 2,
+  "ms": 7832,
+  "recordedAt": "2026-12-18T02:45:49.649Z",
+  "chart": {
+    "title": "Christmas Morning Breakfast",
+    "summary": "A festive breakfast with pre-prepared cinnamon rolls, breakfast casserole, bacon, and fruit salad.",
+    "serveAt": "09:30",
+    "mealAt": "2026-12-19T09:30",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 6,
+    "products": [
+      {
+        "name": "cinnamon rolls",
+        "amount": "6 rolls",
+        "section": "Bakery",
+        "have": false
+      },
+      {
+        "name": "sausage",
+        "amount": "1 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "eggs",
+        "amount": "8",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "milk",
+        "amount": "1 cup",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "shredded cheddar cheese",
+        "amount": "1.5 cups",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "bacon",
+        "amount": "12 slices",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "seasonal fruit",
+        "amount": "1 lb assorted",
+        "section": "Produce",
+        "have": false
+      }
+    ],
+    "prep": [
+      {
+        "id": "assemble-sausage-and-egg-casserole",
+        "name": "Assemble sausage and egg casserole",
+        "detail": "Brown sausage, mix with eggs, milk, and cheese in a baking dish, cover and refrigerate overnight.",
+        "daysBefore": 1,
+        "time": "18:00",
+        "kind": "ahead"
+      },
+      {
+        "id": "prepare-cinnamon-rolls",
+        "name": "Prepare cinnamon rolls",
+        "detail": "Prepare dough or arrange rolls in pan, cover and refrigerate overnight.",
+        "daysBefore": 1,
+        "time": "18:30",
+        "kind": "ahead"
+      }
+    ],
+    "dietNotes": [],
+    "assumptions": [
+      "The cinnamon rolls are the type that require a standard oven bake from cold."
+    ],
+    "dishes": [
+      {
+        "id": "rolls",
+        "name": "overnight cinnamon rolls",
+        "before": 0,
+        "note": "Serve warm with icing.",
+        "sourceUrl": null
+      },
+      {
+        "id": "casserole",
+        "name": "sausage and egg breakfast casserole",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "bacon",
+        "name": "oven-baked bacon",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "fruit",
+        "name": "fruit salad",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "heat-oven-350",
+        "lane": "Oven",
+        "name": "Heat the oven to 350 F",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 350 F",
+        "nudge": "Turn the oven on to 350 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 350,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "bake-main",
+        "lane": "Oven",
+        "name": "Bake casserole and rolls",
+        "startMinute": 15,
+        "durationMinutes": 45,
+        "doneTest": "Casserole is set, rolls are golden.",
+        "nudge": "Place the breakfast casserole and cinnamon rolls into the oven at 350F.",
+        "tip": "Casserole holds well under foil for 15 minutes if needed.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 15,
+        "ovenF": 350,
+        "cues": [],
+        "after": [
+          "heat-oven-350"
+        ],
+        "dish": "casserole"
+      },
+      {
+        "id": "bake-bacon",
+        "lane": "Oven",
+        "name": "Bake bacon",
+        "startMinute": 35,
+        "durationMinutes": 25,
+        "doneTest": "Bacon is crispy.",
+        "nudge": "Lay bacon strips on a sheet pan and bake in the oven alongside the casserole.",
+        "tip": "Keep the oven door closed to maintain heat.",
+        "adds": [
+          "12 slices bacon"
+        ],
+        "handsOn": true,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 10,
+        "ovenF": 350,
+        "cues": [],
+        "after": [],
+        "dish": "bacon"
+      },
+      {
+        "id": "prep-fruit",
+        "lane": "Hands",
+        "name": "Chop fruit",
+        "startMinute": 45,
+        "durationMinutes": 15,
+        "doneTest": "Fruit is chopped and combined.",
+        "nudge": "Wash, peel, and chop the seasonal fruit into bite-sized pieces.",
+        "tip": "",
+        "adds": [
+          "1 lb assorted seasonal fruit"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "fruit"
+      },
+      {
+        "id": "serve",
+        "lane": "Hands",
+        "name": "Plate the breakfast",
+        "startMinute": 60,
+        "durationMinutes": 5,
+        "doneTest": "Meal is ready to serve.",
+        "nudge": "Remove items from the oven, arrange on plates, and serve with the fruit salad.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-fruit",
+          "bake-main",
+          "bake-bacon"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

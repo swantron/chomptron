@@ -3141,6 +3141,8 @@ setTimeout(() => {
               text.indexOf("Sear the steaks") <
                 text.indexOf("Rest the steaks") &&
               text.indexOf("Rest the steaks") < text.indexOf("Plate dinner") &&
+              text.includes("Waiting: steak: Rest the steaks") &&
+              text.includes("Stove: steak: Sear the steaks") &&
               !text.includes("still doesn't fit"),
             "plan_cook times an assistant's own steps, adding the oven heat",
           );

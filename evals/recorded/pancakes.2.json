@@ -1,0 +1,298 @@
+{
+  "meal": "pancakes",
+  "run": 2,
+  "ms": 10465,
+  "recordedAt": "2026-12-18T02:44:57.733Z",
+  "chart": {
+    "title": "Buttermilk Pancakes and Bacon",
+    "summary": "A classic weekend breakfast of fluffy buttermilk pancakes and crispy bacon.",
+    "serveAt": "09:00",
+    "mealAt": "2026-12-19T09:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "buttermilk",
+        "amount": "1.5 cups",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "all-purpose flour",
+        "amount": "1.5 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "granulated sugar",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "baking powder",
+        "amount": "2 tsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "baking soda",
+        "amount": "0.5 tsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "salt",
+        "amount": "0.5 tsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "eggs",
+        "amount": "2 large",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "bacon",
+        "amount": "1 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "butter",
+        "amount": "4 tbsp, melted plus more for cooking",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "maple syrup",
+        "amount": "for serving",
+        "section": "Pantry",
+        "have": false
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "The cook has a griddle or large frying pan.",
+      "The cook has a whisk, bowls, and measuring cups/spoons."
+    ],
+    "dishes": [
+      {
+        "id": "buttermilk-pancakes",
+        "name": "Buttermilk Pancakes",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "bacon",
+        "name": "Bacon",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "mix-pancake-dry",
+        "lane": "Hands",
+        "name": "Whisk dry ingredients for pancakes",
+        "startMinute": 0,
+        "durationMinutes": 5,
+        "doneTest": "dry ingredients combined",
+        "nudge": "Get started by mixing the dry ingredients for the pancakes.",
+        "tip": "In a large bowl, whisk together the flour, sugar, baking powder, baking soda, and salt.",
+        "adds": [
+          "1.5 cups all-purpose flour",
+          "2 tbsp granulated sugar",
+          "2 tsp baking powder",
+          "0.5 tsp baking soda",
+          "0.5 tsp salt"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "buttermilk-pancakes"
+      },
+      {
+        "id": "mix-pancake-wet",
+        "lane": "Hands",
+        "name": "Whisk wet ingredients for pancakes",
+        "startMinute": 5,
+        "durationMinutes": 3,
+        "doneTest": "wet ingredients combined",
+        "nudge": "Now whisk the wet ingredients for the pancakes.",
+        "tip": "In a separate bowl, whisk together the buttermilk, eggs, and melted butter.",
+        "adds": [
+          "1.5 cups buttermilk",
+          "2 large eggs",
+          "4 tbsp butter, melted"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "mix-pancake-dry"
+        ],
+        "dish": "buttermilk-pancakes"
+      },
+      {
+        "id": "combine-pancake-batter",
+        "lane": "Hands",
+        "name": "Combine pancake batter",
+        "startMinute": 8,
+        "durationMinutes": 2,
+        "doneTest": "batter is just combined, no lumps",
+        "nudge": "Combine the wet and dry ingredients for the pancake batter.",
+        "tip": "Pour the wet ingredients into the dry ingredients and whisk until just combined. A few lumps are okay.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "mix-pancake-wet"
+        ],
+        "dish": "buttermilk-pancakes"
+      },
+      {
+        "id": "cook-bacon",
+        "lane": "Burner",
+        "name": "Cook bacon",
+        "startMinute": 10,
+        "durationMinutes": 15,
+        "doneTest": "bacon is crisp",
+        "nudge": "Lay the bacon in the preheated pan and start cooking.",
+        "tip": "Start in a cold or slightly warm pan, then turn to medium. Drain excess grease as needed.",
+        "adds": [
+          "1 lb bacon"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 10,
+        "ovenF": null,
+        "cues": [
+          {
+            "afterMinutes": 7,
+            "text": "Flip the bacon."
+          }
+        ],
+        "after": [],
+        "dish": "bacon"
+      },
+      {
+        "id": "heat-griddle",
+        "lane": "Burner",
+        "name": "Preheat griddle/pan for pancakes",
+        "startMinute": 13,
+        "durationMinutes": 5,
+        "doneTest": "griddle/pan is hot",
+        "nudge": "Preheat your griddle or large frying pan for the pancakes.",
+        "tip": "Medium heat is usually best. Add a little butter or oil to test.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "buttermilk-pancakes"
+      },
+      {
+        "id": "cook-pancakes",
+        "lane": "Burner",
+        "name": "Cook pancakes",
+        "startMinute": 18,
+        "durationMinutes": 10,
+        "doneTest": "pancakes are golden brown and cooked through",
+        "nudge": "Pour batter onto the hot griddle to cook the pancakes.",
+        "tip": "About 1/4 cup of batter per pancake. Cook for 2-3 minutes per side, until bubbles form and pop. Add butter to the griddle between batches.",
+        "adds": [
+          "4 tbsp butter, for cooking",
+          "maple syrup, for serving"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 10,
+        "ovenF": null,
+        "cues": [
+          {
+            "afterMinutes": 2,
+            "text": "Flip the pancakes."
+          }
+        ],
+        "after": [
+          "combine-pancake-batter",
+          "heat-griddle"
+        ],
+        "dish": "buttermilk-pancakes"
+      },
+      {
+        "id": "drain-bacon",
+        "lane": "Hands",
+        "name": "Drain bacon",
+        "startMinute": 25,
+        "durationMinutes": 3,
+        "doneTest": "bacon drained",
+        "nudge": "Remove the bacon from the pan and drain it on paper towels.",
+        "tip": "Let it cool slightly.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "cook-bacon"
+        ],
+        "dish": "bacon"
+      },
+      {
+        "id": "serve-meal",
+        "lane": "Hands",
+        "name": "Serve pancakes and bacon",
+        "startMinute": 28,
+        "durationMinutes": 5,
+        "doneTest": "food served",
+        "nudge": "It's time to serve the pancakes and bacon!",
+        "tip": "Serve hot with butter and maple syrup.",
+        "adds": [
+          "maple syrup"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "drain-bacon",
+          "cook-pancakes"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

@@ -1,0 +1,396 @@
+{
+  "meal": "lasagna",
+  "run": 2,
+  "ms": 7335,
+  "recordedAt": "2026-12-18T02:45:28.763Z",
+  "chart": {
+    "title": "Meat Lasagna from Scratch",
+    "summary": "A classic meat lasagna made entirely from scratch, perfect for a satisfying meal.",
+    "serveAt": "18:00",
+    "mealAt": "2026-12-19T18:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 8,
+    "products": [
+      {
+        "name": "ground beef",
+        "amount": "2 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "yellow onion",
+        "amount": "1 large",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "4 cloves",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "canned crushed tomatoes",
+        "amount": "2 (28 oz) cans",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "tomato paste",
+        "amount": "6 oz can",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "lasagna noodles",
+        "amount": "1 lb",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "ricotta cheese",
+        "amount": "32 oz",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "mozzarella cheese, shredded",
+        "amount": "16 oz",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "Parmesan cheese, grated",
+        "amount": "4 oz",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "eggs",
+        "amount": "2",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "olive oil",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "salt",
+        "amount": "to taste",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "black pepper",
+        "amount": "to taste",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "dried oregano",
+        "amount": "1 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "dried basil",
+        "amount": "1 tbsp",
+        "section": "Pantry",
+        "have": false
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "The cook has a large pot for boiling noodles and a 9x13 inch baking dish.",
+      "The cook is familiar with making homemade pasta sauce."
+    ],
+    "dishes": [],
+    "steps": [
+      {
+        "id": "prep",
+        "lane": "Hands",
+        "name": "Prep the onion and garlic",
+        "startMinute": 0,
+        "durationMinutes": 6,
+        "doneTest": "It's cut and sitting by the stove",
+        "nudge": "Chop 1 large yellow onion. Mince 4 cloves garlic.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "brown-beef",
+        "lane": "Stovetop",
+        "name": "Brown the ground beef",
+        "startMinute": 6,
+        "durationMinutes": 10,
+        "doneTest": "Beef is browned and no longer pink",
+        "nudge": "Add ground beef to a hot pot and brown it.",
+        "tip": "Drain off excess fat after browning.",
+        "adds": [
+          "2 lb ground beef"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "prep-later",
+        "lane": "Hands",
+        "name": "Prep the tomato and parmesan cheese",
+        "startMinute": 16,
+        "durationMinutes": 5,
+        "doneTest": "It's cut and sitting by the stove",
+        "nudge": "While that cooks. Slice 2 (28 oz) cans crushed tomatoes. Grate 2 oz Parmesan cheese.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "saut-onions-garlic",
+        "lane": "Stovetop",
+        "name": "Sauté onions and garlic",
+        "startMinute": 21,
+        "durationMinutes": 8,
+        "doneTest": "Onions are softened and translucent",
+        "nudge": "Add chopped onions to the pot with the beef.",
+        "tip": "Cook until onions are softened before adding garlic.",
+        "adds": [
+          "1 large yellow onion, chopped",
+          "4 cloves garlic, minced",
+          "2 tbsp olive oil"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "brown-beef",
+          "prep"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "simmer-sauce",
+        "lane": "Stovetop",
+        "name": "Simmer the sauce",
+        "startMinute": 29,
+        "durationMinutes": 60,
+        "doneTest": "Sauce has thickened and flavors have melded",
+        "nudge": "Add crushed tomatoes and tomato paste to the pot.",
+        "tip": "Simmer uncovered, stirring occasionally. Add oregano and basil in the last 15 minutes.",
+        "adds": [
+          "2 (28 oz) cans crushed tomatoes",
+          "6 oz can tomato paste",
+          "1 tbsp dried oregano",
+          "1 tbsp dried basil",
+          "salt, to taste",
+          "black pepper, to taste"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [
+          {
+            "afterMinutes": 45,
+            "text": "Stir in dried oregano and basil."
+          }
+        ],
+        "after": [
+          "saut-onions-garlic",
+          "prep-later"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "prepare-ricotta-mixture",
+        "lane": "Hands",
+        "name": "Prepare ricotta cheese mixture",
+        "startMinute": 89,
+        "durationMinutes": 5,
+        "doneTest": "Mixture is well combined",
+        "nudge": "In a bowl, mix ricotta cheese, eggs, and half of the Parmesan cheese.",
+        "tip": "Season with a pinch of salt and pepper.",
+        "adds": [
+          "32 oz ricotta cheese",
+          "2 eggs",
+          "2 oz grated Parmesan cheese, divided"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 15,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-later"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "heat-oven-375",
+        "lane": "Oven",
+        "name": "Heat the oven to 375 F",
+        "startMinute": 89,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 375 F",
+        "nudge": "Turn the oven on to 375 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 375,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "assemble-lasagna",
+        "lane": "Hands",
+        "name": "Assemble the lasagna",
+        "startMinute": 94,
+        "durationMinutes": 10,
+        "doneTest": "Lasagna is fully assembled and ready for baking",
+        "nudge": "Spread a thin layer of meat sauce on the bottom of a 9x13 inch baking dish.",
+        "tip": "Layer noodles, ricotta mixture, shredded mozzarella, and meat sauce. Repeat layers, ending with sauce and the remaining mozzarella and Parmesan.",
+        "adds": [
+          "16 oz shredded mozzarella cheese",
+          "2 oz grated Parmesan cheese"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "simmer-sauce",
+          "prepare-ricotta-mixture",
+          "prep-later"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "bake-lasagna",
+        "lane": "Oven",
+        "name": "Bake the lasagna",
+        "startMinute": 104,
+        "durationMinutes": 45,
+        "doneTest": "Top is golden brown and bubbly, and lasagna is heated through",
+        "nudge": "Place the assembled lasagna in a preheated oven.",
+        "tip": "Bake at 375F for 45 minutes, or until golden and bubbly.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 15,
+        "ovenF": 375,
+        "cues": [],
+        "after": [
+          "assemble-lasagna",
+          "heat-oven-375"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "cook-lasagna-noodles",
+        "lane": "Stovetop",
+        "name": "Cook lasagna noodles",
+        "startMinute": 147,
+        "durationMinutes": 12,
+        "doneTest": "Noodles are al dente",
+        "nudge": "Bring a large pot of salted water to a rolling boil.",
+        "tip": "Cook noodles according to package directions until al dente. Drain and rinse with cold water to prevent sticking.",
+        "adds": [
+          "1 lb lasagna noodles"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "rest-lasagna",
+        "lane": "Hands",
+        "name": "Rest the lasagna",
+        "startMinute": 149,
+        "durationMinutes": 10,
+        "doneTest": "Lasagna has rested for 10 minutes",
+        "nudge": "Remove the lasagna from the oven.",
+        "tip": "Let the lasagna rest for 10 minutes before slicing and serving.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "none",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "bake-lasagna"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "serve-lasagna",
+        "lane": "Hands",
+        "name": "Serve the lasagna",
+        "startMinute": 159,
+        "durationMinutes": 1,
+        "doneTest": "Lasagna is served",
+        "nudge": "Slice and serve the lasagna immediately.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "rest-lasagna"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

@@ -1,0 +1,291 @@
+{
+  "meal": "two-burner-pasta",
+  "run": 2,
+  "ms": 3983,
+  "recordedAt": "2026-12-18T02:47:29.481Z",
+  "chart": {
+    "title": "Pasta Carbonara Dinner",
+    "summary": "A classic Italian dinner featuring creamy pasta carbonara, sautéed green beans, and toasted garlic bread.",
+    "serveAt": "19:00",
+    "mealAt": "2026-12-19T19:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "spaghetti",
+        "amount": "1 lb",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "guanciale or pancetta",
+        "amount": "6 oz",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "eggs",
+        "amount": "3 large",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "pecorino romano",
+        "amount": "1 cup, grated",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "fresh green beans",
+        "amount": "1 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "4 cloves",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "french baguette",
+        "amount": "1 loaf",
+        "section": "Bakery",
+        "have": false
+      },
+      {
+        "name": "butter",
+        "amount": "4 tbsp",
+        "section": "Dairy",
+        "have": true
+      },
+      {
+        "name": "olive oil",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Check quantity of butter and olive oil on hand; assumed sufficient."
+    ],
+    "dishes": [
+      {
+        "id": "carbonara",
+        "name": "Pasta Carbonara",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "beans",
+        "name": "Sauteed Green Beans",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "bread",
+        "name": "Garlic Bread",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-all",
+        "lane": "Hands",
+        "name": "Prep ingredients",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "all items chopped and measured",
+        "nudge": "Grate the cheese, mince the garlic, trim the green beans, and dice the meat.",
+        "tip": "Combine the eggs and grated cheese in a small bowl to make the sauce base.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "cook-meat",
+        "lane": "Pan",
+        "name": "Sauté meat",
+        "startMinute": 15,
+        "durationMinutes": 8,
+        "doneTest": "meat is crisp",
+        "nudge": "Sauté the meat in a pan until crisp.",
+        "tip": "Remove from heat once crisp.",
+        "adds": [
+          "6 oz guanciale or pancetta"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 15,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-all"
+        ],
+        "dish": "carbonara"
+      },
+      {
+        "id": "boil-pasta",
+        "lane": "Pot",
+        "name": "Boil water for pasta",
+        "startMinute": 18,
+        "durationMinutes": 15,
+        "doneTest": "rolling boil",
+        "nudge": "Fill a large pot with water and bring to a boil.",
+        "tip": "",
+        "adds": [
+          "1 lb spaghetti"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-all"
+        ],
+        "dish": "carbonara"
+      },
+      {
+        "id": "heat-oven-375",
+        "lane": "Oven",
+        "name": "Heat the oven to 375 F",
+        "startMinute": 18,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 375 F",
+        "nudge": "Turn the oven on to 375 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 375,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "cook-beans",
+        "lane": "Pan",
+        "name": "Sauté green beans",
+        "startMinute": 23,
+        "durationMinutes": 10,
+        "doneTest": "tender-crisp",
+        "nudge": "Sauté the green beans with remaining garlic in olive oil.",
+        "tip": "Keep warm on the side of the stove.",
+        "adds": [
+          "1 lb fresh green beans",
+          "2 cloves garlic",
+          "2 tbsp olive oil"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 10,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "cook-meat",
+          "prep-all"
+        ],
+        "dish": "beans"
+      },
+      {
+        "id": "cook-bread",
+        "lane": "Oven",
+        "name": "Toast garlic bread",
+        "startMinute": 33,
+        "durationMinutes": 10,
+        "doneTest": "golden brown",
+        "nudge": "Spread butter and minced garlic on baguette slices and toast in the oven.",
+        "tip": "Wrap in foil after toasting to keep warm until serving.",
+        "adds": [
+          "1 loaf french baguette",
+          "2 tbsp butter",
+          "2 cloves garlic"
+        ],
+        "handsOn": true,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 45,
+        "ovenF": 375,
+        "cues": [],
+        "after": [
+          "prep-all",
+          "heat-oven-375"
+        ],
+        "dish": "bread"
+      },
+      {
+        "id": "finish-pasta",
+        "lane": "Pot",
+        "name": "Cook pasta and toss",
+        "startMinute": 33,
+        "durationMinutes": 10,
+        "doneTest": "pasta al dente",
+        "nudge": "Cook pasta, reserve 1/2 cup water, drain, and return to pot off heat.",
+        "tip": "Immediately stir in egg/cheese mix and meat to create creamy sauce; add reserved water if needed.",
+        "adds": [
+          "3 large eggs",
+          "1 cup pecorino romano"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "boil-pasta",
+          "cook-meat"
+        ],
+        "dish": "carbonara"
+      },
+      {
+        "id": "serve",
+        "lane": "Hands",
+        "name": "Plate the meal",
+        "startMinute": 43,
+        "durationMinutes": 2,
+        "doneTest": "ready to eat",
+        "nudge": "Plate the pasta, beans, and bread.",
+        "tip": "Serve immediately.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "finish-pasta",
+          "cook-beans",
+          "cook-bread"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

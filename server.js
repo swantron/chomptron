@@ -1133,7 +1133,10 @@ function planFromSteps(body, { req, via }) {
     dishes: dishIds.map((id) => ({ id, name: id.replace(/[-_]+/g, " ") })),
     steps: given.map((step) => ({
       ...step,
-      lane: step.uses.charAt(0).toUpperCase() + step.uses.slice(1),
+      lane:
+        { none: "Waiting", burner: "Stove", griddle: "Griddle" }[step.uses] ||
+        (KITCHEN.find((item) => item.id === step.uses) || {}).label ||
+        "Hands",
       handsOn: step.uses === "hands" || step.attended === true,
       nudge: step.nudge || `${String(step.name || "").replace(/\.$/, "")}.`,
       startMinute: 0,

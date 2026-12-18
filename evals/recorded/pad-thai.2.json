@@ -1,0 +1,345 @@
+{
+  "meal": "pad-thai",
+  "run": 2,
+  "ms": 5668,
+  "recordedAt": "2026-12-18T02:45:21.426Z",
+  "chart": {
+    "title": "Shrimp Pad Thai",
+    "summary": "A quick and flavorful shrimp pad thai recipe.",
+    "serveAt": "19:00",
+    "mealAt": "2026-12-19T19:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 2,
+    "products": [
+      {
+        "name": "medium shrimp, peeled and deveined",
+        "amount": "8 oz",
+        "section": "Seafood",
+        "have": false
+      },
+      {
+        "name": "flat rice noodles",
+        "amount": "4 oz",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "firm or extra-firm tofu, pressed",
+        "amount": "4 oz",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "garlic, minced",
+        "amount": "2 cloves",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "shallot, thinly sliced",
+        "amount": "1 small",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "eggs",
+        "amount": "2",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "bean sprouts",
+        "amount": "1 cup",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "scallions, sliced",
+        "amount": "2",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "roasted peanuts, chopped",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "lime, cut into wedges",
+        "amount": "1",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "fish sauce",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "tamarind concentrate or paste",
+        "amount": "1 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "brown sugar",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "sriracha or chili garlic sauce",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "vegetable oil or other neutral oil",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "The tofu is pre-pressed."
+    ],
+    "dishes": [],
+    "steps": [
+      {
+        "id": "prepare-pad-thai",
+        "lane": "Hands",
+        "name": "Prepare Pad Thai ingredients",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "all ingredients prepped",
+        "nudge": "Get all your ingredients ready for the pad thai.",
+        "tip": "",
+        "adds": [
+          "8 oz medium shrimp, peeled and deveined",
+          "4 oz flat rice noodles",
+          "4 oz firm or extra-firm tofu, pressed",
+          "2 cloves garlic, minced",
+          "1 small shallot, thinly sliced",
+          "2 eggs",
+          "1 cup bean sprouts",
+          "2 scallions, sliced",
+          "2 tbsp roasted peanuts, chopped",
+          "1 lime, cut into wedges",
+          "2 tbsp fish sauce",
+          "1 tbsp tamarind concentrate or paste"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "make-sauce",
+        "lane": "Hands",
+        "name": "Make pad thai sauce",
+        "startMinute": 15,
+        "durationMinutes": 5,
+        "doneTest": "sauce is well combined",
+        "nudge": "Mix the pad thai sauce ingredients.",
+        "tip": "",
+        "adds": [
+          "2 tbsp fish sauce",
+          "1 tbsp tamarind concentrate or paste",
+          "1 tsp brown sugar",
+          "1 tsp sriracha or chili garlic sauce"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 10,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prepare-pad-thai"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "water-cook-noodles",
+        "lane": "Pot",
+        "name": "Bring a pot of water to a boil",
+        "startMinute": 16,
+        "durationMinutes": 12,
+        "doneTest": "The water is at a rolling boil",
+        "nudge": "Fill a big pot with water, cover it and bring it to a boil.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "water-combine-and-sauce",
+        "lane": "Pan",
+        "name": "Bring a pot of water to a boil",
+        "startMinute": 20,
+        "durationMinutes": 12,
+        "doneTest": "The water is at a rolling boil",
+        "nudge": "Fill a big pot with water, cover it and bring it to a boil.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "stir-fry-aromatics",
+        "lane": "Pan",
+        "name": "Stir-fry aromatics and tofu",
+        "startMinute": 23,
+        "durationMinutes": 5,
+        "doneTest": "shallots are softened and tofu is lightly browned",
+        "nudge": "Heat oil in a large skillet or wok over medium-high heat and add shallots and tofu.",
+        "tip": "Stir-fry until the shallots are softened and the tofu is lightly browned.",
+        "adds": [
+          "1 small shallot, thinly sliced",
+          "4 oz firm or extra-firm tofu, pressed",
+          "1 tbsp vegetable oil or other neutral oil"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prepare-pad-thai"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "cook-noodles",
+        "lane": "Pot",
+        "name": "Cook rice noodles",
+        "startMinute": 28,
+        "durationMinutes": 10,
+        "doneTest": "noodles are al dente",
+        "nudge": "Boil the rice noodles according to package directions.",
+        "tip": "Drain the noodles and rinse with cold water to stop them from cooking and sticking. Set aside.",
+        "adds": [
+          "4 oz flat rice noodles"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prepare-pad-thai",
+          "water-cook-noodles"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "cook-shrimp-and-egg",
+        "lane": "Pan",
+        "name": "Cook shrimp and eggs",
+        "startMinute": 28,
+        "durationMinutes": 4,
+        "doneTest": "shrimp are pink and cooked through, eggs are scrambled",
+        "nudge": "Push tofu to the side, add shrimp to the pan and cook for 2 minutes. Then push shrimp to the side, add eggs and scramble.",
+        "tip": "Cook the shrimp until pink and opaque. Scramble the eggs with the shrimp.",
+        "adds": [
+          "8 oz medium shrimp, peeled and deveined",
+          "2 eggs"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "stir-fry-aromatics"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "combine-and-sauce",
+        "lane": "Pan",
+        "name": "Combine and sauce",
+        "startMinute": 32,
+        "durationMinutes": 6,
+        "doneTest": "noodles are coated in sauce and heated through",
+        "nudge": "Add the cooked noodles to the pan with the shrimp, tofu, and eggs. Pour the sauce over everything and toss to coat.",
+        "tip": "Toss gently to combine all ingredients and coat the noodles with the sauce.",
+        "adds": [
+          "4 oz flat rice noodles",
+          "2 tbsp fish sauce",
+          "1 tbsp tamarind concentrate or paste",
+          "1 tsp brown sugar",
+          "1 tsp sriracha or chili garlic sauce"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "cook-shrimp-and-egg",
+          "make-sauce",
+          "water-combine-and-sauce"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "add-veg-and-serve",
+        "lane": "Pan",
+        "name": "Add vegetables and serve",
+        "startMinute": 38,
+        "durationMinutes": 2,
+        "doneTest": "pad thai is served",
+        "nudge": "Add bean sprouts and scallions to the pan and toss for 30 seconds. Serve immediately.",
+        "tip": "Serve with chopped peanuts and lime wedges on the side.",
+        "adds": [
+          "1 cup bean sprouts",
+          "2 scallions, sliced",
+          "2 tbsp roasted peanuts, chopped",
+          "1 lime, cut into wedges"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "combine-and-sauce"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

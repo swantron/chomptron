@@ -1,0 +1,378 @@
+{
+  "meal": "brunch",
+  "run": 2,
+  "ms": 8269,
+  "recordedAt": "2026-12-18T02:47:00.118Z",
+  "chart": {
+    "title": "Breakfast Brunch for Eight",
+    "summary": "A hearty breakfast feast featuring quiche, roasted potatoes, blueberry muffins, and fruit salad.",
+    "serveAt": "10:30",
+    "mealAt": "2026-12-19T10:30",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 8,
+    "products": [
+      {
+        "name": "pie crusts",
+        "amount": "2",
+        "section": "Bakery",
+        "have": false
+      },
+      {
+        "name": "eggs",
+        "amount": "12",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "heavy cream",
+        "amount": "2 cups",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "bacon",
+        "amount": "12 oz",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "gruyere cheese",
+        "amount": "8 oz",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "yellow potatoes",
+        "amount": "3 lbs",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "fresh rosemary",
+        "amount": "2 sprigs",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "blueberries",
+        "amount": "2 cups",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "flour",
+        "amount": "3 cups",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "sugar",
+        "amount": "1 cup",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "baking powder",
+        "amount": "4 tsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "milk",
+        "amount": "1 cup",
+        "section": "Dairy",
+        "have": true
+      },
+      {
+        "name": "butter",
+        "amount": "0.5 cup",
+        "section": "Dairy",
+        "have": true
+      },
+      {
+        "name": "mixed fruit",
+        "amount": "2 lbs",
+        "section": "Produce",
+        "have": false
+      }
+    ],
+    "prep": [
+      {
+        "id": "wash-and-cut-fruit",
+        "name": "Wash and cut fruit",
+        "detail": "Wash, peel, and chop the mixed fruit into bite-sized pieces and store in a container in the fridge.",
+        "daysBefore": 1,
+        "time": "18:00",
+        "kind": "ahead"
+      }
+    ],
+    "dietNotes": [],
+    "assumptions": [
+      "Assume all items not on hand are purchased prior to the cooking day.",
+      "The oven can only hold one temperature at a time; potatoes will be roasted after the quiche at a higher temperature."
+    ],
+    "dishes": [
+      {
+        "id": "quiche",
+        "name": "quiche lorraine",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "potatoes",
+        "name": "roasted breakfast potatoes",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "muffins",
+        "name": "blueberry muffins",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "fruit",
+        "name": "fruit salad",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "muffin-prep",
+        "lane": "Hands",
+        "name": "Mix muffin batter",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "Batter combined",
+        "nudge": "Mix dry and wet ingredients for the muffins.",
+        "tip": "",
+        "adds": [
+          "2 cups blueberries",
+          "3 cups flour",
+          "1 cup sugar",
+          "4 tsp baking powder",
+          "1 cup milk",
+          "0.5 cup butter"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "muffins"
+      },
+      {
+        "id": "heat-oven-375",
+        "lane": "Oven",
+        "name": "Heat the oven to 375 F",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 375 F",
+        "nudge": "Turn the oven on to 375 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 375,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "bake-muffins",
+        "lane": "Oven",
+        "name": "Bake muffins",
+        "startMinute": 15,
+        "durationMinutes": 25,
+        "doneTest": "Golden brown",
+        "nudge": "Bake muffins at 375 F.",
+        "tip": "Muffins hold well at room temperature.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": 375,
+        "cues": [],
+        "after": [
+          "muffin-prep",
+          "heat-oven-375"
+        ],
+        "dish": "muffins"
+      },
+      {
+        "id": "prep-bacon",
+        "lane": "Burner",
+        "name": "Cook bacon",
+        "startMinute": 15,
+        "durationMinutes": 10,
+        "doneTest": "Bacon crisp",
+        "nudge": "Fry bacon on the stovetop.",
+        "tip": "",
+        "adds": [
+          "12 oz bacon"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 30,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "quiche"
+      },
+      {
+        "id": "prep-quiche-mix",
+        "lane": "Hands",
+        "name": "Whisk eggs and cheese",
+        "startMinute": 25,
+        "durationMinutes": 10,
+        "doneTest": "Mixture smooth",
+        "nudge": "Whisk eggs, cream, and cheese.",
+        "tip": "",
+        "adds": [
+          "12 eggs",
+          "2 cups heavy cream",
+          "8 oz gruyere cheese"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-bacon"
+        ],
+        "dish": "quiche"
+      },
+      {
+        "id": "fill-quiche",
+        "lane": "Hands",
+        "name": "Assemble quiche",
+        "startMinute": 35,
+        "durationMinutes": 5,
+        "doneTest": "Quiche assembled",
+        "nudge": "Place bacon into crusts and pour over egg mixture.",
+        "tip": "",
+        "adds": [
+          "2 pie crusts"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-quiche-mix"
+        ],
+        "dish": "quiche"
+      },
+      {
+        "id": "bake-quiche",
+        "lane": "Oven",
+        "name": "Bake quiche",
+        "startMinute": 40,
+        "durationMinutes": 45,
+        "doneTest": "Center set",
+        "nudge": "Bake quiche at 375 F.",
+        "tip": "Rest quiche 15 minutes before serving.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 20,
+        "ovenF": 375,
+        "cues": [],
+        "after": [
+          "bake-muffins",
+          "fill-quiche"
+        ],
+        "dish": "quiche"
+      },
+      {
+        "id": "prep-potatoes",
+        "lane": "Hands",
+        "name": "Dice potatoes",
+        "startMinute": 85,
+        "durationMinutes": 10,
+        "doneTest": "Potatoes cubed",
+        "nudge": "Dice potatoes and season.",
+        "tip": "",
+        "adds": [
+          "3 lbs yellow potatoes",
+          "2 sprigs fresh rosemary"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "bake-quiche"
+        ],
+        "dish": "potatoes"
+      },
+      {
+        "id": "bake-potatoes",
+        "lane": "Oven",
+        "name": "Roast potatoes",
+        "startMinute": 95,
+        "durationMinutes": 40,
+        "doneTest": "Crispy edges",
+        "nudge": "Roast potatoes at 400 F.",
+        "tip": "Potatoes hold hot in the oven.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 15,
+        "ovenF": 400,
+        "cues": [],
+        "after": [
+          "prep-potatoes"
+        ],
+        "dish": "potatoes"
+      },
+      {
+        "id": "plate-fruit",
+        "lane": "Hands",
+        "name": "Plate fruit salad",
+        "startMinute": 130,
+        "durationMinutes": 5,
+        "doneTest": "Fruit ready",
+        "nudge": "Take fruit out and portion into bowls.",
+        "tip": "",
+        "adds": [
+          "2 lbs mixed fruit"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "fruit"
+      }
+    ],
+    "source": "build"
+  }
+}

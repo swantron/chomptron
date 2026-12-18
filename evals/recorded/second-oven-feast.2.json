@@ -1,0 +1,419 @@
+{
+  "meal": "second-oven-feast",
+  "run": 2,
+  "ms": 9362,
+  "recordedAt": "2026-12-18T02:47:38.845Z",
+  "chart": {
+    "title": "Prime Rib Dinner",
+    "summary": "A classic roast prime rib dinner with Yorkshire puddings, roasted root vegetables, and a red wine pan gravy.",
+    "serveAt": "17:00",
+    "mealAt": "2026-12-19T17:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 10,
+    "products": [
+      {
+        "name": "prime rib roast (bone-in)",
+        "amount": "10 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "beef stock",
+        "amount": "4 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "all-purpose flour",
+        "amount": "1.5 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "eggs",
+        "amount": "6 large",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "whole milk",
+        "amount": "1.5 cups",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "carrots",
+        "amount": "2 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "parsnips",
+        "amount": "1.5 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "red wine",
+        "amount": "0.5 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "fresh rosemary",
+        "amount": "3 sprigs",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "fresh thyme",
+        "amount": "3 sprigs",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "salt",
+        "amount": "to taste",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "pepper",
+        "amount": "to taste",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "cooking oil",
+        "amount": "4 tbsp",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [
+      {
+        "id": "dry-brine-the-prime-rib",
+        "name": "Dry brine the prime rib",
+        "detail": "Rub the roast thoroughly with kosher salt and pepper, place on a wire rack over a tray, and refrigerate uncovered.",
+        "daysBefore": 1,
+        "time": "18:00",
+        "kind": "ahead"
+      }
+    ],
+    "dietNotes": [],
+    "assumptions": [
+      "Assume prime rib is fully thawed if frozen.",
+      "Assume oven calibration is accurate for 450 F, 400 F, and 325 F settings."
+    ],
+    "dishes": [
+      {
+        "id": "rib",
+        "name": "prime rib roast",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "yorkshire",
+        "name": "Yorkshire puddings",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "roots",
+        "name": "roasted root vegetables",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "gravy",
+        "name": "gravy",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "heat-oven-450",
+        "lane": "Oven",
+        "name": "Heat the oven to 450 F",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 450 F",
+        "nudge": "Turn the oven on to 450 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 450,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "roast-rib-start",
+        "lane": "Oven",
+        "name": "Sear prime rib",
+        "startMinute": 15,
+        "durationMinutes": 20,
+        "doneTest": "Roast is browned",
+        "nudge": "Place prime rib in oven to sear.",
+        "tip": "",
+        "adds": [
+          "10 lb prime rib roast (bone-in)"
+        ],
+        "handsOn": true,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": 450,
+        "cues": [],
+        "after": [
+          "heat-oven-450"
+        ],
+        "dish": "rib"
+      },
+      {
+        "id": "heat-oven-325",
+        "lane": "Oven",
+        "name": "Heat the oven to 325 F",
+        "startMinute": 20,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 325 F",
+        "nudge": "Turn the oven on to 325 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 325,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "roast-rib-finish",
+        "lane": "Oven",
+        "name": "Roast prime rib at lower temperature",
+        "startMinute": 35,
+        "durationMinutes": 160,
+        "doneTest": "Internal temp reaches 125 F",
+        "nudge": "Lower oven to 325 F and continue roasting.",
+        "tip": "Rest under foil for 30-45 minutes.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 45,
+        "ovenF": 325,
+        "cues": [
+          {
+            "afterMinutes": 140,
+            "text": "Check internal temperature."
+          }
+        ],
+        "after": [
+          "roast-rib-start",
+          "heat-oven-325"
+        ],
+        "dish": "rib"
+      },
+      {
+        "id": "prep-roots-work",
+        "lane": "Hands",
+        "name": "Chop root vegetables",
+        "startMinute": 185,
+        "durationMinutes": 20,
+        "doneTest": "Vegetables are chopped",
+        "nudge": "Peel and chop carrots and parsnips.",
+        "tip": "",
+        "adds": [
+          "2 lb carrots",
+          "1.5 lb parsnips"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "roots"
+      },
+      {
+        "id": "rest-rib",
+        "lane": "Hands",
+        "name": "Rest prime rib",
+        "startMinute": 195,
+        "durationMinutes": 30,
+        "doneTest": "Meat is rested",
+        "nudge": "Remove roast from oven and tent with foil.",
+        "tip": "Use the drippings for the gravy.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "none",
+        "attended": false,
+        "holdMinutes": 30,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "roast-rib-finish"
+        ],
+        "dish": "rib"
+      },
+      {
+        "id": "cook-roots",
+        "lane": "Oven",
+        "name": "Roast root vegetables",
+        "startMinute": 205,
+        "durationMinutes": 60,
+        "doneTest": "Vegetables are tender",
+        "nudge": "Toss vegetables with oil and roast in second oven.",
+        "tip": "Keep warm at 200 F if done early.",
+        "adds": [
+          "4 tbsp cooking oil"
+        ],
+        "handsOn": true,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 45,
+        "ovenF": 350,
+        "cues": [],
+        "after": [
+          "prep-roots-work"
+        ],
+        "dish": "roots"
+      },
+      {
+        "id": "prep-batter",
+        "lane": "Hands",
+        "name": "Mix Yorkshire pudding batter",
+        "startMinute": 215,
+        "durationMinutes": 10,
+        "doneTest": "Batter is smooth",
+        "nudge": "Whisk eggs, flour, milk, and salt.",
+        "tip": "Rest batter at room temperature.",
+        "adds": [
+          "6 large eggs",
+          "1.5 cups all-purpose flour",
+          "1.5 cups whole milk"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 120,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-roots-work"
+        ],
+        "dish": "yorkshire"
+      },
+      {
+        "id": "carve",
+        "lane": "Hands",
+        "name": "Carve prime rib",
+        "startMinute": 225,
+        "durationMinutes": 15,
+        "doneTest": "Meat is sliced",
+        "nudge": "Slice the prime rib.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "rest-rib"
+        ],
+        "dish": "rib"
+      },
+      {
+        "id": "make-gravy",
+        "lane": "Stovetop",
+        "name": "Cook gravy",
+        "startMinute": 240,
+        "durationMinutes": 25,
+        "doneTest": "Gravy is thickened",
+        "nudge": "Simmer stock, wine, and herbs with pan drippings.",
+        "tip": "Strain before serving.",
+        "adds": [
+          "4 cups beef stock",
+          "0.5 cups red wine",
+          "3 sprigs fresh rosemary",
+          "3 sprigs fresh thyme"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 30,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "rest-rib"
+        ],
+        "dish": "gravy"
+      },
+      {
+        "id": "bake-yorkshire",
+        "lane": "Oven",
+        "name": "Bake Yorkshire puddings",
+        "startMinute": 245,
+        "durationMinutes": 20,
+        "doneTest": "Puddings are puffed",
+        "nudge": "Bake puddings in hot oven at 400 F.",
+        "tip": "Do not open door.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 5,
+        "ovenF": 400,
+        "cues": [],
+        "after": [
+          "roast-rib-finish"
+        ],
+        "dish": "yorkshire"
+      },
+      {
+        "id": "serve",
+        "lane": "Hands",
+        "name": "Plate and serve",
+        "startMinute": 265,
+        "durationMinutes": 1,
+        "doneTest": "Meal is served",
+        "nudge": "Assemble plates and serve immediately.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "carve",
+          "cook-roots",
+          "make-gravy",
+          "bake-yorkshire"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

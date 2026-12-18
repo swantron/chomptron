@@ -1,0 +1,234 @@
+{
+  "meal": "spaghetti-meatballs",
+  "run": 2,
+  "ms": 4293,
+  "recordedAt": "2026-12-18T02:44:20.700Z",
+  "chart": {
+    "title": "Spaghetti and Meatballs",
+    "summary": "Classic spaghetti served with handmade meatballs in a rich tomato sauce.",
+    "serveAt": "18:00",
+    "mealAt": "2026-12-19T18:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "ground beef",
+        "amount": "1 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "bread crumbs",
+        "amount": "0.5 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "parmesan cheese",
+        "amount": "0.5 cup",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "egg",
+        "amount": "1",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "3 cloves",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "marinara sauce",
+        "amount": "24 oz",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "spaghetti pasta",
+        "amount": "12 oz",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "fresh parsley",
+        "amount": "2 tbsp",
+        "section": "Produce",
+        "have": false
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Check that you have enough dried herbs or spices (oregano/basil) in the pantry for the meatballs."
+    ],
+    "dishes": [
+      {
+        "id": "meatballs",
+        "name": "Meatballs in Marinara",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "spaghetti",
+        "name": "Spaghetti",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-meatballs",
+        "lane": "Hands",
+        "name": "Mix and shape meatballs",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "Meatballs are uniformly shaped",
+        "nudge": "Combine ground beef, bread crumbs, egg, grated parmesan, and minced garlic in a bowl.",
+        "tip": "Do not overwork the meat to keep the meatballs tender.",
+        "adds": [
+          "1 lb ground beef",
+          "0.5 cup bread crumbs",
+          "0.5 cup parmesan cheese",
+          "1 egg",
+          "3 cloves garlic"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "meatballs"
+      },
+      {
+        "id": "brown-meatballs",
+        "lane": "Burner",
+        "name": "Brown the meatballs",
+        "startMinute": 15,
+        "durationMinutes": 10,
+        "doneTest": "Meatballs are browned on all sides",
+        "nudge": "Heat oil in a large skillet over medium-high heat and brown the meatballs.",
+        "tip": "Turn carefully so they keep their shape.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-meatballs"
+        ],
+        "dish": "meatballs"
+      },
+      {
+        "id": "simmer-sauce",
+        "lane": "Burner",
+        "name": "Simmer meatballs in sauce",
+        "startMinute": 25,
+        "durationMinutes": 30,
+        "doneTest": "Meatballs are cooked through",
+        "nudge": "Pour marinara sauce over the meatballs and lower the heat to a simmer.",
+        "tip": "Cover the skillet to keep the sauce from splashing.",
+        "adds": [
+          "24 oz marinara sauce"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 45,
+        "ovenF": null,
+        "cues": [
+          {
+            "afterMinutes": 25,
+            "text": "The meatballs should be fully cooked."
+          }
+        ],
+        "after": [
+          "brown-meatballs"
+        ],
+        "dish": "meatballs"
+      },
+      {
+        "id": "boil-water",
+        "lane": "Burner",
+        "name": "Boil water for pasta",
+        "startMinute": 30,
+        "durationMinutes": 15,
+        "doneTest": "Water is at a rolling boil",
+        "nudge": "Fill a large pot with water and bring to a boil.",
+        "tip": "Add a generous pinch of salt once boiling.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "spaghetti"
+      },
+      {
+        "id": "cook-pasta",
+        "lane": "Burner",
+        "name": "Cook spaghetti",
+        "startMinute": 45,
+        "durationMinutes": 10,
+        "doneTest": "Pasta is al dente",
+        "nudge": "Drop the spaghetti into the boiling water.",
+        "tip": "Taste a strand at 9 minutes to check for texture.",
+        "adds": [
+          "12 oz spaghetti pasta"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "boil-water"
+        ],
+        "dish": "spaghetti"
+      },
+      {
+        "id": "serve",
+        "lane": "Hands",
+        "name": "Plate the meal",
+        "startMinute": 55,
+        "durationMinutes": 5,
+        "doneTest": "Pasta and meatballs are plated",
+        "nudge": "Drain pasta, toss with a little sauce, and serve topped with meatballs and fresh parsley.",
+        "tip": "Garnish with extra parmesan if desired.",
+        "adds": [
+          "2 tbsp fresh parsley"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "simmer-sauce",
+          "cook-pasta"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

@@ -64,13 +64,12 @@ Listed at https://glama.ai/mcp/servers/swantron/chomptron (seen 2026-12-16).
 
 ## Official MCP Registry
 
-Published as `io.github.swantron/chomptron`, version 2.1.0 (2026-12-17). `server.json` is at 3.0.0 (the `steps` input) and needs publishing once it's deployed.
+Published as `io.github.swantron/chomptron`, version 3.0.0 (the `steps` input), published 2026-12-18 UTC.
 Until then the registry showed 1.0.0 from 2026-09-23, with the old
 description ("Generate a recipe from ingredients on hand…"): 2.0.0 was
 never published. When the tool, its description or the endpoint changes,
-bump the version in `server.json`, run `mcp-publisher publish` (after
-`mcp-publisher login github` if the token has expired; it lasts a few
-weeks), and check the registry with the curl above.
+bump the version in `server.json`, run `mcp-publisher login github` and then `mcp-publisher publish` (the
+registry token expires within a day, so log in first every time), and check the registry with the curl above.
 
 ## PulseMCP (pulsemcp.com/submit)
 

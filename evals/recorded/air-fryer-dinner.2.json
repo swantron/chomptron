@@ -1,0 +1,227 @@
+{
+  "meal": "air-fryer-dinner",
+  "run": 2,
+  "ms": 7578,
+  "recordedAt": "2026-12-18T02:47:55.297Z",
+  "chart": {
+    "title": "Air Fryer Chicken Tenders Meal",
+    "summary": "Crispy chicken tenders with fries and corn on the cob prepared using an air fryer.",
+    "serveAt": "18:00",
+    "mealAt": "2026-12-19T18:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 3,
+    "products": [
+      {
+        "name": "chicken tenders",
+        "amount": "1 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "panko breadcrumbs",
+        "amount": "1 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "egg",
+        "amount": "1",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "flour",
+        "amount": "0.5 cup",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "frozen french fries",
+        "amount": "1 lb",
+        "section": "Frozen",
+        "have": false
+      },
+      {
+        "name": "corn on the cob",
+        "amount": "3 ears",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "butter",
+        "amount": "3 tbsp",
+        "section": "Dairy",
+        "have": true
+      },
+      {
+        "name": "cooking oil spray",
+        "amount": "1 can",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Assumes all ingredients are bought ahead of Saturday.",
+      "Assumes the air fryer is large enough to cook items in batches or that one can rotate items to keep them warm."
+    ],
+    "dishes": [
+      {
+        "id": "tenders",
+        "name": "air fryer chicken tenders",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "fries",
+        "name": "fries",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "corn",
+        "name": "corn on the cob",
+        "before": 0,
+        "note": "Holds well wrapped in foil.",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-tenders",
+        "lane": "Hands",
+        "name": "Bread the chicken tenders",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "coated chicken",
+        "nudge": "Dredge chicken in flour, dip in beaten egg, and coat with panko.",
+        "tip": "",
+        "adds": [
+          "1 lb chicken tenders",
+          "0.5 cup flour",
+          "1 egg",
+          "1 cup panko breadcrumbs"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 30,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "tenders"
+      },
+      {
+        "id": "cook-fries",
+        "lane": "Air Fryer",
+        "name": "Cook fries",
+        "startMinute": 15,
+        "durationMinutes": 20,
+        "doneTest": "golden and crisp",
+        "nudge": "Place frozen fries in the air fryer at 400 F.",
+        "tip": "Shake the basket halfway through to ensure even browning.",
+        "adds": [
+          "1 lb frozen french fries"
+        ],
+        "handsOn": false,
+        "uses": "air-fryer",
+        "attended": false,
+        "holdMinutes": 15,
+        "ovenF": null,
+        "cues": [
+          {
+            "afterMinutes": 10,
+            "text": "Shake the fries."
+          }
+        ],
+        "after": [
+          "prep-tenders"
+        ],
+        "dish": "fries"
+      },
+      {
+        "id": "cook-corn",
+        "lane": "Air Fryer",
+        "name": "Air fry corn",
+        "startMinute": 35,
+        "durationMinutes": 15,
+        "doneTest": "tender kernels",
+        "nudge": "Place buttered corn in the air fryer at 375 F.",
+        "tip": "Wrap in foil to hold warmth after cooking.",
+        "adds": [
+          "3 ears corn on the cob",
+          "3 tbsp butter"
+        ],
+        "handsOn": true,
+        "uses": "air-fryer",
+        "attended": false,
+        "holdMinutes": 45,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "cook-fries"
+        ],
+        "dish": "corn"
+      },
+      {
+        "id": "cook-tenders",
+        "lane": "Air Fryer",
+        "name": "Cook chicken tenders",
+        "startMinute": 50,
+        "durationMinutes": 20,
+        "doneTest": "165 F internal temperature",
+        "nudge": "Place tenders in the air fryer at 380 F, lightly sprayed with oil.",
+        "tip": "Do not overcrowd the basket; cook in batches if necessary.",
+        "adds": [
+          "1 can cooking oil spray"
+        ],
+        "handsOn": true,
+        "uses": "air-fryer",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [
+          {
+            "afterMinutes": 10,
+            "text": "Flip the tenders."
+          }
+        ],
+        "after": [
+          "cook-corn"
+        ],
+        "dish": "tenders"
+      },
+      {
+        "id": "serve",
+        "lane": "Hands",
+        "name": "Plate the meal",
+        "startMinute": 70,
+        "durationMinutes": 5,
+        "doneTest": "dinner ready",
+        "nudge": "Arrange chicken, fries, and corn on plates.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "cook-tenders"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

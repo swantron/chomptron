@@ -1,0 +1,242 @@
+{
+  "meal": "pot-roast",
+  "run": 2,
+  "ms": 10342,
+  "recordedAt": "2026-12-18T02:45:15.757Z",
+  "chart": {
+    "title": "Pot Roast with Carrots and Potatoes",
+    "summary": "A classic pot roast with tender beef, carrots, and potatoes, perfect for a comforting meal.",
+    "serveAt": "18:00",
+    "mealAt": "2026-12-19T18:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 6,
+    "products": [
+      {
+        "name": "Beef chuck roast",
+        "amount": "3 lb",
+        "section": "Meat",
+        "have": true
+      },
+      {
+        "name": "Carrots",
+        "amount": "1 lb",
+        "section": "Produce",
+        "have": true
+      },
+      {
+        "name": "Potatoes",
+        "amount": "2 lb",
+        "section": "Produce",
+        "have": true
+      },
+      {
+        "name": "Yellow onion",
+        "amount": "1 large",
+        "section": "Produce",
+        "have": true
+      },
+      {
+        "name": "Garlic",
+        "amount": "4 cloves",
+        "section": "Produce",
+        "have": true
+      },
+      {
+        "name": "Beef broth",
+        "amount": "4 cups",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "Tomato paste",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "Worcestershire sauce",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "Fresh thyme",
+        "amount": "3 sprigs",
+        "section": "Produce",
+        "have": true
+      },
+      {
+        "name": "Bay leaf",
+        "amount": "1",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "All-purpose flour",
+        "amount": "1/4 cup",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "Olive oil",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [],
+    "dishes": [],
+    "steps": [
+      {
+        "id": "prep-pot-roast",
+        "lane": "Hands",
+        "name": "Prep pot roast ingredients",
+        "startMinute": 0,
+        "durationMinutes": 25,
+        "doneTest": "all vegetables chopped and beef seasoned",
+        "nudge": "Gather and prep all ingredients for the pot roast.",
+        "tip": "Chop the onion, mince the garlic, peel and chop the carrots and potatoes into large chunks.",
+        "adds": [
+          "[object Object]",
+          "[object Object]",
+          "[object Object]",
+          "[object Object]",
+          "[object Object]",
+          "[object Object]"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "heat-oven-325",
+        "lane": "Oven",
+        "name": "Heat the oven to 325 F",
+        "startMinute": 20,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 325 F",
+        "nudge": "Turn the oven on to 325 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 325,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "sear-roast",
+        "lane": "Stovetop",
+        "name": "Sear the beef chuck roast",
+        "startMinute": 25,
+        "durationMinutes": 10,
+        "doneTest": "roast is browned on all sides",
+        "nudge": "Sear the beef chuck roast.",
+        "tip": "Sear the roast on all sides in hot olive oil until deeply browned.",
+        "adds": [
+          "[object Object]",
+          "[object Object]"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-pot-roast"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "braise-roast",
+        "lane": "Oven",
+        "name": "Braise the pot roast",
+        "startMinute": 35,
+        "durationMinutes": 180,
+        "doneTest": "beef is fork-tender",
+        "nudge": "Place the pot roast in the preheated oven.",
+        "tip": "Cover the pot tightly and braise until the beef is fork-tender. Add carrots, potatoes, broth, tomato paste, Worcestershire sauce, thyme, and bay leaf during the last 1.5 hours.",
+        "adds": [
+          "[object Object]",
+          "[object Object]",
+          "[object Object]",
+          "[object Object]",
+          "[object Object]"
+        ],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": 325,
+        "cues": [],
+        "after": [
+          "sear-roast",
+          "heat-oven-325"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "thicken-gravy",
+        "lane": "Stovetop",
+        "name": "Thicken the gravy",
+        "startMinute": 215,
+        "durationMinutes": 10,
+        "doneTest": "gravy is thickened",
+        "nudge": "Remove the roast and vegetables from the pot and thicken the gravy.",
+        "tip": "Remove the meat and vegetables to a serving platter. Whisk flour into the liquid in the pot to create a gravy and simmer until thickened.",
+        "adds": [
+          "[object Object]"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "braise-roast"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "serve-pot-roast",
+        "lane": "Hands",
+        "name": "Serve the pot roast",
+        "startMinute": 225,
+        "durationMinutes": 1,
+        "doneTest": "all components are plated",
+        "nudge": "Serve the pot roast with carrots, potatoes, and gravy.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "thicken-gravy"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

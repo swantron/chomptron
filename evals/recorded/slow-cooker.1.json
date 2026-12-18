@@ -1,0 +1,304 @@
+{
+  "meal": "slow-cooker",
+  "run": 1,
+  "ms": 4579,
+  "recordedAt": "2026-12-17T21:37:01.393Z",
+  "chart": {
+    "title": "Slow Cooker Pulled Pork Feast",
+    "summary": "Slow-cooked pulled pork served on buns with homemade cornbread and fresh coleslaw.",
+    "serveAt": "18:00",
+    "mealAt": "2026-12-19T18:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 6,
+    "products": [
+      {
+        "name": "pork shoulder",
+        "amount": "4 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "barbecue sauce",
+        "amount": "18 oz",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "buns",
+        "amount": "6 count",
+        "section": "Bakery",
+        "have": false
+      },
+      {
+        "name": "cabbage",
+        "amount": "1 head",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "carrots",
+        "amount": "2 medium",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "mayonnaise",
+        "amount": "0.5 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "apple cider vinegar",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "cornmeal",
+        "amount": "1 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "flour",
+        "amount": "1 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "milk",
+        "amount": "1 cup",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "eggs",
+        "amount": "2 large",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "butter",
+        "amount": "4 tbsp",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "baking powder",
+        "amount": "1 tbsp",
+        "section": "Pantry",
+        "have": false
+      }
+    ],
+    "prep": [
+      {
+        "id": "thaw-pork-shoulder",
+        "name": "Thaw pork shoulder",
+        "detail": "If frozen, move to the refrigerator 2 days before.",
+        "daysBefore": 2,
+        "time": "09:00",
+        "kind": "thaw"
+      }
+    ],
+    "dietNotes": [],
+    "assumptions": [
+      "Pork shoulder is purchased fresh or fully thawed by Saturday morning."
+    ],
+    "dishes": [
+      {
+        "id": "pork",
+        "name": "Slow cooker pulled pork",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "slaw",
+        "name": "Coleslaw",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "cornbread",
+        "name": "Cornbread",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-pork",
+        "lane": "Hands",
+        "name": "Prepare pork for slow cooker",
+        "startMinute": 0,
+        "durationMinutes": 10,
+        "doneTest": "Pork is in the slow cooker",
+        "nudge": "Place the pork in the slow cooker and cover with barbecue sauce.",
+        "tip": "",
+        "adds": ["4 lb pork shoulder", "18 oz barbecue sauce"],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "pork"
+      },
+      {
+        "id": "cook-pork",
+        "lane": "Slow Cooker",
+        "name": "Cook pulled pork",
+        "startMinute": 10,
+        "durationMinutes": 480,
+        "doneTest": "Pork is fork-tender",
+        "nudge": "Turn the slow cooker to low and cook for 8 hours.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "slow-cooker",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [
+          {
+            "afterMinutes": 470,
+            "text": "Check if pork pulls apart easily with a fork."
+          }
+        ],
+        "after": ["prep-pork"],
+        "dish": "pork"
+      },
+      {
+        "id": "heat-oven-400",
+        "lane": "Oven",
+        "name": "Heat the oven to 400 F",
+        "startMinute": 455,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 400 F",
+        "nudge": "Turn the oven on to 400 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 400,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "prep-cornbread",
+        "lane": "Hands",
+        "name": "Mix cornbread batter",
+        "startMinute": 460,
+        "durationMinutes": 10,
+        "doneTest": "Batter is smooth",
+        "nudge": "Whisk dry ingredients with milk, eggs, and melted butter.",
+        "tip": "",
+        "adds": [
+          "1 cup cornmeal",
+          "1 cup flour",
+          "1 cup milk",
+          "2 large eggs",
+          "4 tbsp butter",
+          "1 tbsp baking powder"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "cornbread"
+      },
+      {
+        "id": "prep-slaw",
+        "lane": "Hands",
+        "name": "Shred vegetables for slaw",
+        "startMinute": 470,
+        "durationMinutes": 15,
+        "doneTest": "Cabbage and carrots shredded",
+        "nudge": "Shred the cabbage and grate the carrots.",
+        "tip": "",
+        "adds": ["1 head cabbage", "2 medium carrots"],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 120,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "slaw"
+      },
+      {
+        "id": "bake-cornbread",
+        "lane": "Oven",
+        "name": "Bake cornbread",
+        "startMinute": 470,
+        "durationMinutes": 25,
+        "doneTest": "Toothpick comes out clean",
+        "nudge": "Pour batter into pan and bake at 400 F.",
+        "tip": "Wrap in foil to hold warm.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 45,
+        "ovenF": 400,
+        "cues": [],
+        "after": ["prep-cornbread", "heat-oven-400"],
+        "dish": "cornbread"
+      },
+      {
+        "id": "mix-slaw",
+        "lane": "Hands",
+        "name": "Dress the slaw",
+        "startMinute": 485,
+        "durationMinutes": 5,
+        "doneTest": "Slaw is mixed",
+        "nudge": "Whisk mayo and vinegar, then toss with shredded vegetables.",
+        "tip": "Store in refrigerator until serving.",
+        "adds": ["0.5 cup mayonnaise", "2 tbsp apple cider vinegar"],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 120,
+        "ovenF": null,
+        "cues": [],
+        "after": ["prep-slaw"],
+        "dish": "slaw"
+      },
+      {
+        "id": "finish-pork",
+        "lane": "Hands",
+        "name": "Shred and plate pork",
+        "startMinute": 490,
+        "durationMinutes": 5,
+        "doneTest": "Pork is shredded and on buns",
+        "nudge": "Shred the pork in the slow cooker and serve on buns.",
+        "tip": "",
+        "adds": ["6 count buns"],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": ["cook-pork"],
+        "dish": "pork"
+      }
+    ],
+    "source": "build"
+  }
+}

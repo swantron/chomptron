@@ -1,0 +1,225 @@
+{
+  "meal": "two-dish",
+  "run": 2,
+  "ms": 3329,
+  "recordedAt": "2026-12-18T02:47:07.424Z",
+  "chart": {
+    "title": "Pork Chop Dinner",
+    "summary": "Classic pan-seared pork chops served with roasted Brussels sprouts.",
+    "serveAt": "18:30",
+    "mealAt": "2026-12-19T18:30",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "4 pork chops (1-inch thick)",
+        "amount": "4 chops",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "Brussels sprouts",
+        "amount": "1.5 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "olive oil",
+        "amount": "4 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "salt",
+        "amount": "1 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "black pepper",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "garlic powder",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": false
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Pork chops are fresh and not frozen."
+    ],
+    "dishes": [
+      {
+        "id": "pork-chops",
+        "name": "pork chops",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "roasted-brussels-sprouts",
+        "name": "roasted Brussels sprouts",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "heat-oven-400",
+        "lane": "Oven",
+        "name": "Heat the oven to 400 F",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 400 F",
+        "nudge": "Turn the oven on to 400 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 400,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "roasted-brussels-sprouts",
+        "lane": "Hands",
+        "name": "Trim and season Brussels sprouts",
+        "startMinute": 5,
+        "durationMinutes": 10,
+        "doneTest": "Sprouts halved and coated",
+        "nudge": "Trim the Brussels sprouts, halve them, and toss with olive oil, salt, and pepper.",
+        "tip": "Remove any yellow outer leaves.",
+        "adds": [
+          "1.5 lb Brussels sprouts",
+          "3 tbsp olive oil",
+          "0.5 tsp salt",
+          "0.5 tsp black pepper"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "roasted-brussels-sprouts"
+      },
+      {
+        "id": "roasted-brussels-sprouts-3",
+        "lane": "Oven",
+        "name": "Roast Brussels sprouts",
+        "startMinute": 15,
+        "durationMinutes": 40,
+        "doneTest": "Sprouts are tender and charred",
+        "nudge": "Place the sprouts on a sheet pan and put in the oven.",
+        "tip": "They hold well in the oven at 200F if the chops take longer than expected.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 20,
+        "ovenF": 400,
+        "cues": [
+          {
+            "afterMinutes": 20,
+            "text": "Give the sprouts a shake for even browning."
+          }
+        ],
+        "after": [
+          "roasted-brussels-sprouts",
+          "heat-oven-400"
+        ],
+        "dish": "roasted-brussels-sprouts"
+      },
+      {
+        "id": "pork-chops",
+        "lane": "Hands",
+        "name": "Season pork chops",
+        "startMinute": 30,
+        "durationMinutes": 5,
+        "doneTest": "Seasoned evenly",
+        "nudge": "Rub the pork chops with oil, salt, pepper, and garlic powder.",
+        "tip": "Bring the pork chops to room temperature before cooking for an even sear.",
+        "adds": [
+          "4 pork chops (1-inch thick)",
+          "1 tbsp olive oil",
+          "0.5 tsp salt",
+          "0.5 tsp black pepper",
+          "1 tsp garlic powder"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "pork-chops"
+      },
+      {
+        "id": "pork-chops-4",
+        "lane": "Stovetop",
+        "name": "Sear pork chops",
+        "startMinute": 35,
+        "durationMinutes": 15,
+        "doneTest": "Internal temperature of 145 F",
+        "nudge": "Heat a heavy skillet over medium-high heat and sear the chops.",
+        "tip": "Use your meat set of pans.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 10,
+        "ovenF": null,
+        "cues": [
+          {
+            "afterMinutes": 6,
+            "text": "Flip the chops to sear the other side."
+          }
+        ],
+        "after": [
+          "pork-chops"
+        ],
+        "dish": "pork-chops"
+      },
+      {
+        "id": "pork-chops-5",
+        "lane": "Hands",
+        "name": "Rest and serve",
+        "startMinute": 50,
+        "durationMinutes": 5,
+        "doneTest": "Chops rested",
+        "nudge": "Remove chops to a plate, cover loosely with foil, and let rest.",
+        "tip": "Resting for 5 minutes keeps the juices inside.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "none",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "pork-chops",
+          "roasted-brussels-sprouts"
+        ],
+        "dish": "pork-chops"
+      }
+    ],
+    "source": "build"
+  }
+}
