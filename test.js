@@ -290,8 +290,10 @@ assert(serverCode.includes("/health"), "server has health check endpoint");
     "the plan card scrolls with the page, and the phone status pill doesn't stretch",
   );
   assert(
-    /!\(cooking && item\.done\)/.test(guideSrc),
-    "work before the day not checked off stays on screen during the cook",
+    /"Not checked off yet"/.test(guideSrc) &&
+      !/!\(cooking && item\.done\)/.test(guideSrc) &&
+      /item\.detail && !item\.done/.test(guideSrc),
+    "during the cook, open prep stays on screen and a checked one stays, short, so it can be unticked",
   );
 }
 assert(serverCode.includes("/ready"), "server has readiness check endpoint");

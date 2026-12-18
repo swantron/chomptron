@@ -1545,20 +1545,22 @@ function prepWhen(item) {
 function renderPrep() {
   const chart = session.chart;
   const cooking = session.stage === "cook";
-  // Planning, every job before the day shows. Once the clock runs (started early, say), only
-  // the ones not checked off: the brine the season step counts on shouldn't vanish.
-  const items = chart.prep.filter(
-    (item) => item.kind !== "shop" && !(cooking && item.done),
-  );
+  // Every job before the day shows, planning or cooking. Once the clock runs (started early,
+  // say), the ones not checked off lead the heading, since the season step counts on the
+  // brine; a checked one stays as a short struck row, so a mis-tap can be unticked.
+  const items = chart.prep.filter((item) => item.kind !== "shop");
   const show = (session.stage === "plan" || cooking) && items.length > 0;
   $("prepPanel").classList.toggle("hidden", !show);
   const list = $("prepList");
   list.replaceChildren();
   if (!show) return;
-  $("prepHeading").textContent = cooking
-    ? "Not checked off yet"
-    : "Before the day";
-  $("prepNote").hidden = !cooking;
+  const open = items.some((item) => !item.done);
+  $("prepHeading").textContent = !cooking
+    ? "Before the day"
+    : open
+      ? "Not checked off yet"
+      : "Before the day, checked off";
+  $("prepNote").hidden = !cooking || !open;
   const now = new Date();
   items.forEach((item) => {
     const row = document.createElement("li");
