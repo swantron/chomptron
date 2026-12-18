@@ -718,16 +718,38 @@ function checkSchedule(raw, kitchenInput, source) {
   const steps = chart.steps;
   // A menu planned as a few big lumps can't be cooked from: each dish needs its prep, its
   // cooking and its serving as steps of their own.
+  // Work on earlier days counts: rolls shaped the night before are baked in one step.
   const cookedDishes = chart.dishes.filter((dish) =>
     steps.some((s) => s.dish === dish.id),
   );
-  if (cookedDishes.length >= 2 && steps.length < cookedDishes.length * 2.5) {
+  const ahead = (dish) => prepFor(chart, dish).length;
+  const done = steps.length + cookedDishes.reduce((t, d) => t + ahead(d), 0);
+  if (cookedDishes.length >= 2 && done < cookedDishes.length * 2) {
     const thin = cookedDishes
-      .filter((dish) => steps.filter((s) => s.dish === dish.id).length < 3)
+      .filter(
+        (dish) =>
+          steps.filter((s) => s.dish === dish.id).length + ahead(dish) < 3,
+      )
       .map((dish) => dish.name);
     problems.push(
       `${steps.length} steps is too few for ${cookedDishes.length} dishes. Break ${thin.join(", ")} into the steps a cook does: the prep (peeling, trimming, seasoning), the cooking, a rest for a roast, and plating or carving, each its own step. Never put two dishes in one step.`,
     );
+  }
+
+  // A dish of the menu with nothing to do on the day, and none on an earlier day, was folded
+  // into another one ("Bake the stuffing and casserole") or forgotten.
+  if (chart.dishes.length >= 2 && cookedDishes.length >= 1) {
+    chart.dishes
+      .filter(
+        (dish) =>
+          !steps.some((s) => s.dish === dish.id) &&
+          !prepFor(chart, dish).length,
+      )
+      .forEach((dish) =>
+        problems.push(
+          `${dish.name} has no steps on the day. Give it its own steps with its dish, or its work on an earlier day in prep.`,
+        ),
+      );
   }
 
   // In a menu, cooking belongs to a dish: "Bake the stuffing and the casserole" as one step
@@ -743,6 +765,32 @@ function checkSchedule(raw, kitchenInput, source) {
 
   problems.push(...ingredientProblems(chart), ...groupProblems(chart, source));
   return [...new Set(problems)].slice(0, 8);
+}
+
+// The earlier-day prep that belongs to a dish, by the words of its name ("Assemble the
+// breakfast casserole" for the breakfast casserole). Shopping and thaws don't count.
+const DISH_WORD_SKIP = new Set([
+  "with",
+  "baked",
+  "oven",
+  "from",
+  "made",
+  "fresh",
+  "style",
+  "homemade",
+  "roasted",
+]);
+const longWords = (text) =>
+  String(text)
+    .toLowerCase()
+    .match(/[a-z]{4,}/g) || [];
+function prepFor(chart, dish) {
+  const keys = longWords(dish.name).filter((w) => !DISH_WORD_SKIP.has(w));
+  return chart.prep.filter((item) => {
+    if (item.kind === "shop" || item.kind === "thaw") return false;
+    const text = longWords(`${item.name} ${item.detail}`);
+    return keys.some((word) => text.includes(word));
+  });
 }
 
 // Cooking steps in a menu that belong to no dish (the oven heats and a pot of water aside).
@@ -897,7 +945,11 @@ function checkTiming(raw, kitchenInput) {
   steps.forEach((step) => {
     const cooked =
       !["hands", "none", "sous-vide"].includes(step.uses) && !isPreheat(step);
-    const waitedOn = steps.some((other) => other.after.includes(step.id));
+    // Only a later step of its own dish picks food up; plating the whole meal doesn't keep
+    // the fries hot.
+    const waitedOn = steps.some(
+      (other) => other.after.includes(step.id) && other.dish === step.dish,
+    );
     const due = servedAt(step);
     if (
       cooked &&

@@ -1,0 +1,232 @@
+{
+  "meal": "christmas-breakfast",
+  "run": 3,
+  "ms": 8257,
+  "recordedAt": "2026-12-18T03:39:37.774Z",
+  "chart": {
+    "title": "Christmas Morning Breakfast",
+    "summary": "A festive morning breakfast featuring pre-made cinnamon rolls, a breakfast casserole, bacon, and fruit salad.",
+    "serveAt": "09:30",
+    "mealAt": "2026-12-19T09:30",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 6,
+    "products": [
+      {
+        "name": "cinnamon rolls",
+        "amount": "12 count",
+        "section": "Bakery",
+        "have": false
+      },
+      {
+        "name": "sausage breakfast casserole",
+        "amount": "1 9x13 pan",
+        "section": "Frozen",
+        "have": false
+      },
+      {
+        "name": "bacon",
+        "amount": "1 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "fresh fruit medley",
+        "amount": "2 lbs",
+        "section": "Produce",
+        "have": false
+      }
+    ],
+    "prep": [
+      {
+        "id": "prepare-cinnamon-rolls",
+        "name": "Prepare cinnamon rolls",
+        "detail": "Prepare the cinnamon rolls according to package instructions for the overnight method.",
+        "daysBefore": 1,
+        "time": "20:00",
+        "kind": "ahead"
+      },
+      {
+        "id": "assemble-breakfast-casserole",
+        "name": "Assemble breakfast casserole",
+        "detail": "Assemble the egg and sausage casserole in a 9x13 baking dish and refrigerate.",
+        "daysBefore": 1,
+        "time": "20:30",
+        "kind": "ahead"
+      }
+    ],
+    "dietNotes": [],
+    "assumptions": [
+      "Cinnamon rolls and casserole are freezer or refrigerated items prepared as per common recipes.",
+      "Fruit salad is a mix of berries, melon, and grapes."
+    ],
+    "dishes": [
+      {
+        "id": "rolls",
+        "name": "cinnamon rolls",
+        "before": 0,
+        "note": "Serve warm.",
+        "sourceUrl": null
+      },
+      {
+        "id": "casserole",
+        "name": "breakfast casserole",
+        "before": 0,
+        "note": "Serve hot.",
+        "sourceUrl": null
+      },
+      {
+        "id": "bacon",
+        "name": "oven-baked bacon",
+        "before": 0,
+        "note": "Serve crispy.",
+        "sourceUrl": null
+      },
+      {
+        "id": "fruit",
+        "name": "fruit salad",
+        "before": 0,
+        "note": "Serve chilled.",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "heat-oven-350",
+        "lane": "Oven",
+        "name": "Heat the oven to 350 F",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 350 F",
+        "nudge": "Turn the oven on to 350 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 350,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "bake-casserole",
+        "lane": "Oven",
+        "name": "Bake casserole",
+        "startMinute": 15,
+        "durationMinutes": 45,
+        "doneTest": "Center is set",
+        "nudge": "Place the breakfast casserole into the oven.",
+        "tip": "The casserole can hold in the turned-off oven for up to 15 minutes if needed.",
+        "adds": [
+          "1 9x13 pan sausage breakfast casserole"
+        ],
+        "handsOn": true,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 15,
+        "ovenF": 350,
+        "cues": [],
+        "after": [
+          "heat-oven-350"
+        ],
+        "dish": "casserole"
+      },
+      {
+        "id": "bake-bacon",
+        "lane": "Oven",
+        "name": "Bake bacon",
+        "startMinute": 60,
+        "durationMinutes": 20,
+        "doneTest": "Bacon is crispy",
+        "nudge": "Place bacon on a baking sheet and put in the oven alongside the casserole.",
+        "tip": "Monitor closely to ensure it reaches desired crispness.",
+        "adds": [
+          "1 lb bacon"
+        ],
+        "handsOn": true,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 10,
+        "ovenF": 350,
+        "cues": [],
+        "after": [
+          "bake-casserole"
+        ],
+        "dish": "bacon"
+      },
+      {
+        "id": "bake-rolls",
+        "lane": "Oven",
+        "name": "Bake cinnamon rolls",
+        "startMinute": 80,
+        "durationMinutes": 20,
+        "doneTest": "Rolls are golden brown",
+        "nudge": "Remove bacon and place cinnamon rolls in the oven.",
+        "tip": "Check for golden brown color before removing.",
+        "adds": [
+          "12 count cinnamon rolls"
+        ],
+        "handsOn": true,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 10,
+        "ovenF": 350,
+        "cues": [],
+        "after": [
+          "bake-bacon"
+        ],
+        "dish": "rolls"
+      },
+      {
+        "id": "prep-fruit",
+        "lane": "Hands",
+        "name": "Wash and chop fruit",
+        "startMinute": 85,
+        "durationMinutes": 15,
+        "doneTest": "Fruit is chopped and combined",
+        "nudge": "Wash and chop the fruit medley for the salad.",
+        "tip": "Keep the fruit salad in the refrigerator until serving time.",
+        "adds": [
+          "2 lbs fresh fruit medley"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "fruit"
+      },
+      {
+        "id": "serve",
+        "lane": "Hands",
+        "name": "Plating",
+        "startMinute": 100,
+        "durationMinutes": 5,
+        "doneTest": "All dishes on table",
+        "nudge": "Remove everything from the oven and serve immediately.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "bake-rolls"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

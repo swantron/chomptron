@@ -937,6 +937,66 @@ console.log("\nSolver tests:");
       ),
     "a menu step that cooks two dishes at once goes back to be split; water and plating don't",
   );
+  // Links that only queue one dish behind another for the oven are dropped, so dishes at
+  // one temperature bake together; a link that carries food (gravy after the turkey) stays.
+  const queued = Solve.solveChart(
+    {
+      dishes: [
+        { id: "casserole", name: "Casserole" },
+        { id: "bacon", name: "Bacon" },
+        { id: "turkey", name: "Turkey" },
+        { id: "gravy", name: "Gravy" },
+      ],
+      steps: [
+        {
+          id: "bake-casserole",
+          name: "Bake the casserole",
+          startMinute: 0,
+          durationMinutes: 45,
+          uses: "oven",
+          ovenF: 350,
+          dish: "casserole",
+        },
+        {
+          id: "bake-bacon",
+          name: "Bake the bacon",
+          startMinute: 45,
+          durationMinutes: 20,
+          uses: "oven",
+          ovenF: 350,
+          dish: "bacon",
+          after: ["bake-casserole"],
+        },
+        {
+          id: "roast-turkey",
+          name: "Roast the turkey",
+          startMinute: 0,
+          durationMinutes: 60,
+          uses: "oven",
+          ovenF: 350,
+          dish: "turkey",
+        },
+        {
+          id: "make-gravy",
+          name: "Make the gravy",
+          startMinute: 60,
+          durationMinutes: 10,
+          uses: "burner",
+          dish: "gravy",
+          after: ["roast-turkey"],
+        },
+      ],
+    },
+    fullKitchen,
+  ).chart.steps;
+  const at = (id) => queued.find((step) => step.id === id);
+  assert(
+    at("bake-bacon").startMinute < at("bake-casserole").startMinute + 45 &&
+      !at("bake-bacon").after.includes("bake-casserole") &&
+      at("make-gravy").after.includes("roast-turkey") &&
+      at("make-gravy").startMinute >= at("roast-turkey").startMinute + 60,
+    "dishes queued for the oven bake together, and the gravy still waits for the turkey",
+  );
   // A broiler heats in minutes: no 10-minute climb before it.
   const broil = Solve.solveChart(
     {

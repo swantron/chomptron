@@ -1,0 +1,193 @@
+{
+  "meal": "pot-roast",
+  "run": 3,
+  "ms": 3043,
+  "recordedAt": "2026-12-18T03:39:29.513Z",
+  "chart": {
+    "title": "Pot Roast with Vegetables",
+    "summary": "A slow-cooked beef chuck roast braised with carrots and potatoes served at 18:00.",
+    "serveAt": "18:00",
+    "mealAt": "2026-12-19T18:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 6,
+    "products": [
+      {
+        "name": "beef chuck roast",
+        "amount": "4 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "carrots",
+        "amount": "1 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "potatoes",
+        "amount": "2 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "yellow onion",
+        "amount": "1 large",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "beef broth",
+        "amount": "2 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "4 cloves",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "dried thyme",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "The 4lb chuck roast will be purchased fresh and ready for seasoning."
+    ],
+    "dishes": [],
+    "steps": [
+      {
+        "id": "prep-vegetables",
+        "lane": "Hands",
+        "name": "Chop vegetables",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "Vegetables are chopped into large chunks.",
+        "nudge": "Peel and chop the carrots and potatoes into 2-inch chunks, and chop the onion.",
+        "tip": "",
+        "adds": [
+          "carrots",
+          "potatoes",
+          "yellow onion"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "heat-oven-300",
+        "lane": "Oven",
+        "name": "Heat the oven to 300 F",
+        "startMinute": 10,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 300 F",
+        "nudge": "Turn the oven on to 300 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 300,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "sear-roast",
+        "lane": "Burner",
+        "name": "Sear beef roast",
+        "startMinute": 15,
+        "durationMinutes": 10,
+        "doneTest": "Roast is browned on all sides.",
+        "nudge": "Heat oil in a heavy pot or Dutch oven and sear the beef until browned on all sides.",
+        "tip": "",
+        "adds": [
+          "4 lb beef chuck roast"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-vegetables"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "braise-roast",
+        "lane": "Oven",
+        "name": "Braise the pot roast",
+        "startMinute": 25,
+        "durationMinutes": 210,
+        "doneTest": "Meat is fork-tender.",
+        "nudge": "Add the beef broth, minced garlic, thyme, and chopped vegetables to the pot with the roast.",
+        "tip": "Cover the pot tightly and place in the oven at 300 F for 3.5 hours.",
+        "adds": [
+          "2 cups beef broth",
+          "4 cloves garlic",
+          "1 tsp dried thyme",
+          "carrots",
+          "potatoes",
+          "yellow onion"
+        ],
+        "handsOn": true,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 15,
+        "ovenF": 300,
+        "cues": [
+          {
+            "afterMinutes": 180,
+            "text": "Check if the meat is tender enough to pull apart."
+          }
+        ],
+        "after": [
+          "sear-roast",
+          "heat-oven-300"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "serve-roast",
+        "lane": "Hands",
+        "name": "Plate the meal",
+        "startMinute": 235,
+        "durationMinutes": 5,
+        "doneTest": "Meal is served.",
+        "nudge": "Remove the roast and vegetables from the pot and arrange on a serving platter.",
+        "tip": "Pour some of the braising liquid over the meat before serving.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "braise-roast"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

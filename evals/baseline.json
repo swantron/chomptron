@@ -1,23 +1,23 @@
 {
   "planner": {
     "plans": 32,
-    "clean": 28,
-    "timingClean": 32,
-    "problems": 4,
-    "timing": 0,
+    "clean": 27,
+    "timingClean": 30,
+    "problems": 9,
+    "timing": 3,
     "span": 4808,
     "wait": 1023,
     "merged": 1
   },
   "solver": {
     "plans": 32,
-    "clean": 28,
-    "timingClean": 32,
-    "problems": 4,
-    "timing": 0,
-    "span": 4808,
-    "wait": 1023,
+    "clean": 27,
+    "timingClean": 31,
+    "problems": 7,
+    "timing": 1,
+    "span": 4738,
+    "wait": 931,
     "merged": 1
   },
-  "slowestSolveMs": 6
+  "slowestSolveMs": 5
 }

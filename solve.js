@@ -79,13 +79,27 @@
       before[b].add(a);
       return true;
     };
-    // The steps' own "after" links, kept unless they'd make a loop.
+    // The steps' own "after" links, kept unless they'd make a loop, or only queue one dish
+    // behind another for the same gear ("bake the bacon after the casserole"): the solver
+    // shares the oven, burners and hands itself, and such a link only stops two dishes going
+    // in together. A link that carries food between dishes (gravy after the turkey) stays.
     const explicit = steps.map(() => []);
+    const unlinked = new Set();
+    const queues = (pred, step) =>
+      pred.dish &&
+      step.dish &&
+      pred.dish !== step.dish &&
+      (pred.uses === step.uses || (step.uses === "hands" && heats(pred)));
     [...steps]
       .sort((a, b) => a.startMinute - b.startMinute)
       .forEach((s) => {
         s.after.forEach((id) => {
-          if (index.has(id) && link(index.get(id), index.get(s.id)))
+          if (!index.has(id)) return;
+          if (queues(steps[index.get(id)], s)) {
+            unlinked.add(`${id}>${s.id}`);
+            return;
+          }
+          if (link(index.get(id), index.get(s.id)))
             explicit[index.get(s.id)].push(index.get(id));
         });
       });
@@ -136,7 +150,13 @@
           stages.push([p, t.i]);
       });
     });
-    const waitedOn = new Set(explicit.flat());
+    // As in checkTiming: only a later step of the same dish picks food up.
+    const waitedOn = new Set();
+    tasks.forEach((t) =>
+      explicit[t.i].forEach((p) => {
+        if (tasks[p].step.dish === t.step.dish) waitedOn.add(p);
+      }),
+    );
     // The steps that pick a cooked food up: the next step of its dish that handles it.
     const pickup = tasks.map(() => []);
     tasks.forEach((t) =>
@@ -156,6 +176,7 @@
       waitedOn,
       pickup,
       dropped,
+      unlinked,
       taskOf,
       anchor: null,
       spanWeight: 1,
@@ -489,7 +510,9 @@
     const heatIds = new Set(heats.map((h) => h.id));
     const steps = m.steps.map((s, i) => {
       const step = { ...s, startMinute: best.start[i] };
-      step.after = s.after.filter((id) => !m.dropped.has(id));
+      step.after = s.after.filter(
+        (id) => !m.dropped.has(id) && !m.unlinked.has(`${id}>${s.id}`),
+      );
       if (s.uses === "oven" && s.ovenF) {
         const heat = heats.find(
           (h) =>
@@ -655,7 +678,9 @@
       .filter((step) => !m.dropped.has(step.id))
       .map((step) => {
         if (!startOf.has(step.id)) return step;
-        let after = (step.after || []).filter((id) => !m.dropped.has(id));
+        let after = (step.after || []).filter(
+          (id) => !m.dropped.has(id) && !m.unlinked.has(`${id}>${step.id}`),
+        );
         const heat = heatSteps.find(
           (h) =>
             step.uses === "oven" &&
