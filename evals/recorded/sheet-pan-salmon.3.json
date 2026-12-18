@@ -1,0 +1,233 @@
+{
+  "meal": "sheet-pan-salmon",
+  "run": 3,
+  "ms": 5877,
+  "recordedAt": "2026-12-18T04:14:18.912Z",
+  "chart": {
+    "title": "Sheet Pan Salmon, Potatoes, and Asparagus",
+    "summary": "A simple one-pan meal of roasted salmon, potatoes, and asparagus finished in the oven.",
+    "serveAt": "19:00",
+    "mealAt": "2026-12-19T19:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 2,
+    "products": [
+      {
+        "name": "salmon fillets",
+        "amount": "2 (6 oz) fillets",
+        "section": "Seafood",
+        "have": false
+      },
+      {
+        "name": "baby potatoes",
+        "amount": "0.5 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "asparagus",
+        "amount": "0.5 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "olive oil",
+        "amount": "3 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "lemon",
+        "amount": "1",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "garlic powder",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "dried oregano",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Assume baby potatoes are small enough to cook through in 35 minutes if halved."
+    ],
+    "dishes": [
+      {
+        "id": "salmon",
+        "name": "Sheet pan salmon",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "potatoes",
+        "name": "Roasted potatoes",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "asparagus",
+        "name": "Roasted asparagus",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "heat-oven-400",
+        "lane": "Oven",
+        "name": "Heat the oven to 400 F",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 400 F",
+        "nudge": "Turn the oven on to 400 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 400,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "prep-potatoes",
+        "lane": "Hands",
+        "name": "Halve potatoes",
+        "startMinute": 10,
+        "durationMinutes": 5,
+        "doneTest": "Potatoes halved",
+        "nudge": "Cut the baby potatoes in half.",
+        "tip": "",
+        "adds": [
+          "0.5 lb baby potatoes"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "potatoes"
+      },
+      {
+        "id": "roast-potatoes",
+        "lane": "Oven",
+        "name": "Roast potatoes",
+        "startMinute": 15,
+        "durationMinutes": 25,
+        "doneTest": "Potatoes are tender",
+        "nudge": "Toss potatoes with 1.5 tbsp olive oil, 0.5 tsp garlic powder, 0.5 tsp oregano and roast.",
+        "tip": "",
+        "adds": [
+          "olive oil",
+          "garlic powder",
+          "dried oregano"
+        ],
+        "handsOn": true,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 15,
+        "ovenF": 400,
+        "cues": [],
+        "after": [
+          "prep-potatoes",
+          "heat-oven-400"
+        ],
+        "dish": "potatoes"
+      },
+      {
+        "id": "prep-salmon-asp",
+        "lane": "Hands",
+        "name": "Season salmon and trim asparagus",
+        "startMinute": 15,
+        "durationMinutes": 10,
+        "doneTest": "Salmon seasoned and asparagus trimmed",
+        "nudge": "Rub salmon with remaining olive oil, lemon slices, garlic powder and oregano; trim asparagus.",
+        "tip": "",
+        "adds": [
+          "salmon fillets",
+          "olive oil",
+          "1 lemon",
+          "garlic powder",
+          "dried oregano",
+          "asparagus"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 30,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "salmon"
+      },
+      {
+        "id": "roast-salmon",
+        "lane": "Oven",
+        "name": "Roast salmon",
+        "startMinute": 25,
+        "durationMinutes": 15,
+        "doneTest": "Salmon flakes easily",
+        "nudge": "Place salmon on the sheet pan with potatoes.",
+        "tip": "Salmon should flake easily with a fork.",
+        "adds": [
+          "salmon fillets"
+        ],
+        "handsOn": true,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": 400,
+        "cues": [],
+        "after": [
+          "prep-salmon-asp"
+        ],
+        "dish": "salmon"
+      },
+      {
+        "id": "roast-asparagus",
+        "lane": "Oven",
+        "name": "Roast asparagus",
+        "startMinute": 25,
+        "durationMinutes": 15,
+        "doneTest": "Asparagus is tender",
+        "nudge": "Place asparagus on the sheet pan.",
+        "tip": "Asparagus should be bright green and tender.",
+        "adds": [
+          "asparagus"
+        ],
+        "handsOn": true,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": 400,
+        "cues": [],
+        "after": [
+          "prep-salmon-asp"
+        ],
+        "dish": "asparagus"
+      }
+    ],
+    "source": "build"
+  }
+}

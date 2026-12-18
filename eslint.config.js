@@ -38,6 +38,7 @@ module.exports = [
         renderTools: "readonly",
         speakAlerts: "readonly",
         readLessons: "readonly",
+        askInPage: "readonly",
       },
     },
     rules: {

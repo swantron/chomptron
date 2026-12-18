@@ -1,0 +1,268 @@
+{
+  "meal": "lasagna",
+  "run": 3,
+  "ms": 7041,
+  "recordedAt": "2026-12-18T04:14:43.180Z",
+  "chart": {
+    "title": "Homemade Meat Lasagna",
+    "summary": "A from-scratch meat lasagna with rich tomato meat sauce and creamy béchamel, served for 8.",
+    "serveAt": "18:00",
+    "mealAt": "2026-12-19T18:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 8,
+    "products": [
+      {
+        "name": "ground beef (80/20)",
+        "amount": "2 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "yellow onion",
+        "amount": "2 large",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "4 cloves",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "canned crushed tomatoes",
+        "amount": "2 cans (28 oz each)",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "tomato paste",
+        "amount": "3 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "dried oregano",
+        "amount": "1 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "lasagna noodles",
+        "amount": "1 box (16 oz)",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "butter",
+        "amount": "4 tbsp",
+        "section": "Dairy",
+        "have": true
+      },
+      {
+        "name": "all-purpose flour",
+        "amount": "4 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "milk",
+        "amount": "4 cups",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "mozzarella cheese",
+        "amount": "16 oz",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "parmesan cheese",
+        "amount": "1 cup",
+        "section": "Dairy",
+        "have": false
+      }
+    ],
+    "prep": [
+      {
+        "id": "check-pantry-staples",
+        "name": "Check pantry staples",
+        "detail": "Ensure you have enough flour, butter, and dried herbs.",
+        "daysBefore": 2,
+        "time": "09:00",
+        "kind": "other"
+      }
+    ],
+    "dietNotes": [],
+    "assumptions": [
+      "The lasagna pan is suitable for oven use.",
+      "The lasagna will be assembled and baked immediately before serving."
+    ],
+    "dishes": [],
+    "steps": [
+      {
+        "id": "prep-veg",
+        "lane": "Hands",
+        "name": "Chop onion and mince garlic",
+        "startMinute": 0,
+        "durationMinutes": 10,
+        "doneTest": "Onions diced and garlic minced",
+        "nudge": "Prepare the aromatics for the sauce.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "make-sauce",
+        "lane": "Burner",
+        "name": "Cook meat sauce",
+        "startMinute": 10,
+        "durationMinutes": 45,
+        "doneTest": "Sauce thickened and fragrant",
+        "nudge": "Brown the beef and simmer with tomatoes.",
+        "tip": "Sauté the onions first, then add beef and seasonings.",
+        "adds": [
+          "2 lb ground beef (80/20)",
+          "2 large yellow onion",
+          "4 cloves garlic",
+          "2 cans (28 oz each) canned crushed tomatoes",
+          "3 tbsp tomato paste",
+          "1 tbsp dried oregano"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 45,
+        "ovenF": null,
+        "cues": [
+          {
+            "afterMinutes": 10,
+            "text": "Add the beef to the onions."
+          },
+          {
+            "afterMinutes": 20,
+            "text": "Add tomato paste and crushed tomatoes."
+          }
+        ],
+        "after": [
+          "prep-veg"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "make-bechamel",
+        "lane": "Burner",
+        "name": "Prepare béchamel sauce",
+        "startMinute": 55,
+        "durationMinutes": 15,
+        "doneTest": "Sauce coats the back of a spoon",
+        "nudge": "Make the white sauce.",
+        "tip": "Whisk constantly to avoid lumps.",
+        "adds": [
+          "4 tbsp butter",
+          "4 tbsp all-purpose flour",
+          "4 cups milk"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 15,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "make-sauce"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "boil-noodles",
+        "lane": "Burner",
+        "name": "Boil lasagna noodles",
+        "startMinute": 70,
+        "durationMinutes": 15,
+        "doneTest": "Noodles al dente",
+        "nudge": "Boil the pasta in salted water.",
+        "tip": "Drain immediately and layer while warm.",
+        "adds": [
+          "1 box (16 oz) lasagna noodles"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 5,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "make-bechamel"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "heat-oven-375",
+        "lane": "Oven",
+        "name": "Heat the oven to 375 F",
+        "startMinute": 70,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 375 F",
+        "nudge": "Turn the oven on to 375 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 375,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "assemble-bake",
+        "lane": "Oven",
+        "name": "Assemble and bake lasagna",
+        "startMinute": 85,
+        "durationMinutes": 50,
+        "doneTest": "Cheese bubbling and browned",
+        "nudge": "Layer the lasagna and bake.",
+        "tip": "Layer sauce, noodles, béchamel, and cheese twice.",
+        "adds": [
+          "16 oz mozzarella cheese",
+          "1 cup parmesan cheese"
+        ],
+        "handsOn": true,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 10,
+        "ovenF": 375,
+        "cues": [
+          {
+            "afterMinutes": 40,
+            "text": "Remove foil to brown the top."
+          }
+        ],
+        "after": [
+          "make-sauce",
+          "make-bechamel",
+          "boil-noodles",
+          "heat-oven-375"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

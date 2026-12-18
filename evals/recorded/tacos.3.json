@@ -1,0 +1,214 @@
+{
+  "meal": "tacos",
+  "run": 3,
+  "ms": 3185,
+  "recordedAt": "2026-12-18T04:14:25.310Z",
+  "chart": {
+    "title": "Ground Beef Tacos",
+    "summary": "Classic ground beef tacos with homemade seasoning and traditional fresh toppings.",
+    "serveAt": "18:00",
+    "mealAt": "2026-12-19T18:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 6,
+    "products": [
+      {
+        "name": "ground beef (80/20)",
+        "amount": "2 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "taco seasoning mix",
+        "amount": "2 packets",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "taco shells",
+        "amount": "18 shells",
+        "section": "Bakery",
+        "have": false
+      },
+      {
+        "name": "iceberg lettuce",
+        "amount": "1 head",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "tomatoes",
+        "amount": "3 medium",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "shredded cheddar cheese",
+        "amount": "2 cups",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "sour cream",
+        "amount": "1 cup",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "vegetable oil",
+        "amount": "1 tbsp",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "The cook should check if they already have staples like salt, pepper, and vegetable oil."
+    ],
+    "dishes": [],
+    "steps": [
+      {
+        "id": "prep-veg",
+        "lane": "Hands",
+        "name": "Chop lettuce and tomatoes",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "Lettuce shredded and tomatoes diced",
+        "nudge": "Wash and chop the lettuce and tomatoes into taco-sized pieces.",
+        "tip": "Keep the lettuce and tomatoes in separate bowls for easier assembly.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "cook-beef",
+        "lane": "Burner",
+        "name": "Brown the ground beef",
+        "startMinute": 15,
+        "durationMinutes": 15,
+        "doneTest": "Beef is browned and no longer pink",
+        "nudge": "Heat the oil in a large skillet over medium-high heat and add the ground beef.",
+        "tip": "Break the beef into small crumbles with a wooden spoon as it cooks.",
+        "adds": [
+          "2 lb ground beef (80/20)",
+          "1 tbsp vegetable oil"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-veg"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "heat-oven-350",
+        "lane": "Oven",
+        "name": "Heat the oven to 350 F",
+        "startMinute": 20,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 350 F",
+        "nudge": "Turn the oven on to 350 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 350,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "season-beef",
+        "lane": "Burner",
+        "name": "Simmer beef with seasoning",
+        "startMinute": 30,
+        "durationMinutes": 10,
+        "doneTest": "Sauce is thickened and aromatic",
+        "nudge": "Drain excess fat, add the taco seasoning packets and water as directed on the packet.",
+        "tip": "Stir well to ensure the seasoning is evenly distributed.",
+        "adds": [
+          "2 packets taco seasoning mix"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 20,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "cook-beef"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "toast-shells",
+        "lane": "Oven",
+        "name": "Warm taco shells",
+        "startMinute": 35,
+        "durationMinutes": 5,
+        "doneTest": "Shells are warm and crisp",
+        "nudge": "Place the taco shells on a baking sheet and put them in the preheated 350 F oven.",
+        "tip": "Watch them closely so they do not burn.",
+        "adds": [
+          "18 taco shells"
+        ],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 5,
+        "ovenF": 350,
+        "cues": [],
+        "after": [
+          "heat-oven-350"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "plate-tacos",
+        "lane": "Hands",
+        "name": "Assemble the taco spread",
+        "startMinute": 40,
+        "durationMinutes": 5,
+        "doneTest": "Everything is ready for service",
+        "nudge": "Set out the beef, taco shells, lettuce, tomatoes, cheese, and sour cream on the table.",
+        "tip": "Encourage guests to assemble their own tacos.",
+        "adds": [
+          "1 head iceberg lettuce",
+          "3 medium tomatoes",
+          "2 cups shredded cheddar cheese",
+          "1 cup sour cream"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "season-beef",
+          "toast-shells"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

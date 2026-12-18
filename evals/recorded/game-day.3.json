@@ -1,0 +1,322 @@
+{
+  "meal": "game-day",
+  "run": 3,
+  "ms": 8123,
+  "recordedAt": "2026-12-18T04:15:26.518Z",
+  "chart": {
+    "title": "Wing and Potato Feast",
+    "summary": "A party menu featuring crispy oven-baked wings, loaded potato skins, and a warm queso dip.",
+    "serveAt": "15:00",
+    "mealAt": "2026-12-19T15:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 10,
+    "products": [
+      {
+        "name": "chicken wings",
+        "amount": "5 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "baking powder",
+        "amount": "3 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "salt",
+        "amount": "2 tsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "black pepper",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "baking potatoes",
+        "amount": "10 large",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "shredded cheddar cheese",
+        "amount": "16 oz",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "bacon slices",
+        "amount": "10 slices",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "scallions",
+        "amount": "1 bunch",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "sour cream",
+        "amount": "8 oz",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "queso blanco dip",
+        "amount": "32 oz",
+        "section": "Dairy",
+        "have": false
+      }
+    ],
+    "prep": [
+      {
+        "id": "wash-and-dry-potatoes",
+        "name": "Wash and dry potatoes",
+        "detail": "Scrub the potatoes clean and pat dry.",
+        "daysBefore": 0,
+        "time": "12:00",
+        "kind": "other"
+      }
+    ],
+    "dietNotes": [],
+    "assumptions": [
+      "Assume the 32oz queso dip is a ready-to-heat store brand.",
+      "Assume 5 lbs of wings are sufficient for 10 people as part of this appetizer spread."
+    ],
+    "dishes": [
+      {
+        "id": "wings",
+        "name": "chicken wings",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "skins",
+        "name": "loaded potato skins",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "queso",
+        "name": "queso dip",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-potatoes",
+        "lane": "Hands",
+        "name": "Slice and prep potatoes",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "Potatoes halved and scooped",
+        "nudge": "Slice potatoes in half lengthwise and scoop out centers.",
+        "tip": "",
+        "adds": [
+          "10 large baking potatoes"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "skins"
+      },
+      {
+        "id": "heat-oven-400",
+        "lane": "Oven",
+        "name": "Heat the oven to 400 F",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 400 F",
+        "nudge": "Turn the oven on to 400 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 400,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "bake-potatoes-base",
+        "lane": "Oven",
+        "name": "Bake potato skins base",
+        "startMinute": 15,
+        "durationMinutes": 45,
+        "doneTest": "Skins are tender",
+        "nudge": "Place scooped potatoes on a baking sheet and bake.",
+        "tip": "Leave the baked skins in the oven at 200F to hold until assembly.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": 400,
+        "cues": [],
+        "after": [
+          "prep-potatoes",
+          "heat-oven-400"
+        ],
+        "dish": "skins"
+      },
+      {
+        "id": "prep-wings",
+        "lane": "Hands",
+        "name": "Season chicken wings",
+        "startMinute": 45,
+        "durationMinutes": 15,
+        "doneTest": "Wings coated in baking powder and seasoning",
+        "nudge": "Toss wings with baking powder, salt, and pepper.",
+        "tip": "Baking powder helps the skin get extra crispy in the oven.",
+        "adds": [
+          "5 lb chicken wings",
+          "3 tbsp baking powder",
+          "2 tsp salt",
+          "1 tsp black pepper"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "wings"
+      },
+      {
+        "id": "cook-wings",
+        "lane": "Oven",
+        "name": "Roast chicken wings",
+        "startMinute": 60,
+        "durationMinutes": 50,
+        "doneTest": "Wings are golden and crispy",
+        "nudge": "Place wings on a rack over a baking sheet and roast at 425F.",
+        "tip": "Wings hold well under foil for 20 minutes if needed.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 20,
+        "ovenF": 425,
+        "cues": [],
+        "after": [
+          "prep-wings"
+        ],
+        "dish": "wings"
+      },
+      {
+        "id": "prep-toppings",
+        "lane": "Hands",
+        "name": "Prepare potato toppings",
+        "startMinute": 95,
+        "durationMinutes": 15,
+        "doneTest": "Bacon cooked and scallions sliced",
+        "nudge": "Cook bacon on stovetop and slice scallions.",
+        "tip": "",
+        "adds": [
+          "10 slices",
+          "1 bunch scallions"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "skins"
+      },
+      {
+        "id": "load-skins",
+        "lane": "Oven",
+        "name": "Assemble and broil loaded skins",
+        "startMinute": 110,
+        "durationMinutes": 10,
+        "doneTest": "Cheese melted",
+        "nudge": "Fill skins with cheese and bacon and return to 400F oven.",
+        "tip": "Serve immediately.",
+        "adds": [
+          "16 oz shredded cheddar cheese"
+        ],
+        "handsOn": true,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 15,
+        "ovenF": 400,
+        "cues": [],
+        "after": [
+          "prep-toppings"
+        ],
+        "dish": "skins"
+      },
+      {
+        "id": "heat-queso",
+        "lane": "Stovetop",
+        "name": "Warm the queso dip",
+        "startMinute": 115,
+        "durationMinutes": 5,
+        "doneTest": "Dip is hot",
+        "nudge": "Heat the queso dip in a small saucepan on the stove.",
+        "tip": "Stir frequently to prevent scorching.",
+        "adds": [
+          "32 oz queso blanco dip"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "cook-wings"
+        ],
+        "dish": "queso"
+      },
+      {
+        "id": "plate-meal",
+        "lane": "Hands",
+        "name": "Plate the appetizers",
+        "startMinute": 120,
+        "durationMinutes": 1,
+        "doneTest": "Meal served",
+        "nudge": "Top potato skins with sour cream and scallions and serve everything immediately.",
+        "tip": "",
+        "adds": [
+          "8 oz sour cream"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "load-skins",
+          "heat-queso"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

@@ -172,7 +172,7 @@
         <button
           type="button"
           class="link-btn history-clear"
-          onclick="clearHistory()"
+          onclick="clearHistory(this)"
         >
           Clear all
         </button>
@@ -287,6 +287,15 @@
             Plan it
           </button>
           <div id="errorMessage" class="error hidden" role="alert"></div>
+          <div
+            id="loadingIndicator"
+            class="loading hidden"
+            role="status"
+            aria-live="polite"
+          >
+            <img src="/chomptron_192x192.png" alt="" class="loading-bot" />
+            <p>Working out the timing.</p>
+          </div>
           <button
             type="button"
             id="examplePreview"
@@ -390,16 +399,6 @@
           </details>
         </section>
 
-        <div
-          id="loadingIndicator"
-          class="loading hidden"
-          role="status"
-          aria-live="polite"
-        >
-          <img src="/chomptron_192x192.png" alt="" class="loading-bot" />
-          <p>Working out the timing.</p>
-        </div>
-
         <section id="chartPanel" class="chart-panel hidden">
           <div class="recipe-header">
             <h2 id="chartTitle">Plan</h2>
@@ -465,6 +464,54 @@
           >
             Add to calendar
           </button>
+
+          <div id="whenPanel" class="when-panel hidden">
+            <div class="ask-head">
+              <img
+                src="/chomptron_192x192.png"
+                alt=""
+                class="bot-avatar"
+                width="40"
+                height="40"
+              />
+              <p id="whenNote" class="when-note"></p>
+            </div>
+            <div id="askWhen">
+              <span id="planWhenLabel" class="field-label"
+                >When do you eat?</span
+              >
+              <div class="when-row">
+                <select
+                  id="planDayInput"
+                  aria-labelledby="planWhenLabel"
+                  data-time="planTimeInput"
+                ></select>
+                <select
+                  id="planTimeInput"
+                  aria-label="Time you eat"
+                  disabled
+                ></select>
+              </div>
+            </div>
+            <label id="askPeople" for="askPeopleInput" class="ask-people"
+              >How many people?
+              <input
+                id="askPeopleInput"
+                type="number"
+                min="1"
+                max="40"
+                inputmode="numeric"
+              />
+            </label>
+            <button
+              type="button"
+              id="whenSaveBtn"
+              class="btn-secondary when-save"
+              onclick="saveWhen()"
+            >
+              Update the plan
+            </button>
+          </div>
 
           <div id="dietBanner" class="diet-banner hidden" role="note">
             <h3>How I adjusted it</h3>
@@ -591,54 +638,6 @@
             class="time-chart"
             aria-label="Cooking time chart"
           ></div>
-
-          <div id="whenPanel" class="when-panel hidden">
-            <div class="ask-head">
-              <img
-                src="/chomptron_192x192.png"
-                alt=""
-                class="bot-avatar"
-                width="40"
-                height="40"
-              />
-              <p id="whenNote" class="when-note"></p>
-            </div>
-            <div id="askWhen">
-              <span id="planWhenLabel" class="field-label"
-                >When do you eat?</span
-              >
-              <div class="when-row">
-                <select
-                  id="planDayInput"
-                  aria-labelledby="planWhenLabel"
-                  data-time="planTimeInput"
-                ></select>
-                <select
-                  id="planTimeInput"
-                  aria-label="Time you eat"
-                  disabled
-                ></select>
-              </div>
-            </div>
-            <label id="askPeople" for="askPeopleInput" class="ask-people"
-              >How many people?
-              <input
-                id="askPeopleInput"
-                type="number"
-                min="1"
-                max="40"
-                inputmode="numeric"
-              />
-            </label>
-            <button
-              type="button"
-              id="whenSaveBtn"
-              class="btn-secondary when-save"
-              onclick="saveWhen()"
-            >
-              Update the plan
-            </button>
-          </div>
 
           <div class="recipe-actions">
             <button id="primaryAction" type="button">Start cooking now</button>

@@ -903,6 +903,14 @@ body.dark-mode .close-history {
   box-shadow: none;
 }
 
+body.dark-mode .recipe-item {
+  background: var(--control-bg);
+}
+
+body.dark-mode .recipe-item:hover {
+  background: rgba(51, 65, 85, 0.95);
+}
+
 .recipe-item-header {
   display: flex;
   justify-content: space-between;
@@ -2451,8 +2459,9 @@ button.link-btn:hover:not(:disabled) {
   box-shadow: none;
 }
 
+/* The two plan links share a line: Change day or headcount, then Add to calendar. */
 #changeWhenBtn {
-  margin: -8px 0 16px;
+  margin: -8px 20px 16px 0;
 }
 
 .when-panel {
@@ -2592,6 +2601,13 @@ body.dark-mode .live-step {
 
 .live-step.is-waiting {
   opacity: 0.75;
+}
+
+.live-step .live-shift {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 6px 0;
+  min-height: 32px;
 }
 
 .nudge-card .tip-text {
@@ -3563,6 +3579,6 @@ body.big-screen #liveStatus {
 }
 
 #calendarBtn:not(.hidden) {
-  display: block;
-  margin: 0 0 12px;
+  display: inline-block;
+  margin: -8px 0 16px;
 }

@@ -696,10 +696,15 @@
       (step) =>
         startOf.has(step.id) && startOf.get(step.id) !== step.startMinute,
     );
+    // How long each late step was given: until then it's running over, not late again.
+    const heldUntil = Object.fromEntries(
+      late.map((step) => [step.id, Math.max(now + 5, plannedEnd(step))]),
+    );
     return {
       chart: { ...chart, steps },
       moved,
       late,
+      heldUntil,
       delay: Math.max(0, finish - planned),
     };
   }

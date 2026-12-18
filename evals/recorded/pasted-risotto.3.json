@@ -1,0 +1,258 @@
+{
+  "meal": "pasted-risotto",
+  "run": 3,
+  "ms": 3143,
+  "recordedAt": "2026-12-18T04:15:38.996Z",
+  "chart": {
+    "title": "Mushroom Risotto",
+    "summary": "A creamy, flavorful arborio rice dish cooked with sautéed mushrooms, onion, white wine, and parmesan.",
+    "serveAt": "19:00",
+    "mealAt": "2026-12-19T19:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "arborio rice",
+        "amount": "1 1/2 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "chicken stock",
+        "amount": "6 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "mushrooms",
+        "amount": "12 oz",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "onion",
+        "amount": "1",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "white wine",
+        "amount": "1/2 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "grated parmesan",
+        "amount": "3/4 cup",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "butter",
+        "amount": "3 tbsp",
+        "section": "Dairy",
+        "have": false
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Assume all pantry items and produce need to be purchased as they are not listed as on hand."
+    ],
+    "dishes": [],
+    "steps": [
+      {
+        "id": "warm-stock",
+        "lane": "Burner 1",
+        "name": "Warm the stock",
+        "startMinute": 0,
+        "durationMinutes": 10,
+        "doneTest": "stock is hot",
+        "nudge": "Place the stock in a saucepan over low heat.",
+        "tip": "",
+        "adds": [
+          "6 cups chicken stock"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 30,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "prep",
+        "lane": "Hands",
+        "name": "Prep the mushroom",
+        "startMinute": 5,
+        "durationMinutes": 5,
+        "doneTest": "It's cut and sitting by the stove",
+        "nudge": "Slice 12 oz mushrooms.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "prep-later",
+        "lane": "Hands",
+        "name": "Prep the onion and parmesan",
+        "startMinute": 10,
+        "durationMinutes": 5,
+        "doneTest": "It's cut and sitting by the stove",
+        "nudge": "While that cooks. Slice 1 onion. Grate 3/4 cup parmesan.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "saute-mushrooms",
+        "lane": "Burner 2",
+        "name": "Saute mushrooms",
+        "startMinute": 15,
+        "durationMinutes": 8,
+        "doneTest": "mushrooms browned",
+        "nudge": "Sauté the sliced mushrooms in 1 tbsp butter.",
+        "tip": "Set mushrooms aside once browned.",
+        "adds": [
+          "12 oz mushrooms",
+          "1 tbsp butter"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 20,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "cook-base",
+        "lane": "Burner 2",
+        "name": "Cook onion and toast rice",
+        "startMinute": 23,
+        "durationMinutes": 7,
+        "doneTest": "onion is soft and rice is toasted",
+        "nudge": "Cook the onion in 1 tbsp butter, then add the rice to toast.",
+        "tip": "Stir constantly to prevent burning.",
+        "adds": [
+          "1 onion",
+          "1 tbsp butter",
+          "1 1/2 cups arborio rice"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [
+          {
+            "afterMinutes": 5,
+            "text": "Add rice to the pan."
+          }
+        ],
+        "after": [
+          "saute-mushrooms",
+          "prep-later"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "add-wine",
+        "lane": "Burner 2",
+        "name": "Deglaze with wine",
+        "startMinute": 30,
+        "durationMinutes": 3,
+        "doneTest": "wine absorbed",
+        "nudge": "Pour the white wine into the pan and stir.",
+        "tip": "",
+        "adds": [
+          "1/2 cup white wine"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "cook-base"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "risotto-finish",
+        "lane": "Burner 2",
+        "name": "Simmer risotto",
+        "startMinute": 33,
+        "durationMinutes": 20,
+        "doneTest": "rice is creamy and tender",
+        "nudge": "Add warm stock a ladle at a time, stirring frequently.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "add-wine",
+          "warm-stock"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "final-stir",
+        "lane": "Burner 2",
+        "name": "Finish risotto",
+        "startMinute": 53,
+        "durationMinutes": 2,
+        "doneTest": "butter melted and ingredients combined",
+        "nudge": "Stir in the reserved mushrooms, parmesan, and the final 1 tbsp butter.",
+        "tip": "Serve immediately.",
+        "adds": [
+          "3/4 cup grated parmesan",
+          "1 tbsp butter"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "risotto-finish",
+          "saute-mushrooms",
+          "prep-later"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "translate"
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "meal": "pad-thai",
+  "run": 3,
+  "ms": 3658,
+  "recordedAt": "2026-12-18T04:14:36.138Z",
+  "chart": {
+    "title": "Shrimp Pad Thai",
+    "summary": "Classic Thai stir-fry with shrimp, rice noodles, and a savory-sweet tamarind sauce.",
+    "serveAt": "19:00",
+    "mealAt": "2026-12-19T19:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 2,
+    "products": [
+      {
+        "name": "shrimp",
+        "amount": "0.5 lb, peeled and deveined",
+        "section": "Seafood",
+        "have": false
+      },
+      {
+        "name": "rice noodles",
+        "amount": "4 oz, flat",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "tamarind paste",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "fish sauce",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "palm sugar",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "eggs",
+        "amount": "2 large",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "firm tofu",
+        "amount": "4 oz",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "bean sprouts",
+        "amount": "2 cups",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "garlic chives",
+        "amount": "1 bunch",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "shallot",
+        "amount": "1 medium",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "3 cloves",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "peanuts",
+        "amount": "1/4 cup, roasted and crushed",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "lime",
+        "amount": "1 wedge",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "vegetable oil",
+        "amount": "3 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "dried chili flakes",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "The shrimp is fresh or fully thawed before cooking starts.",
+      "The rice noodles require soaking in warm water rather than boiling."
+    ],
+    "dishes": [],
+    "steps": [
+      {
+        "id": "soak-noodles",
+        "lane": "Hands",
+        "name": "Soak rice noodles",
+        "startMinute": 0,
+        "durationMinutes": 30,
+        "doneTest": "Noodles are flexible but firm",
+        "nudge": "Place rice noodles in a bowl of warm water.",
+        "tip": "Do not soak until mushy as they will finish cooking in the wok.",
+        "adds": [
+          "4 oz rice noodles"
+        ],
+        "handsOn": true,
+        "uses": "none",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "prep-ingredients",
+        "lane": "Hands",
+        "name": "Chop vegetables and mix sauce",
+        "startMinute": 30,
+        "durationMinutes": 15,
+        "doneTest": "All aromatics chopped and sauce whisked",
+        "nudge": "Mince garlic, chop shallot and chives, and whisk sauce ingredients.",
+        "tip": "Whisk tamarind, fish sauce, and palm sugar in a small bowl until dissolved.",
+        "adds": [
+          "2 tbsp tamarind paste",
+          "2 tbsp fish sauce",
+          "2 tbsp palm sugar",
+          "3 cloves garlic",
+          "1 medium shallot",
+          "1 bunch garlic chives"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "soak-noodles"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "water-fry-noodles",
+        "lane": "Pan",
+        "name": "Bring a pot of water to a boil",
+        "startMinute": 38,
+        "durationMinutes": 12,
+        "doneTest": "The water is at a rolling boil",
+        "nudge": "Fill a big pot with water, cover it and bring it to a boil.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "sear-shrimp-tofu",
+        "lane": "Pan",
+        "name": "Sear shrimp and tofu",
+        "startMinute": 45,
+        "durationMinutes": 5,
+        "doneTest": "Shrimp opaque and pink",
+        "nudge": "Sauté shrimp and tofu in oil over high heat.",
+        "tip": "Remove cooked shrimp and tofu from the pan to avoid overcooking while the noodles fry.",
+        "adds": [
+          "0.5 lb shrimp",
+          "4 oz firm tofu",
+          "1 tbsp vegetable oil"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 5,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-ingredients"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "fry-noodles",
+        "lane": "Pan",
+        "name": "Stir-fry noodles and aromatics",
+        "startMinute": 50,
+        "durationMinutes": 7,
+        "doneTest": "Noodles tender and sauce absorbed",
+        "nudge": "Sauté shallot and garlic, add noodles and sauce, then scramble eggs in the pan.",
+        "tip": "Push noodles to the side to scramble the eggs, then mix together.",
+        "adds": [
+          "2 tbsp vegetable oil",
+          "1 tsp dried chili flakes",
+          "2 large eggs"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "sear-shrimp-tofu",
+          "water-fry-noodles"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "finish-dish",
+        "lane": "Pan",
+        "name": "Toss in shrimp and sprouts",
+        "startMinute": 57,
+        "durationMinutes": 3,
+        "doneTest": "Everything piping hot",
+        "nudge": "Add shrimp, tofu, bean sprouts, and chives to the pan and toss.",
+        "tip": "Toss briefly so bean sprouts stay crunchy.",
+        "adds": [
+          "2 cups bean sprouts",
+          "1/4 cup peanuts",
+          "1 wedge lime"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "fry-noodles"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

@@ -1,0 +1,225 @@
+{
+  "meal": "spaghetti-meatballs",
+  "run": 4,
+  "ms": 3031,
+  "recordedAt": "2026-12-18T04:16:14.460Z",
+  "chart": {
+    "title": "Spaghetti and Meatballs",
+    "summary": "Classic spaghetti served with savory beef and pork meatballs in a rich tomato sauce.",
+    "serveAt": "18:00",
+    "mealAt": "2026-12-19T18:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "ground beef",
+        "amount": "0.5 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "ground pork",
+        "amount": "0.5 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "bread crumbs",
+        "amount": "0.5 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "egg",
+        "amount": "1",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "parmesan cheese",
+        "amount": "0.25 cup",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "marinara sauce",
+        "amount": "24 oz",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "spaghetti",
+        "amount": "12 oz",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "3 cloves",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "fresh parsley",
+        "amount": "0.25 cup",
+        "section": "Produce",
+        "have": false
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Check that you have at least 12 oz of spaghetti and 24 oz of sauce on hand; otherwise, purchase them."
+    ],
+    "dishes": [
+      {
+        "id": "meatballs",
+        "name": "Meatballs in marinara",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "pasta",
+        "name": "Spaghetti",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-meatballs",
+        "lane": "Hands",
+        "name": "Mix and shape meatballs",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "meatballs are uniform spheres",
+        "nudge": "Combine meats, bread crumbs, egg, parmesan, and minced garlic in a bowl.",
+        "tip": "Mix gently to avoid overworking the meat for a tender texture.",
+        "adds": [
+          "0.5 lb ground beef",
+          "0.5 lb ground pork",
+          "0.5 cup bread crumbs",
+          "1 egg",
+          "0.25 cup parmesan cheese",
+          "3 cloves garlic"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "meatballs"
+      },
+      {
+        "id": "cook-meatballs",
+        "lane": "Pot",
+        "name": "Simmer meatballs in sauce",
+        "startMinute": 15,
+        "durationMinutes": 40,
+        "doneTest": "meatballs are firm and cooked through",
+        "nudge": "Place meatballs into a wide pot with the marinara sauce and simmer.",
+        "tip": "Turn heat to low to keep the sauce at a gentle simmer without scorching.",
+        "adds": [
+          "24 oz marinara sauce"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 30,
+        "ovenF": null,
+        "cues": [
+          {
+            "afterMinutes": 35,
+            "text": "Check that meatballs are cooked through."
+          }
+        ],
+        "after": [
+          "prep-meatballs"
+        ],
+        "dish": "meatballs"
+      },
+      {
+        "id": "boil-water",
+        "lane": "Pot",
+        "name": "Boil pasta water",
+        "startMinute": 33,
+        "durationMinutes": 12,
+        "doneTest": "water at a rolling boil",
+        "nudge": "Fill a large pot with water and bring to a boil.",
+        "tip": "Add a generous pinch of salt once boiling.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "pasta"
+      },
+      {
+        "id": "cook-pasta",
+        "lane": "Pot",
+        "name": "Cook spaghetti",
+        "startMinute": 45,
+        "durationMinutes": 10,
+        "doneTest": "pasta is al dente",
+        "nudge": "Add spaghetti to the boiling water.",
+        "tip": "Stir immediately to prevent sticking.",
+        "adds": [
+          "12 oz spaghetti"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [
+          {
+            "afterMinutes": 9,
+            "text": "Taste for doneness."
+          }
+        ],
+        "after": [
+          "boil-water"
+        ],
+        "dish": "pasta"
+      },
+      {
+        "id": "plate-meal",
+        "lane": "Hands",
+        "name": "Plate the spaghetti and meatballs",
+        "startMinute": 55,
+        "durationMinutes": 5,
+        "doneTest": "food is plated and garnished",
+        "nudge": "Drain the pasta and toss with the meatball sauce, then garnish with chopped parsley.",
+        "tip": "Distribute meatballs evenly among the four plates.",
+        "adds": [
+          "0.25 cup fresh parsley"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "cook-meatballs",
+          "cook-pasta"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

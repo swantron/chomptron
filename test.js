@@ -834,6 +834,11 @@ console.log("\nSolver tests:");
     late.chart.steps.find((step) => step.id === "water").startMinute === 150,
     "a due step that doesn't wait on the late one stays put",
   );
+  assert(
+    late.heldUntil.turkey === 215 &&
+      Object.keys(late.heldUntil).join() === "turkey",
+    "the re-plan says how long it gave the late step, so the card stops calling it late",
+  );
   const calm = Solve.replan(
     dinner,
     210,
@@ -1259,6 +1264,8 @@ assert(
 );
 assert(
   guide.includes("ChompSolve.replan(") &&
+    guide.includes("session.held = { ...session.held") &&
+    guide.includes('status === "late" && !isHeld(step, minute)') &&
     html.indexOf('src="plan.js"') < html.indexOf('src="solve.js"') &&
     html.indexOf('src="solve.js"') < html.indexOf('src="guide.js"') &&
     serverCode.includes('"/solve.js": "solve.js"'),
@@ -1868,8 +1875,9 @@ assert(
         guide.includes("Here's the plan") &&
         guide.includes('if (!minute) return "Start"') &&
         guide.includes("function axisMarks") &&
-        html.indexOf('id="timeChart"') < html.indexOf('id="whenPanel"'),
-      "an undated plan counts minutes from the start, and the questions sit under the chart",
+        html.indexOf('id="whenPanel"') < html.indexOf('id="needPanel"') &&
+        html.indexOf('id="whenPanel"') < html.indexOf('id="timeChart"'),
+      "an undated plan counts minutes from the start, and the questions sit above the list and chart",
     );
   }
   {

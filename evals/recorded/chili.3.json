@@ -1,0 +1,192 @@
+{
+  "meal": "chili",
+  "run": 3,
+  "ms": 3962,
+  "recordedAt": "2026-12-18T04:14:32.479Z",
+  "chart": {
+    "title": "Beef Chili",
+    "summary": "A hearty, slow-simmered beef chili for eight people.",
+    "serveAt": "17:30",
+    "mealAt": "2026-12-19T17:30",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 8,
+    "products": [
+      {
+        "name": "ground beef",
+        "amount": "4 lbs",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "yellow onion",
+        "amount": "3 large",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "6 cloves",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "bell pepper",
+        "amount": "3",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "chili powder",
+        "amount": "4 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "cumin",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "canned diced tomatoes",
+        "amount": "3 cans (28 oz each)",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "kidney beans",
+        "amount": "3 cans (15 oz each)",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "beef broth",
+        "amount": "2 cups",
+        "section": "Pantry",
+        "have": false
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "This plan assumes you have enough space in one large Dutch oven or pot to brown all the meat and simmer the chili."
+    ],
+    "dishes": [],
+    "steps": [
+      {
+        "id": "prep-veg",
+        "lane": "Hands",
+        "name": "Chop vegetables",
+        "startMinute": 0,
+        "durationMinutes": 20,
+        "doneTest": "All vegetables diced and garlic minced",
+        "nudge": "Dice the onions and bell peppers, and mince the garlic.",
+        "tip": "Keep the onions and peppers in separate piles for cooking timing.",
+        "adds": [
+          "3 large yellow onion",
+          "3 bell pepper",
+          "6 cloves garlic"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "brown-meat",
+        "lane": "Pot",
+        "name": "Brown the ground beef",
+        "startMinute": 20,
+        "durationMinutes": 15,
+        "doneTest": "Meat fully browned with no pink",
+        "nudge": "Brown the ground beef in a large pot over medium-high heat.",
+        "tip": "Drain excess fat if there is an excessive amount.",
+        "adds": [
+          "4 lbs ground beef"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-veg"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "saut-veg",
+        "lane": "Pot",
+        "name": "Sauté the vegetables",
+        "startMinute": 35,
+        "durationMinutes": 10,
+        "doneTest": "Vegetables softened",
+        "nudge": "Add the onions and bell peppers to the beef and cook until soft.",
+        "tip": "Stir frequently to prevent sticking.",
+        "adds": [
+          "3 large yellow onion",
+          "3 bell pepper"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "brown-meat"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "simmer",
+        "lane": "Pot",
+        "name": "Simmer the chili",
+        "startMinute": 45,
+        "durationMinutes": 165,
+        "doneTest": "Chili thickened and flavors melded",
+        "nudge": "Add garlic, spices, tomatoes, beans, and broth, then simmer on low.",
+        "tip": "Keep the pot covered for the first hour and partially uncovered for the last hour to thicken.",
+        "adds": [
+          "6 cloves garlic",
+          "4 tbsp chili powder",
+          "2 tbsp cumin",
+          "3 cans (28 oz each) canned diced tomatoes",
+          "3 cans (15 oz each) kidney beans",
+          "2 cups beef broth"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [
+          {
+            "afterMinutes": 60,
+            "text": "Stir the chili and adjust heat as needed."
+          },
+          {
+            "afterMinutes": 120,
+            "text": "Stir again to ensure nothing sticks to the bottom."
+          }
+        ],
+        "after": [
+          "saut-veg"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

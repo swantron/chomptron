@@ -1,0 +1,201 @@
+{
+  "meal": "pancakes",
+  "run": 3,
+  "ms": 3205,
+  "recordedAt": "2026-12-18T04:14:28.517Z",
+  "chart": {
+    "title": "Buttermilk Pancakes and Bacon",
+    "summary": "Classic fluffy buttermilk pancakes served with crispy bacon.",
+    "serveAt": "09:00",
+    "mealAt": "2026-12-19T09:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "all-purpose flour",
+        "amount": "2 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "sugar",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "baking powder",
+        "amount": "2 tsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "baking soda",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "salt",
+        "amount": "0.5 tsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "buttermilk",
+        "amount": "2 cups",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "eggs",
+        "amount": "2 large",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "butter",
+        "amount": "4 tbsp, melted",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "bacon",
+        "amount": "12 slices",
+        "section": "Meat",
+        "have": false
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Check quantity of pantry staples like sugar and baking soda on hand."
+    ],
+    "dishes": [
+      {
+        "id": "pancakes",
+        "name": "buttermilk pancakes",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "bacon",
+        "name": "bacon",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-batter",
+        "lane": "Hands",
+        "name": "Whisk dry and wet ingredients for pancake batter",
+        "startMinute": 0,
+        "durationMinutes": 10,
+        "doneTest": "Batter is mixed but still slightly lumpy",
+        "nudge": "Combine dry and wet ingredients in separate bowls then fold together.",
+        "tip": "Do not overmix or the pancakes will be tough.",
+        "adds": [
+          "2 cups all-purpose flour",
+          "2 tbsp sugar",
+          "2 tsp baking powder",
+          "1 tsp baking soda",
+          "0.5 tsp salt",
+          "2 cups buttermilk",
+          "2 large eggs",
+          "4 tbsp butter, melted"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "pancakes"
+      },
+      {
+        "id": "cook-bacon",
+        "lane": "Burner 1",
+        "name": "Fry the bacon",
+        "startMinute": 10,
+        "durationMinutes": 15,
+        "doneTest": "Bacon is crispy",
+        "nudge": "Place bacon slices in a cold skillet and turn heat to medium.",
+        "tip": "Keep bacon warm on a paper towel-lined plate under foil.",
+        "adds": [
+          "12 slices bacon"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 20,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "bacon"
+      },
+      {
+        "id": "cook-pancakes",
+        "lane": "Burner 2",
+        "name": "Cook pancakes on the griddle",
+        "startMinute": 25,
+        "durationMinutes": 20,
+        "doneTest": "Golden brown on both sides",
+        "nudge": "Pour batter onto a preheated, buttered pan.",
+        "tip": "Flip when bubbles appear on the surface and edges look set.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [
+          {
+            "afterMinutes": 5,
+            "text": "Flip the first batch."
+          },
+          {
+            "afterMinutes": 15,
+            "text": "Flip the final batch."
+          }
+        ],
+        "after": [
+          "prep-batter"
+        ],
+        "dish": "pancakes"
+      },
+      {
+        "id": "serve",
+        "lane": "Hands",
+        "name": "Plate the meal",
+        "startMinute": 45,
+        "durationMinutes": 5,
+        "doneTest": "Pancakes and bacon served",
+        "nudge": "Arrange pancakes and bacon on plates.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "cook-bacon",
+          "cook-pancakes"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

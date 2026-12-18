@@ -1,0 +1,298 @@
+{
+  "meal": "two-burner-pasta",
+  "run": 3,
+  "ms": 3882,
+  "recordedAt": "2026-12-18T04:15:46.681Z",
+  "chart": {
+    "title": "Pasta Carbonara and Green Beans Menu",
+    "summary": "A classic Italian dinner with silky pasta carbonara, fresh sautéed green beans, and toasted garlic bread.",
+    "serveAt": "19:00",
+    "mealAt": "2026-12-19T19:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "spaghetti",
+        "amount": "1 lb",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "guanciale or pancetta",
+        "amount": "6 oz",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "eggs",
+        "amount": "4 large",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "pecorino romano",
+        "amount": "1 cup, grated",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "green beans",
+        "amount": "1 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "4 cloves",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "crusty bread",
+        "amount": "1 loaf",
+        "section": "Bakery",
+        "have": false
+      },
+      {
+        "name": "butter",
+        "amount": "2 tbsp",
+        "section": "Dairy",
+        "have": true
+      },
+      {
+        "name": "black pepper",
+        "amount": "2 tsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "olive oil",
+        "amount": "1 tbsp",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Assume the kitchen has a large pasta pot and a skillet for the carbonara and beans."
+    ],
+    "dishes": [
+      {
+        "id": "carbonara",
+        "name": "Pasta Carbonara",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "beans",
+        "name": "Sauteed Green Beans",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "bread",
+        "name": "Garlic Bread",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-ingredients",
+        "lane": "Hands",
+        "name": "Chop and grate ingredients",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "All items chopped and ready",
+        "nudge": "Grate cheese, mince garlic, trim beans, and dice meat.",
+        "tip": "",
+        "adds": [
+          "pecorino romano",
+          "garlic",
+          "green beans",
+          "guanciale or pancetta"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "boil-water",
+        "lane": "Burner 1",
+        "name": "Boil pasta water",
+        "startMinute": 15,
+        "durationMinutes": 15,
+        "doneTest": "Rolling boil",
+        "nudge": "Set a large pot of salted water to boil.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-ingredients"
+        ],
+        "dish": "carbonara"
+      },
+      {
+        "id": "cook-beans",
+        "lane": "Burner 2",
+        "name": "Saute green beans",
+        "startMinute": 20,
+        "durationMinutes": 10,
+        "doneTest": "Tender-crisp",
+        "nudge": "Cook beans with remaining garlic and olive oil in the same pan.",
+        "tip": "Hold warm in a covered bowl until serving.",
+        "adds": [
+          "green beans",
+          "garlic",
+          "1 tbsp olive oil"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 15,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "beans"
+      },
+      {
+        "id": "heat-oven-350",
+        "lane": "Oven",
+        "name": "Heat the oven to 350 F",
+        "startMinute": 20,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 350 F",
+        "nudge": "Turn the oven on to 350 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 350,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "cook-pancetta",
+        "lane": "Burner 2",
+        "name": "Crisp the meat",
+        "startMinute": 30,
+        "durationMinutes": 10,
+        "doneTest": "Fat rendered and crispy",
+        "nudge": "Sauté the meat in the skillet.",
+        "tip": "",
+        "adds": [
+          "guanciale or pancetta"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 10,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-ingredients"
+        ],
+        "dish": "carbonara"
+      },
+      {
+        "id": "cook-pasta",
+        "lane": "Burner 1",
+        "name": "Boil pasta",
+        "startMinute": 30,
+        "durationMinutes": 10,
+        "doneTest": "Al dente",
+        "nudge": "Add pasta to the boiling water.",
+        "tip": "Reserve a cup of pasta water before draining.",
+        "adds": [
+          "1 lb spaghetti"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "boil-water"
+        ],
+        "dish": "carbonara"
+      },
+      {
+        "id": "toast-bread",
+        "lane": "Oven",
+        "name": "Bake garlic bread",
+        "startMinute": 35,
+        "durationMinutes": 10,
+        "doneTest": "Golden brown",
+        "nudge": "Butter bread with half the garlic and bake at 350 F.",
+        "tip": "Wrap in foil to hold warm once done.",
+        "adds": [
+          "1 loaf crusty bread",
+          "2 tbsp butter",
+          "garlic"
+        ],
+        "handsOn": true,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 30,
+        "ovenF": 350,
+        "cues": [],
+        "after": [
+          "prep-ingredients",
+          "heat-oven-350"
+        ],
+        "dish": "bread"
+      },
+      {
+        "id": "finish-carbonara",
+        "lane": "Burner 2",
+        "name": "Toss carbonara",
+        "startMinute": 40,
+        "durationMinutes": 5,
+        "doneTest": "Creamy sauce consistency",
+        "nudge": "Mix eggs and cheese, then toss with hot pasta and pancetta off heat.",
+        "tip": "Add reserved pasta water to emulsify the sauce.",
+        "adds": [
+          "4 large eggs",
+          "pecorino romano",
+          "2 tsp black pepper"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "cook-pasta",
+          "cook-pancetta"
+        ],
+        "dish": "carbonara"
+      }
+    ],
+    "source": "build"
+  }
+}

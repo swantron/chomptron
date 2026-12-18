@@ -1,0 +1,253 @@
+{
+  "meal": "spaghetti-meatballs",
+  "run": 3,
+  "ms": 3457,
+  "recordedAt": "2026-12-18T04:14:13.034Z",
+  "chart": {
+    "title": "Spaghetti and Meatballs",
+    "summary": "Classic spaghetti served with savory beef and pork meatballs in a homemade marinara sauce.",
+    "serveAt": "18:00",
+    "mealAt": "2026-12-19T18:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "spaghetti",
+        "amount": "1 lb",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "ground beef",
+        "amount": "0.5 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "ground pork",
+        "amount": "0.5 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "bread crumbs",
+        "amount": "0.5 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "egg",
+        "amount": "1",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "parmesan cheese",
+        "amount": "0.5 cup",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "4 cloves",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "onion",
+        "amount": "1 small",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "canned crushed tomatoes",
+        "amount": "28 oz",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "fresh parsley",
+        "amount": "0.25 cup",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "olive oil",
+        "amount": "3 tbsp",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Check if onion, garlic, and pantry staples are on hand as needed."
+    ],
+    "dishes": [
+      {
+        "id": "meatballs",
+        "name": "Meatballs in Marinara",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "spaghetti",
+        "name": "Spaghetti",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-veg",
+        "lane": "Hands",
+        "name": "Dice onion and mince garlic",
+        "startMinute": 0,
+        "durationMinutes": 10,
+        "doneTest": "Onions diced and garlic minced",
+        "nudge": "Finely dice the onion and mince the garlic cloves.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "meatballs"
+      },
+      {
+        "id": "mix-meatballs",
+        "lane": "Hands",
+        "name": "Mix and shape meatballs",
+        "startMinute": 10,
+        "durationMinutes": 15,
+        "doneTest": "Uniform meatballs formed",
+        "nudge": "Combine ground beef, pork, bread crumbs, egg, half the parmesan, and half the garlic in a bowl.",
+        "tip": "Mix gently to keep the meatballs tender.",
+        "adds": [
+          "0.5 lb ground beef",
+          "0.5 lb ground pork",
+          "0.5 cup bread crumbs",
+          "1 egg",
+          "parmesan cheese",
+          "garlic"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-veg"
+        ],
+        "dish": "meatballs"
+      },
+      {
+        "id": "brown-meatballs",
+        "lane": "Burner 1",
+        "name": "Brown meatballs",
+        "startMinute": 25,
+        "durationMinutes": 10,
+        "doneTest": "Meatballs browned on all sides",
+        "nudge": "Heat 1 tbsp olive oil in a large pan and brown the meatballs.",
+        "tip": "",
+        "adds": [
+          "3 tbsp olive oil"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "mix-meatballs"
+        ],
+        "dish": "meatballs"
+      },
+      {
+        "id": "cook-sauce",
+        "lane": "Burner 1",
+        "name": "Simmer sauce",
+        "startMinute": 35,
+        "durationMinutes": 50,
+        "doneTest": "Sauce thickened",
+        "nudge": "Add the remaining onion, garlic, and crushed tomatoes to the pan with the meatballs.",
+        "tip": "Simmer on low to allow flavors to meld.",
+        "adds": [
+          "1 small onion",
+          "garlic",
+          "28 oz canned crushed tomatoes"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 15,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "brown-meatballs"
+        ],
+        "dish": "meatballs"
+      },
+      {
+        "id": "boil-pasta",
+        "lane": "Burner 2",
+        "name": "Boil spaghetti",
+        "startMinute": 73,
+        "durationMinutes": 12,
+        "doneTest": "Pasta al dente",
+        "nudge": "Drop the spaghetti into a pot of boiling salted water.",
+        "tip": "Cook until just tender.",
+        "adds": [
+          "1 lb spaghetti"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "spaghetti"
+      },
+      {
+        "id": "plate-meal",
+        "lane": "Hands",
+        "name": "Plate the meal",
+        "startMinute": 85,
+        "durationMinutes": 5,
+        "doneTest": "Plates served",
+        "nudge": "Drain the pasta and toss with a little olive oil, then top with meatballs and sauce.",
+        "tip": "Garnish with remaining parmesan and fresh parsley.",
+        "adds": [
+          "parmesan cheese",
+          "0.25 cup fresh parsley"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "cook-sauce",
+          "boil-pasta"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

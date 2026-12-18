@@ -1,0 +1,319 @@
+{
+  "meal": "dinner-party",
+  "run": 3,
+  "ms": 3982,
+  "recordedAt": "2026-12-18T04:15:14.417Z",
+  "chart": {
+    "title": "Short Rib Dinner",
+    "summary": "A refined meal featuring braised short ribs, creamy polenta, roasted broccolini, and a chocolate mousse prepared in advance.",
+    "serveAt": "19:30",
+    "mealAt": "2026-12-19T19:30",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 6,
+    "products": [
+      {
+        "name": "beef short ribs",
+        "amount": "6 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "onion",
+        "amount": "2",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "carrots",
+        "amount": "3",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "celery",
+        "amount": "3 stalks",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "1 head",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "red wine",
+        "amount": "750 ml",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "beef broth",
+        "amount": "4 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "polenta",
+        "amount": "1.5 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "heavy cream",
+        "amount": "1 cup",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "parmesan cheese",
+        "amount": "1 cup",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "broccolini",
+        "amount": "2 bunches",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "lemon",
+        "amount": "1",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "dark chocolate",
+        "amount": "8 oz",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "eggs",
+        "amount": "4",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "sugar",
+        "amount": "0.5 cup",
+        "section": "Pantry",
+        "have": false
+      }
+    ],
+    "prep": [
+      {
+        "id": "prepare-chocolate-mousse",
+        "name": "Prepare chocolate mousse",
+        "detail": "Melt chocolate, fold in whipped egg whites and sugar, and refrigerate until the meal.",
+        "daysBefore": 1,
+        "time": "18:00",
+        "kind": "ahead"
+      }
+    ],
+    "dietNotes": [],
+    "assumptions": [
+      "The mousse is chilled for 24 hours.",
+      "Short ribs are braised in the oven."
+    ],
+    "dishes": [
+      {
+        "id": "short-ribs",
+        "name": "braised short ribs",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "polenta",
+        "name": "creamy polenta",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "broccolini",
+        "name": "roasted broccolini",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "mousse",
+        "name": "chocolate mousse made ahead",
+        "before": 0,
+        "note": "Serve chilled after the meal.",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-veg",
+        "lane": "Hands",
+        "name": "Chop mirepoix and garlic",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "Vegetables are chopped",
+        "nudge": "Chop the onions, carrots, celery, and garlic.",
+        "tip": "",
+        "adds": [
+          "2 onion",
+          "3 carrots",
+          "3 stalks celery",
+          "1 head garlic"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "short-ribs"
+      },
+      {
+        "id": "sear-ribs",
+        "lane": "Stovetop",
+        "name": "Sear short ribs",
+        "startMinute": 15,
+        "durationMinutes": 20,
+        "doneTest": "Ribs are browned on all sides",
+        "nudge": "Brown the short ribs in a heavy pot on the stovetop.",
+        "tip": "Use high heat for a good crust.",
+        "adds": [
+          "6 lb beef short ribs"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-veg"
+        ],
+        "dish": "short-ribs"
+      },
+      {
+        "id": "heat-oven-325",
+        "lane": "Oven",
+        "name": "Heat the oven to 325 F",
+        "startMinute": 20,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 325 F",
+        "nudge": "Turn the oven on to 325 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 325,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "braise-ribs",
+        "lane": "Oven",
+        "name": "Braise short ribs",
+        "startMinute": 35,
+        "durationMinutes": 180,
+        "doneTest": "Meat is fork tender",
+        "nudge": "Add wine and broth to the pot and place in the oven.",
+        "tip": "Cover tightly; the ribs can hold in the oven with the heat off for 30 minutes.",
+        "adds": [
+          "750 ml red wine",
+          "4 cups beef broth"
+        ],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 30,
+        "ovenF": 325,
+        "cues": [],
+        "after": [
+          "sear-ribs",
+          "heat-oven-325"
+        ],
+        "dish": "short-ribs"
+      },
+      {
+        "id": "cook-polenta",
+        "lane": "Stovetop",
+        "name": "Simmer polenta",
+        "startMinute": 215,
+        "durationMinutes": 30,
+        "doneTest": "Polenta is creamy and thick",
+        "nudge": "Whisk polenta into boiling water and simmer.",
+        "tip": "Stir frequently to prevent sticking; finish with cream and parmesan.",
+        "adds": [
+          "1.5 cups polenta",
+          "1 cup heavy cream",
+          "1 cup parmesan cheese"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 15,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "braise-ribs"
+        ],
+        "dish": "polenta"
+      },
+      {
+        "id": "heat-oven-400",
+        "lane": "Oven",
+        "name": "Heat the oven to 400 F",
+        "startMinute": 215,
+        "durationMinutes": 10,
+        "doneTest": "The oven reads 400 F",
+        "nudge": "Turn the oven up to 400 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 400,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "roast-broccolini",
+        "lane": "Oven",
+        "name": "Roast broccolini",
+        "startMinute": 225,
+        "durationMinutes": 20,
+        "doneTest": "Broccolini is tender and charred",
+        "nudge": "Place broccolini in the oven on a sheet pan.",
+        "tip": "Dress with lemon after roasting.",
+        "adds": [
+          "2 bunches broccolini",
+          "1 lemon"
+        ],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 5,
+        "ovenF": 400,
+        "cues": [],
+        "after": [
+          "heat-oven-400"
+        ],
+        "dish": "broccolini"
+      }
+    ],
+    "source": "build"
+  }
+}

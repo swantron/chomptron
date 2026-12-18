@@ -1,0 +1,297 @@
+{
+  "meal": "pot-roast-menu",
+  "run": 3,
+  "ms": 7269,
+  "recordedAt": "2026-12-18T04:14:58.183Z",
+  "chart": {
+    "title": "Pot Roast Dinner",
+    "summary": "A classic Sunday-style pot roast with root vegetables, accompanied by fresh dinner rolls and a crisp green salad.",
+    "serveAt": "18:00",
+    "mealAt": "2026-12-19T18:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 6,
+    "products": [
+      {
+        "name": "beef chuck roast",
+        "amount": "4 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "carrots",
+        "amount": "1 lb, peeled and cut into chunks",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "potatoes",
+        "amount": "1.5 lb, peeled and quartered",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "onion",
+        "amount": "1 large, chopped",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "beef broth",
+        "amount": "2 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "dinner rolls",
+        "amount": "6 rolls",
+        "section": "Bakery",
+        "have": false
+      },
+      {
+        "name": "mixed salad greens",
+        "amount": "6 cups",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "vinaigrette",
+        "amount": "1/2 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "vegetable oil",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [
+      {
+        "id": "thaw-roast",
+        "name": "Thaw roast",
+        "detail": "If the chuck roast is frozen, move it to the refrigerator to thaw.",
+        "daysBefore": 2,
+        "time": "09:00",
+        "kind": "thaw"
+      }
+    ],
+    "dietNotes": [],
+    "assumptions": [
+      "Beef chuck roast is fully thawed by Saturday morning.",
+      "The pot roast will be cooked in a heavy lidded pot on the stove."
+    ],
+    "dishes": [
+      {
+        "id": "pot-roast",
+        "name": "Pot roast with carrots and potatoes",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "rolls",
+        "name": "Dinner rolls",
+        "before": 0,
+        "note": "Warm in oven before serving.",
+        "sourceUrl": null
+      },
+      {
+        "id": "salad",
+        "name": "Green salad",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-onion",
+        "lane": "Hands",
+        "name": "Chop the onion",
+        "startMinute": 0,
+        "durationMinutes": 5,
+        "doneTest": "Onion is chopped",
+        "nudge": "Chop the onion.",
+        "tip": "",
+        "adds": [
+          "1 large, chopped onion"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "pot-roast"
+      },
+      {
+        "id": "prep-roast",
+        "lane": "Hands",
+        "name": "Season and sear roast",
+        "startMinute": 5,
+        "durationMinutes": 15,
+        "doneTest": "Browned crust on all sides",
+        "nudge": "Season the beef and sear it in the pot with oil.",
+        "tip": "Dry the meat thoroughly with paper towels for a better sear.",
+        "adds": [
+          "4 lb beef chuck roast",
+          "2 tbsp vegetable oil"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-onion"
+        ],
+        "dish": "pot-roast"
+      },
+      {
+        "id": "braise-meat",
+        "lane": "Pot",
+        "name": "Braise roast",
+        "startMinute": 20,
+        "durationMinutes": 120,
+        "doneTest": "Meat is starting to soften",
+        "nudge": "Add broth and onion, then cover and simmer on low.",
+        "tip": "Maintain a gentle simmer, not a boil.",
+        "adds": [
+          "2 cups beef broth",
+          "1 large, chopped onion"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-roast"
+        ],
+        "dish": "pot-roast"
+      },
+      {
+        "id": "add-veg",
+        "lane": "Pot",
+        "name": "Add vegetables to roast",
+        "startMinute": 140,
+        "durationMinutes": 60,
+        "doneTest": "Meat and vegetables are fork tender",
+        "nudge": "Add the carrots and potatoes to the pot.",
+        "tip": "",
+        "adds": [
+          "1 lb, peeled and cut into chunks carrots",
+          "1.5 lb, peeled and quartered potatoes"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 30,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "braise-meat"
+        ],
+        "dish": "pot-roast"
+      },
+      {
+        "id": "heat-oven-300",
+        "lane": "Oven",
+        "name": "Heat the oven to 300 F",
+        "startMinute": 180,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 300 F",
+        "nudge": "Turn the oven on to 300 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 300,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "prep-salad",
+        "lane": "Hands",
+        "name": "Toss salad",
+        "startMinute": 195,
+        "durationMinutes": 5,
+        "doneTest": "Greens are coated",
+        "nudge": "Toss the greens with vinaigrette.",
+        "tip": "Wait until just before serving to add dressing to keep greens crisp.",
+        "adds": [
+          "6 cups mixed salad greens",
+          "1/2 cup vinaigrette"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 30,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "salad"
+      },
+      {
+        "id": "warm-rolls",
+        "lane": "Oven",
+        "name": "Warm rolls",
+        "startMinute": 195,
+        "durationMinutes": 5,
+        "doneTest": "Rolls are warm",
+        "nudge": "Place rolls in the oven to warm.",
+        "tip": "Wrap them in foil if you prefer them soft.",
+        "adds": [
+          "6 rolls"
+        ],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 15,
+        "ovenF": 300,
+        "cues": [],
+        "after": [
+          "heat-oven-300"
+        ],
+        "dish": "rolls"
+      },
+      {
+        "id": "plate-meal",
+        "lane": "Hands",
+        "name": "Plate the dinner",
+        "startMinute": 200,
+        "durationMinutes": 5,
+        "doneTest": "Dinner is served",
+        "nudge": "Serve the roast with vegetables, rolls, and salad.",
+        "tip": "Rest the roast for 10 minutes before carving for better slices.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "add-veg",
+          "prep-salad",
+          "warm-rolls"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

@@ -1,0 +1,311 @@
+{
+  "meal": "steak-night",
+  "run": 3,
+  "ms": 3915,
+  "recordedAt": "2026-12-18T04:14:50.913Z",
+  "chart": {
+    "title": "Steakhouse Dinner for Two",
+    "summary": "A classic menu of ribeye steaks, baked potatoes, creamed spinach, and wedge salad.",
+    "serveAt": "19:30",
+    "mealAt": "2026-12-19T19:30",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 2,
+    "products": [
+      {
+        "name": "ribeye steaks",
+        "amount": "2 steaks (approx 12 oz each)",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "russet potatoes",
+        "amount": "2 large",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "fresh spinach",
+        "amount": "1 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "iceberg lettuce",
+        "amount": "1 head",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "cherry tomatoes",
+        "amount": "1/2 pint",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "blue cheese crumbles",
+        "amount": "4 oz",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "bacon",
+        "amount": "4 slices",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "heavy cream",
+        "amount": "1/2 cup",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "butter",
+        "amount": "4 tbsp",
+        "section": "Dairy",
+        "have": true
+      },
+      {
+        "name": "garlic",
+        "amount": "3 cloves",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "yellow onion",
+        "amount": "1/4 cup, minced",
+        "section": "Produce",
+        "have": false
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Steaks are fresh and not frozen.",
+      "The pantry has salt, pepper, and olive oil."
+    ],
+    "dishes": [
+      {
+        "id": "steaks",
+        "name": "Ribeye steaks",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "potatoes",
+        "name": "Baked potatoes",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "spinach",
+        "name": "Creamed spinach",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "salad",
+        "name": "Wedge salad",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "heat-oven-400",
+        "lane": "Oven",
+        "name": "Heat the oven to 400 F",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 400 F",
+        "nudge": "Turn the oven on to 400 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 400,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "prep-veg",
+        "lane": "Hands",
+        "name": "Wash and prep vegetables",
+        "startMinute": 5,
+        "durationMinutes": 10,
+        "doneTest": "Vegetables are chopped and ready.",
+        "nudge": "Scrub the potatoes and chop the onion, garlic, and lettuce.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "bake-potatoes",
+        "lane": "Oven",
+        "name": "Bake potatoes",
+        "startMinute": 15,
+        "durationMinutes": 60,
+        "doneTest": "Potatoes are tender when pierced with a fork.",
+        "nudge": "Place pierced potatoes in the oven.",
+        "tip": "Potatoes hold well in the oven if turned down to 200 F once tender.",
+        "adds": [
+          "2 large russet potatoes"
+        ],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 30,
+        "ovenF": 400,
+        "cues": [],
+        "after": [
+          "prep-veg",
+          "heat-oven-400"
+        ],
+        "dish": "potatoes"
+      },
+      {
+        "id": "cook-bacon",
+        "lane": "Burner",
+        "name": "Fry bacon",
+        "startMinute": 40,
+        "durationMinutes": 10,
+        "doneTest": "Bacon is crispy.",
+        "nudge": "Cook the bacon in a skillet.",
+        "tip": "Save a little rendered fat for the spinach.",
+        "adds": [
+          "4 slices bacon"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 30,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-veg"
+        ],
+        "dish": "salad"
+      },
+      {
+        "id": "assemble-salad",
+        "lane": "Hands",
+        "name": "Assemble wedge salad",
+        "startMinute": 50,
+        "durationMinutes": 5,
+        "doneTest": "Salads are plated.",
+        "nudge": "Arrange lettuce wedges, top with crumbled bacon, tomatoes, and blue cheese.",
+        "tip": "",
+        "adds": [
+          "1 head iceberg lettuce",
+          "1/2 pint cherry tomatoes",
+          "4 oz blue cheese crumbles"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "cook-bacon"
+        ],
+        "dish": "salad"
+      },
+      {
+        "id": "sear-steaks",
+        "lane": "Burner",
+        "name": "Sear ribeye steaks",
+        "startMinute": 55,
+        "durationMinutes": 10,
+        "doneTest": "Internal temp reaches 130 F for medium-rare.",
+        "nudge": "Sear the seasoned steaks in a hot pan.",
+        "tip": "Let steaks rest for at least 10 minutes before serving.",
+        "adds": [
+          "2 steaks (approx 12 oz each)"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 15,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-veg"
+        ],
+        "dish": "steaks"
+      },
+      {
+        "id": "creamed-spinach",
+        "lane": "Burner",
+        "name": "Cook creamed spinach",
+        "startMinute": 65,
+        "durationMinutes": 10,
+        "doneTest": "Spinach is wilted and sauce is thickened.",
+        "nudge": "Sauté aromatics, wilt spinach, and stir in cream.",
+        "tip": "Cook quickly to keep the spinach bright green.",
+        "adds": [
+          "1 lb fresh spinach",
+          "1/4 cup yellow onion",
+          "3 cloves garlic",
+          "1/2 cup heavy cream",
+          "2 tbsp butter"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 15,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "spinach"
+      },
+      {
+        "id": "serve",
+        "lane": "Hands",
+        "name": "Plate the meal",
+        "startMinute": 75,
+        "durationMinutes": 1,
+        "doneTest": "Meal is served.",
+        "nudge": "Plate the rested steaks, potatoes, spinach, and salad.",
+        "tip": "Slice a slit in the potatoes and add remaining butter.",
+        "adds": [
+          "2 tbsp butter"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "bake-potatoes",
+          "sear-steaks",
+          "creamed-spinach",
+          "assemble-salad"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

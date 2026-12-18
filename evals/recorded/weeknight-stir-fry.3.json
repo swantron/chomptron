@@ -1,0 +1,257 @@
+{
+  "meal": "weeknight-stir-fry",
+  "run": 3,
+  "ms": 3712,
+  "recordedAt": "2026-12-18T04:14:09.573Z",
+  "chart": {
+    "title": "Chicken and Broccoli Stir Fry with Rice",
+    "summary": "A classic stir fry of chicken and broccoli served over steamed white rice.",
+    "serveAt": "18:30",
+    "mealAt": "2026-12-19T18:30",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "boneless skinless chicken breasts",
+        "amount": "1.5 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "broccoli florets",
+        "amount": "1 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "white rice",
+        "amount": "2 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "soy sauce",
+        "amount": "0.5 cup",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "garlic",
+        "amount": "3 cloves",
+        "section": "Produce",
+        "have": true
+      },
+      {
+        "name": "ginger",
+        "amount": "1 inch piece",
+        "section": "Produce",
+        "have": true
+      },
+      {
+        "name": "vegetable oil",
+        "amount": "3 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "cornstarch",
+        "amount": "1 tbsp",
+        "section": "Pantry",
+        "have": false
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "The cook should check if they have enough garlic and ginger for the quantities specified."
+    ],
+    "dishes": [
+      {
+        "id": "rice",
+        "name": "White rice",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "stir-fry",
+        "name": "Chicken and broccoli stir fry",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-stir-fry",
+        "lane": "Hands",
+        "name": "Prep chicken, aromatics and sauce",
+        "startMinute": 0,
+        "durationMinutes": 20,
+        "doneTest": "Ingredients ready",
+        "nudge": "Slice chicken into strips, mince garlic and ginger, and whisk soy sauce with cornstarch.",
+        "tip": "",
+        "adds": [
+          "1.5 lb boneless skinless chicken breasts",
+          "3 cloves garlic",
+          "1 inch piece ginger",
+          "0.5 cup soy sauce",
+          "1 tbsp cornstarch"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "stir-fry"
+      },
+      {
+        "id": "rice-boil",
+        "lane": "Pot",
+        "name": "Boil water for rice",
+        "startMinute": 7,
+        "durationMinutes": 12,
+        "doneTest": "Water boiling",
+        "nudge": "Bring 4 cups of water to a boil in a medium pot.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "rice"
+      },
+      {
+        "id": "rice-cook",
+        "lane": "Pot",
+        "name": "Cook rice",
+        "startMinute": 19,
+        "durationMinutes": 20,
+        "doneTest": "Rice tender",
+        "nudge": "Add rice to boiling water, cover, and reduce heat to low.",
+        "tip": "",
+        "adds": [
+          "2 cups white rice"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 20,
+        "ovenF": null,
+        "cues": [
+          {
+            "afterMinutes": 18,
+            "text": "Check if rice has absorbed most water."
+          }
+        ],
+        "after": [
+          "rice-boil"
+        ],
+        "dish": "rice"
+      },
+      {
+        "id": "cook-chicken",
+        "lane": "Pan",
+        "name": "Sear chicken",
+        "startMinute": 20,
+        "durationMinutes": 8,
+        "doneTest": "Chicken browned",
+        "nudge": "Heat oil in a large pan or wok and sear chicken strips.",
+        "tip": "",
+        "adds": [
+          "1.5 tbsp vegetable oil"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-stir-fry"
+        ],
+        "dish": "stir-fry"
+      },
+      {
+        "id": "cook-broccoli",
+        "lane": "Pan",
+        "name": "Stir fry broccoli",
+        "startMinute": 28,
+        "durationMinutes": 6,
+        "doneTest": "Broccoli bright green and tender-crisp",
+        "nudge": "Add broccoli to the pan with remaining oil and a splash of water if needed to steam.",
+        "tip": "",
+        "adds": [
+          "1 lb broccoli florets",
+          "1.5 tbsp vegetable oil"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "cook-chicken"
+        ],
+        "dish": "stir-fry"
+      },
+      {
+        "id": "finish-stir-fry",
+        "lane": "Pan",
+        "name": "Combine and sauce",
+        "startMinute": 34,
+        "durationMinutes": 5,
+        "doneTest": "Sauce thickened",
+        "nudge": "Return chicken to pan, add aromatics, and pour in sauce mixture, stirring until thickened.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "cook-broccoli",
+          "prep-stir-fry"
+        ],
+        "dish": "stir-fry"
+      },
+      {
+        "id": "plate-meal",
+        "lane": "Hands",
+        "name": "Plate rice and stir fry",
+        "startMinute": 39,
+        "durationMinutes": 3,
+        "doneTest": "Served",
+        "nudge": "Spoon rice into bowls and top with the chicken and broccoli mixture.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "rice-cook",
+          "finish-stir-fry"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

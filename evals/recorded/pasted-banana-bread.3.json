@@ -1,0 +1,175 @@
+{
+  "meal": "pasted-banana-bread",
+  "run": 3,
+  "ms": 2619,
+  "recordedAt": "2026-12-18T04:15:35.852Z",
+  "chart": {
+    "title": "Banana bread",
+    "summary": "A classic homemade banana bread baked in a loaf pan.",
+    "serveAt": "15:00",
+    "mealAt": "2026-12-19T15:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 8,
+    "products": [
+      {
+        "name": "ripe bananas",
+        "amount": "6 bananas",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "melted butter",
+        "amount": "2/3 cup",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "sugar",
+        "amount": "1 1/2 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "egg",
+        "amount": "2 eggs",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "vanilla",
+        "amount": "2 tsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "baking soda",
+        "amount": "2 tsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "salt",
+        "amount": "2 pinches",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "flour",
+        "amount": "3 cups",
+        "section": "Pantry",
+        "have": false
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "The recipe yield has been doubled to serve 8 people, assuming two loaves can be baked simultaneously or consecutively if the oven capacity allows.",
+      "Verify you have enough baking pans for two loaves."
+    ],
+    "dishes": [],
+    "steps": [
+      {
+        "id": "mix-batter",
+        "lane": "Hands",
+        "name": "Mix banana bread batter",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "Batter is just combined",
+        "nudge": "Mash the bananas, stir in butter, sugar, eggs, and vanilla, then add baking soda, salt, and flour.",
+        "tip": "Do not overmix the batter once the flour is added.",
+        "adds": [
+          "6 ripe bananas",
+          "2/3 cup melted butter",
+          "1 1/2 cups sugar",
+          "2 eggs",
+          "2 tsp vanilla",
+          "2 tsp baking soda",
+          "2 pinches salt",
+          "3 cups flour"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "heat-oven-350",
+        "lane": "Oven",
+        "name": "Heat the oven to 350 F",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 350 F",
+        "nudge": "Turn the oven on to 350 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 350,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "bake-bread",
+        "lane": "Oven",
+        "name": "Bake banana bread",
+        "startMinute": 15,
+        "durationMinutes": 60,
+        "doneTest": "Skewer comes out clean",
+        "nudge": "Place the loaf pans in the oven.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 10,
+        "ovenF": 350,
+        "cues": [
+          {
+            "afterMinutes": 55,
+            "text": "Check with a skewer to see if it comes out clean."
+          }
+        ],
+        "after": [
+          "mix-batter",
+          "heat-oven-350"
+        ],
+        "dish": ""
+      },
+      {
+        "id": "cool-bread",
+        "lane": "Hands",
+        "name": "Cool banana bread",
+        "startMinute": 75,
+        "durationMinutes": 10,
+        "doneTest": "Bread cooled in pan",
+        "nudge": "Remove the pans from the oven and let them cool for 10 minutes.",
+        "tip": "After 10 minutes, move the loaves to a wire rack to finish cooling before slicing.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "none",
+        "attended": false,
+        "holdMinutes": 240,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "bake-bread"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "translate"
+  }
+}

@@ -1,0 +1,301 @@
+{
+  "meal": "smoker-brisket",
+  "run": 3,
+  "ms": 7731,
+  "recordedAt": "2026-12-18T04:15:58.874Z",
+  "chart": {
+    "title": "Smoked Brisket Menu",
+    "summary": "A slow-smoked brisket feast with creamy mac and cheese and classic baked beans.",
+    "serveAt": "18:00",
+    "mealAt": "2026-12-19T18:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 12,
+    "products": [
+      {
+        "name": "whole brisket",
+        "amount": "12 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "dry rub seasoning",
+        "amount": "1 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "macaroni pasta",
+        "amount": "2 lb",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "sharp cheddar cheese",
+        "amount": "2 lb",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "milk",
+        "amount": "4 cups",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "butter",
+        "amount": "1 cup",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "flour",
+        "amount": "1/2 cup",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "canned baked beans",
+        "amount": "6 cans (15 oz each)",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "wood chunks for smoking",
+        "amount": "2 bags",
+        "section": "Other",
+        "have": false
+      }
+    ],
+    "prep": [
+      {
+        "id": "trim-and-rub-brisket",
+        "name": "Trim and rub brisket",
+        "detail": "Trim excess fat and apply the dry rub liberally.",
+        "daysBefore": 1,
+        "time": "18:00",
+        "kind": "other"
+      }
+    ],
+    "dietNotes": [],
+    "assumptions": [
+      "Brisket is store-bought and fresh, not frozen.",
+      "The smoker can accommodate a 12 lb brisket while maintaining heat for 10-12 hours."
+    ],
+    "dishes": [
+      {
+        "id": "brisket",
+        "name": "Smoked Brisket",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "mac-cheese",
+        "name": "Mac and Cheese",
+        "before": 0,
+        "note": "Holds in oven at 200 F until serving.",
+        "sourceUrl": null
+      },
+      {
+        "id": "beans",
+        "name": "Baked Beans",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "brisket-start",
+        "lane": "Smoker",
+        "name": "Smoke brisket",
+        "startMinute": 0,
+        "durationMinutes": 600,
+        "doneTest": "Internal temperature of 203 F",
+        "nudge": "Place the rubbed brisket into the preheated smoker.",
+        "tip": "Maintain a smoker temperature of 225 F. Add the dry rub seasoning to the brisket before starting.",
+        "adds": [
+          "12 lb whole brisket",
+          "1 cup dry rub seasoning",
+          "2 bags wood chunks for smoking"
+        ],
+        "handsOn": false,
+        "uses": "smoker",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [
+          {
+            "afterMinutes": 300,
+            "text": "Check smoke level and add more wood chunks."
+          }
+        ],
+        "after": [],
+        "dish": "brisket"
+      },
+      {
+        "id": "brisket-rest",
+        "lane": "Hands",
+        "name": "Rest brisket",
+        "startMinute": 600,
+        "durationMinutes": 60,
+        "doneTest": "Cool to slicing temp",
+        "nudge": "Wrap the brisket in butcher paper and place in an insulated cooler.",
+        "tip": "Resting for at least an hour ensures juices redistribute.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "none",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "brisket-start"
+        ],
+        "dish": "brisket"
+      },
+      {
+        "id": "beans-prep",
+        "lane": "Stovetop",
+        "name": "Simmer baked beans",
+        "startMinute": 600,
+        "durationMinutes": 60,
+        "doneTest": "Beans are bubbly and heated through",
+        "nudge": "Pour the canned baked beans into a large pot on the stovetop.",
+        "tip": "Simmer on low to prevent sticking.",
+        "adds": [
+          "6 cans (15 oz each) canned baked beans"
+        ],
+        "handsOn": false,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 30,
+        "ovenF": null,
+        "cues": [
+          {
+            "afterMinutes": 30,
+            "text": "Stir the beans."
+          }
+        ],
+        "after": [],
+        "dish": "beans"
+      },
+      {
+        "id": "mac-sauce",
+        "lane": "Stovetop",
+        "name": "Make cheese sauce",
+        "startMinute": 615,
+        "durationMinutes": 15,
+        "doneTest": "Sauce is smooth and thickened",
+        "nudge": "Whisk butter, flour, and milk in a pot, then stir in the cheese.",
+        "tip": "Add cheese gradually for a smooth sauce.",
+        "adds": [
+          "1 cup butter",
+          "1/2 cup flour",
+          "4 cups milk",
+          "2 lb sharp cheddar cheese"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "mac-cheese"
+      },
+      {
+        "id": "heat-oven-350",
+        "lane": "Oven",
+        "name": "Heat the oven to 350 F",
+        "startMinute": 615,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 350 F",
+        "nudge": "Turn the oven on to 350 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 350,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "mac-bake",
+        "lane": "Oven",
+        "name": "Bake mac and cheese",
+        "startMinute": 630,
+        "durationMinutes": 30,
+        "doneTest": "Top is bubbly and golden",
+        "nudge": "Combine sauce and pasta, put in a baking dish, and bake at 350 F.",
+        "tip": "If finished early, cover with foil and hold in a 200 F oven.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 60,
+        "ovenF": 350,
+        "cues": [],
+        "after": [
+          "mac-sauce",
+          "heat-oven-350"
+        ],
+        "dish": "mac-cheese"
+      },
+      {
+        "id": "mac-pasta-boil",
+        "lane": "Stovetop",
+        "name": "Boil macaroni",
+        "startMinute": 645,
+        "durationMinutes": 15,
+        "doneTest": "Pasta is al dente",
+        "nudge": "Boil the macaroni in salted water.",
+        "tip": "Drain immediately once cooked.",
+        "adds": [
+          "2 lb macaroni pasta"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "mac-cheese"
+      },
+      {
+        "id": "serve",
+        "lane": "Hands",
+        "name": "Carve and plate",
+        "startMinute": 660,
+        "durationMinutes": 1,
+        "doneTest": "Meal is plated",
+        "nudge": "Carve the brisket and serve with the hot sides.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "brisket-rest",
+          "mac-bake",
+          "beans-prep"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

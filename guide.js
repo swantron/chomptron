@@ -35,6 +35,8 @@ const session = {
   alerted: new Set(),
   alertReady: false,
   pickedStep: null,
+  // Late steps a shift gave more time: step id to the minute it was given until.
+  held: {},
   // Dishes waiting above the box for a menu, each what the box held when it was added.
   dishes: [],
   // When each step was really started and finished, in minutes on the cook's clock.
@@ -711,6 +713,7 @@ function openPlan(chart, stage, startedAt, marks) {
   session.alerted = new Set();
   session.alertReady = false;
   session.pickedStep = null;
+  session.held = {};
   session.finishTracked = false;
   stopClock();
   hideError();
@@ -1015,6 +1018,7 @@ function startCookNow() {
   session.marks = {};
   session.log = {};
   session.pickedStep = null;
+  session.held = {};
   session.reviewed = false;
   session.signature = "";
   session.alerted = new Set();
@@ -1085,10 +1089,14 @@ function shiftChart() {
     : ChompPlan.replanLate(session.chart, minute, session.marks);
   if (!result.late.length) return;
   session.chart = result.chart;
+  session.held = { ...session.held, ...(result.heldUntil || {}) };
   const lateNames = nameList(result.late.map((step) => lowerFirst(step.name)));
-  const movedNames = result.moved.length
-    ? `I moved ${nameList(result.moved.map((step) => lowerFirst(step.name)))}.`
-    : "Nothing else waits on it.";
+  // A long list of names is a wall in a toast: past three, say how many moved.
+  const movedNames = !result.moved.length
+    ? "Nothing else waits on it."
+    : result.moved.length > 3
+      ? `I moved the ${result.moved.length} steps that wait on it.`
+      : `I moved ${nameList(result.moved.map((step) => lowerFirst(step.name)))}.`;
   const serve = atMinute(
     new Date(session.startedAt),
     ChompPlan.spanMinutes(session.chart),
@@ -1467,7 +1475,12 @@ function renderWhen() {
   if (wasHidden) {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
-    const pickDay = passed ? localDay(tomorrow) : chart.ask.day;
+    // The chips above already show the next time it could be; the question starts there
+    // too, so the answer is one tap, not a day picked to match what's on screen.
+    const shown = ChompPlan.serveDate(chart, new Date());
+    const pickDay = passed
+      ? localDay(tomorrow)
+      : chart.ask.day || (shown && !needsDay(chart) ? localDay(shown) : null);
     fillWhen(
       "planDayInput",
       chart.mealAt ||
@@ -2319,8 +2332,9 @@ function liveItem(step, status, minute, exact) {
     action = ["Start", () => markRunning(step.id)];
   } else if (status === "running" || status === "late") {
     const left = step.startMinute + step.durationMinutes - minute;
-    meta.textContent =
-      status === "late"
+    meta.textContent = isHeld(step, minute)
+      ? `${step.lane} · Running over`
+      : status === "late"
         ? `${step.lane} · Past its time`
         : `${step.lane} · ${ChompPlan.formatDuration(left)} left`;
     const reached = step.cues.filter(
@@ -2338,6 +2352,15 @@ function liveItem(step, status, minute, exact) {
   if (status !== "running" && status !== "late" && step.adds.length) {
     copy.append(addsList(step));
   }
+  // The fix for a late step sits on the step, not at the foot of the chart.
+  if (status === "late" && !isHeld(step, minute)) {
+    const shift = document.createElement("button");
+    shift.type = "button";
+    shift.className = "link-btn live-shift";
+    shift.textContent = "Running long? Shift the rest";
+    shift.addEventListener("click", shiftChart);
+    copy.append(shift);
+  }
   item.append(copy);
   if (action) {
     const button = document.createElement("button");
@@ -2349,6 +2372,17 @@ function liveItem(step, status, minute, exact) {
     item.append(button);
   }
   return item;
+}
+
+// A late step the last shift made room for, and still inside that room.
+function isHeld(step, minute) {
+  return (session.held[step.id] ?? -Infinity) > minute;
+}
+
+function needsShift(minute) {
+  return session.chart.steps.some(
+    (step) => statusOf(step) === "late" && !isHeld(step, minute),
+  );
 }
 
 function renderLive() {
@@ -2378,11 +2412,22 @@ function renderLive() {
       .sort((a, b) => a.startMinute - b.startMinute)[0];
     if (next) items.push(liveItem(next, "waiting", minute, exact));
   }
+  // One Shift the rest moves everything that ran long: offer it once.
+  items
+    .flatMap((item) => [...item.querySelectorAll(".live-shift")])
+    .slice(1)
+    .forEach((link) => link.remove());
   $("liveSteps").replaceChildren(...items);
   $("liveStatus").textContent = liveLine(minute, active);
   const tip = ChompPlan.activeTip(session.chart, minute, session.marks);
   $("tipText").textContent = tip ? `Tip: ${tip}` : "";
   $("tipText").hidden = !tip;
+  // Once plates are up, the cook's controls have nothing left to do.
+  const over = finished();
+  $("soundBtn").hidden = over;
+  // (Big screen stays reachable while it's on, so it can be turned off.)
+  document.querySelector(".cook-tools").hidden =
+    over && !document.body.classList.contains("big-screen");
   const sound = soundOn();
   $("soundBtn").textContent = sound ? "Sound on" : "Sound off";
   $("soundBtn").setAttribute("aria-pressed", sound ? "true" : "false");
@@ -2396,8 +2441,9 @@ function liveLine(minute, active) {
   const late = active.filter((entry) => entry.status === "late").length;
   if (due > 1) return `${due} steps. Start them now.`;
   if (due === 1) return "Your move. Start this now.";
-  if (late)
+  if (late && needsShift(minute))
     return "Running long. Tap Done when it's done, or Shift the rest and I'll move only what waits on it.";
+  if (late) return "Running over. The rest is moved; tap Done when it's done.";
   const heads = soundOn() ? "I'll chime" : "I'll flag it here";
   return `On schedule. ${heads} when you're needed.`;
 }
@@ -2410,8 +2456,7 @@ function renderActions() {
   const primary = $("primaryAction");
   const shift = $("shiftBtn");
   const cooking = session.stage === "cook";
-  const late =
-    cooking && session.chart.steps.some((step) => statusOf(step) === "late");
+  const late = cooking && needsShift(nowMinute());
   const soon = !cooking && cookIsSoon(session.chart);
   shift.classList.toggle("hidden", !late);
   $("eatingBtn").classList.toggle("hidden", !canServe());

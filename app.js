@@ -68,16 +68,18 @@ const RecipeManager = {
     localStorage.setItem(this.storageKey, JSON.stringify(recipes));
   },
 
-  clearAll() {
-    if (
-      confirm(
-        "Delete every saved plan from this browser? This cannot be undone.",
-      )
-    ) {
-      localStorage.removeItem(this.storageKey);
-      this.currentRecipeId = null;
-      renderHistory();
-    }
+  clearAll(anchor) {
+    askInPage(
+      anchor,
+      "Delete every saved plan from this browser? This cannot be undone.",
+      "Delete them all",
+      "Keep them",
+      () => {
+        localStorage.removeItem(this.storageKey);
+        this.currentRecipeId = null;
+        renderHistory();
+      },
+    );
   },
 
   exportToJSON() {
@@ -690,7 +692,15 @@ function setHistoryOpen(open) {
   panel.setAttribute("aria-hidden", open ? "false" : "true");
   if (open) {
     renderHistory(document.getElementById("historySearch").value);
-    document.getElementById("historySearch").focus();
+    // Focus moves into the panel; on a touch screen, not into the search, which would
+    // open the keyboard over the list.
+    const search = document.getElementById("historySearch");
+    const typing =
+      !search.hidden && window.matchMedia("(pointer: fine)").matches;
+    (typing
+      ? search
+      : document.querySelector("[aria-label='Close your plans']")
+    ).focus();
   }
 }
 
@@ -757,6 +767,11 @@ function renderHistory(searchQuery = "") {
     return;
   }
 
+  // One kitchen, one cook: an older cook nobody finished was left when a newer one began.
+  const liveCook = recipes
+    .filter((r) => planStatus(r).label === "Cooking now")
+    .sort((a, b) => b.startedAt - a.startedAt)[0];
+
   filtered.forEach((r) => {
     const item = document.createElement("div");
     item.className = "recipe-item";
@@ -792,7 +807,7 @@ function renderHistory(searchQuery = "") {
     remove.textContent = "Delete";
     remove.addEventListener("click", (event) => {
       event.stopPropagation();
-      deleteHistoryRecipe(r.id);
+      deleteHistoryRecipe(r.id, item);
     });
 
     actions.append(favorite, remove);
@@ -800,7 +815,9 @@ function renderHistory(searchQuery = "") {
 
     const time = document.createElement("div");
     time.className = "recipe-timestamp";
-    const status = planStatus(r);
+    let status = planStatus(r);
+    if (status.label === "Cooking now" && r !== liveCook)
+      status = { kind: "cooking", label: "Left mid-cook" };
     const badge = document.createElement("span");
     badge.className = `plan-status is-${status.kind}`;
     badge.textContent = status.label;
@@ -891,12 +908,20 @@ function planStatus(record) {
   return { kind: "planned", label: "Planned" };
 }
 
-function deleteHistoryRecipe(id) {
+function deleteHistoryRecipe(id, card) {
   const recipes = RecipeManager.getRecipes();
   const recipe = recipes.find((r) => r.id === id);
-  const name = recipe ? cleanRecipeName(recipe.recipeName) : "this recipe";
-  if (!confirm(`Delete ${name} from this browser?`)) return;
+  const name = recipe ? cleanRecipeName(recipe.recipeName) : "this plan";
+  askInPage(
+    card,
+    `Delete ${name} from this browser?`,
+    "Delete",
+    "Keep it",
+    () => removeHistoryRecipe(id),
+  );
+}
 
+function removeHistoryRecipe(id) {
   RecipeManager.deleteRecipe(id);
   if (RecipeManager.currentRecipeId === id) {
     RecipeManager.currentRecipeId = null;
@@ -1030,8 +1055,8 @@ function exportText() {
   RecipeManager.exportToText();
 }
 
-function clearHistory() {
-  RecipeManager.clearAll();
+function clearHistory(button) {
+  RecipeManager.clearAll(button);
 }
 
 // Rate limiting: prevent requests more than once per 2 seconds

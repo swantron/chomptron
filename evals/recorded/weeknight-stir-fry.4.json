@@ -1,0 +1,237 @@
+{
+  "meal": "weeknight-stir-fry",
+  "run": 4,
+  "ms": 3585,
+  "recordedAt": "2026-12-18T04:16:11.428Z",
+  "chart": {
+    "title": "Chicken and Broccoli Stir-Fry with Rice",
+    "summary": "A classic stir-fry featuring tender chicken and crisp broccoli served over steamed white rice.",
+    "serveAt": "18:30",
+    "mealAt": "2026-12-19T18:30",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "boneless skinless chicken breasts",
+        "amount": "1.5 lb",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "broccoli florets",
+        "amount": "1 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "white rice",
+        "amount": "2 cups",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "soy sauce",
+        "amount": "0.5 cup",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "garlic",
+        "amount": "3 cloves",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "ginger",
+        "amount": "1 tbsp, minced",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "vegetable oil",
+        "amount": "3 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "cornstarch",
+        "amount": "2 tbsp",
+        "section": "Pantry",
+        "have": false
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Check pantry for soy sauce, vegetable oil, and salt/pepper before starting."
+    ],
+    "dishes": [
+      {
+        "id": "rice",
+        "name": "white rice",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "stirfry",
+        "name": "chicken and broccoli stir fry",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-ingredients",
+        "lane": "Hands",
+        "name": "Chop chicken and vegetables",
+        "startMinute": 0,
+        "durationMinutes": 20,
+        "doneTest": "chicken sliced and broccoli cut to florets",
+        "nudge": "Slice the chicken into thin strips and cut broccoli into bite-sized florets.",
+        "tip": "Mince the garlic and ginger now as well for the sauce.",
+        "adds": [
+          "boneless skinless chicken breasts",
+          "broccoli florets",
+          "garlic",
+          "ginger"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "stirfry"
+      },
+      {
+        "id": "rice-cook",
+        "lane": "Pot",
+        "name": "Cook white rice",
+        "startMinute": 20,
+        "durationMinutes": 25,
+        "doneTest": "water absorbed and rice tender",
+        "nudge": "Combine 2 cups rice with 4 cups water in a pot, bring to a boil, then cover and simmer.",
+        "tip": "Keep covered and undisturbed until the end of the cooking time.",
+        "adds": [
+          "2 cups white rice"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": false,
+        "holdMinutes": 15,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "rice"
+      },
+      {
+        "id": "mix-sauce",
+        "lane": "Hands",
+        "name": "Whisk stir fry sauce",
+        "startMinute": 20,
+        "durationMinutes": 5,
+        "doneTest": "cornstarch fully dissolved",
+        "nudge": "Whisk soy sauce, cornstarch, minced garlic, and ginger in a small bowl.",
+        "tip": "Ensure the cornstarch is completely lump-free.",
+        "adds": [
+          "soy sauce",
+          "cornstarch",
+          "garlic",
+          "ginger"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-ingredients"
+        ],
+        "dish": "stirfry"
+      },
+      {
+        "id": "cook-chicken",
+        "lane": "Pan",
+        "name": "Sear chicken",
+        "startMinute": 25,
+        "durationMinutes": 8,
+        "doneTest": "chicken is opaque and cooked through",
+        "nudge": "Heat oil in a large pan and cook chicken strips until golden brown.",
+        "tip": "Work in batches if necessary to avoid crowding the pan.",
+        "adds": [
+          "boneless skinless chicken breasts",
+          "3 tbsp vegetable oil"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 5,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-ingredients"
+        ],
+        "dish": "stirfry"
+      },
+      {
+        "id": "cook-broccoli",
+        "lane": "Pan",
+        "name": "Sauté broccoli",
+        "startMinute": 33,
+        "durationMinutes": 7,
+        "doneTest": "broccoli is tender-crisp",
+        "nudge": "Add broccoli to the pan and stir-fry until vibrant green and tender.",
+        "tip": "Add a splash of water if the broccoli needs more help softening.",
+        "adds": [
+          "broccoli florets"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "cook-chicken"
+        ],
+        "dish": "stirfry"
+      },
+      {
+        "id": "finish-stirfry",
+        "lane": "Pan",
+        "name": "Toss stir fry with sauce",
+        "startMinute": 40,
+        "durationMinutes": 5,
+        "doneTest": "sauce is thickened and bubbling",
+        "nudge": "Return chicken to the pan, pour the sauce over everything, and stir until coated and thickened.",
+        "tip": "Serve immediately over the prepared rice.",
+        "adds": [
+          "soy sauce",
+          "cornstarch"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "cook-broccoli",
+          "mix-sauce"
+        ],
+        "dish": "stirfry"
+      }
+    ],
+    "source": "build"
+  }
+}

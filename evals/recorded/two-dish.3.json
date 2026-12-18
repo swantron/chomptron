@@ -1,0 +1,262 @@
+{
+  "meal": "two-dish",
+  "run": 3,
+  "ms": 3685,
+  "recordedAt": "2026-12-18T04:15:30.204Z",
+  "chart": {
+    "title": "Pork Chops and Roasted Brussels Sprouts",
+    "summary": "Classic pan-seared pork chops served with oven-roasted Brussels sprouts.",
+    "serveAt": "18:30",
+    "mealAt": "2026-12-19T18:30",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 4,
+    "products": [
+      {
+        "name": "pork chops",
+        "amount": "4 chops (approx 1 inch thick)",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "Brussels sprouts",
+        "amount": "1.5 lbs",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "olive oil",
+        "amount": "4 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "garlic powder",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "dried thyme",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "balsamic vinegar",
+        "amount": "1 tbsp",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "kosher salt",
+        "amount": "1 tbsp",
+        "section": "Pantry",
+        "have": true
+      },
+      {
+        "name": "black pepper",
+        "amount": "1 tsp",
+        "section": "Pantry",
+        "have": true
+      }
+    ],
+    "prep": [],
+    "dietNotes": [],
+    "assumptions": [
+      "Assume pork chops are fresh and not frozen to avoid thawing time.",
+      "Assume the oven and stovetop can be used simultaneously."
+    ],
+    "dishes": [
+      {
+        "id": "pork-chops",
+        "name": "pork chops",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "roasted-brussels",
+        "name": "roasted Brussels sprouts",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "brussels-prep",
+        "lane": "Hands",
+        "name": "Trim and halve Brussels sprouts",
+        "startMinute": 0,
+        "durationMinutes": 10,
+        "doneTest": "sprouts are halved",
+        "nudge": "Trim the ends and cut the Brussels sprouts in half.",
+        "tip": "",
+        "adds": [
+          "Brussels sprouts"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "roasted-brussels"
+      },
+      {
+        "id": "heat-oven-400",
+        "lane": "Oven",
+        "name": "Heat the oven to 400 F",
+        "startMinute": 0,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 400 F",
+        "nudge": "Turn the oven on to 400 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 400,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "season-brussels",
+        "lane": "Hands",
+        "name": "Toss sprouts with seasoning",
+        "startMinute": 10,
+        "durationMinutes": 5,
+        "doneTest": "sprouts are evenly coated",
+        "nudge": "Toss sprouts with oil, salt, pepper, and balsamic vinegar.",
+        "tip": "",
+        "adds": [
+          "Brussels sprouts",
+          "2 tbsp olive oil",
+          "0.5 tbsp kosher salt",
+          "0.5 tsp black pepper",
+          "1 tbsp balsamic vinegar"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "roasted-brussels"
+      },
+      {
+        "id": "roast-brussels",
+        "lane": "Oven",
+        "name": "Roast Brussels sprouts",
+        "startMinute": 15,
+        "durationMinutes": 35,
+        "doneTest": "sprouts are golden and tender",
+        "nudge": "Place sprouts on a baking sheet and put in the oven.",
+        "tip": "If finished early, leave them in the turned-off oven with the door cracked to stay warm.",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 20,
+        "ovenF": 400,
+        "cues": [
+          {
+            "afterMinutes": 20,
+            "text": "Shake the pan to ensure even roasting."
+          }
+        ],
+        "after": [
+          "season-brussels",
+          "heat-oven-400"
+        ],
+        "dish": "roasted-brussels"
+      },
+      {
+        "id": "pork-prep",
+        "lane": "Hands",
+        "name": "Season pork chops",
+        "startMinute": 45,
+        "durationMinutes": 5,
+        "doneTest": "chops are seasoned",
+        "nudge": "Pat chops dry and season with salt, pepper, garlic powder, and thyme.",
+        "tip": "Bring the pork to room temperature while the sprouts finish roasting.",
+        "adds": [
+          "4 chops (approx 1 inch thick)",
+          "0.5 tbsp kosher salt",
+          "0.5 tsp black pepper",
+          "1 tsp garlic powder",
+          "1 tsp dried thyme"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "pork-chops"
+      },
+      {
+        "id": "sear-pork",
+        "lane": "Stovetop",
+        "name": "Sear pork chops",
+        "startMinute": 50,
+        "durationMinutes": 15,
+        "doneTest": "chops reach 145 F internal",
+        "nudge": "Heat oil in a large skillet over medium-high heat and sear the chops.",
+        "tip": "Use your meat-dedicated skillet if keeping kosher.",
+        "adds": [
+          "2 tbsp olive oil"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 10,
+        "ovenF": null,
+        "cues": [
+          {
+            "afterMinutes": 6,
+            "text": "Flip the chops to brown the other side."
+          }
+        ],
+        "after": [
+          "pork-prep",
+          "roast-brussels"
+        ],
+        "dish": "pork-chops"
+      },
+      {
+        "id": "rest-and-serve",
+        "lane": "Hands",
+        "name": "Rest and plate",
+        "startMinute": 65,
+        "durationMinutes": 15,
+        "doneTest": "chops are rested and plated",
+        "nudge": "Remove chops from pan, cover with foil to rest, and plate everything.",
+        "tip": "Resting for 10 minutes ensures the juices redistribute for juicy chops.",
+        "adds": [],
+        "handsOn": true,
+        "uses": "none",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "sear-pork"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}

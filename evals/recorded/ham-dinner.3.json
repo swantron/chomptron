@@ -1,0 +1,330 @@
+{
+  "meal": "ham-dinner",
+  "run": 3,
+  "ms": 3816,
+  "recordedAt": "2026-12-18T04:14:46.997Z",
+  "chart": {
+    "title": "Christmas Ham Dinner",
+    "summary": "A holiday dinner featuring a glazed spiral-cut ham served with scalloped potatoes, green beans with almonds, and dinner rolls.",
+    "serveAt": "17:00",
+    "mealAt": "2026-12-19T17:00",
+    "sourceUrl": null,
+    "ask": {
+      "when": false,
+      "people": false,
+      "day": null
+    },
+    "diet": "",
+    "servings": 8,
+    "products": [
+      {
+        "name": "spiral-cut glazed ham",
+        "amount": "10 lb ham",
+        "section": "Meat",
+        "have": false
+      },
+      {
+        "name": "russet potatoes",
+        "amount": "4 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "heavy cream",
+        "amount": "2 cups",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "shredded gruyere cheese",
+        "amount": "8 oz",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "fresh green beans",
+        "amount": "2 lb",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "sliced almonds",
+        "amount": "0.5 cup",
+        "section": "Pantry",
+        "have": false
+      },
+      {
+        "name": "butter",
+        "amount": "0.5 cup",
+        "section": "Dairy",
+        "have": false
+      },
+      {
+        "name": "dinner rolls",
+        "amount": "8 count",
+        "section": "Bakery",
+        "have": false
+      },
+      {
+        "name": "garlic",
+        "amount": "4 cloves",
+        "section": "Produce",
+        "have": false
+      },
+      {
+        "name": "shallot",
+        "amount": "1 medium",
+        "section": "Produce",
+        "have": false
+      }
+    ],
+    "prep": [
+      {
+        "id": "move-ham-to-refrigerator",
+        "name": "Move ham to refrigerator",
+        "detail": "If the ham is frozen, move it to the refrigerator to thaw.",
+        "daysBefore": 2,
+        "time": "10:00",
+        "kind": "thaw"
+      }
+    ],
+    "dietNotes": [],
+    "assumptions": [
+      "Assumes the ham is pre-cooked and requires only heating.",
+      "Assumes the 10 lb ham fits into the oven alongside the scalloped potatoes dish."
+    ],
+    "dishes": [
+      {
+        "id": "ham",
+        "name": "spiral-cut glazed ham",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "potatoes",
+        "name": "scalloped potatoes",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "beans",
+        "name": "green beans with toasted almonds",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      },
+      {
+        "id": "rolls",
+        "name": "dinner rolls",
+        "before": 0,
+        "note": "",
+        "sourceUrl": null
+      }
+    ],
+    "steps": [
+      {
+        "id": "prep-veg",
+        "lane": "Hands",
+        "name": "Slice potatoes and aromatics",
+        "startMinute": 0,
+        "durationMinutes": 20,
+        "doneTest": "potatoes thinly sliced",
+        "nudge": "Peel and slice potatoes, mince garlic and shallot.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "potatoes"
+      },
+      {
+        "id": "heat-oven-350",
+        "lane": "Oven",
+        "name": "Heat the oven to 350 F",
+        "startMinute": 15,
+        "durationMinutes": 15,
+        "doneTest": "The oven reads 350 F",
+        "nudge": "Turn the oven on to 350 F.",
+        "tip": "",
+        "adds": [],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": null,
+        "ovenF": 350,
+        "cues": [],
+        "after": [],
+        "dish": ""
+      },
+      {
+        "id": "assemble-potatoes",
+        "lane": "Hands",
+        "name": "Assemble scalloped potatoes",
+        "startMinute": 20,
+        "durationMinutes": 10,
+        "doneTest": "dish layered",
+        "nudge": "Layer potatoes with cream, garlic, and cheese in a baking dish.",
+        "tip": "",
+        "adds": [
+          "4 lb russet potatoes",
+          "2 cups heavy cream",
+          "8 oz shredded gruyere cheese",
+          "4 cloves garlic"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "prep-veg"
+        ],
+        "dish": "potatoes"
+      },
+      {
+        "id": "bake-ham-potatoes",
+        "lane": "Oven",
+        "name": "Bake ham and potatoes",
+        "startMinute": 30,
+        "durationMinutes": 120,
+        "doneTest": "potatoes tender",
+        "nudge": "Place ham and potatoes in the oven at 350F.",
+        "tip": "Potatoes can hold in the oven at 200F once done if ham needs more time.",
+        "adds": [
+          "10 lb spiral-cut glazed ham"
+        ],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 30,
+        "ovenF": 350,
+        "cues": [],
+        "after": [
+          "assemble-potatoes",
+          "heat-oven-350"
+        ],
+        "dish": "ham"
+      },
+      {
+        "id": "trim-beans",
+        "lane": "Hands",
+        "name": "Trim green beans",
+        "startMinute": 125,
+        "durationMinutes": 10,
+        "doneTest": "beans trimmed",
+        "nudge": "Trim the ends of the green beans.",
+        "tip": "",
+        "adds": [
+          "2 lb fresh green beans"
+        ],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [],
+        "dish": "beans"
+      },
+      {
+        "id": "toast-almonds",
+        "lane": "Burner",
+        "name": "Toast almonds",
+        "startMinute": 135,
+        "durationMinutes": 5,
+        "doneTest": "almonds golden",
+        "nudge": "Toast almonds in a dry pan on the stove.",
+        "tip": "",
+        "adds": [
+          "0.5 cup sliced almonds"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "trim-beans"
+        ],
+        "dish": "beans"
+      },
+      {
+        "id": "heat-rolls",
+        "lane": "Oven",
+        "name": "Warm dinner rolls",
+        "startMinute": 135,
+        "durationMinutes": 15,
+        "doneTest": "rolls warm",
+        "nudge": "Put rolls in the oven.",
+        "tip": "",
+        "adds": [
+          "8 count dinner rolls"
+        ],
+        "handsOn": false,
+        "uses": "oven",
+        "attended": false,
+        "holdMinutes": 5,
+        "ovenF": 350,
+        "cues": [],
+        "after": [],
+        "dish": "rolls"
+      },
+      {
+        "id": "cook-beans",
+        "lane": "Burner",
+        "name": "Sauté green beans",
+        "startMinute": 140,
+        "durationMinutes": 10,
+        "doneTest": "beans tender-crisp",
+        "nudge": "Sauté beans with butter and shallot.",
+        "tip": "",
+        "adds": [
+          "0.5 cup butter",
+          "1 medium shallot"
+        ],
+        "handsOn": true,
+        "uses": "burner",
+        "attended": true,
+        "holdMinutes": 10,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "toast-almonds"
+        ],
+        "dish": "beans"
+      },
+      {
+        "id": "serve",
+        "lane": "Hands",
+        "name": "Plate the meal",
+        "startMinute": 150,
+        "durationMinutes": 1,
+        "doneTest": "all served",
+        "nudge": "Carve the ham and serve with sides.",
+        "tip": "",
+        "adds": [],
+        "handsOn": true,
+        "uses": "hands",
+        "attended": false,
+        "holdMinutes": 0,
+        "ovenF": null,
+        "cues": [],
+        "after": [
+          "bake-ham-potatoes",
+          "cook-beans",
+          "heat-rolls"
+        ],
+        "dish": ""
+      }
+    ],
+    "source": "build"
+  }
+}
