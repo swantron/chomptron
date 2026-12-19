@@ -4136,3 +4136,236 @@ button.book-margin:hover {
   width: auto;
   margin: 0;
 }
+
+/* The recipe's cook log: each time it was made. */
+.cook-log {
+  margin: 18px 0 6px;
+}
+
+.cook-log h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+
+.cook-log-list {
+  margin: 0 0 10px;
+  padding-left: 1.2rem;
+  font-size: 0.92rem;
+  color: var(--secondary-text);
+}
+
+.cook-log-list li + li {
+  margin-top: 4px;
+}
+
+.cook-log .btn-secondary {
+  width: auto;
+  margin: 0;
+}
+
+/* The recipe at a glance: the numbers a cook who knows it needs, big enough to read from the
+   stove, the cook's own amounts in their hand. */
+.recipe-glance {
+  margin-top: 10px;
+}
+
+.glance-made {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  color: var(--secondary-text);
+}
+
+.glance-batch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 0 14px;
+}
+
+.glance-batch-label,
+.glance-serves {
+  font-size: 0.9rem;
+  color: var(--secondary-text);
+}
+
+.glance-batch-label {
+  font-weight: 700;
+}
+
+.glance-batch-picks {
+  display: inline-flex;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+button.glance-batch-pick {
+  width: auto;
+  min-width: 44px;
+  min-height: 36px;
+  margin: 0;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--primary-text);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+button.glance-batch-pick + button.glance-batch-pick {
+  border-left: 1px solid var(--border-color);
+}
+
+button.glance-batch-pick[aria-pressed="true"] {
+  background: var(--accent-color);
+  color: #0f172a;
+}
+
+.glance-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.glance-row {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, max-content) minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 1.08rem;
+}
+
+.glance-group {
+  padding: 14px 0 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--secondary-text);
+}
+
+button.glance-amount,
+.glance-amount {
+  display: inline;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: left;
+  color: var(--primary-text);
+  font-family: inherit;
+  font-size: 1.08rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+button.glance-amount:hover:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+
+button.glance-amount.ink-pen,
+button.glance-amount.ink-pencil {
+  font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+  font-size: 1.15rem;
+}
+
+button.glance-amount.ink-pen {
+  color: var(--pen);
+}
+
+button.glance-amount.ink-pencil {
+  color: var(--pencil);
+}
+
+.glance-name {
+  overflow-wrap: anywhere;
+}
+
+.glance-under {
+  grid-column: 2 / 4;
+  margin-top: 2px;
+  font-size: 0.85rem;
+  color: var(--secondary-text);
+}
+
+.glance-under .ink-pen,
+.glance-step .ink-pen,
+.glance-add-list .ink-pen {
+  color: var(--pen);
+  font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+  font-weight: 700;
+}
+
+.glance-under .ink-pencil,
+.glance-step .ink-pencil {
+  color: var(--pencil);
+  font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+  font-weight: 700;
+}
+
+.glance-row .mark-editor {
+  grid-column: 1 / 4;
+  margin-top: 8px;
+}
+
+.glance-ratio {
+  margin: 12px 0 4px;
+  font-size: 0.95rem;
+}
+
+.glance-left {
+  color: var(--secondary-text);
+  font-size: 0.88rem;
+}
+
+.glance-more {
+  margin: 10px 0 0;
+  border-top: 1px solid var(--border-color);
+  padding-top: 8px;
+}
+
+.glance-more summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 4px 0;
+}
+
+.glance-note {
+  margin: 6px 0;
+  font-size: 0.85rem;
+  color: var(--secondary-text);
+}
+
+.glance-step {
+  margin: 8px 0;
+  line-height: 1.5;
+}
+
+.glance-step.kind-note {
+  color: var(--secondary-text);
+  font-size: 0.92rem;
+}
+
+.glance-add-list {
+  margin: 6px 0;
+  padding-left: 1.2rem;
+}
+
+button.glance-switch {
+  margin: 14px 0 0;
+}
+
+.book-copy button.glance-switch {
+  margin: 4px 0 8px;
+}

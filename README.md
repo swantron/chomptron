@@ -2,7 +2,7 @@
 
 [![watchtron](https://img.shields.io/endpoint?url=https%3A%2F%2Fwatch.swantron.com%2Fbadge%2Fchomptron)](https://watch.swantron.com/)
 
-Your recipes, kept the way the card says them. Snap a recipe card, paste a recipe, or save a link: chomptron keeps the original (the photo, or the page's link), a copy you cook from, and your changes written beside the printed numbers. When it's time to cook, it times every step to your kitchen and when you eat. Live at [chomptron.com](https://chomptron.com). Uses Google Gemini. No account.
+Keep the recipe, notate it, share it, make it. Snap a recipe card, paste a recipe, or save a link: chomptron keeps the original (the photo, or the page's link), a copy you cook from, and your changes written beside the printed numbers. When it's time to cook, it times every step to your kitchen and when you eat. Live at [chomptron.com](https://chomptron.com). Uses Google Gemini. No account.
 
 The hosted service needs nothing from a caller. A Gemini key is only for running your own copy.
 
@@ -10,9 +10,11 @@ The hosted service needs nothing from a caller. A Gemini key is only for running
 
 1. Save a recipe: a photo of the card (read by the model, checked against the photo before it's saved), pasted text, or a link (copied from the page, no model call). The recipe is never edited after that. Photos live in this browser's IndexedDB; the text and everything else in localStorage, up to 100 recipes.
 2. Mark it up. Tap a time, temperature or amount to write yours beside it, in pencil (trying it) or pen (how this kitchen cooks it); the printed one stays. ✎ adds a note to a line, and "a step of your own" adds what the recipe leaves out (the Blackstone part, the rice cooker). After a cook, the review offers pencil marks from what actually ran long or short.
-3. Check the ingredients before the shop: tick what you have, and what's left is a list to send.
-4. Share it. The link carries the recipe text, where it's from, your marks and your steps, compressed into the link itself; no server keeps it. The photo stays on your device. Opening a link saves the recipe to Your recipes with its source cited.
-5. Cook it, when the timing helps: the plan is made from the recipe with your marks and steps in it, for your kitchen (ovens, burners, griddle, rice cooker, air fryer, smoker and the rest), with work for earlier days and a cooking-day chart. One oven holds one temperature; burners and the cook's hands are finite. Amounts are scaled in code, not by the model. Cook mode times the steps and chimes when the next one is due.
+3. Log it. A timed cook adds itself to the recipe's log when it ends (the day, the headcount, whether dinner landed on time, the steps that ran long or short); "I made it today" logs one made by heart. The log stays on the device and isn't shared.
+4. Read it at a glance. A recipe made twice opens as its ingredients: your own amounts in place of the printed ones (the printed one under it), scaled to the batch you pick (kept with the recipe), the ratio where it's honest (volume with volume, weight with weight, never cups against grams, and it names what it leaves out), and the method folded away. The screen stays on while it's open. "The whole recipe, as written" is a tap away, and "Just the numbers" goes back.
+5. Check the ingredients before the shop: tick what you have, and what's left is a list to send.
+6. Share it. The link carries the recipe text, where it's from, your marks and your steps, compressed into the link itself; no server keeps it. The photo stays on your device. Opening a link saves the recipe to Your recipes with its source cited.
+7. Cook it, when the timing helps: the plan is made from the recipe with your marks and steps in it, for your kitchen (ovens, burners, griddle, rice cooker, air fryer, smoker and the rest), with work for earlier days and a cooking-day chart. One oven holds one temperature; burners and the cook's hands are finite. Amounts are scaled in code, not by the model. Cook mode times the steps and chimes when the next one is due.
 
 No recipe? "I'll draft one" plans a meal from its name, and a menu plans two to five dishes as one meal. A draft has no original to check against. A plan's share link carries the plan in the link itself.
 

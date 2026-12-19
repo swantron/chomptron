@@ -678,8 +678,165 @@ function proposePencils(lines, chart, review, marks, day, label) {
   return proposals;
 }
 
+// ---------- At a glance ----------
+
+// What a measure is in its own family: teaspoons for volume, grams for weight. Things counted
+// (2 eggs, 1 can) have no family, so they never go into a ratio.
+const VOLUME = {
+  tsp: 1,
+  teaspoon: 1,
+  tbsp: 3,
+  tablespoon: 3,
+  cup: 48,
+  pint: 96,
+  quart: 192,
+  ml: 0.2029,
+  l: 202.9,
+  liter: 202.9,
+  litre: 202.9,
+};
+const WEIGHT = {
+  g: 1,
+  gram: 1,
+  kg: 1000,
+  kilogram: 1000,
+  oz: 28.35,
+  ounce: 28.35,
+  lb: 453.6,
+  pound: 453.6,
+};
+
+// "1 1/2 cups" is { value: 1.5, unit: "cup", family: "volume", base: 72 }. A range ("2 to 3
+// cups") is its middle. Anything without a number up front is null.
+function amountOf(text) {
+  const raw = String(text || "")
+    .replace(/^[-•*]\s*/, "")
+    .trim();
+  const match = raw.match(QUANTITY);
+  if (!match) return null;
+  const low = numberOf(match[1]);
+  const high = match[3] ? numberOf(match[3]) : low;
+  if (low === null || high === null) return null;
+  const value = (low + high) / 2;
+  const word = (raw.slice(match[0].length).match(/^\s*([A-Za-z]+)\b/) || [])[1];
+  const key = word ? word.toLowerCase() : "";
+  const unit = PLURALS[key] || (UNITS[key] ? key : "");
+  const family = VOLUME[unit] ? "volume" : WEIGHT[unit] ? "weight" : null;
+  const base = family
+    ? value * (family === "volume" ? VOLUME[unit] : WEIGHT[unit])
+    : null;
+  return { value, unit, family, base };
+}
+
+// What an ingredient line is of, without its amount: "2 cups jasmine rice, rinsed" is "jasmine
+// rice".
+function ingredientName(text, span) {
+  const raw = String(text || "");
+  const rest = span ? raw.slice(span.end) : raw.replace(/^[-•*]\s*/, "");
+  const name = rest
+    .replace(/^\s*(of\s+)?/i, "")
+    .split(/[,(;]| - /)[0]
+    .trim();
+  return name.slice(0, 40);
+}
+
+// The ingredient lines as the cook makes them: each one's amount (the cook's own where they
+// marked it), what it's of, and the marks on it. Ingredient lines with no amount ("salt to
+// taste") come along with an empty amount.
+function glanceRows(lines, marks) {
+  const rows = [];
+  lines.forEach((line, index) => {
+    if (line.kind === "group") {
+      rows.push({ index, group: line.text.replace(/:$/, "") });
+      return;
+    }
+    if (line.kind !== "ingredient") return;
+    const span = spansOf(line).find((item) => item.kind === "amount") || null;
+    const own = marks.filter((mark) => mark.line === index);
+    const mark = span
+      ? own.find(
+          (item) =>
+            item.value && item.start < span.end && item.end > span.start,
+        ) || null
+      : null;
+    const notes = own.filter((item) => item.note);
+    const printed = span ? span.text : "";
+    const name = span
+      ? ingredientName(line.text, span)
+      : ingredientName(line.text, null);
+    // "2 eggs": the unit is the thing, so it's the name.
+    const counted = printed.replace(QUANTITY, "").trim();
+    rows.push({
+      index,
+      span,
+      printed,
+      amount: mark ? mark.value : printed,
+      mark,
+      notes,
+      name: name || counted || line.text.replace(/^[-•*]\s*/, ""),
+      // The rest of the line after the name, for the full wording ("rinsed", "(13.5 oz)").
+      line: line.text.replace(/^[-•*]\s*/, ""),
+    });
+  });
+  return rows;
+}
+
+function ratioNumber(value) {
+  if (value >= 10) return String(Math.round(value));
+  return String(Math.round(value * 10) / 10);
+}
+
+// The recipe's proportions, where they're honest: only ingredients measured the same way
+// (volume with volume, weight with weight), the big ones (an eighth of the largest or more, so
+// not the salt), at most four, in the recipe's order, with the smallest as 1. Rice and water
+// in cups is "rice 1 : water 1.5". Cups against grams would need a density chomptron doesn't
+// know, so that's never a ratio.
+function ratioOf(rows) {
+  const measured = rows
+    .filter((row) => row.span)
+    .map((row) => ({ row, amount: amountOf(row.amount) }))
+    .filter((item) => item.amount && item.amount.family && item.amount.base);
+  let best = null;
+  ["volume", "weight"].forEach((family) => {
+    const items = measured.filter((item) => item.amount.family === family);
+    if (items.length < 2) return;
+    const largest = Math.max(...items.map((item) => item.amount.base));
+    const big = items.filter((item) => item.amount.base >= largest / 8);
+    if (big.length < 2) return;
+    const top = [...big]
+      .sort((a, b) => b.amount.base - a.amount.base)
+      .slice(0, 4);
+    const kept = big.filter((item) => top.includes(item));
+    const total = kept.reduce((sum, item) => sum + item.amount.base, 0);
+    if (!best || total > best.total) best = { family, kept, total };
+  });
+  if (!best) return null;
+  const smallest = Math.min(...best.kept.map((item) => item.amount.base));
+  // Said out loud, so the ratio doesn't pass for the whole recipe: the can of coconut milk in
+  // a rice ratio by volume, the milk in a flour ratio by weight.
+  const left = rows
+    .filter((row) => row.span)
+    .filter((row) => {
+      const amount = amountOf(row.amount);
+      return amount && amount.family !== best.family;
+    })
+    .map((row) => row.name);
+  return {
+    family: best.family,
+    left,
+    parts: best.kept.map((item) => ({
+      index: item.row.index,
+      name: item.row.name,
+      ratio: ratioNumber(item.amount.base / smallest),
+    })),
+  };
+}
+
 const ChompBook = {
   numberOf,
+  amountOf,
+  glanceRows,
+  ratioOf,
   scaleLine,
   niceFactor,
   scaleChart,

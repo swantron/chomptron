@@ -76,6 +76,7 @@ module.exports = [
         dayTimeLabel: "readonly",
         lowerFirst: "readonly",
         localDay: "readonly",
+        logCook: "readonly",
         render: "readonly",
       },
     },

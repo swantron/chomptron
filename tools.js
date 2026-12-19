@@ -487,6 +487,21 @@ function renderReview() {
   if (!session.reviewed) {
     session.reviewed = true;
     if (lessons.length) saveLessons(lessons);
+    // The recipe's cook log: the day, the headcount, and how this cook ran.
+    if (session.book) {
+      logCook({
+        at: session.startedAt,
+        day: localDay(new Date(session.startedAt)),
+        people: session.chart.servings,
+        timed: true,
+        late: review.late,
+        steps: review.notable.slice(0, 3).map((row) => ({
+          name: row.step.name,
+          planned: row.planned,
+          took: row.took,
+        })),
+      });
+    }
   }
   renderPencils(review);
 }

@@ -2,7 +2,7 @@
   "id": "/",
   "short_name": "Chomptron",
   "name": "Chomptron",
-  "description": "Your recipes, with the original kept and your changes beside it.",
+  "description": "Keep the recipe. Notate it. Share it. Make it.",
   "icons": [
     {
       "src": "/chomptron_192x192.png",

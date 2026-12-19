@@ -63,6 +63,13 @@ const session = {
   // The open recipe's original photos, loaded from the photo store.
   photos: [],
   photosFor: null,
+  // Every time the recipe was made, newest first: the day, and for a timed cook how it ran.
+  cooks: [],
+  // The recipe page as the ingredients and numbers ("glance") or the whole recipe ("full").
+  // null lets the cook log decide: a recipe made twice opens at a glance.
+  recipeMode: null,
+  // The batch the glance scales the amounts to, kept with the recipe: 1 is as written.
+  batch: 1,
 };
 
 function $(id) {
@@ -768,6 +775,8 @@ function rememberChart() {
     bookMarks: session.bookMarks,
     bookAdds: session.bookAdds,
     have: session.have,
+    cooks: session.cooks,
+    batch: session.batch,
     marksPlanned: session.marksPlanned,
     recipeName: name,
     request: session.request,
@@ -778,6 +787,10 @@ function rememberChart() {
 
 function showView(view) {
   session.view = view;
+  if (view !== "recipe" && glanceAwake) {
+    glanceAwake = false;
+    if (!session.timer) letSleep();
+  }
   $("startPanel").classList.toggle("hidden", view !== "start");
   $("recipePanel").classList.toggle("hidden", view !== "recipe");
   $("chartPanel").classList.toggle("hidden", view !== "plan");
@@ -875,7 +888,16 @@ function loadBook(record) {
   session.have = Array.isArray(record.have)
     ? record.have.filter(Number.isInteger)
     : [];
+  session.cooks = Array.isArray(record.cooks)
+    ? record.cooks.filter(
+        (cook) => cook && /^\d{4}-\d{2}-\d{2}$/.test(cook.day),
+      )
+    : [];
   session.checking = false;
+  session.recipeMode = null;
+  session.batch = BATCHES.some(([factor]) => factor === record.batch)
+    ? record.batch
+    : 1;
   session.marksPlanned = String(record.marksPlanned || "");
   session.skippedPencils = new Set();
 }
@@ -1123,10 +1145,18 @@ function keepBook(book, marks, adds, source, photos = null) {
   session.bookMarks = ChompBook.normalizeMarks(marks, lines);
   session.bookAdds = adds;
   session.have = [];
+  session.cooks = [];
   session.checking = false;
+  session.recipeMode = null;
+  session.batch = 1;
   session.marksPlanned = "";
   session.skippedPencils = new Set();
   rememberChart();
+  // A saved recipe asks the browser not to clear this site's storage when space runs low.
+  // Chrome decides on its own; Safari may ask. Either way nothing breaks if it says no.
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().catch(() => {});
+  }
   if (photos && photos.length) {
     session.photosFor = session.id;
     session.photos = photos;
@@ -1488,7 +1518,10 @@ function resetToStart() {
   session.fromPhoto = false;
   session.bookAdds = [];
   session.have = [];
+  session.cooks = [];
   session.checking = false;
+  session.recipeMode = null;
+  session.batch = 1;
   session.pendingPhotos = null;
   RecipeManager.currentRecipeId = null;
   showView("start");
@@ -1536,11 +1569,17 @@ function tick() {
   render();
 }
 
-// Keeping the screen on while cooking; the browser drops the lock when the tab hides.
+// Keeping the screen on while cooking, and while the recipe is open at a glance (read with
+// floury hands); the browser drops the lock when the tab hides.
 let wakeLock = null;
+let glanceAwake = false;
 
 async function keepAwake() {
-  if (!("wakeLock" in navigator) || wakeLock || session.stage !== "cook")
+  if (
+    !("wakeLock" in navigator) ||
+    wakeLock ||
+    !(session.stage === "cook" || glanceAwake)
+  )
     return;
   try {
     wakeLock = await navigator.wakeLock.request("screen");
@@ -1560,7 +1599,8 @@ function letSleep() {
 }
 
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && session.timer) keepAwake();
+  if (document.visibilityState === "visible" && (session.timer || glanceAwake))
+    keepAwake();
 });
 
 // One soft two-note chime and a short buzz when a step comes up. Nothing repeats.
@@ -2074,6 +2114,9 @@ function renderBook() {
     session.marksPlanned,
     session.checking,
     session.have,
+    session.cooks.length,
+    session.recipeMode,
+    session.batch,
   ]);
   if (key === bookKey) return;
   bookKey = key;
@@ -2082,13 +2125,25 @@ function renderBook() {
   $("recipeTitle").textContent = title;
   document.title = `${title} - Chomptron`;
   renderBookSource(book);
-  renderOriginal(book);
-  $("bookLines").replaceChildren(
-    ...lines.map((line, index) => bookRow(lines, session.bookMarks, index)),
-  );
-  renderAdds();
-  renderShopping(lines);
+  const glance = glanceShown(lines);
+  $("recipeGlance").hidden = !glance;
+  $("bookSheet").hidden = glance;
+  $("glanceBtn").hidden = glance || !canGlance(lines) || session.checking;
+  glanceAwake = glance;
+  if (glance) {
+    renderGlance(lines);
+    keepAwake();
+  } else {
+    if (!session.timer) letSleep();
+    renderOriginal(book);
+    $("bookLines").replaceChildren(
+      ...lines.map((line, index) => bookRow(lines, session.bookMarks, index)),
+    );
+    renderAdds();
+    renderShopping(lines);
+  }
   renderCookIt();
+  renderCookLog();
   updateRecipeFavorite();
   const field =
     document.querySelector("#recipePanel .mark-editor input") ||
@@ -2097,6 +2152,243 @@ function renderBook() {
     if (bookEditing) bookEditing.focus = false;
     field.focus();
   }
+}
+
+// ---------- At a glance ----------
+// A recipe you know by heart still needs its numbers: how much water to the rice, the oven
+// you've learned runs hot. The glance is the ingredients with the cook's own amounts, scaled to
+// the batch, the honest ratio, and the method folded away. The source stays above it.
+
+const BATCHES = [
+  [0.5, "½"],
+  [1, "1"],
+  [1.5, "1½"],
+  [2, "2"],
+  [3, "3"],
+];
+
+function canGlance(lines) {
+  return lines.filter((line) => line.kind === "ingredient").length >= 2;
+}
+
+function glanceShown(lines) {
+  if (session.checking || !canGlance(lines)) return false;
+  if (session.recipeMode) return session.recipeMode === "glance";
+  return session.cooks.length >= 2;
+}
+
+function showGlance() {
+  session.recipeMode = "glance";
+  bookEditing = null;
+  addEditing = null;
+  renderBook();
+  window.scrollTo({ top: 0 });
+}
+
+function showFullRecipe() {
+  session.recipeMode = "full";
+  bookEditing = null;
+  renderBook();
+  window.scrollTo({ top: 0 });
+}
+
+function setGlanceBatch(factor) {
+  session.batch = factor;
+  bookEditing = null;
+  rememberChart();
+  renderBook();
+}
+
+function timesText(count) {
+  return count === 1 ? "once" : count === 2 ? "twice" : `${count} times`;
+}
+
+function renderGlance(lines) {
+  const marks = session.bookMarks;
+  const factor = session.batch;
+  const cooks = session.cooks;
+  $("glanceMade").textContent = cooks.length
+    ? `Made ${timesText(cooks.length)}, last on ${bookDate(cooks[0].day)}.`
+    : "";
+  $("glanceMade").hidden = !cooks.length;
+  $("glanceBatch").replaceChildren(
+    ...BATCHES.map(([value, label]) => {
+      const pick = document.createElement("button");
+      pick.type = "button";
+      pick.className = "glance-batch-pick";
+      pick.textContent = label;
+      pick.setAttribute("aria-pressed", value === factor ? "true" : "false");
+      pick.setAttribute(
+        "aria-label",
+        value === 1 ? "As written" : `${batchWords(value)} batch`,
+      );
+      pick.addEventListener("click", () => setGlanceBatch(value));
+      return pick;
+    }),
+  );
+  const serves = ChompBook.statedServings(session.book.text);
+  $("glanceServes").textContent = serves
+    ? `Serves ${Math.round(serves * factor * 10) / 10}`
+    : factor === 1
+      ? "As written"
+      : `${batchWords(factor)} batch`;
+  const rows = ChompBook.glanceRows(lines, marks);
+  $("glanceList").replaceChildren(
+    ...rows.map((row) => glanceRow(lines, row, factor)),
+  );
+  const ratio = ChompBook.ratioOf(rows);
+  const ratioLine = $("glanceRatio");
+  ratioLine.hidden = !ratio;
+  ratioLine.replaceChildren();
+  if (ratio) {
+    const head = document.createElement("strong");
+    head.textContent = ratio.family === "volume" ? "By volume:" : "By weight:";
+    ratioLine.append(
+      head,
+      ` ${ratio.parts.map((part) => `${part.name} ${part.ratio}`).join(" to ")}.`,
+    );
+    if (ratio.left.length) {
+      const left = document.createElement("span");
+      left.className = "glance-left";
+      left.textContent = ` Not in it: ${ratio.left.join(", ")}, measured another way.`;
+      ratioLine.append(left);
+    }
+  }
+  const steps = lines
+    .map((line, index) => ({ line, index }))
+    .filter((item) => item.line.kind === "step" || item.line.kind === "note");
+  const method = $("glanceMethod");
+  method.hidden = !steps.length;
+  const stepCount = steps.filter((item) => item.line.kind === "step").length;
+  $("glanceMethodHead").textContent = stepCount
+    ? `Method · ${stepCount} ${stepCount === 1 ? "step" : "steps"}`
+    : "Method and notes";
+  const methodNote = $("glanceMethodNote");
+  methodNote.hidden = factor === 1;
+  methodNote.textContent =
+    "Amounts in the method are for one batch, and times are the recipe's: a fuller pan can take longer.";
+  $("glanceSteps").replaceChildren(
+    ...steps.map((item) => glanceStep(lines, item.index)),
+  );
+  const adds = $("glanceAdds");
+  adds.hidden = !session.bookAdds.length;
+  $("glanceAddsHead").textContent = `Your steps · ${session.bookAdds.length}`;
+  $("glanceAddList").replaceChildren(
+    ...session.bookAdds.map((step) => {
+      const item = document.createElement("li");
+      item.className = "ink-pen";
+      item.textContent = step;
+      return item;
+    }),
+  );
+}
+
+function batchWords(factor) {
+  if (factor === 0.5) return "Half a";
+  if (factor === 1.5) return "One and a half";
+  if (factor === 2) return "A double";
+  if (factor === 3) return "A triple";
+  return "As written";
+}
+
+// One ingredient: the amount the cook makes it with, what it is, and under it the recipe's own
+// number and the cook's notes. Tap the amount to mark it, here on the glance.
+function glanceRow(lines, row, factor) {
+  const item = document.createElement("li");
+  if (row.group) {
+    item.className = "glance-group";
+    item.textContent = row.group;
+    return item;
+  }
+  item.className = "glance-row";
+  const text = lines[row.index].text;
+  let amount;
+  if (row.span) {
+    amount = document.createElement("button");
+    amount.type = "button";
+    amount.className = `glance-amount${row.mark ? ` ink-${row.mark.ink}` : ""}`;
+    amount.textContent = ChompBook.scaleLine(row.amount, factor);
+    amount.setAttribute(
+      "aria-label",
+      `${amount.textContent} ${row.name}: ${row.mark ? "edit your mark" : "write yours beside it"}`,
+    );
+    amount.addEventListener("click", () =>
+      editMark({
+        line: row.index,
+        start: row.span.start,
+        end: row.span.end,
+        note: false,
+      }),
+    );
+  } else {
+    amount = document.createElement("span");
+    amount.className = "glance-amount is-empty";
+  }
+  const name = document.createElement("span");
+  name.className = "glance-name";
+  name.textContent = row.span ? text.slice(row.span.end).trim() : row.line;
+  const note = document.createElement("button");
+  note.type = "button";
+  note.className = "book-note-btn";
+  note.textContent = "✎";
+  note.setAttribute("aria-label", `Note on ${row.name}`);
+  note.addEventListener("click", () =>
+    editMark({ line: row.index, start: 0, end: text.length, note: true }),
+  );
+  item.append(amount, name, note);
+  const under = [];
+  if (row.mark) {
+    const printed = document.createElement("s");
+    printed.textContent = ChompBook.scaleLine(row.printed, factor);
+    under.push(
+      "The recipe: ",
+      printed,
+      row.mark.ink === "pencil" ? ", trying yours" : "",
+    );
+  }
+  row.notes.forEach((mark) => {
+    if (under.length) under.push(" · ");
+    const words = document.createElement("span");
+    words.className = `ink-${mark.ink}`;
+    words.textContent = mark.note;
+    under.push(words);
+  });
+  if (under.length) {
+    const small = document.createElement("div");
+    small.className = "glance-under";
+    small.append(...under);
+    item.append(small);
+  }
+  if (bookEditing && bookEditing.line === row.index) {
+    item.append(markEditor(lines, bookEditing));
+  }
+  return item;
+}
+
+// A step of the method with the cook's values in place and their notes after it.
+function glanceStep(lines, index) {
+  const row = document.createElement("p");
+  row.className = `glance-step kind-${lines[index].kind}`;
+  ChompBook.segmentsOf(lines, session.bookMarks, index).forEach((part) => {
+    if (!part.mark) {
+      row.append(part.text);
+      return;
+    }
+    const value = document.createElement("span");
+    value.className = `ink-${part.mark.ink}`;
+    value.textContent = part.mark.value;
+    value.title = `The recipe says ${part.mark.printed}`;
+    row.append(value);
+  });
+  session.bookMarks
+    .filter((mark) => mark.line === index && mark.note)
+    .forEach((mark) => {
+      const words = document.createElement("span");
+      words.className = `glance-step-note ink-${mark.ink}`;
+      words.textContent = ` ${mark.note}`;
+      row.append(words);
+    });
+  return row;
 }
 
 // The button under the recipe: cook it with the clock, open the plan it has, or get back to
@@ -2193,6 +2485,64 @@ async function cookIt() {
     button.disabled = false;
     $("cookItLoading").classList.add("hidden");
   }
+}
+
+// ---------- The cook log ----------
+
+// Each time the recipe was made. A timed cook says how it ran (dinner on time or not, the
+// steps that ran long or short); one made by heart is just the day.
+function logCook(entry) {
+  if (!session.book) return;
+  const at = entry.at || Date.now();
+  if (session.cooks.some((cook) => cook.at === at)) return;
+  session.cooks = [{ ...entry, at }, ...session.cooks].slice(0, 50);
+  rememberChart();
+}
+
+function madeItToday() {
+  logCook({ day: localDay(new Date()), timed: false });
+  renderBook();
+  showToast("Logged. Your notes are on the recipe for next time.");
+}
+
+function cookLine(cook) {
+  const parts = [bookDate(cook.day)];
+  if (cook.people) parts.push(`for ${cook.people}`);
+  if (!cook.timed) return `${parts.join(", ")}, made by heart.`;
+  const ran = [];
+  if (typeof cook.late === "number") {
+    ran.push(
+      cook.late > 2
+        ? `dinner ${cook.late} min late`
+        : cook.late < -2
+          ? `dinner ${-cook.late} min early`
+          : "dinner on time",
+    );
+  }
+  (cook.steps || []).forEach((step) =>
+    ran.push(
+      `${lowerFirst(step.name)} took ${ChompPlan.formatDuration(step.took)} (planned ${ChompPlan.formatDuration(step.planned)})`,
+    ),
+  );
+  return `${parts.join(", ")}, timed${ran.length ? `: ${ran.join("; ")}` : ""}.`;
+}
+
+function renderCookLog() {
+  const cooks = session.cooks;
+  const box = $("cookLog");
+  const cooking = session.stage === "cook" && session.chart && !finished();
+  $("madeItBtn").hidden = Boolean(cooking);
+  $("cookLogHead").textContent = cooks.length
+    ? `Made ${cooks.length === 1 ? "once" : cooks.length === 2 ? "twice" : `${cooks.length} times`}`
+    : "Not made yet";
+  box.replaceChildren(
+    ...cooks.slice(0, 10).map((cook) => {
+      const item = document.createElement("li");
+      item.textContent = cookLine(cook);
+      return item;
+    }),
+  );
+  box.hidden = !cooks.length;
 }
 
 // Steps the recipe leaves out, in the cook's hand: the Blackstone part, the rice cooker.
@@ -2744,7 +3094,10 @@ function markEditor(lines, target) {
   let value = null;
   if (!target.note) {
     const label = document.createElement("label");
-    label.textContent = `The recipe says ${printed}. Yours: `;
+    label.textContent =
+      session.batch !== 1 && glanceShown(lines)
+        ? `The recipe says ${printed} for one batch. Yours, for one batch: `
+        : `The recipe says ${printed}. Yours: `;
     value = document.createElement("input");
     value.type = "text";
     value.value = existing ? existing.value : "";
@@ -3984,7 +4337,10 @@ async function openRecipeExample() {
     session.bookMarks = exampleMarks(bookLines());
     session.bookAdds = [];
     session.have = [];
+    session.cooks = [];
     session.checking = false;
+    session.recipeMode = null;
+    session.batch = 1;
     session.skippedPencils = new Set();
     RecipeManager.currentRecipeId = null;
     openPlan(chart, "plan");

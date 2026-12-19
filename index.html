@@ -7,10 +7,10 @@
     <meta name="theme-color" content="#f97316" />
 
     <!-- Primary Meta Tags -->
-    <title>Chomptron - Your recipes, with the original kept</title>
+    <title>Chomptron - Keep the recipe. Notate it. Share it. Make it.</title>
     <meta
       name="title"
-      content="Chomptron - Your recipes, with the original kept"
+      content="Chomptron - Keep the recipe. Notate it. Share it. Make it."
     />
     <meta
       name="description"
@@ -33,7 +33,7 @@
     <meta property="og:url" content="https://chomptron.com" />
     <meta
       property="og:title"
-      content="Chomptron - Your recipes, with the original kept"
+      content="Chomptron - Keep the recipe. Notate it. Share it. Make it."
     />
     <meta
       property="og:description"
@@ -50,7 +50,7 @@
     <meta property="twitter:url" content="https://chomptron.com" />
     <meta
       property="twitter:title"
-      content="Chomptron - Your recipes, with the original kept"
+      content="Chomptron - Keep the recipe. Notate it. Share it. Make it."
     />
     <meta
       property="twitter:description"
@@ -212,11 +212,13 @@
         <section id="startPanel" class="input-section">
           <!-- The card first: the thing the cook already has. The machinery comes later. -->
           <div class="start-hero">
-            <h1>Your recipes, kept the way the card says them.</h1>
+            <h1>Keep the recipe. Notate it. Share it. Make it.</h1>
             <p class="start-sub">
-              Snap the card, paste the recipe, or drop a link. The original
-              stays, the words are searchable, and your changes sit beside the
-              printed numbers. When it's time to cook, I time every step.
+              Snap a card, paste a recipe, or drop a link. The original stays,
+              cited to where it came from. Your notes go beside the printed
+              numbers, every time you make it goes in its log, and a shared copy
+              keeps the source. When you cook, I time every step to your
+              kitchen.
             </p>
           </div>
           <div class="bot-say">
@@ -446,6 +448,37 @@
             </div>
           </div>
           <p id="bookSource" class="book-source"></p>
+          <div id="recipeGlance" class="recipe-glance" hidden>
+            <p id="glanceMade" class="glance-made"></p>
+            <div class="glance-batch">
+              <span class="glance-batch-label">Batch</span>
+              <div
+                id="glanceBatch"
+                class="glance-batch-picks"
+                role="group"
+                aria-label="Batch size"
+              ></div>
+              <span id="glanceServes" class="glance-serves"></span>
+            </div>
+            <ul id="glanceList" class="glance-list"></ul>
+            <p id="glanceRatio" class="glance-ratio" hidden></p>
+            <details id="glanceMethod" class="glance-more">
+              <summary id="glanceMethodHead">Method</summary>
+              <p id="glanceMethodNote" class="glance-note" hidden></p>
+              <div id="glanceSteps" class="glance-steps"></div>
+            </details>
+            <details id="glanceAdds" class="glance-more" hidden>
+              <summary id="glanceAddsHead">Your steps</summary>
+              <ul id="glanceAddList" class="glance-add-list"></ul>
+            </details>
+            <button
+              type="button"
+              class="link-btn glance-switch"
+              onclick="showFullRecipe()"
+            >
+              The whole recipe, as written
+            </button>
+          </div>
           <div id="bookSheet" class="book-sheet">
             <figure id="bookOriginal" class="book-original" hidden>
               <div id="bookPhotos" class="book-photos"></div>
@@ -464,6 +497,15 @@
                 </button>
                 <div id="shopSummary" class="shop-summary" hidden></div>
               </div>
+              <button
+                type="button"
+                id="glanceBtn"
+                class="link-btn glance-switch"
+                onclick="showGlance()"
+                hidden
+              >
+                Just the numbers
+              </button>
               <p class="book-hint">
                 Tap a time, a temperature or an amount to write yours beside it.
                 The printed one stays. ✎ adds a note to a line.
@@ -506,6 +548,18 @@
               <p>Timing every step.</p>
             </div>
           </div>
+          <section class="cook-log" aria-labelledby="cookLogHead">
+            <h3 id="cookLogHead">Not made yet</h3>
+            <ul id="cookLog" class="cook-log-list" hidden></ul>
+            <button
+              type="button"
+              id="madeItBtn"
+              class="btn-secondary"
+              onclick="madeItToday()"
+            >
+              I made it today
+            </button>
+          </section>
           <button
             type="button"
             class="link-btn recipe-done"

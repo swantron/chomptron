@@ -288,6 +288,70 @@ assert(serverCode.includes("/health"), "server has health check endpoint");
       scaled("1 can (15 oz) beans", 2) === "2 cans (15 oz) beans",
     "amounts scale in code by one factor, in kitchen fractions, counted things whole",
   );
+  {
+    const rice = Book.parseBook(
+      "Coconut Rice\nServes 4\nIngredients\n- 2 cups jasmine rice, rinsed\n- 1 can coconut milk (13.5 oz)\n- 1 1/4 cups water\n- 1 tsp salt\nFor the top:\n- Salt to taste\nSteps\n1. Cook 18 minutes.",
+    );
+    const marks = Book.normalizeMarks(
+      [
+        {
+          line: 5,
+          start: 2,
+          end: 12,
+          printed: "1 1/4 cups",
+          value: "1 cup",
+          note: "rice cooker runs wet",
+          ink: "pen",
+        },
+      ],
+      rice,
+    );
+    const rows = Book.glanceRows(rice, marks);
+    const water = rows.find((row) => row.name === "water");
+    const ratio = Book.ratioOf(rows);
+    assert(
+      rows.length === 6 &&
+        rows[0].amount === "2 cups" &&
+        rows[0].name === "jasmine rice" &&
+        water.amount === "1 cup" &&
+        water.printed === "1 1/4 cups" &&
+        water.notes[0].note === "rice cooker runs wet" &&
+        rows[4].group === "For the top" &&
+        rows[5].amount === "" &&
+        rows[5].name === "Salt to taste",
+      "the glance lists each ingredient with the cook's own amount, the recipe's beside it",
+    );
+    assert(
+      ratio.family === "volume" &&
+        ratio.parts.map((part) => `${part.name} ${part.ratio}`).join(" : ") ===
+          "jasmine rice 2 : water 1" &&
+        ratio.left.join() === "coconut milk",
+      "the ratio uses the cook's amounts, drops the salt, and names what it leaves out",
+    );
+    const pancakes = Book.parseBook(
+      "Pancakes\nIngredients\n200 g flour\n300 ml milk\n2 eggs\n150 g sugar",
+    );
+    const cake = Book.ratioOf(Book.glanceRows(pancakes, []));
+    assert(
+      cake.family === "weight" &&
+        cake.parts.map((part) => part.ratio).join(":") === "1.3:1" &&
+        cake.left.join() === "milk,eggs" &&
+        Book.ratioOf(
+          Book.glanceRows(
+            Book.parseBook("Toast\nIngredients\n2 slices bread\n1 tbsp butter"),
+            [],
+          ),
+        ) === null,
+      "cups never compare with grams, and a recipe with nothing to compare has no ratio",
+    );
+    assert(
+      Book.amountOf("2 to 3 cups").base === 120 &&
+        Book.amountOf("1 lb beef").family === "weight" &&
+        Book.amountOf("2 eggs").family === null &&
+        Book.amountOf("pinch of salt") === null,
+      "amounts read into volume, weight, or counted",
+    );
+  }
   assert(
     Book.niceFactor(8 / 6) === 1.5 &&
       Book.niceFactor(8 / 4) === 2 &&
@@ -599,6 +663,31 @@ Rinse the rice. Cook it in the rice cooker, 1 hr 10 min.`);
     Plan.stepUses({ lane: "Rice cooker" }) === "rice-cooker" &&
       serverCode.includes("air-fryer, rice-cooker, sous-vide"),
     "a rice cooker is gear the planner can use",
+  );
+  assert(
+    toolsCode.includes("logCook({") &&
+      toolsCode.includes("at: session.startedAt,") &&
+      guideCode.includes("cooks: session.cooks,") &&
+      guideCode.includes(
+        "if (session.cooks.some((cook) => cook.at === at)) return;",
+      ) &&
+      page.includes('onclick="madeItToday()"') &&
+      !/cooks/.test(
+        guideCode.slice(
+          guideCode.indexOf("async function shareRecipe()"),
+          guideCode.indexOf("function safeLink("),
+        ),
+      ),
+    "a finished cook logs itself on its recipe once, a cook by heart logs with a tap, and the log isn't shared",
+  );
+  assert(
+    guideCode.includes("return session.cooks.length >= 2;") &&
+      guideCode.includes("batch: session.batch,") &&
+      page.includes('id="recipeGlance"') &&
+      page.includes('onclick="showFullRecipe()"') &&
+      page.includes('onclick="showGlance()"') &&
+      guideCode.includes('!(session.stage === "cook" || glanceAwake)'),
+    "a recipe made twice opens at a glance, keeps its batch, keeps the screen on, and the whole recipe is a tap away",
   );
   assert(
     /planFromRecipe\(\s*\{ \.\.\.body, recipe: args\.recipe, url: args\.url \},\s*\{ \.\.\.options, out \},?\s*\)/.test(
@@ -2886,7 +2975,7 @@ assert(
 assert(
   html.includes("Start with one you already cook.") &&
     guide.includes('"Start with one you already cook."') &&
-    html.includes("<h1>Your recipes, kept the way the card says them.</h1>") &&
+    html.includes("<h1>Keep the recipe. Notate it. Share it. Make it.</h1>") &&
     !/language model|solver/i.test(
       html.slice(
         html.indexOf('class="start-hero"'),
