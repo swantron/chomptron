@@ -1369,6 +1369,36 @@ function normalizeChart(raw, options = {}) {
     dishes,
     steps,
     source,
+    scale: normalizeScale(raw && raw.scale),
+  };
+}
+
+// A plan from a book keeps the book's yield and amounts (book.js scales from them, so scaling
+// twice never compounds). null for a plan with no book.
+function normalizeScale(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const book = Math.round(Number(raw.bookServings) || 0);
+  if (book < 1 || book > 200) return null;
+  const amounts = (Array.isArray(raw.amounts) ? raw.amounts : [])
+    .slice(0, 30)
+    .map((item) => String(item || "").slice(0, 40));
+  const adds = {};
+  if (raw.adds && typeof raw.adds === "object") {
+    Object.entries(raw.adds)
+      .slice(0, 60)
+      .forEach(([id, list]) => {
+        if (Array.isArray(list))
+          adds[String(id).slice(0, 40)] = list
+            .slice(0, 12)
+            .map((item) => String(item || "").slice(0, 80));
+      });
+  }
+  const factor = Number(raw.factor);
+  return {
+    bookServings: book,
+    factor: Number.isFinite(factor) && factor > 0 && factor <= 40 ? factor : 1,
+    amounts,
+    adds,
   };
 }
 
@@ -2051,6 +2081,7 @@ const ChompPlan = {
   flowOf,
   timeScale,
   shortIngredient,
+  normalizeScale,
   productOf,
   normalizeChart,
   slackOf,

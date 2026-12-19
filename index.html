@@ -588,6 +588,10 @@
             <p id="reviewLead"></p>
             <ul id="reviewList"></ul>
             <p id="reviewLesson" class="review-lesson"></p>
+            <div id="pencilPanel" class="pencil-panel" hidden>
+              <h4>Pencil it into the recipe?</h4>
+              <ul id="pencilList" class="pencil-list"></ul>
+            </div>
             <button type="button" class="btn-secondary" onclick="cookAgain()">
               Cook it again
             </button>
@@ -680,6 +684,31 @@
               We're eating
             </button>
           </div>
+          <!-- The recipe as it was given, never edited, with the cook's marks beside it. -->
+          <details id="bookPanel" class="book-panel hidden">
+            <summary>
+              <span class="book-heading">The recipe as written</span>
+              <span id="bookCount" class="book-count"></span>
+            </summary>
+            <p id="bookSource" class="book-source"></p>
+            <p id="bookScale" class="book-scale" hidden></p>
+            <p class="book-hint">
+              Tap a time, a temperature or an amount to write yours beside it.
+              The book's stays. ✎ adds a note to a line.
+            </p>
+            <div id="bookLines" class="book-lines"></div>
+            <p id="bookPlanned" class="book-planned" hidden></p>
+            <button
+              type="button"
+              id="bookReplanBtn"
+              class="btn-secondary"
+              onclick="replanWithMarks()"
+              hidden
+            >
+              Re-plan with my marks
+            </button>
+          </details>
+
           <button
             type="button"
             class="link-btn new-plan"
@@ -702,6 +731,7 @@
 
     <script src="plan.js" defer></script>
     <script src="solve.js" defer></script>
+    <script src="book.js" defer></script>
     <script src="app.js" defer></script>
     <script src="guide.js" defer></script>
     <script src="tools.js" defer></script>

@@ -24,6 +24,7 @@ module.exports = [
         ...globals.browser,
         ChompPlan: "readonly",
         ChompSolve: "readonly",
+        ChompBook: "readonly",
         RecipeManager: "readonly",
         showError: "readonly",
         showToast: "readonly",
@@ -55,6 +56,7 @@ module.exports = [
       globals: {
         ...globals.browser,
         ChompPlan: "readonly",
+        ChompBook: "readonly",
         session: "readonly",
         $: "readonly",
         showToast: "readonly",
@@ -70,6 +72,8 @@ module.exports = [
         clockLabel: "readonly",
         dayTimeLabel: "readonly",
         lowerFirst: "readonly",
+        localDay: "readonly",
+        render: "readonly",
       },
     },
     rules: {
@@ -77,7 +81,7 @@ module.exports = [
     },
   },
   {
-    files: ["plan.js"],
+    files: ["plan.js", "book.js"],
     languageOptions: {
       sourceType: "script",
       globals: {

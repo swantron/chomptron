@@ -1,0 +1,597 @@
+// The recipe as the book wrote it, the cook's marks beside it, and amounts scaled in code.
+//
+// The book is the text the cook gave chomptron: a paste, the text read from a photo they
+// checked, or the recipe read from a link. It is never edited. Everything the cook changes is a
+// mark on one span of one line (a temperature, a time, an amount) or a note on a whole line,
+// so the printed value always stays visible next to theirs, and erasing a mark gives the book
+// back. Because the book never changes, a mark's place (line, start, end) stays put.
+//
+// A plan made from a book is planned at the book's own yield. A different headcount scales
+// the amounts here, by one factor, instead of asking the model to rewrite the recipe: a model
+// asked for 8 people once doubled a one-loaf banana bread and lost the salt on the way.
+
+const UNICODE_FRACTIONS = {
+  "½": 1 / 2,
+  "¼": 1 / 4,
+  "¾": 3 / 4,
+  "⅓": 1 / 3,
+  "⅔": 2 / 3,
+  "⅛": 1 / 8,
+  "⅜": 3 / 8,
+  "⅝": 5 / 8,
+  "⅞": 7 / 8,
+};
+const UF = "½¼¾⅓⅔⅛⅜⅝⅞";
+// One number as a recipe writes it: 2, 1.5, 1/2, 1 1/2, 1½, ½.
+const NUMBER = `(?:\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:\\.\\d+)?(?:\\s?[${UF}])?|[${UF}])`;
+const QUANTITY = new RegExp(`^(${NUMBER})(?:(\\s*(?:-|–|to)\\s*)(${NUMBER}))?`);
+
+function numberOf(text) {
+  const raw = String(text).trim();
+  let match = raw.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+  if (match) return Number(match[1]) + Number(match[2]) / Number(match[3]);
+  match = raw.match(/^(\d+)\/(\d+)$/);
+  if (match) return Number(match[1]) / Number(match[2]);
+  match = raw.match(new RegExp(`^(\\d+(?:\\.\\d+)?)?\\s?([${UF}])$`));
+  if (match) return Number(match[1] || 0) + UNICODE_FRACTIONS[match[2]];
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : null;
+}
+
+// Units a cook measures with. Anything else after the number is a thing counted (3 bananas).
+const UNITS = {
+  cup: "cups",
+  tablespoon: "tablespoons",
+  teaspoon: "teaspoons",
+  tbsp: "tbsp",
+  tsp: "tsp",
+  pound: "pounds",
+  lb: "lb",
+  ounce: "ounces",
+  oz: "oz",
+  gram: "grams",
+  g: "g",
+  kilogram: "kilograms",
+  kg: "kg",
+  ml: "ml",
+  liter: "liters",
+  litre: "litres",
+  l: "l",
+  quart: "quarts",
+  pint: "pints",
+  stick: "sticks",
+  can: "cans",
+  clove: "cloves",
+  slice: "slices",
+  sprig: "sprigs",
+  bunch: "bunches",
+  head: "heads",
+  pinch: "pinches",
+  dash: "dashes",
+  package: "packages",
+  egg: "eggs",
+};
+const PLURALS = Object.fromEntries(
+  Object.entries(UNITS).map(([one, many]) => [many, one]),
+);
+const METRIC = new Set([
+  "g",
+  "gram",
+  "grams",
+  "kg",
+  "kilogram",
+  "kilograms",
+  "ml",
+  "l",
+  "liter",
+  "liters",
+  "litre",
+  "litres",
+]);
+const DECIMAL_UNITS = new Set([
+  "lb",
+  "pound",
+  "pounds",
+  "kg",
+  "oz",
+  "ounce",
+  "ounces",
+]);
+const COUNTED_UNITS = new Set([
+  "can",
+  "cans",
+  "clove",
+  "cloves",
+  "slice",
+  "slices",
+  "stick",
+  "sticks",
+  "sprig",
+  "sprigs",
+  "bunch",
+  "bunches",
+  "head",
+  "heads",
+  "package",
+  "packages",
+  "egg",
+  "eggs",
+]);
+
+// Kitchen fractions: what a cup or a spoon can measure.
+const KITCHEN_FRACTIONS = [
+  [0, ""],
+  [1 / 4, "1/4"],
+  [1 / 3, "1/3"],
+  [1 / 2, "1/2"],
+  [2 / 3, "2/3"],
+  [3 / 4, "3/4"],
+  [1, ""],
+];
+
+function fractionText(value) {
+  const whole = Math.floor(value);
+  const part = value - whole;
+  let best = KITCHEN_FRACTIONS[0];
+  KITCHEN_FRACTIONS.forEach((entry) => {
+    if (Math.abs(entry[0] - part) < Math.abs(best[0] - part)) best = entry;
+  });
+  const total = best[0] === 1 ? whole + 1 : whole;
+  if (!best[1]) return String(Math.max(total, 0));
+  return whole ? `${whole} ${best[1]}` : best[1];
+}
+
+function decimalText(value) {
+  const rounded = Math.round(value * 4) / 4;
+  return String(Number(rounded.toFixed(2)));
+}
+
+function amountText(value, unit, source) {
+  const key = String(unit || "").toLowerCase();
+  if (METRIC.has(key)) {
+    return String(value >= 50 ? Math.round(value / 5) * 5 : Math.round(value));
+  }
+  if (DECIMAL_UNITS.has(key) || /\.\d/.test(source)) return decimalText(value);
+  // A thing counted whole (2 eggs, 1 can) stays whole when the book counted it whole.
+  const counted = !key || COUNTED_UNITS.has(key);
+  if (counted && /^\d+$/.test(String(source).trim())) {
+    return String(Math.max(1, Math.round(value)));
+  }
+  if (counted) return fractionText(Math.max(0.5, Math.round(value * 2) / 2));
+  return fractionText(value);
+}
+
+function unitFor(word, many) {
+  const key = word.toLowerCase();
+  const one = PLURALS[key] || (UNITS[key] ? key : null);
+  if (!one) return word;
+  const plural = UNITS[one];
+  const next = many ? plural : one;
+  // Keep the book's capital ("Cups" stays capitalised).
+  return word[0] === word[0].toUpperCase() && word[0] !== word[0].toLowerCase()
+    ? next[0].toUpperCase() + next.slice(1)
+    : next;
+}
+
+// "1 1/2 cups flour" times 2 is "3 cups flour". A line with no number up front ("pinch of
+// salt", "salt to taste") is left as it is.
+function scaleLine(line, factor) {
+  const text = String(line || "");
+  if (!factor || factor === 1) return text;
+  const match = text.match(QUANTITY);
+  if (!match) return text;
+  const low = numberOf(match[1]);
+  const high = match[3] ? numberOf(match[3]) : null;
+  if (low === null) return text;
+  const rest = text.slice(match[0].length);
+  const unitMatch = rest.match(/^(\s*)([A-Za-z]+)\b/);
+  const unit = unitMatch ? unitMatch[2] : "";
+  const known =
+    unit && (UNITS[unit.toLowerCase()] || PLURALS[unit.toLowerCase()]);
+  const scaledUnit = known ? unit : "";
+  let amount = amountText(low * factor, scaledUnit, match[1]);
+  if (high !== null) {
+    amount += `${match[2]}${amountText(high * factor, scaledUnit, match[3])}`;
+  }
+  const top = (high !== null ? high : low) * factor;
+  const tail = known
+    ? `${unitMatch[1]}${unitFor(unit, top > 1)}${rest.slice(unitMatch[0].length)}`
+    : rest;
+  return `${amount}${tail}`;
+}
+
+// Whole and half batches, the way a cook scales: 8 people from a recipe for 6 is a batch and a
+// half, not 1.33 of every egg.
+function niceFactor(ratio) {
+  if (!Number.isFinite(ratio) || ratio <= 0) return 1;
+  if (ratio >= 1) return Math.max(1, Math.round(ratio * 2) / 2);
+  return Math.max(0.25, Math.round(ratio * 4) / 4);
+}
+
+const SCALE_NOTE = /^The recipe serves \d+/;
+
+function factorText(factor) {
+  return Number.isInteger(factor)
+    ? `${factor}`
+    : fractionText(factor).replace(" ", " and ");
+}
+
+// A plan from a book, re-sized for a headcount. The book's own amounts ride on the chart
+// (scale.amounts, scale.adds), so scaling again starts from the book, never from a copy of a
+// copy. Times stay the book's: the cook is told so.
+function scaleChart(chart, people) {
+  const base = chart.scale || {
+    bookServings: chart.servings,
+    amounts: chart.products.map((product) => product.amount),
+    adds: Object.fromEntries(chart.steps.map((step) => [step.id, step.adds])),
+  };
+  const book = base.bookServings || chart.servings;
+  const factor = niceFactor(people / book);
+  const products = chart.products.map((product, index) => ({
+    ...product,
+    amount: scaleLine(
+      base.amounts[index] !== undefined ? base.amounts[index] : product.amount,
+      factor,
+    ),
+  }));
+  const steps = chart.steps.map((step) => ({
+    ...step,
+    adds: (base.adds[step.id] || step.adds).map((add) =>
+      scaleLine(add, factor),
+    ),
+  }));
+  const assumptions = chart.assumptions.filter(
+    (line) => !SCALE_NOTE.test(line),
+  );
+  if (factor !== 1) {
+    assumptions.unshift(
+      `The recipe serves ${book}; the amounts are ${factorText(factor)} times the book's for ${people}. Times are the book's, and a fuller pan can take longer.`,
+    );
+  }
+  return {
+    ...chart,
+    servings: people,
+    products,
+    steps,
+    assumptions: assumptions.slice(0, 6),
+    scale: { ...base, bookServings: book, factor },
+  };
+}
+
+// ---------- The book's lines ----------
+
+const HEADINGS = [
+  [/^(ingredients?|you(?:'|’)ll need|what you need)\s*:?$/i, "ingredients"],
+  [
+    /^(steps|method|directions|instructions|preparation|how to make it)\s*:?$/i,
+    "steps",
+  ],
+  [/^(notes?|tips?|cook(?:'|’)s notes?)\s*:?$/i, "notes"],
+];
+
+// Each line of the book with what it is: the title, the yield, a heading, an ingredient, a step,
+// or a note. The text is the book's, bullets and numbers included.
+function parseBook(text) {
+  const raw = String(text || "")
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map((line) => line.replace(/\s+$/, ""));
+  const lines = [];
+  let part = "intro";
+  raw.forEach((line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+    if (trimmed === "CUT_OFF") {
+      lines.push({
+        kind: "cutoff",
+        text: "The photo ends here: the recipe is cut off.",
+      });
+      return;
+    }
+    const heading = HEADINGS.find(([pattern]) => pattern.test(trimmed));
+    if (heading) {
+      part = heading[1];
+      lines.push({ kind: "heading", text: trimmed });
+      return;
+    }
+    if (!lines.length) {
+      lines.push({ kind: "title", text: trimmed });
+      return;
+    }
+    if (
+      part === "intro" &&
+      /^(makes|serves|yield|yields|servings)\b/i.test(trimmed)
+    ) {
+      lines.push({ kind: "yield", text: trimmed });
+      return;
+    }
+    // "For the glaze:" inside the ingredients is a group, not an ingredient.
+    if (part === "ingredients" && /:$/.test(trimmed) && trimmed.length < 50) {
+      lines.push({ kind: "group", text: trimmed });
+      return;
+    }
+    const kind =
+      part === "ingredients"
+        ? "ingredient"
+        : part === "steps"
+          ? "step"
+          : part === "notes"
+            ? "note"
+            : // A paste with no headings: numbered lines are steps, bulleted lines ingredients.
+              /^\d+[.)]\s/.test(trimmed)
+              ? "step"
+              : /^[-•*]\s/.test(trimmed)
+                ? "ingredient"
+                : "note";
+    lines.push({ kind, text: trimmed });
+  });
+  return lines;
+}
+
+const TIME_UNIT = "(?:minutes?|mins?|hours?|hrs?)";
+const TIME_SPAN = new RegExp(
+  `\\b(?:${NUMBER}|an?|one|half an?)\\s*(?:(?:-|–|to|or)\\s*${NUMBER}\\s*)?${TIME_UNIT}\\b`,
+  "gi",
+);
+const TEMP_SPAN =
+  /\b\d{2,3}\s*(?:°\s*[FC]?\b|°|degrees(?:\s*[FC]\b)?|(?<=\d{3}\s*)[FC]\b)/gi;
+
+// The parts of a line a cook writes beside: oven temperatures, times, and an ingredient's
+// amount. Each is { start, end, text, kind }.
+function spansOf(line) {
+  const text = String((line && line.text) || "");
+  const spans = [];
+  const add = (start, end, kind) => {
+    if (spans.some((span) => start < span.end && end > span.start)) return;
+    spans.push({ start, end, text: text.slice(start, end), kind });
+  };
+  for (const match of text.matchAll(TEMP_SPAN)) {
+    add(match.index, match.index + match[0].length, "temp");
+  }
+  for (const match of text.matchAll(TIME_SPAN)) {
+    add(match.index, match.index + match[0].length, "time");
+  }
+  if (line && line.kind === "ingredient") {
+    const bullet = text.match(/^[-•*]\s*/);
+    const from = bullet ? bullet[0].length : 0;
+    const rest = text.slice(from);
+    const match = rest.match(QUANTITY);
+    if (match) {
+      const after = rest.slice(match[0].length).match(/^\s*([A-Za-z]+)\b/);
+      const unit =
+        after &&
+        (UNITS[after[1].toLowerCase()] || PLURALS[after[1].toLowerCase()]);
+      const end = from + match[0].length + (unit ? after[0].length : 0);
+      add(from, end, "amount");
+    }
+  }
+  return spans.sort((a, b) => a.start - b.start);
+}
+
+// A time span in minutes: "55 to 60 minutes" is 55..60, "1 1/2 hours" is 90..90.
+function minutesOf(text) {
+  const words = String(text || "").toLowerCase();
+  const hours = /\b(?:hours?|hrs?)\b/.test(words);
+  const per = hours ? 60 : 1;
+  const numbers = [...words.matchAll(new RegExp(NUMBER, "g"))]
+    .map((match) => numberOf(match[0]))
+    .filter((value) => value !== null);
+  if (!numbers.length) {
+    if (/\bhalf an?\b/.test(words)) return { low: per / 2, high: per / 2 };
+    if (/\b(an?|one)\b/.test(words)) return { low: per, high: per };
+    return null;
+  }
+  const low = numbers[0] * per;
+  const high = (numbers[1] !== undefined ? numbers[1] : numbers[0]) * per;
+  return { low: Math.min(low, high), high: Math.max(low, high) };
+}
+
+// ---------- Marks ----------
+
+const INKS = ["pencil", "pen"];
+const MARK_KINDS = ["book", "reading"];
+
+// What the app keeps of a mark. A line note has start 0 and end at the line's end, and no
+// value.
+function normalizeMark(raw, lines) {
+  if (!raw || typeof raw !== "object") return null;
+  const line = Math.round(Number(raw.line));
+  if (!Number.isInteger(line) || line < 0 || !lines[line]) return null;
+  const text = lines[line].text;
+  let start = Math.round(Number(raw.start) || 0);
+  let end = Math.round(Number(raw.end) || 0);
+  const printed = String(raw.printed || "").slice(0, 300);
+  // The book doesn't change, so this only moves a mark saved against a different line split.
+  if (printed && text.slice(start, end) !== printed) {
+    const found = text.indexOf(printed);
+    if (found < 0) return null;
+    start = found;
+    end = found + printed.length;
+  }
+  if (start < 0 || end > text.length || end <= start) return null;
+  const value = String(raw.value || "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 80);
+  const note = String(raw.note || "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 200);
+  if (!value && !note) return null;
+  return {
+    id: String(raw.id || `m${line}-${start}-${end}`).slice(0, 40),
+    line,
+    start,
+    end,
+    printed: text.slice(start, end),
+    value,
+    note,
+    ink: INKS.includes(raw.ink) ? raw.ink : "pencil",
+    kind: MARK_KINDS.includes(raw.kind) ? raw.kind : "book",
+    from: raw.from === "cook" ? "cook" : "you",
+    at: /^\d{4}-\d{2}-\d{2}$/.test(String(raw.at)) ? raw.at : null,
+  };
+}
+
+function normalizeMarks(raw, lines) {
+  const list = Array.isArray(raw) ? raw : [];
+  const kept = [];
+  list.forEach((item) => {
+    const mark = normalizeMark(item, lines);
+    if (!mark) return;
+    // One mark per span: the newest wins.
+    const same = kept.findIndex(
+      (other) =>
+        other.line === mark.line &&
+        other.start === mark.start &&
+        other.end === mark.end,
+    );
+    if (same >= 0) kept.splice(same, 1);
+    kept.push(mark);
+  });
+  return kept.slice(-200);
+}
+
+// A line split into the book's text and marked spans, for drawing it.
+function segmentsOf(lines, marks, index) {
+  const text = lines[index].text;
+  const own = marks
+    .filter((mark) => mark.line === index && mark.value)
+    .sort((a, b) => a.start - b.start);
+  const parts = [];
+  let at = 0;
+  own.forEach((mark) => {
+    if (mark.start < at) return;
+    if (mark.start > at) parts.push({ text: text.slice(at, mark.start) });
+    parts.push({ text: mark.printed, mark });
+    at = mark.end;
+  });
+  if (at < text.length) parts.push({ text: text.slice(at) });
+  return parts;
+}
+
+// The book with the cook's values in place of the printed ones, and line notes after their
+// line: what a re-plan reads, so the plan cooks this kitchen's version.
+function markedText(lines, marks) {
+  return lines
+    .map((line, index) => {
+      if (line.kind === "cutoff") return "CUT_OFF";
+      const text = segmentsOf(lines, marks, index)
+        .map((part) => (part.mark ? part.mark.value : part.text))
+        .join("");
+      const notes = marks
+        .filter((mark) => mark.line === index && mark.note)
+        .map((mark) => mark.note);
+      return notes.length ? `${text} (cook's note: ${notes.join("; ")})` : text;
+    })
+    .join("\n");
+}
+
+function stem(word) {
+  return word.replace(/(ing|ed|es|s)$/, "");
+}
+
+function wordsOf(text) {
+  return new Set(
+    (
+      String(text || "")
+        .toLowerCase()
+        .match(/[a-z]{4,}/g) || []
+    ).map(stem),
+  );
+}
+
+function durationText(minutes) {
+  if (minutes < 90) return `${minutes} minutes`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return `${hours} hour${hours > 1 ? "s" : ""}${rest ? ` ${rest} minutes` : ""}`;
+}
+
+// After a cook: the steps that ran well past or short of the book's time, written as pencil
+// marks on the book's time for that step. A step is matched to a line of the book by a word
+// they share ("Bake the bread" and "4. Bake 55 to 60 minutes") and a time that fits what the
+// plan gave it. A span already marked is left alone: the cook's own mark wins.
+// day is the cook's date (2026-12-18), label how the note says it (Dec 18).
+function proposePencils(lines, chart, review, marks, day, label) {
+  const proposals = [];
+  const rows = (review && review.notable) || [];
+  rows.forEach((row) => {
+    const step = row.step;
+    if (!step || row.took < 1) return;
+    const want = wordsOf(`${step.name} ${step.nudge || ""}`);
+    let best = null;
+    lines.forEach((line, index) => {
+      if (line.kind !== "step") return;
+      const shared = [...wordsOf(line.text)].filter((word) =>
+        want.has(word),
+      ).length;
+      if (!shared) return;
+      spansOf(line)
+        .filter((span) => span.kind === "time")
+        .forEach((span) => {
+          const range = minutesOf(span.text);
+          if (!range) return;
+          const slack = Math.max(5, range.high * 0.35);
+          const fits =
+            row.planned >= range.low - slack &&
+            row.planned <= range.high + slack;
+          if (!fits) return;
+          // The took time has to be outside the book's own range to be worth a mark.
+          if (row.took >= range.low && row.took <= range.high) return;
+          const score = shared * 10 - Math.abs(row.planned - range.high);
+          if (!best || score > best.score) best = { index, span, score, range };
+        });
+    });
+    if (!best) return;
+    const taken = marks.some(
+      (mark) =>
+        mark.line === best.index &&
+        mark.start < best.span.end &&
+        mark.end > best.span.start,
+    );
+    if (taken) return;
+    if (
+      proposals.some(
+        (other) => other.line === best.index && other.start === best.span.start,
+      )
+    )
+      return;
+    proposals.push({
+      id: `p${best.index}-${best.span.start}`,
+      line: best.index,
+      start: best.span.start,
+      end: best.span.end,
+      printed: best.span.text,
+      value: durationText(row.took),
+      note: `${step.name} took ${durationText(row.took)}${label || day ? ` on ${label || day}` : ""}.`,
+      ink: "pencil",
+      kind: "book",
+      from: "cook",
+      at: day || null,
+      stepId: step.id,
+      ran: row.took > best.range.high ? "long" : "short",
+    });
+  });
+  return proposals;
+}
+
+const ChompBook = {
+  numberOf,
+  scaleLine,
+  niceFactor,
+  scaleChart,
+  parseBook,
+  spansOf,
+  minutesOf,
+  normalizeMark,
+  normalizeMarks,
+  segmentsOf,
+  markedText,
+  proposePencils,
+};
+
+if (typeof module === "object" && module.exports) {
+  module.exports = ChompBook;
+}
+globalThis.ChompBook = ChompBook;

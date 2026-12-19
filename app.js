@@ -8,6 +8,26 @@ const RecipeManager = {
     return stored ? JSON.parse(stored) : [];
   },
 
+  // A browser holds about 5 MB per site, and a book can be 24,000 characters. When a save
+  // won't fit, the oldest plans that aren't starred or open go, one at a time, until it does.
+  write(recipes) {
+    const list = [...recipes];
+    for (;;) {
+      try {
+        localStorage.setItem(this.storageKey, JSON.stringify(list));
+        return list;
+      } catch (error) {
+        const oldest = list
+          .map((r, index) => ({ r, index }))
+          .reverse()
+          .find(({ r }) => !r.favorite && r.id !== this.currentRecipeId);
+        if (!oldest) throw error;
+        list.splice(oldest.index, 1);
+        showToast("This browser is full, so the oldest plan was removed.");
+      }
+    }
+  },
+
   saveRecipe(ingredients, recipe, dietaryPreferences = {}) {
     const recipes = this.getRecipes();
     const id = Date.now().toString();
@@ -34,8 +54,8 @@ const RecipeManager = {
       showToast("Oldest recipe removed. This browser keeps 100.");
     }
 
-    localStorage.setItem(this.storageKey, JSON.stringify(recipes));
     this.currentRecipeId = id;
+    this.write(recipes);
     return id;
   },
 
@@ -44,7 +64,7 @@ const RecipeManager = {
     const recipe = recipes.find((r) => r.id === id);
     if (recipe) {
       Object.assign(recipe, updates);
-      localStorage.setItem(this.storageKey, JSON.stringify(recipes));
+      this.write(recipes);
     }
   },
 
@@ -57,7 +77,7 @@ const RecipeManager = {
     const recipe = recipes.find((r) => r.id === id);
     if (recipe) {
       recipe.favorite = !recipe.favorite;
-      localStorage.setItem(this.storageKey, JSON.stringify(recipes));
+      this.write(recipes);
     }
     return recipe?.favorite;
   },
@@ -65,7 +85,7 @@ const RecipeManager = {
   deleteRecipe(id) {
     let recipes = this.getRecipes();
     recipes = recipes.filter((r) => r.id !== id);
-    localStorage.setItem(this.storageKey, JSON.stringify(recipes));
+    this.write(recipes);
   },
 
   clearAll(anchor) {
@@ -732,7 +752,9 @@ function renderHistory(searchQuery = "") {
       (r) =>
         r.recipeName.toLowerCase().includes(query) ||
         r.ingredients.toLowerCase().includes(query) ||
-        r.recipe.toLowerCase().includes(query),
+        r.recipe.toLowerCase().includes(query) ||
+        // A word from the book finds it ("buttermilk", "Aunt Jo").
+        Boolean(r.book && String(r.book.text).toLowerCase().includes(query)),
     );
   }
 

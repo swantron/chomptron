@@ -3701,3 +3701,291 @@ body.big-screen #liveStatus {
   display: inline-block;
   margin: -8px 0 16px;
 }
+
+/* ---- The recipe as written, with the cook's marks beside it ---- */
+:root {
+  --pencil: #57534e;
+  --pen: #1d4ed8;
+}
+
+body.dark-mode {
+  --pencil: #d6d3d1;
+  --pen: #93c5fd;
+}
+
+.book-panel {
+  margin: 22px 0 12px;
+  padding: 14px 18px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--control-bg);
+}
+
+.book-panel.hidden {
+  display: none;
+}
+
+.book-panel summary {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--primary-text);
+}
+
+.book-heading {
+  font-family: var(--font-title);
+  font-size: 1.1rem;
+}
+
+.book-count {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--pen);
+}
+
+.book-source,
+.book-hint,
+.book-scale,
+.book-planned {
+  margin: 6px 0;
+  font-size: 0.9rem;
+  color: var(--secondary-text);
+}
+
+.book-scale {
+  color: var(--primary-text);
+  font-weight: 600;
+}
+
+.book-lines {
+  margin: 14px 0;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--primary-bg);
+  border: 1px solid var(--border-color);
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.6;
+  color: var(--primary-text);
+}
+
+.book-line {
+  margin: 0;
+}
+
+.book-row {
+  margin: 2px 0;
+}
+
+.book-row.kind-title .book-line {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.book-row.kind-heading .book-line,
+.book-row.kind-group .book-line {
+  margin-top: 10px;
+  font-weight: 700;
+}
+
+.book-row.kind-cutoff .book-line {
+  font-style: italic;
+  color: var(--error-color);
+}
+
+button.book-span {
+  display: inline;
+  width: auto;
+  margin: 0;
+  padding: 0 1px;
+  border: 0;
+  border-bottom: 1px dotted var(--pen);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  position: relative;
+}
+
+button.book-span::after,
+button.mark-value::after,
+button.book-note-btn::after {
+  content: "";
+  position: absolute;
+  inset: -10px -4px;
+}
+
+button.book-span:hover {
+  background: rgba(29, 78, 216, 0.08);
+  transform: none;
+}
+
+.book-printed {
+  color: var(--secondary-text);
+  text-decoration-thickness: 1px;
+}
+
+button.mark-value {
+  display: inline;
+  width: auto;
+  margin: 0;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+  font-size: 1.05em;
+  font-weight: 700;
+  cursor: pointer;
+  position: relative;
+}
+
+button.mark-value:hover {
+  transform: none;
+}
+
+.ink-pencil button.mark-value,
+.book-margin.ink-pencil {
+  color: var(--pencil);
+}
+
+.ink-pen button.mark-value,
+.book-margin.ink-pen {
+  color: var(--pen);
+}
+
+.book-mark.kind-reading button.mark-value {
+  text-decoration: underline wavy;
+  text-underline-offset: 3px;
+}
+
+button.book-note-btn {
+  display: inline;
+  width: auto;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--secondary-text);
+  font-size: 0.85em;
+  opacity: 0.6;
+  cursor: pointer;
+  position: relative;
+}
+
+button.book-note-btn:hover,
+button.book-note-btn:focus-visible {
+  opacity: 1;
+  transform: none;
+}
+
+button.book-margin {
+  display: block;
+  width: auto;
+  margin: 0 0 4px 18px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: left;
+  font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button.book-margin:hover {
+  transform: none;
+}
+
+.mark-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 12px;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--pen);
+  background: var(--control-bg);
+  font-family: var(--font-main);
+  font-size: 0.92rem;
+}
+
+.mark-editor label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.mark-editor input[type="text"] {
+  flex: 1;
+  min-width: 10rem;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--primary-bg);
+  color: var(--primary-text);
+  font: inherit;
+}
+
+.mark-inks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.mark-inks input,
+.mark-reading input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--pen);
+}
+
+.mark-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.mark-buttons button {
+  width: auto;
+  margin: 0;
+  min-height: 40px;
+}
+
+#bookReplanBtn {
+  width: auto;
+}
+
+.pencil-panel h4 {
+  margin: 12px 0 6px;
+}
+
+.pencil-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pencil-list li {
+  margin: 0 0 10px;
+}
+
+.pencil-list p {
+  margin: 0 0 6px;
+}
+
+.pencil-list button.btn-secondary {
+  width: auto;
+  margin: 0;
+}

@@ -41,6 +41,16 @@ const session = {
   dishes: [],
   // When each step was really started and finished, in minutes on the cook's clock.
   log: {},
+  // The recipe as it was given (book.js): { kind: "paste" | "photo" | "link", text, url }, or
+  // null for a plan with no book (a meal name, a menu, an example, a share link).
+  book: null,
+  // The cook's marks on the book, and the marks the current plan was made with.
+  bookMarks: [],
+  marksPlanned: "",
+  // The box holds text read from a photo, so the book it makes is a photo's.
+  fromPhoto: false,
+  // Pencil marks offered after a cook that the cook passed on.
+  skippedPencils: new Set(),
 };
 
 function $(id) {
@@ -82,6 +92,7 @@ const KIND_EXAMPLES = {
 let pickedKind = null;
 
 function renderInputKind() {
+  if (!$("ingredients").value.trim()) session.fromPhoto = false;
   const input = readInput($("ingredients").value);
   const kind = input.kind === "empty" ? pickedKind : input.kind;
   if (input.kind !== "empty") pickedKind = input.kind;
@@ -293,6 +304,7 @@ async function readPhotos(fileList) {
       );
     }
     $("ingredients").value = data.recipe;
+    session.fromPhoto = true;
     renderInputKind();
     say(
       data.cutOff
@@ -687,6 +699,9 @@ function rememberChart() {
     leftAt: null,
     marks: session.marks,
     log: session.log,
+    book: session.book,
+    bookMarks: session.bookMarks,
+    marksPlanned: session.marksPlanned,
     recipeName: chart.title,
     request: session.request,
   });
@@ -725,7 +740,12 @@ function openPlan(chart, stage, startedAt, marks) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function receiveChart(chart) {
+// A new plan from the server. A recipe brings its book; anything else has none.
+function receiveChart(chart, book = null) {
+  session.book = book;
+  session.bookMarks = [];
+  session.marksPlanned = "";
+  session.skippedPencils = new Set();
   openPlan(chart, "plan");
   rememberChart();
 }
@@ -748,6 +768,16 @@ function hidePlanParts() {
 
 function showStoredChart(record) {
   if (record && record.chart && record.chart.steps) {
+    session.book =
+      record.book && typeof record.book.text === "string" ? record.book : null;
+    session.bookMarks = session.book
+      ? ChompBook.normalizeMarks(
+          record.bookMarks,
+          ChompBook.parseBook(session.book.text),
+        )
+      : [];
+    session.marksPlanned = String(record.marksPlanned || "");
+    session.skippedPencils = new Set();
     openPlan(record.chart, record.guideStage, record.startedAt, record.marks);
     if (record.leftAt) RecipeManager.updateRecipe(record.id, { leftAt: null });
     session.log =
@@ -841,7 +871,22 @@ async function submitGuide() {
     if (!response.ok || !data.success) {
       throw new Error(data.error || "The plan could not be built.");
     }
-    receiveChart(data.chart);
+    const original = data.original && data.original.text ? data.original : null;
+    receiveChart(
+      data.chart,
+      original && {
+        kind:
+          input.kind === "link"
+            ? "link"
+            : session.fromPhoto
+              ? "photo"
+              : "paste",
+        text: original.text,
+        url: original.url || null,
+        savedAt: localDay(new Date()),
+      },
+    );
+    session.fromPhoto = false;
   } catch (error) {
     $("loadingIndicator").classList.add("hidden");
     showError(error.message || "The plan could not be built.");
@@ -903,7 +948,7 @@ function openWhenPanel() {
 // Answers to chomptron's follow-up. A day only re-dates the plan; a different headcount
 // re-plans it so the amounts and timings scale.
 async function saveWhen() {
-  const chart = session.chart;
+  let chart = session.chart;
   if (!chart) return;
   const when = $("askWhen").hidden ? null : readWhen("planDayInput");
   const people = $("askPeople").hidden
@@ -921,7 +966,19 @@ async function saveWhen() {
     showToast("1 to 40 people.");
     return;
   }
-  if (people && people !== chart.servings && session.request) {
+  // A plan from a book scales here, from the book's own amounts: no model call, and the
+  // recipe isn't rewritten. A plan from a meal name is re-planned for the headcount.
+  if (people && people !== chart.servings && chart.scale) {
+    session.chart = ChompPlan.normalizeChart(
+      ChompBook.scaleChart(chart, people),
+    );
+    chart = session.chart;
+    showToast(
+      chart.scale.factor === 1
+        ? `The recipe as written serves ${people}.`
+        : `Amounts scaled for ${people}.`,
+    );
+  } else if (people && people !== chart.servings && session.request) {
     await replan(people, when || chart.mealAt);
     return;
   }
@@ -1178,6 +1235,10 @@ function resetToStart() {
   session.id = null;
   session.whenOpen = false;
   session.request = null;
+  session.book = null;
+  session.bookMarks = [];
+  session.marksPlanned = "";
+  session.fromPhoto = false;
   RecipeManager.currentRecipeId = null;
   showChartPanel(false);
   hideError();
@@ -1426,6 +1487,7 @@ function render() {
   renderPrep();
   renderNeed();
   renderChart();
+  renderBook();
   renderChomp();
   renderLive();
   renderActions();
@@ -1601,6 +1663,432 @@ function renderPrep() {
     }
     list.append(row);
   });
+}
+
+// ---------- The book ----------
+
+// The span being marked: { line, start, end, note } (note: a note on the whole line).
+let bookEditing = null;
+let bookKey = "";
+
+function bookLines() {
+  return session.book ? ChompBook.parseBook(session.book.text) : [];
+}
+
+// What a plan was made with, to tell whether the marks have changed since.
+function marksSignature(marks) {
+  return marks
+    .map(
+      (mark) =>
+        `${mark.line}:${mark.start}:${mark.end}:${mark.value}:${mark.note}`,
+    )
+    .join("|");
+}
+
+function bookDate(day) {
+  const match = String(day || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return "";
+  return new Date(
+    Number(match[1]),
+    Number(match[2]) - 1,
+    Number(match[3]),
+  ).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function bookSourceLine(book) {
+  const when = book.savedAt ? `, ${bookDate(book.savedAt)}` : "";
+  if (book.kind === "link" && book.url) {
+    return `Read from ${siteOf(book.url)}${when}. Kept here, so the recipe stays if the page goes.`;
+  }
+  if (book.kind === "photo") {
+    return `Read from your photo${when}. If a word was misread, mark it and tick "read wrong".`;
+  }
+  return `As you pasted it${when}.`;
+}
+
+function renderBook() {
+  const panel = $("bookPanel");
+  const show =
+    Boolean(session.book && session.chart) && session.stage !== "start";
+  panel.classList.toggle("hidden", !show);
+  if (!show) {
+    bookKey = "";
+    return;
+  }
+  const marks = session.bookMarks;
+  const scale = session.chart.scale;
+  const planning = session.stage === "plan";
+  const signature = marksSignature(marks);
+  // Drawn again only when something it shows changed: the cook clock re-renders every
+  // minute, and that would throw away a mark being typed.
+  const key = JSON.stringify([
+    session.book.text.length,
+    signature,
+    bookEditing,
+    session.stage,
+    scale && scale.factor,
+    session.chart.servings,
+    session.marksPlanned,
+  ]);
+  if (key === bookKey) return;
+  bookKey = key;
+  const lines = bookLines();
+  $("bookCount").textContent = marks.length
+    ? `${marks.length} mark${marks.length > 1 ? "s" : ""}`
+    : "";
+  $("bookSource").textContent = bookSourceLine(session.book);
+  const scaled = $("bookScale");
+  scaled.replaceChildren();
+  scaled.hidden = !(scale && scale.factor !== 1);
+  if (!scaled.hidden) {
+    scaled.append(
+      `The book serves ${scale.bookServings}. The plan's amounts are scaled for ${session.chart.servings}; the book's are below. `,
+    );
+    if (planning) {
+      const back = document.createElement("button");
+      back.type = "button";
+      back.className = "link-btn";
+      back.textContent = `Cook it as written, for ${scale.bookServings}`;
+      back.addEventListener("click", cookAsWritten);
+      scaled.append(back);
+    }
+  }
+  $("bookLines").replaceChildren(
+    ...lines.map((line, index) => bookRow(lines, marks, index)),
+  );
+  const changed = signature !== session.marksPlanned;
+  const replan = $("bookReplanBtn");
+  replan.hidden = !planning || !changed;
+  replan.textContent = signature
+    ? "Re-plan with my marks"
+    : "Re-plan from the book";
+  const planned = $("bookPlanned");
+  planned.hidden = !signature && !session.marksPlanned;
+  planned.textContent = changed
+    ? "The plan was made before your latest marks."
+    : "This plan cooks with your marks.";
+  const field = document.querySelector(".mark-editor input");
+  if (field && bookEditing && bookEditing.focus) {
+    bookEditing.focus = false;
+    field.focus();
+  }
+}
+
+function bookRow(lines, marks, index) {
+  const line = lines[index];
+  const wrap = document.createElement("div");
+  wrap.className = `book-row kind-${line.kind}`;
+  const row = document.createElement("p");
+  row.className = "book-line";
+  wrap.append(row);
+  if (
+    line.kind === "cutoff" ||
+    line.kind === "heading" ||
+    line.kind === "title"
+  ) {
+    row.textContent = line.text;
+    return wrap;
+  }
+  const own = marks.filter((mark) => mark.line === index);
+  const pieces = own
+    .filter((mark) => mark.value)
+    .map((mark) => ({ start: mark.start, end: mark.end, mark }));
+  ChompBook.spansOf(line).forEach((span) => {
+    if (
+      !pieces.some((piece) => span.start < piece.end && span.end > piece.start)
+    ) {
+      pieces.push({ start: span.start, end: span.end, span });
+    }
+  });
+  pieces.sort((a, b) => a.start - b.start);
+  let at = 0;
+  pieces.forEach((piece) => {
+    if (piece.start < at) return;
+    if (piece.start > at) row.append(line.text.slice(at, piece.start));
+    row.append(
+      piece.mark
+        ? markView(piece.mark)
+        : spanButton(index, piece.start, piece.end, piece.span.text),
+    );
+    at = piece.end;
+  });
+  if (at < line.text.length) row.append(line.text.slice(at));
+  const note = document.createElement("button");
+  note.type = "button";
+  note.className = "book-note-btn";
+  note.textContent = "✎";
+  note.setAttribute("aria-label", "Note on this line");
+  note.addEventListener("click", () =>
+    editMark({ line: index, start: 0, end: line.text.length, note: true }),
+  );
+  row.append(" ", note);
+  own
+    .filter((mark) => mark.note)
+    .forEach((mark) => {
+      const margin = document.createElement("button");
+      margin.type = "button";
+      margin.className = `book-margin ink-${mark.ink}`;
+      margin.textContent = mark.note;
+      margin.setAttribute(
+        "aria-label",
+        `Your ${mark.ink} note: ${mark.note}. Edit it`,
+      );
+      margin.addEventListener("click", () =>
+        editMark({
+          line: index,
+          start: mark.start,
+          end: mark.end,
+          note: !mark.value,
+        }),
+      );
+      wrap.append(margin);
+    });
+  if (bookEditing && bookEditing.line === index) {
+    wrap.append(markEditor(lines, bookEditing));
+  }
+  return wrap;
+}
+
+function spanButton(line, start, end, text) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "book-span";
+  button.textContent = text;
+  button.setAttribute("aria-label", `${text}: write yours beside it`);
+  button.addEventListener("click", () =>
+    editMark({ line, start, end, note: false }),
+  );
+  return button;
+}
+
+function markView(mark) {
+  const view = document.createElement("span");
+  view.className = `book-mark ink-${mark.ink} kind-${mark.kind}`;
+  const printed = document.createElement("s");
+  printed.className = "book-printed";
+  printed.textContent = mark.printed;
+  const value = document.createElement("button");
+  value.type = "button";
+  value.className = "mark-value";
+  value.textContent = mark.value;
+  value.title =
+    mark.kind === "reading"
+      ? "The photo was read wrong; the card says this."
+      : mark.ink === "pen"
+        ? "In pen: how this kitchen cooks it."
+        : "In pencil: trying it.";
+  value.setAttribute(
+    "aria-label",
+    `The book says ${mark.printed}; your ${mark.ink} mark says ${mark.value}. Edit it`,
+  );
+  value.addEventListener("click", () =>
+    editMark({
+      line: mark.line,
+      start: mark.start,
+      end: mark.end,
+      note: false,
+    }),
+  );
+  view.append(printed, " ", value);
+  return view;
+}
+
+function editMark(target) {
+  bookEditing = { ...target, focus: true };
+  renderBook();
+}
+
+function markEditor(lines, target) {
+  const existing = session.bookMarks.find(
+    (mark) =>
+      mark.line === target.line &&
+      mark.start === target.start &&
+      mark.end === target.end,
+  );
+  const printed = lines[target.line].text.slice(target.start, target.end);
+  const box = document.createElement("form");
+  box.className = "mark-editor";
+  box.setAttribute(
+    "aria-label",
+    target.note ? "Note on this line" : `Mark ${printed}`,
+  );
+  let value = null;
+  if (!target.note) {
+    const label = document.createElement("label");
+    label.textContent = `The book says ${printed}. Yours: `;
+    value = document.createElement("input");
+    value.type = "text";
+    value.value = existing ? existing.value : "";
+    value.placeholder = printed;
+    value.maxLength = 80;
+    label.append(value);
+    box.append(label);
+  }
+  const noteLabel = document.createElement("label");
+  noteLabel.textContent = target.note ? "Note: " : "Why (optional): ";
+  const note = document.createElement("input");
+  note.type = "text";
+  note.value = existing ? existing.note : "";
+  note.placeholder = target.note ? "Use the dark pan" : "Runs hot, check at 40";
+  note.maxLength = 200;
+  noteLabel.append(note);
+  box.append(noteLabel);
+  const inks = document.createElement("div");
+  inks.className = "mark-inks";
+  const name = `ink-${target.line}-${target.start}`;
+  const ink = existing ? existing.ink : "pencil";
+  [
+    ["pencil", "Pencil: trying it"],
+    ["pen", "Pen: how we cook it"],
+  ].forEach(([id, text]) => {
+    const option = document.createElement("label");
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = name;
+    radio.value = id;
+    radio.checked = ink === id;
+    option.append(radio, ` ${text}`);
+    inks.append(option);
+  });
+  box.append(inks);
+  let reading = null;
+  if (!target.note && session.book.kind === "photo") {
+    const option = document.createElement("label");
+    option.className = "mark-reading";
+    reading = document.createElement("input");
+    reading.type = "checkbox";
+    reading.checked = Boolean(existing && existing.kind === "reading");
+    option.append(reading, " The photo was read wrong (the card says this)");
+    box.append(option);
+  }
+  const buttons = document.createElement("div");
+  buttons.className = "mark-buttons";
+  const save = document.createElement("button");
+  save.type = "submit";
+  save.textContent = "Save";
+  buttons.append(save);
+  if (existing) {
+    const erase = document.createElement("button");
+    erase.type = "button";
+    erase.className = "btn-secondary";
+    erase.textContent = "Erase";
+    erase.addEventListener("click", () => saveMark(target, null));
+    buttons.append(erase);
+  }
+  const cancel = document.createElement("button");
+  cancel.type = "button";
+  cancel.className = "link-btn";
+  cancel.textContent = "Cancel";
+  cancel.addEventListener("click", () => {
+    bookEditing = null;
+    renderBook();
+  });
+  buttons.append(cancel);
+  box.append(buttons);
+  box.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const picked = box.querySelector(`input[name="${name}"]:checked`);
+    saveMark(target, {
+      line: target.line,
+      start: target.start,
+      end: target.end,
+      printed,
+      value: value ? value.value : "",
+      note: note.value,
+      ink: picked ? picked.value : "pencil",
+      kind: reading && reading.checked ? "reading" : "book",
+      from: "you",
+      at: localDay(new Date()),
+    });
+  });
+  box.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    bookEditing = null;
+    renderBook();
+  });
+  return box;
+}
+
+// raw null erases the mark on that span. A mark with neither a value nor a note erases too.
+function saveMark(target, raw) {
+  const lines = bookLines();
+  const others = session.bookMarks.filter(
+    (mark) =>
+      !(
+        mark.line === target.line &&
+        mark.start === target.start &&
+        mark.end === target.end
+      ),
+  );
+  session.bookMarks = ChompBook.normalizeMarks(
+    raw ? [...others, raw] : others,
+    lines,
+  );
+  bookEditing = null;
+  rememberChart();
+  render();
+}
+
+function cookAsWritten() {
+  const chart = session.chart;
+  if (!chart || !chart.scale) return;
+  session.chart = ChompPlan.normalizeChart(
+    ChompBook.scaleChart(chart, chart.scale.bookServings),
+  );
+  session.signature = "";
+  rememberChart();
+  render();
+  showToast(`Back to the book's amounts, for ${chart.scale.bookServings}.`);
+}
+
+// The book with the cook's values in it, planned again. The book itself stays as it was.
+async function replanWithMarks() {
+  const chart = session.chart;
+  if (!chart || !session.book) return;
+  const text = ChompBook.markedText(bookLines(), session.bookMarks);
+  const button = $("bookReplanBtn");
+  button.disabled = true;
+  const tweaks =
+    session.request &&
+    session.request.payload &&
+    session.request.payload.tweaks;
+  try {
+    const response = await fetch("/api/plan/translate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        recipe: text,
+        ...startDetails(),
+        ...(chart.ask.people ? {} : { people: chart.servings }),
+        ...(chart.mealAt ? { mealAt: chart.mealAt } : {}),
+        ...(tweaks ? { tweaks } : {}),
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "The plan could not be rebuilt.");
+    }
+    session.request = {
+      endpoint: "/api/plan/translate",
+      payload: { recipe: text, ...(tweaks ? { tweaks } : {}) },
+    };
+    session.marksPlanned = marksSignature(session.bookMarks);
+    openPlan(data.chart, "plan");
+    rememberChart();
+    showToast(
+      session.marksPlanned
+        ? "Re-planned with your marks."
+        : "Re-planned from the book.",
+    );
+  } catch (error) {
+    showToast(error.message || "The plan could not be rebuilt.");
+  } finally {
+    button.disabled = false;
+  }
 }
 
 function renderClockLine() {
@@ -2681,6 +3169,8 @@ async function openExample(name = "roast-chicken") {
     session.id = null;
     session.request = null;
     session.sourceText = EXAMPLES[name];
+    session.book = null;
+    session.bookMarks = [];
     RecipeManager.currentRecipeId = null;
     openPlan(chart, "plan");
     track("example_opened");

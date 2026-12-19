@@ -29,6 +29,7 @@ const {
 } = require("./plan");
 const { planText, shareLink } = require("./plan-text");
 const { solveChart } = require("./solve");
+const { scaleChart } = require("./book");
 
 // Who decides when each step starts. "solver" (the default): the model writes the steps and
 // solve.js times them to fit the kitchen. "legacy": the model's own times, patched by code.
@@ -161,6 +162,7 @@ const SHELL_FILES = {
   "/app.js": "app.js",
   "/plan.js": "plan.js",
   "/solve.js": "solve.js",
+  "/book.js": "book.js",
   "/guide.js": "guide.js",
   "/tools.js": "tools.js",
   "/manifest.json": "manifest.json",
@@ -919,7 +921,7 @@ function describeGap(minutes) {
   return `about ${Math.round(minutes / 1440)} days from now`;
 }
 
-function planContext(body) {
+function planContext(body, { faithful = false } = {}) {
   const input = body || {};
   const meal = wallClock(input.mealAt);
   const now = wallClock(input.now);
@@ -956,7 +958,9 @@ function planContext(body) {
       `The meal is served ${DAY_NAMES[meal.weekday]} ${meal.text.slice(0, 10)} at ${meal.time}. Set serveAt to ${meal.time}.`,
     );
   }
-  if (people >= 1 && people <= 40) {
+  // A recipe is planned at its own yield and scaled in code afterward (book.js), so the model
+  // never hears the headcount and has no reason to rewrite the amounts.
+  if (people >= 1 && people <= 40 && !faithful) {
     lines.push(`People eating: ${people}. Set servings to ${people}.`);
   }
   if (diet) lines.push(`Allergies and diets: ${diet}`);
@@ -1112,7 +1116,9 @@ async function chartFromPrompt(prompt, source, context = {}) {
     mealAt,
     diet: context.diet || parsed.diet || "",
     sourceUrl: context.sourceUrl || null,
-    servings: context.people || parsed.servings,
+    servings: context.faithful
+      ? parsed.servings
+      : context.people || parsed.servings,
     // A time with no day ("dinner at 6") means the next 6 o'clock; anything less gets asked.
     ask: {
       when: !mealAt && !(clock && !day),
@@ -1219,7 +1225,7 @@ ${CHART_SHAPE}`,
   return chart;
 }
 
-async function planFromRecipe(body, { req, spend, via }) {
+async function planFromRecipe(body, { req, spend, via, out = {} }) {
   const link = String((body && body.url) || "").trim();
   const notes = String((body && body.notes) || "")
     .trim()
@@ -1235,12 +1241,12 @@ async function planFromRecipe(body, { req, spend, via }) {
   if (recipe.length > 24000) {
     throw inputError("That recipe is too long to translate.");
   }
-  const context = planContext(body);
+  const context = { ...planContext(body, { faithful: true }), faithful: true };
   if (!page) spend();
   const outcome = {};
-  const chart = await chartFromPrompt(
+  const planned = await chartFromPrompt(
     `Translate this recipe post into a time chart. Stay with the dishes, amounts of time, and "until" checks in the post, except where the person's tweaks or own words change them. Do not add a dish the post does not cook. Turn "meanwhile" and "while" into steps that share a startMinute. When the post gives no duration, estimate one and keep the done test from the post. Keep a rest or a preheat as its own step when the post includes it; work the post puts on an earlier day (an overnight marinade, a thaw) goes in prep. Keep a flip, a turn, or a pull as a cue on the step it happens in.
-Take the products and their amounts from the post's ingredient list. When the details below give no number of people, servings is the post's own yield and every amount stays exactly as the post writes it. Scale only when the details name a number of people that differs from the post's yield, and then scale every ingredient by the same factor. When a restriction conflicts with the post (an allergy, vegan, kosher), keep the post's dishes, put the swap in products, adjust the steps to match, retitle the dish if its main ingredient changed, and say what changed in dietNotes. The post's notes for other diets ("use gluten-free soy sauce for GF", "check labels") are options, not changes: apply one only when the person asked for that diet, and otherwise name the ingredient plainly.
+Take the products and their amounts from the post's ingredient list, every amount exactly as the post writes it. servings is how many people the post's own yield feeds: its "serves" number, or for a loaf, a pan or a batch, how many it serves. Never scale an amount or a step for a different number of people; the app does that afterward. When a restriction conflicts with the post (an allergy, vegan, kosher), keep the post's dishes, put the swap in products, adjust the steps to match, retitle the dish if its main ingredient changed, and say what changed in dietNotes. The post's notes for other diets ("use gluten-free soy sauce for GF", "check labels") are options, not changes: apply one only when the person asked for that diet, and otherwise name the ingredient plainly.
 When the post groups its ingredients ("For the glaze:", "For the meatballs:", "For garnish:"), keep the parts apart: each part is made or added at its own step with its own ingredients and amounts, an ingredient in two groups goes in at both steps with each group's amount, and the garnish goes in at the step that finishes the dish.
 Leave serveAt null unless the post or the details below name a clock time. The chart is a relative clock that starts at minute 0.
 ${context.text}${notes ? `The person's own words about this cook: ${notes}\n` : ""}
@@ -1257,6 +1263,14 @@ ${CHART_SHAPE}`,
       outcome,
     },
   );
+  // Planned at the book's yield; the headcount scales it here. scale carries the book's own
+  // amounts, so the page can re-scale for another headcount without asking the model again.
+  const book = scaleChart(planned, planned.servings);
+  const chart =
+    context.people && context.people !== planned.servings
+      ? scaleChart(book, context.people)
+      : book;
+  out.original = { text: recipe, url: page ? page.url : null };
   logEvent(req, "plan_made", {
     input: page ? "link" : "paste",
     via,
@@ -1454,12 +1468,15 @@ app.post("/api/plan/build", async (req, res) => {
 
 app.post("/api/plan/translate", async (req, res) => {
   try {
+    const out = {};
     const chart = await planFromRecipe(req.body, {
       req,
       spend: () => checkRestBudget(req),
       via: "web",
+      out,
     });
-    res.json({ success: true, chart });
+    // The recipe as it was read goes back with the plan: the page keeps it as the book.
+    res.json({ success: true, chart, original: out.original || null });
   } catch (error) {
     logEvent(req, "plan_failed", {
       input: req.body && req.body.url ? "link" : "paste",

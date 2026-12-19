@@ -488,6 +488,56 @@ function renderReview() {
     session.reviewed = true;
     if (lessons.length) saveLessons(lessons);
   }
+  renderPencils(review);
+}
+
+// A step that ran well past or short of the book's time, offered as a pencil mark on that time
+// in the book. The cook decides; nothing is written in the book without a tap.
+function renderPencils(review) {
+  const panel = $("pencilPanel");
+  const lines = session.book ? ChompBook.parseBook(session.book.text) : [];
+  const day = session.startedAt ? new Date(session.startedAt) : new Date();
+  const offers = session.book
+    ? ChompBook.proposePencils(
+        lines,
+        session.chart,
+        review,
+        session.bookMarks,
+        localDay(day),
+        day.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+      ).filter((offer) => !session.skippedPencils.has(offer.id))
+    : [];
+  panel.hidden = !offers.length;
+  $("pencilList").replaceChildren(
+    ...offers.map((offer) => {
+      const item = document.createElement("li");
+      const text = document.createElement("p");
+      text.textContent = `${offer.note} The book says ${offer.printed}.`;
+      const yes = document.createElement("button");
+      yes.type = "button";
+      yes.className = "btn-secondary";
+      yes.textContent = `Pencil in ${offer.value}`;
+      yes.addEventListener("click", () => {
+        session.bookMarks = ChompBook.normalizeMarks(
+          [...session.bookMarks, offer],
+          lines,
+        );
+        rememberChart();
+        showToast("Penciled into the recipe. The book's time stays beside it.");
+        render();
+      });
+      const no = document.createElement("button");
+      no.type = "button";
+      no.className = "link-btn";
+      no.textContent = "Not this time";
+      no.addEventListener("click", () => {
+        session.skippedPencils.add(offer.id);
+        render();
+      });
+      item.append(text, yes, " ", no);
+      return item;
+    }),
+  );
 }
 
 function gearName(uses) {

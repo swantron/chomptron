@@ -121,11 +121,13 @@ assert(
   );
   assert(
     serverCode.includes(
-      "When the details below give no number of people, servings is the post's own yield and every amount stays exactly as the post writes it.",
+      "Never scale an amount or a step for a different number of people; the app does that afterward.",
     ) &&
+      serverCode.includes("!faithful") &&
+      serverCode.includes("scaleChart(book, context.people)") &&
       serverCode.includes("never 1.75 eggs") &&
       serverCode.includes("it gets no preheat step of its own"),
-    "a recipe with no headcount keeps its own yield and amounts (a live run scaled 7 servings by 7/4)",
+    "a recipe keeps its own yield and amounts, and a headcount scales it in code (a live run doubled a one-loaf banana bread and lost the salt)",
   );
 }
 const guide = fs.readFileSync("./guide.js", "utf8");
@@ -267,6 +269,214 @@ assert(
   "server has recipe generation endpoint",
 );
 assert(serverCode.includes("/health"), "server has health check endpoint");
+{
+  const Book = require("./book.js");
+  const { normalizeChart: normChart } = require("./plan.js");
+  const scaled = (line, f) => Book.scaleLine(line, f);
+  assert(
+    scaled("1 1/2 cups flour", 2) === "3 cups flour" &&
+      scaled("1/3 cup melted butter", 2) === "2/3 cup melted butter" &&
+      scaled("3 ripe bananas", 2) === "6 ripe bananas" &&
+      scaled("1 egg", 1.5) === "2 eggs" &&
+      scaled("1 cup rice", 2) === "2 cups rice" &&
+      scaled("2 cups stock", 0.5) === "1 cup stock" &&
+      scaled("1½ cups milk", 2) === "3 cups milk" &&
+      scaled("0.5 lb shrimp", 2) === "1 lb shrimp" &&
+      scaled("2-3 cloves garlic", 2) === "4-6 cloves garlic" &&
+      scaled("200 g pasta", 1.5) === "300 g pasta" &&
+      scaled("pinch of salt", 2) === "pinch of salt" &&
+      scaled("1 can (15 oz) beans", 2) === "2 cans (15 oz) beans",
+    "amounts scale in code by one factor, in kitchen fractions, counted things whole",
+  );
+  assert(
+    Book.niceFactor(8 / 6) === 1.5 &&
+      Book.niceFactor(8 / 4) === 2 &&
+      Book.niceFactor(2 / 4) === 0.5 &&
+      Book.niceFactor(5 / 4) === 1.5 &&
+      Book.niceFactor(4.2 / 4) === 1,
+    "a headcount scales by whole and half batches",
+  );
+  const loaf = normChart({
+    title: "Banana bread",
+    servings: 8,
+    steps: [
+      {
+        id: "mix",
+        name: "Mix the batter",
+        durationMinutes: 10,
+        adds: ["3 ripe bananas", "1 1/2 cups flour", "pinch of salt"],
+      },
+      {
+        id: "bake",
+        name: "Bake the bread",
+        durationMinutes: 58,
+        after: ["mix"],
+      },
+    ],
+    products: [
+      { name: "bananas", amount: "3" },
+      { name: "flour", amount: "1 1/2 cups" },
+      { name: "salt", amount: "pinch" },
+    ],
+  });
+  const asBook = Book.scaleChart(loaf, loaf.servings);
+  const sixteen = normChart(
+    JSON.parse(JSON.stringify(Book.scaleChart(asBook, 16))),
+  );
+  const back = Book.scaleChart(sixteen, 8);
+  assert(
+    asBook.scale.factor === 1 &&
+      !asBook.assumptions.length &&
+      sixteen.servings === 16 &&
+      sixteen.scale.factor === 2 &&
+      sixteen.steps[0].adds.join("|") === "6 ripe bananas|3 cups flour|pinch" &&
+      /^The recipe serves 8; the amounts are 2 times/.test(
+        sixteen.assumptions[0],
+      ) &&
+      back.products.map((p) => p.amount).join("|") === "3|1 1/2 cups|pinch" &&
+      !back.assumptions.length,
+    "a plan from a book scales from the book's own amounts, survives a save, and scales back without drift",
+  );
+  const lines = Book.parseBook(`Banana bread
+Makes one loaf
+Ingredients
+- 3 ripe bananas
+- 1/3 cup melted butter
+For the glaze:
+- 1 cup sugar
+Steps
+1. Heat the oven to 350 F and butter a loaf pan.
+2. Bake 55 to 60 minutes, until a skewer comes out clean.
+CUT_OFF`);
+  assert(
+    lines.map((l) => l.kind).join(",") ===
+      "title,yield,heading,ingredient,ingredient,group,ingredient,heading,step,step,cutoff",
+    "the book's lines are read as title, yield, headings, groups, ingredients and steps",
+  );
+  const spans = (i) =>
+    Book.spansOf(lines[i])
+      .map((sp) => `${sp.kind}:${sp.text}`)
+      .join(";");
+  assert(
+    spans(3) === "amount:3" &&
+      spans(4) === "amount:1/3 cup" &&
+      spans(8) === "temp:350 F" &&
+      spans(9) === "time:55 to 60 minutes" &&
+      Book.spansOf({ kind: "step", text: "Roast at 425°F for 1 1/2 hours" })
+        .map((sp) => sp.text)
+        .join(";") === "425°F;1 1/2 hours" &&
+      Book.spansOf({ kind: "step", text: "Add 2 C of water" }).length === 0,
+    "a cook can mark a temperature, a time, or an ingredient's amount",
+  );
+  assert(
+    JSON.stringify(Book.minutesOf("55 to 60 minutes")) ===
+      '{"low":55,"high":60}' &&
+      JSON.stringify(Book.minutesOf("1 1/2 hours")) ===
+        '{"low":90,"high":90}' &&
+      JSON.stringify(Book.minutesOf("an hour")) === '{"low":60,"high":60}',
+    "a time in the book reads as minutes",
+  );
+  const bake = loaf.steps[1];
+  const offers = Book.proposePencils(
+    lines,
+    loaf,
+    { notable: [{ step: bake, planned: 58, took: 72 }] },
+    [],
+    "2026-12-18",
+    "Dec 18",
+  );
+  assert(
+    offers.length === 1 &&
+      offers[0].line === 9 &&
+      offers[0].printed === "55 to 60 minutes" &&
+      offers[0].value === "72 minutes" &&
+      offers[0].ink === "pencil" &&
+      offers[0].from === "cook" &&
+      offers[0].note === "Bake the bread took 72 minutes on Dec 18." &&
+      Book.proposePencils(
+        lines,
+        loaf,
+        { notable: [{ step: bake, planned: 58, took: 59 }] },
+        [],
+        "2026-12-18",
+      ).length === 0 &&
+      Book.proposePencils(
+        lines,
+        loaf,
+        { notable: [{ step: bake, planned: 58, took: 72 }] },
+        [
+          {
+            line: 9,
+            start: 8,
+            end: 24,
+            printed: "55 to 60 minutes",
+            value: "65 minutes",
+          },
+        ],
+        "2026-12-18",
+      ).length === 0,
+    "after a cook, a step that ran past the book's time is offered as a pencil mark on that time, unless the cook already marked it",
+  );
+  const marks = Book.normalizeMarks(
+    [
+      {
+        line: 8,
+        start: 19,
+        end: 24,
+        printed: "350 F",
+        value: "325°F",
+        ink: "pen",
+      },
+      { line: 8, start: 0, end: 3, printed: "350 F", value: "330°F" },
+      {
+        line: 4,
+        start: 0,
+        end: lines[4].text.length,
+        printed: lines[4].text,
+        note: "brown it first",
+      },
+      { line: 3, start: 2, end: 3, printed: "3", value: "" },
+      { line: 99, start: 0, end: 1, value: "x" },
+    ],
+    lines,
+  );
+  assert(
+    marks.length === 2 &&
+      marks[0].value === "330°F" &&
+      marks[0].start === 20 &&
+      marks[0].ink === "pencil" &&
+      marks[1].note === "brown it first" &&
+      !marks[1].value,
+    "marks keep their place in the book, the newest on a span wins, and an empty mark is dropped",
+  );
+  const marked = Book.markedText(lines, marks).split("\n");
+  assert(
+    marked[8] === "1. Heat the oven to 330°F and butter a loaf pan." &&
+      marked[4] === "- 1/3 cup melted butter (cook's note: brown it first)" &&
+      marked[10] === "CUT_OFF" &&
+      lines[8].text === "1. Heat the oven to 350 F and butter a loaf pan.",
+    "a re-plan reads the cook's values in place of the book's, and the book is unchanged",
+  );
+  const guideCode = fs.readFileSync("./guide.js", "utf8");
+  const toolsCode = fs.readFileSync("./tools.js", "utf8");
+  const page = fs.readFileSync("./index.html", "utf8");
+  assert(
+    serverCode.includes('"/book.js": "book.js"') &&
+      page.indexOf('src="book.js"') > page.indexOf('src="plan.js"') &&
+      page.indexOf('src="book.js"') < page.indexOf('src="guide.js"') &&
+      serverCode.includes("original: out.original || null"),
+    "book.js is in the app shell, loads before guide.js, and translate sends the recipe back as the book",
+  );
+  assert(
+    /chart\.scale\) \{\s*session\.chart = ChompPlan\.normalizeChart\(\s*ChompBook\.scaleChart/.test(
+      guideCode,
+    ) &&
+      guideCode.includes("bookMarks: session.bookMarks") &&
+      /if \(key === bookKey\) return;/.test(guideCode) &&
+      toolsCode.includes("ChompBook.proposePencils("),
+    "a new headcount on a book's plan scales on the page, marks are saved with the plan, the clock doesn't redraw a mark being typed, and the review offers pencil marks",
+  );
+}
 {
   const guideSrc = fs.readFileSync("./guide.js", "utf8");
   const appSrc = fs.readFileSync("./app.js", "utf8");
