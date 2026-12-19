@@ -42,6 +42,9 @@ module.exports = [
         askInPage: "readonly",
         planStatus: "readonly",
         resetToStart: "readonly",
+        PhotoStore: "readonly",
+        loadRecipe: "readonly",
+        toggleRecipeFavorite: "readonly",
       },
     },
     rules: {

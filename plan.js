@@ -113,6 +113,7 @@ const KITCHEN = [
   { id: "air-fryer", label: "Air fryer" },
   { id: "sous-vide", label: "Sous vide" },
   { id: "slow-cooker", label: "Slow cooker" },
+  { id: "rice-cooker", label: "Rice cooker" },
   { id: "pressure-cooker", label: "Pressure cooker" },
   { id: "stand-mixer", label: "Stand mixer" },
   { id: "cast-iron", label: "Cast iron skillet" },
@@ -167,6 +168,7 @@ const DAY_INDEX = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
 // back to reading the lane, so a "Pan" lane is a burner and a "Prep" lane is the cook's hands.
 const SINGLE_USE = [
   "air-fryer",
+  "rice-cooker",
   "pressure-cooker",
   "slow-cooker",
   "microwave",
@@ -204,6 +206,7 @@ function stepUses(step) {
   if (/stove|burner|pan|pot|skillet|wok|sauce|fry(?!er)|boil/.test(lane))
     return "burner";
   if (/air.?fry/.test(lane)) return "air-fryer";
+  if (/rice.?cooker/.test(lane)) return "rice-cooker";
   if (/slow/.test(lane)) return "slow-cooker";
   if (/pressure|instant/.test(lane)) return "pressure-cooker";
   if (/micro/.test(lane)) return "microwave";

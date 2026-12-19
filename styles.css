@@ -2326,133 +2326,97 @@ button.page-ask-yes {
   color: var(--secondary-text);
 }
 
-/* The first screen's look at a finished plan. */
-button.example-preview {
-  display: block;
-  width: 100%;
-  margin: 18px 0 8px;
-  padding: 14px 16px;
-  text-align: left;
-  font-family: var(--font-main);
-  font-weight: 400;
-  color: var(--primary-text);
-  background: var(--control-bg);
+/* The first screen's example: the card, the copy beside it, a pen mark on the printed time. */
+.example-card {
+  margin: 22px 0 10px;
+  padding: 14px 16px 16px;
   border: 1px solid var(--border-color);
   border-radius: 12px;
-  box-shadow: none;
-  cursor: pointer;
+  background: var(--control-bg);
 }
 
-button.example-preview:hover {
-  border-color: var(--accent-color);
-  transform: none;
-}
-
-.preview-head {
-  display: block;
-  margin-bottom: 12px;
-  font-size: 0.92rem;
-  font-weight: 650;
-  line-height: 1.4;
-}
-
-/* The example's schedule: station names down the side, the clock along the top. */
-.preview-grid {
-  display: grid;
-  gap: 6px;
-}
-
-.preview-axis,
-.preview-row {
-  display: grid;
-  grid-template-columns: 5.5rem 1fr;
-  align-items: start;
-  gap: 10px;
-}
-
-.preview-ticks {
-  position: relative;
-  height: 1rem;
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--secondary-text);
-}
-
-.preview-ticks span {
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
-
-.preview-ticks span:last-child {
-  transform: translateX(-100%);
-}
-
-.preview-name {
-  padding-top: 3px;
+.example-label {
+  margin: 0 0 8px;
   font-size: 0.78rem;
   font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--secondary-text);
-  white-space: nowrap;
 }
 
-.preview-track {
-  --bar: 20px;
-  position: relative;
-  height: calc(var(--lines, 1) * (var(--bar) + 3px) + 3px);
-  border-radius: 6px;
-  background: var(--border-color);
+.example-sheet,
+.book-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 14px;
+  align-items: start;
 }
 
-.preview-bar {
-  --station: var(--accent-color);
-  position: absolute;
-  top: calc(var(--line, 0) * (var(--bar) + 3px) + 3px);
-  height: var(--bar);
-  overflow: hidden;
-  padding: 0 5px;
-  font-size: 0.66rem;
-  font-weight: 650;
-  line-height: var(--bar);
-  color: #fff;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  border-radius: 4px;
-  background: var(--station);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+.example-copy.book-lines {
+  margin: 0;
 }
 
-.preview-row.is-burner .preview-bar {
-  --station: #0284c7;
+.example-copy .book-line + .book-line {
+  margin-top: 6px;
 }
 
-.preview-row.is-hands .preview-bar {
-  --station: #16a34a;
-}
-
-.preview-row.is-none .preview-bar {
-  --station: #78716c;
-}
-
-.preview-open {
-  display: block;
-  margin-top: 12px;
-  font-size: 0.88rem;
+.example-copy .kind-title {
+  font-size: 1.1rem;
   font-weight: 700;
-  color: var(--accent-color);
 }
 
-@media (max-width: 480px) {
-  .preview-axis,
-  .preview-row {
-    grid-template-columns: 4.2rem 1fr;
-    gap: 6px;
+.example-card .btn-secondary {
+  width: auto;
+  margin: 12px 0 0;
+}
+
+/* An index card: ruled lines, a red top rule, the recipe in a hand. */
+.index-card {
+  padding: 10px 14px 14px;
+  border-radius: 4px;
+  background:
+    linear-gradient(#e11d48, #e11d48) 0 34px / 100% 1px no-repeat,
+    repeating-linear-gradient(
+        transparent 0 23px,
+        rgba(59, 130, 246, 0.25) 23px 24px
+      )
+      0 34px / 100% calc(100% - 34px) no-repeat,
+    #fffdf5;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.12),
+    0 6px 14px rgba(0, 0, 0, 0.08);
+  transform: rotate(-0.6deg);
+  color: #1f2937;
+  font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+  font-size: 0.95rem;
+  line-height: 24px;
+}
+
+.index-card p {
+  margin: 0;
+}
+
+.index-card .card-title {
+  font-weight: 700;
+  font-size: 1.08rem;
+  line-height: 24px;
+  margin-bottom: 4px;
+}
+
+@media (max-width: 600px) {
+  .example-sheet,
+  .book-sheet {
+    grid-template-columns: 1fr;
   }
 
-  .preview-bar {
-    padding: 0 3px;
-    font-size: 0.6rem;
+  .index-card {
+    transform: none;
+  }
+
+  /* On a phone the copy you cook from comes first; the original is right under it. */
+  .book-original {
+    order: 2;
+    position: static;
   }
 }
 
@@ -3713,38 +3677,212 @@ body.dark-mode {
   --pen: #93c5fd;
 }
 
-.book-panel {
-  margin: 22px 0 12px;
-  padding: 14px 18px;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  background: var(--control-bg);
+/* A saved recipe: the original beside the copy you cook from. */
+.recipe-panel .recipe-header {
+  margin-bottom: 4px;
 }
 
-.book-panel.hidden {
-  display: none;
+.book-sheet {
+  margin-top: 10px;
 }
 
-.book-panel summary {
+.book-sheet:has(.book-original[hidden]) {
+  grid-template-columns: 1fr;
+}
+
+.book-original {
+  margin: 14px 0 0;
+  position: sticky;
+  top: 12px;
+}
+
+.book-original figcaption {
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: var(--secondary-text);
+  text-align: center;
+}
+
+.book-photos {
   display: flex;
-  align-items: baseline;
+  flex-direction: column;
   gap: 10px;
-  min-height: 44px;
-  align-content: center;
-  cursor: pointer;
-  font-weight: 700;
-  color: var(--primary-text);
 }
 
-.book-heading {
-  font-family: var(--font-title);
-  font-size: 1.1rem;
+.original-photo {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--primary-bg);
+  cursor: zoom-in;
 }
 
-.book-count {
-  font-size: 0.85rem;
+.original-photo.is-zoomed {
+  max-height: none;
+  cursor: zoom-out;
+}
+
+.book-copy .book-lines {
+  margin-top: 8px;
+}
+
+.book-shop {
+  margin: 12px 0 4px;
+}
+
+.book-shop > .btn-secondary {
+  width: auto;
+  margin: 0;
+}
+
+.shop-summary {
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--control-bg);
+  font-size: 0.92rem;
   font-weight: 600;
+}
+
+.shop-list {
+  margin: 6px 0 10px;
+  padding-left: 1.2rem;
+  font-weight: 400;
+}
+
+.shop-summary .btn-secondary {
+  width: auto;
+  margin: 0;
+}
+
+input.have-check {
+  width: 20px;
+  height: 20px;
+  margin: 0 4px 0 0;
+  vertical-align: -3px;
+  accent-color: var(--accent-color);
+}
+
+.book-row.is-need .book-line {
+  font-weight: 700;
+}
+
+.book-adds {
+  margin: -4px 0 10px;
+  padding: 8px 16px;
+  border-left: 3px solid var(--pen);
+}
+
+button.book-add-text {
+  display: block;
+  width: auto;
+  margin: 2px 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: left;
   color: var(--pen);
+  font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button.book-add-text::before {
+  content: "+ ";
+}
+
+button.book-add-text:hover {
+  transform: none;
+}
+
+.add-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 6px 0;
+  font-family: var(--font-main);
+  font-size: 0.92rem;
+}
+
+.add-editor label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.add-editor input[type="text"] {
+  flex: 1;
+  min-width: 12rem;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--primary-bg);
+  color: var(--primary-text);
+  font: inherit;
+}
+
+.cook-it {
+  margin: 22px 0 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+.cook-it .tweaks-row {
+  margin-bottom: 10px;
+}
+
+#cookItBtn {
+  margin-top: 6px;
+}
+
+.recipe-done {
+  display: block;
+  margin: 14px auto 0;
+}
+
+/* The plan's way back to its recipe, and the batch it cooks. */
+.plan-recipe {
+  margin: 0 0 12px;
+  font-size: 0.92rem;
+}
+
+.plan-marks {
+  margin-left: 8px;
+  color: var(--secondary-text);
+}
+
+.photo-check {
+  margin: 0 0 10px;
+}
+
+.photo-thumbs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.photo-thumbs .original-photo {
+  width: auto;
+  max-width: 100%;
+  max-height: 260px;
+}
+
+.photo-thumbs .original-photo.is-zoomed {
+  max-height: none;
+}
+
+.photo-check-note {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  color: var(--secondary-text);
 }
 
 .book-source,
@@ -3847,6 +3985,19 @@ button.mark-value {
 
 button.mark-value:hover {
   transform: none;
+}
+
+.example-copy .mark-value {
+  padding: 0 2px;
+  font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+  font-size: 1.05em;
+  font-weight: 700;
+  color: var(--pen);
+}
+
+.example-copy .book-margin {
+  font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+  font-weight: 700;
 }
 
 .ink-pencil button.mark-value,
@@ -3961,10 +4112,6 @@ button.book-margin:hover {
   width: auto;
   margin: 0;
   min-height: 40px;
-}
-
-#bookReplanBtn {
-  width: auto;
 }
 
 .pencil-panel h4 {

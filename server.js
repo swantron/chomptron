@@ -27,7 +27,7 @@ const {
   DEFAULT_KITCHEN,
   KITCHEN,
 } = require("./plan");
-const { planText, shareLink } = require("./plan-text");
+const { planText, shareLink, recipeLink } = require("./plan-text");
 const { solveChart } = require("./solve");
 const { scaleChart, fromBook, statedServings } = require("./book");
 // A note that names a measured amount ("at least 1/3 cup butter"): wrong once the plan is scaled.
@@ -302,6 +302,8 @@ const CLIENT_EVENTS = new Set([
   "cook_left",
   "plan_shared",
   "example_opened",
+  "recipe_saved",
+  "recipe_shared",
 ]);
 // How far a cook got before it was left, in quarters of its steps.
 const LEFT_PROGRESS = new Set(["0-25", "25-50", "50-75", "75-99"]);
@@ -809,7 +811,7 @@ const CHART_SHAPE = `Return one JSON object and nothing else:
 }
 Never invent a day, a time or a headcount. When the person names no day or time, mealAt and serveAt are null; when they don't say how many are eating, plan for 4, or for the recipe's own yield when you are given a recipe (chomptron asks them afterward). Don't write assumptions about either.
 Read the details from the person's own words: when they eat, how many people, allergies or diets, and what they already have. Resolve a day such as "Sunday", "tomorrow", or "tonight" against the current date and time given below and write it as mealAt; leave mealAt null when they name no day. Set serveAt to the time they eat. Set servings to the number of people. Copy allergies and diets into diet. Mark what they already have as have true.
-A step's name says what it makes or does to which food ("Mix the glaze", "Roll the meatballs", "Mince the garlic and ginger"), never a catch-all like "Prepare ingredients" or "Prep". Its nudge and tip talk only about that step's own food and adds; work on another step's ingredients belongs to that step. startMinute is minutes after the cook starts. Steps that run together share a startMinute. durationMinutes is a positive integer. doneTest is a check a person can make. nudge is one imperative sentence for the moment the step comes due. tip is one sentence for while their hands are on the step, or an empty string if it only sits. cues are moments inside the step, each with afterMinutes from that step's start and one short sentence. handsOn is false only when nobody has to act. attended is true for a stove, griddle or grill step the cook has to stay at the whole time (searing, sautéing, stirring a risotto) and false when the food cooks on its own (boiling, simmering, braising) even if it needs a stir: put those moments in cues. holdMinutes is how long this step's food can wait, once the step is done, before the next step uses it or it's served, without getting worse: 0 for food that goes straight on (fries, risotto, seared fish), 15 for most hot sides, 30 to 45 for a roast resting under foil, 60 or more for a casserole held in a low oven or a dish served cold or at room temperature. When it's more than 15, say how it holds in the tip. after lists the ids of earlier steps that must be finished before this one can start because it uses their food or their pan, such as cutting before roasting; leave it empty when nothing has to come first. Never link steps of two different dishes unless one uses the other's food: chomptron fits the dishes into the kitchen and sets the final times. Lanes are short stations such as Oven, Pot, Pan, Hands. uses is what the step occupies while it runs: oven, burner, hands (the cook is busy), none (resting, chilling, marinating), or one of grill, griddle, smoker, air-fryer, sous-vide, slow-cooker, pressure-cooker, microwave, stand-mixer. ovenF is the oven temperature in F for an oven step, otherwise null. There is one cook: their hands steps never overlap, so start their next hands step when the last one ends. Dishes share an oven only at the same temperature. Use 4 to 12 steps for one dish. A menu of several dishes needs 3 to 6 steps for each dish (a menu of 4 dishes is usually 14 to 22 steps), up to 24.
+A step's name says what it makes or does to which food ("Mix the glaze", "Roll the meatballs", "Mince the garlic and ginger"), never a catch-all like "Prepare ingredients" or "Prep". Its nudge and tip talk only about that step's own food and adds; work on another step's ingredients belongs to that step. startMinute is minutes after the cook starts. Steps that run together share a startMinute. durationMinutes is a positive integer. doneTest is a check a person can make. nudge is one imperative sentence for the moment the step comes due. tip is one sentence for while their hands are on the step, or an empty string if it only sits. cues are moments inside the step, each with afterMinutes from that step's start and one short sentence. handsOn is false only when nobody has to act. attended is true for a stove, griddle or grill step the cook has to stay at the whole time (searing, sautéing, stirring a risotto) and false when the food cooks on its own (boiling, simmering, braising) even if it needs a stir: put those moments in cues. holdMinutes is how long this step's food can wait, once the step is done, before the next step uses it or it's served, without getting worse: 0 for food that goes straight on (fries, risotto, seared fish), 15 for most hot sides, 30 to 45 for a roast resting under foil, 60 or more for a casserole held in a low oven or a dish served cold or at room temperature. When it's more than 15, say how it holds in the tip. after lists the ids of earlier steps that must be finished before this one can start because it uses their food or their pan, such as cutting before roasting; leave it empty when nothing has to come first. Never link steps of two different dishes unless one uses the other's food: chomptron fits the dishes into the kitchen and sets the final times. Lanes are short stations such as Oven, Pot, Pan, Hands. uses is what the step occupies while it runs: oven, burner, hands (the cook is busy), none (resting, chilling, marinating), or one of grill, griddle, smoker, air-fryer, rice-cooker, sous-vide, slow-cooker, pressure-cooker, microwave, stand-mixer. ovenF is the oven temperature in F for an oven step, otherwise null. There is one cook: their hands steps never overlap, so start their next hands step when the last one ends. Dishes share an oven only at the same temperature. Use 4 to 12 steps for one dish. A menu of several dishes needs 3 to 6 steps for each dish (a menu of 4 dishes is usually 14 to 22 steps), up to 24.
 dishes stays an empty list and every step's dish an empty string, unless the plan is a menu of more than one dish (see the menu rules when they are given).
 Steps are the cooking day only, ending when the food is served. Work that belongs on an earlier day goes in prep, not steps: a refrigerator thaw, a brine, an overnight soak or marinade, a dish made ahead. daysBefore counts back from the day of the meal (0 is the meal's own day, before the first step); time is a 24-hour clock time. kind is thaw, ahead, or other. Never add a shopping trip to prep. A cooking-day lead of a few hours, such as proofing dough or a turkey's roast, stays a step. Prep is on the clock. Knife work (slicing an onion, mincing garlic, grating ginger, trimming and cutting vegetables, cutting meat), mixing a sauce and setting out garnishes are hands steps of their own with honest times, finished before the step that adds those ingredients. A knife step says what it cuts in its name and leaves adds empty; the cut food is added at the step where it goes in, so it is never listed twice. Water takes time: a big pot comes to a boil in about 12 minutes, so bringing it to a boil is its own burner step with handsOn false, started early. Cut only what the first cooking step needs before it starts; cut the rest (garnishes, a later pot) while something cooks on its own, the water heats or the oven preheats. Noodles and pasta go into the water so they finish as the food is plated, never 15 minutes early. A moment inside the work is a cue, not a new step: when to flip a fried egg, when to turn a steak, when to pull pasta. Do not drop a timing clue because it is days early or only a few seconds long.
 A refrigerator thaw takes about a day per 4 to 5 pounds for a whole bird and about a day for a pound or two of ground meat. Thawed ground meat and poultry keep 1 to 2 days in the fridge, so start a thaw late enough that the meat is not held longer than that. If there is not enough time before the meal, use a cold-water thaw and say so in assumptions.
@@ -1482,6 +1484,33 @@ app.post("/api/plan/build", async (req, res) => {
   }
 });
 
+// A link read into the recipe's text, not planned: the recipe is saved first, and a plan is
+// made from it when the cook asks. No model call; it counts against the hourly budget like
+// any page fetch, so the route can't be used to fetch the web for free.
+app.post("/api/recipe/link", async (req, res) => {
+  try {
+    const link = String((req.body && req.body.url) || "").trim();
+    if (!/^https?:\/\//i.test(link)) throw inputError("Paste a recipe link.");
+    checkRestBudget(req);
+    const page = await fetchRecipePage(link);
+    logEvent(req, "recipe_read", { input: "link", site: page.site });
+    res.json({
+      success: true,
+      text: page.text,
+      url: page.url,
+      site: page.site,
+    });
+  } catch (error) {
+    logEvent(req, "plan_failed", {
+      input: "link",
+      via: "web",
+      status: error.status || 500,
+      reason: failureReason(error),
+    });
+    sendModelError(res, error);
+  }
+});
+
 app.post("/api/plan/translate", async (req, res) => {
   try {
     const out = {};
@@ -1520,7 +1549,7 @@ app.post(READ_PATH, express.json({ limit: "17mb" }), async (req, res) => {
   }
 });
 
-const mcpServer = new McpServer({ name: "chomptron", version: "3.0.0" });
+const mcpServer = new McpServer({ name: "chomptron", version: "3.1.0" });
 
 const STEP_USES = [
   "oven",
@@ -1532,22 +1561,122 @@ const STEP_USES = [
   "smoker",
   "sous-vide",
   "air-fryer",
+  "rice-cooker",
   "pressure-cooker",
   "slow-cooker",
   "microwave",
   "stand-mixer",
 ];
 
-// The one MCP tool: an assistant hands chomptron a recipe, a link or a meal, and gets back a
-// timed plan plus a chomptron.com link that opens it ready to cook. Same planner, kitchen
-// rules and schedule check as the website; the MCP daily budget pays for it. Or it hands over
-// steps it worked out itself, and chomptron only times them: no model call, no budget.
+// An assistant hands chomptron a recipe (text, or a page to copy) and gets back a link that
+// saves it to the person's chomptron recipes with its source cited and their own steps on it.
+// No model call and no daily budget: a page fetch counts like the website's.
+mcpServer.registerTool(
+  "save_recipe",
+  {
+    title: "Save a recipe",
+    description:
+      'Save a recipe to the person\'s chomptron recipes, kept as written with where it came from. Give recipe (the full text: ingredients and steps, as the source writes them) or url (a recipe page chomptron copies). With recipe, give source as the page or book it came from, so it stays cited. addedSteps are the person\'s own steps the recipe leaves out ("sear the chicken on the Blackstone", "rice in the rice cooker"). Returns a chomptron.com link: opening it saves the recipe in that browser, where the person can mark the printed times and amounts, check the ingredients they have, share it on, and time a cook from it. The recipe travels in the link; nothing is stored on chomptron\'s server. Free, no model call. To time a cook as well, call plan_cook.',
+    inputSchema: {
+      recipe: z
+        .string()
+        .max(24000)
+        .optional()
+        .describe(
+          "The full recipe text, as the source writes it: title, yield, ingredients and steps.",
+        ),
+      url: z
+        .string()
+        .max(2000)
+        .optional()
+        .describe(
+          "A recipe page for chomptron to copy. Some sites (Allrecipes, Serious Eats, Simply Recipes, Budget Bytes) block apps: for those, read the page yourself and pass its text as recipe with the page as source.",
+        ),
+      source: z
+        .string()
+        .max(2000)
+        .optional()
+        .describe(
+          "With recipe: the web page it came from, so the saved recipe cites it.",
+        ),
+      addedSteps: z
+        .array(z.string().max(300))
+        .max(20)
+        .optional()
+        .describe(
+          "The person's own steps that the recipe leaves out, in their words.",
+        ),
+    },
+    annotations: { readOnlyHint: true, openWorldHint: true },
+  },
+  async (args, extra) => {
+    const req = {
+      headers: (extra && extra.requestInfo && extra.requestInfo.headers) || {},
+    };
+    const text = String(args.recipe || "").trim();
+    const link = String(args.url || "").trim();
+    if (Boolean(text) === Boolean(link)) {
+      return {
+        isError: true,
+        content: [{ type: "text", text: "Give exactly one of recipe or url." }],
+      };
+    }
+    try {
+      let book;
+      if (link) {
+        checkRestBudget(req);
+        const page = await fetchRecipePage(link);
+        book = { text: page.text, url: page.url, kind: "link" };
+      } else {
+        const source = /^https?:\/\//i.test(String(args.source || "").trim())
+          ? String(args.source).trim()
+          : null;
+        book = { text, url: source, kind: source ? "link" : "paste" };
+      }
+      const adds = (args.addedSteps || []).slice(0, 20);
+      const title =
+        book.text
+          .split("\n")
+          .map((line) => line.replace(/^[#*\s]+|[*\s]+$/g, ""))
+          .find(Boolean) || "The recipe";
+      logEvent(req, "recipe_read", {
+        input: link ? "link" : "paste",
+        via: "mcp",
+      });
+      return {
+        content: [
+          {
+            type: "text",
+            text: `${title.slice(0, 80)}${book.url ? `, from ${book.url}` : ""}.\n\nOpen this link to save it to chomptron, cited, ${adds.length ? `with ${adds.length} step${adds.length > 1 ? "s" : ""} of your own, ` : ""}ready to mark up, check the ingredients, share, or time a cook: ${recipeLink({ ...book, adds })}`,
+          },
+        ],
+      };
+    } catch (error) {
+      logEvent(req, "plan_failed", {
+        input: link ? "link" : "paste",
+        via: "mcp",
+        status: error.status || 500,
+        reason: failureReason(error),
+      });
+      return {
+        isError: true,
+        content: [{ type: "text", text: assistantError(error) }],
+      };
+    }
+  },
+);
+
+// An assistant hands chomptron a recipe, a link or a meal, and gets back a timed plan plus a
+// chomptron.com link that opens it ready to cook. Same planner, kitchen rules and schedule
+// check as the website; the MCP daily budget pays for it. Or it hands over steps it worked
+// out itself, and chomptron only times them: no model call, no budget. A recipe also comes
+// back as a link that saves it, cited, to the person's recipes.
 mcpServer.registerTool(
   "plan_cook",
   {
     title: "Plan a cook",
     description:
-      "Turn a recipe, a meal, or a whole menu into a timed cooking plan: work for earlier days (thaws, brines, make-ahead), then a schedule for the cooking day that fits a home kitchen (one oven holds one temperature, a set number of burners, one cook's hands), with what goes in at each step and how to tell it's done. Give exactly one of recipe (pasted text), url (a recipe page), meal (plain words), dishes (2 to 5 of those for a menu cooked together, such as a holiday dinner), or steps (steps you already worked out: chomptron decides when each starts so they fit the kitchen, and says what can't fit). Tweaks change the food: a diet, a spice level, a swap. Returns the plan and a chomptron.com link that opens it in cook mode, where chomptron times each step, chimes when the next one is due, and re-plans the rest if a step runs long.",
+      "Turn a recipe, a meal, or a whole menu into a timed cooking plan: work for earlier days (thaws, brines, make-ahead), then a schedule for the cooking day that fits a home kitchen (one oven holds one temperature, a set number of burners, one cook's hands), with what goes in at each step and how to tell it's done. Give exactly one of recipe (pasted text), url (a recipe page), meal (plain words), dishes (2 to 5 of those for a menu cooked together, such as a holiday dinner), or steps (steps you already worked out: chomptron decides when each starts so they fit the kitchen, and says what can't fit). Tweaks change the food: a diet, a spice level, a swap. Returns the plan and a chomptron.com link that opens it in cook mode, where chomptron times each step, chimes when the next one is due, and re-plans the rest if a step runs long. A recipe or url also returns a link that saves the recipe, as written and cited, to the person's chomptron recipes (save_recipe does only that, free).",
     inputSchema: {
       recipe: z
         .string()
@@ -1734,16 +1863,23 @@ mcpServer.registerTool(
           ],
         };
       }
+      const out = {};
       const chart = args.dishes
         ? await planFromMenu({ ...body, dishes: args.dishes }, options)
         : args.meal
           ? await planFromGoal({ ...body, goal: args.meal }, options)
           : await planFromRecipe(
               { ...body, recipe: args.recipe, url: args.url },
-              options,
+              { ...options, out },
             );
+      const original = out.original && out.original.text ? out.original : null;
+      const keep = original
+        ? `\n\nKeep the recipe as written, cited, in chomptron (no plan in it, so it lasts past this cook): ${recipeLink({ text: original.text, url: original.url, kind: original.url ? "link" : "paste" })}`
+        : "";
       return {
-        content: [{ type: "text", text: planText(chart, shareLink(chart)) }],
+        content: [
+          { type: "text", text: planText(chart, shareLink(chart)) + keep },
+        ],
       };
     } catch (error) {
       logEvent(req, "plan_failed", {

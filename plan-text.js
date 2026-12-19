@@ -2,6 +2,7 @@
 // day, the cooking day with clock times when the meal time is known, what goes in at each
 // step, and a chomptron.com link that opens the same plan ready to cook.
 
+const zlib = require("zlib");
 const { spanMinutes, formatDuration } = require("./plan");
 
 const SITE = "https://chomptron.com";
@@ -12,6 +13,28 @@ const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 function shareLink(chart) {
   const payload = Buffer.from(JSON.stringify(chart), "utf8").toString("base64");
   return `${SITE}/#plan=${encodeURIComponent(payload)}`;
+}
+
+// The recipe link the website makes when a cook shares a recipe: the text, the page it came
+// from, the cook's own steps, deflated (raw) into the hash and base64url'd with a "z" in front.
+// The browser reads it with DecompressionStream("deflate-raw") and saves the recipe to that
+// browser's recipes, source cited. Nothing is stored on the server.
+function recipeLink({ text, url = null, kind = "paste", adds = [] }) {
+  const data = {
+    v: 1,
+    text: String(text || ""),
+    url: url || null,
+    kind,
+    marks: [],
+    adds: adds.map((step) => String(step).trim()).filter(Boolean),
+  };
+  const packed = zlib
+    .deflateRawSync(Buffer.from(JSON.stringify(data), "utf8"))
+    .toString("base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+  return `${SITE}/#recipe=z${packed}`;
 }
 
 // Wall-clock arithmetic in UTC fields, so "2026-12-07T18:00" stays 6:00 PM whatever the
@@ -137,4 +160,4 @@ function planText(chart, link) {
   return lines.join("\n");
 }
 
-module.exports = { planText, shareLink, wallMs, clockText };
+module.exports = { planText, shareLink, recipeLink, wallMs, clockText };

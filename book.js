@@ -352,6 +352,24 @@ const HEADINGS = [
 
 // Each line of the book with what it is: the title, the yield, a heading, an ingredient, a step,
 // or a note. The text is the book's, bullets and numbers included.
+// A card with no headings: numbered lines are steps, bulleted lines ingredients, and so is a
+// short line that starts with an amount ("1 whole chicken", "1/2 cup sugar"). Once the
+// ingredients have started, a full sentence is a step.
+const AMOUNT_START =
+  /^(\d+(\s+\d+\/\d+|\/\d+|\.\d+)?|[½¼¾⅓⅔⅛]|a pinch|pinch|a few|one|two|three|half)\b/i;
+
+function unheadedKind(text, lines) {
+  if (/^\d+[.)]\s/.test(text)) return "step";
+  if (/^[-•*]\s/.test(text)) return "ingredient";
+  if (AMOUNT_START.test(text) && text.length <= 70 && !/\.\s\S/.test(text)) {
+    return "ingredient";
+  }
+  if (lines.some((line) => line.kind === "ingredient") && /[.!]$/.test(text)) {
+    return "step";
+  }
+  return "note";
+}
+
 function parseBook(text) {
   const raw = String(text || "")
     .replace(/\r\n?/g, "\n")
@@ -398,12 +416,7 @@ function parseBook(text) {
           ? "step"
           : part === "notes"
             ? "note"
-            : // A paste with no headings: numbered lines are steps, bulleted lines ingredients.
-              /^\d+[.)]\s/.test(trimmed)
-              ? "step"
-              : /^[-•*]\s/.test(trimmed)
-                ? "ingredient"
-                : "note";
+            : unheadedKind(trimmed, lines);
     lines.push({ kind, text: trimmed });
   });
   return lines;
@@ -411,7 +424,8 @@ function parseBook(text) {
 
 const TIME_UNIT = "(?:minutes?|mins?|hours?|hrs?)";
 const TIME_SPAN = new RegExp(
-  `\\b(?:${NUMBER}|an?|one|half an?)\\s*(?:(?:-|–|to|or)\\s*${NUMBER}\\s*)?${TIME_UNIT}\\b`,
+  // "1 hr 10 min" is one time, so the cook marks it as one.
+  `\\b(?:${NUMBER}|an?|one|half an?)\\s*(?:(?:-|–|to|or)\\s*${NUMBER}\\s*)?${TIME_UNIT}\\b(?:,?\\s+(?:and\\s+)?\\d+\\s*(?:minutes?|mins?)\\b)?`,
   "gi",
 );
 const TEMP_SPAN =
@@ -452,6 +466,13 @@ function spansOf(line) {
 // A time span in minutes: "55 to 60 minutes" is 55..60, "1 1/2 hours" is 90..90.
 function minutesOf(text) {
   const words = String(text || "").toLowerCase();
+  const both = words.match(
+    /(\d+(?:\.\d+)?)\s*(?:hours?|hrs?),?\s+(?:and\s+)?(\d+)\s*(?:minutes?|mins?)/,
+  );
+  if (both) {
+    const total = Math.round(Number(both[1]) * 60 + Number(both[2]));
+    return { low: total, high: total };
+  }
   const hours = /\b(?:hours?|hrs?)\b/.test(words);
   const per = hours ? 60 : 1;
   const numbers = [...words.matchAll(new RegExp(NUMBER, "g"))]
@@ -509,7 +530,7 @@ function normalizeMark(raw, lines) {
     note,
     ink: INKS.includes(raw.ink) ? raw.ink : "pencil",
     kind: MARK_KINDS.includes(raw.kind) ? raw.kind : "book",
-    from: raw.from === "cook" ? "cook" : "you",
+    from: ["cook", "shared"].includes(raw.from) ? raw.from : "you",
     at: /^\d{4}-\d{2}-\d{2}$/.test(String(raw.at)) ? raw.at : null,
   };
 }

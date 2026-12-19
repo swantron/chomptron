@@ -2,19 +2,19 @@
 
 [![watchtron](https://img.shields.io/endpoint?url=https%3A%2F%2Fwatch.swantron.com%2Fbadge%2Fchomptron)](https://watch.swantron.com/)
 
-Plan the cook, then run it. Give chomptron a recipe, a link, a photo, or the name of the meal. It works out what to do on earlier days and when to start, then walks one cook through every step. Live at [chomptron.com](https://chomptron.com). Uses Google Gemini. No account.
+Your recipes, kept the way the card says them. Snap a recipe card, paste a recipe, or save a link: chomptron keeps the original (the photo, or the page's link), a copy you cook from, and your changes written beside the printed numbers. When it's time to cook, it times every step to your kitchen and when you eat. Live at [chomptron.com](https://chomptron.com). Uses Google Gemini. No account.
 
 The hosted service needs nothing from a caller. A Gemini key is only for running your own copy.
 
 ## What a cook does
 
-1. Put a recipe link, pasted recipe text, a photo of a recipe, or the meal in plain words in the box. A menu is two to five dishes planned as one meal.
-2. Add tweaks when the food should change: a diet, a spice level, a swap. Dietary needs cover an allergy, vegan, kosher, and the rest. Kosher changes the food and the tools.
-3. The kitchen on this device is remembered: ovens, burners, air fryer, griddle, smoker, sous vide, and the rest. Plans use that equipment.
-4. The plan shows work for earlier days (a thaw, a brine, a dish made ahead) and a cooking-day chart. One oven holds one temperature. Burners and the cook's hands are finite. Each step says what goes in, how much, and how to tell it's done. Ingredients sit under the chart.
-5. Cook mode times the steps and chimes once when the next one is due. Sound can be off. After the cook, the review remembers when a piece of gear ran long or short.
+1. Save a recipe: a photo of the card (read by the model, checked against the photo before it's saved), pasted text, or a link (copied from the page, no model call). The recipe is never edited after that. Photos live in this browser's IndexedDB; the text and everything else in localStorage, up to 100 recipes.
+2. Mark it up. Tap a time, temperature or amount to write yours beside it, in pencil (trying it) or pen (how this kitchen cooks it); the printed one stays. ✎ adds a note to a line, and "a step of your own" adds what the recipe leaves out (the Blackstone part, the rice cooker). After a cook, the review offers pencil marks from what actually ran long or short.
+3. Check the ingredients before the shop: tick what you have, and what's left is a list to send.
+4. Share it. The link carries the recipe text, where it's from, your marks and your steps, compressed into the link itself; no server keeps it. The photo stays on your device. Opening a link saves the recipe to Your recipes with its source cited.
+5. Cook it, when the timing helps: the plan is made from the recipe with your marks and steps in it, for your kitchen (ovens, burners, griddle, rice cooker, air fryer, smoker and the rest), with work for earlier days and a cooking-day chart. One oven holds one temperature; burners and the cook's hands are finite. Amounts are scaled in code, not by the model. Cook mode times the steps and chimes when the next one is due.
 
-Day, time, and headcount come from the words in the box. When they aren't there, chomptron asks. Plans stay in this browser, up to 100. A share link carries the plan in the link itself.
+No recipe? "I'll draft one" plans a meal from its name, and a menu plans two to five dishes as one meal. A draft has no original to check against. A plan's share link carries the plan in the link itself.
 
 Eight worked examples are public pages and open in the app: [roast chicken](https://chomptron.com/plans/roast-chicken), [enchiladas](https://chomptron.com/plans/enchiladas), [spaghetti and meatballs](https://chomptron.com/plans/spaghetti-and-meatballs), [pancake breakfast](https://chomptron.com/plans/pancake-breakfast), and for the holidays [Christmas prime rib dinner](https://chomptron.com/plans/christmas-dinner), [Christmas ham dinner](https://chomptron.com/plans/christmas-ham), [Christmas morning](https://chomptron.com/plans/christmas-morning) and [New Year's Eve for two](https://chomptron.com/plans/new-years-eve).
 
@@ -30,7 +30,11 @@ MCP Streamable HTTP, no authentication:
 claude mcp add --transport http chomptron https://chomptron.com/mcp
 ```
 
-One tool, `plan_cook`. Give exactly one of `recipe`, `url`, `meal`, `dishes` (2 to 5), or `steps`. Optional: `tweaks`, `people`, `mealAt`, `now` (local `YYYY-MM-DDTHH:MM`), `kitchen`, `burners`. The answer is the plan as text plus a `https://chomptron.com/#plan=…` link that opens cook mode.
+Two tools.
+
+`save_recipe`: give `recipe` (the text as the source writes it, with `source`, the page it came from) or `url` (a page chomptron copies), and optionally `addedSteps`. The answer is a `https://chomptron.com/#recipe=…` link: the recipe, its source and the added steps, deflated into the hash (the same link the site's Share makes). Opening it saves the recipe, cited, to that browser's recipes. No model call and no daily budget; a `url` counts as a page fetch against the hourly limit.
+
+`plan_cook`: give exactly one of `recipe`, `url`, `meal`, `dishes` (2 to 5), or `steps`. Optional: `tweaks`, `people`, `mealAt`, `now` (local `YYYY-MM-DDTHH:MM`), `kitchen`, `burners`. The answer is the plan as text plus a `https://chomptron.com/#plan=…` link that opens cook mode, and for a `recipe` or `url`, the `#recipe=` link that keeps the recipe itself.
 
 `steps` is for an assistant that already worked the cook out: up to 24 steps with `id`, `name`, `durationMinutes`, `uses`, and optionally `ovenF`, `after`, `dish`, `attended`, `holdMinutes`, `adds`, `doneTest`, `nudge`, `tip`, and no start times. chomptron times them with the solver and lists anything that still can't fit. There's no model call, so it isn't charged to the daily budget.
 
@@ -38,7 +42,7 @@ The website allows 30 plans an hour per address (`REST_HOURLY_RECIPE_LIMIT`). As
 
 ## Privacy
 
-[chomptron.com/privacy](https://chomptron.com/privacy). Plans stay on the device. Recipe text and photos go to Gemini to build the plan and are not written to a database or to the event log.
+[chomptron.com/privacy](https://chomptron.com/privacy). Recipes, their photos, marks and plans stay on the device. Recipe text and photos go to Gemini to read a photo or build a plan and are not written to a database or to the event log.
 
 ## Local development
 

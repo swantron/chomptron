@@ -1,6 +1,6 @@
 # chomptron
 
-> chomptron plans a home cook. Give it a recipe, a link to one, or a meal in plain words, and it returns a timed plan: work for earlier days (thaws, brines, make-ahead), then a cooking-day schedule that fits a home kitchen, with what goes in at each step, how much, and how to tell it's done. Free. Uses Google Gemini.
+> chomptron keeps a person's recipes the way the card or the page says them: the original (a photo, or the page it came from), a copy to cook from, and their own changes written beside the printed times and amounts. Recipes are shared and cited by link. When the timing helps, it plans the cook: work for earlier days (thaws, brines, make-ahead), then a cooking-day schedule that fits a home kitchen, with what goes in at each step, how much, and how to tell it's done. Free. Uses Google Gemini.
 
 ## Connect
 
@@ -8,9 +8,10 @@
 - No authentication required
 - Claude Code: `claude mcp add --transport http chomptron https://chomptron.com/mcp`
 
-## Tool
+## Tools
 
-- `plan_cook`: give exactly one of `recipe` (pasted text), `url` (a recipe page), `meal` (plain words), `dishes` (2 to 5 of those, for a menu such as a holiday dinner cooked together), or `steps` (steps you already worked out, without start times: chomptron schedules them to fit one oven, the burners and one cook's hands, adds the oven heats, and says what can't fit). Optional: `tweaks` (a diet, spice level or swap, such as "vegetarian, spicy" or "kosher"), `people`, `mealAt` and `now` (the person's local time, `YYYY-MM-DDTHH:MM`), `kitchen` (equipment ids) and `burners`. Returns the plan as text and a chomptron.com link that opens it in cook mode, where each step is timed and chimes when it's due, and the rest re-plans if a step runs long.
+- `save_recipe`: give `recipe` (the full text as the source writes it, with `source`, the page it came from) or `url` (a page chomptron copies), and optionally `addedSteps` (the person's own steps the recipe leaves out). Returns a chomptron.com link that saves the recipe, cited, to the person's chomptron recipes in their browser, ready to mark up, check ingredients against, share and cook from. The recipe travels in the link; nothing is stored on the server. Free, no model call.
+- `plan_cook`: give exactly one of `recipe` (pasted text), `url` (a recipe page), `meal` (plain words), `dishes` (2 to 5 of those, for a menu such as a holiday dinner cooked together), or `steps` (steps you already worked out, without start times: chomptron schedules them to fit one oven, the burners and one cook's hands, adds the oven heats, and says what can't fit). Optional: `tweaks` (a diet, spice level or swap, such as "vegetarian, spicy" or "kosher"), `people`, `mealAt` and `now` (the person's local time, `YYYY-MM-DDTHH:MM`), `kitchen` (equipment ids) and `burners`. Returns the plan as text and a chomptron.com link that opens it in cook mode, where each step is timed and chimes when it's due, and the rest re-plans if a step runs long. A `recipe` or `url` also returns a link that saves the recipe as written, cited.
 
 ## Limits
 

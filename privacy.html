@@ -8,7 +8,7 @@
     <title>Privacy — chomptron</title>
     <meta
       name="description"
-      content="Chomptron keeps plans on this device. Recipe text and photos go to Gemini to build the plan and are not stored."
+      content="Chomptron keeps your recipes, their photos and your marks on this device. Recipe text and photos go to Gemini to read them or build a plan and are not stored."
     />
     <link rel="canonical" href="https://chomptron.com/privacy" />
     <meta name="robots" content="index, follow" />
@@ -43,49 +43,56 @@
 
         <h2>What I send out</h2>
         <p>
-          To build a plan I send Google's Gemini API the recipe you paste, the
-          text of a recipe page you link, the photos you give me, the meal in
-          your words, your tweaks, how many people are eating, when you eat, and
-          which equipment your kitchen has. Photos shrink on this device before
-          they leave. I use the answer to build the plan. I don't write the
-          recipe, the photos, or your words into a database, and I don't put
-          them in my logs.
+          To read a photo of a recipe I send it to Google's Gemini API. To time
+          a cook I send Gemini the recipe with your marks and your own steps in
+          it, the meal in your words if you asked me to draft one, your notes
+          for the cook, how many people are eating, when you eat, and which
+          equipment your kitchen has. Photos shrink on this device before they
+          leave. I use the answer to write out the recipe or build the plan. I
+          don't write the recipe, the photos, or your words into a database, and
+          I don't put them in my logs.
         </p>
         <p>
           When you give me a link, I fetch that page myself and say I'm
-          chomptron. Some sites refuse. The recipe text then goes to Gemini, as
-          above.
+          chomptron, and send the recipe I find on it back to you. Saving it
+          doesn't involve Gemini; timing a cook from it does, as above. Some
+          sites refuse.
         </p>
 
         <h2>What stays on this device</h2>
         <p>
-          Your plans, up to 100, stay in this browser. A plan from a recipe
-          keeps that recipe's text with it (what you pasted, what was read from
-          your photo, or what was read from the link) and the marks you write on
-          it. So do your kitchen, the theme, whether sound is on, which cooks
-          have finished, and whether a piece of gear ran long or short last
-          time. Clear this site's data, or clear your plans in the app, and
-          they're gone. Another browser does not have them.
+          Your recipes, up to 100, stay in this browser: the recipe's text (what
+          you pasted, what was read from your photo, or what was copied from the
+          link, with the link), the photos it was read from, the marks and steps
+          you add, what you ticked as having, and any plan made from it. So do
+          your kitchen, the theme, whether sound is on, which cooks have
+          finished, and whether a piece of gear ran long or short last time.
+          Clear this site's data, or clear your recipes in the app, and they're
+          gone, photos too. Another browser does not have them.
         </p>
 
         <h2>A link you share</h2>
         <p>
-          Share puts the whole plan in the link, but not the recipe's text or
-          your marks on it. Opening that link does not send the plan back to me.
-          Anyone who has the link can read the plan.
+          Sharing a recipe puts its text, the link it came from, your marks and
+          your own steps in the link itself, but not its photos. Sharing a plan
+          puts the whole plan in the link, without the recipe or your marks.
+          Neither is kept on my server: opening the link reads it in the
+          browser, and a recipe link saves the recipe to that browser's recipes.
+          Anyone who has the link can read what's in it.
         </p>
 
         <h2>What I count</h2>
         <p>
-          I count that a plan was made or failed, a cook started, finished or
-          was left, a plan was shared, or an example was opened. The count
-          records the kind of input (a link, pasted text, a photo, a named meal,
-          a menu, or steps an assistant sent), whether there were tweaks, the
-          site a linked recipe came from, and how many dishes, links or photos
-          there were. A failed plan records why in a word, such as "site
-          blocked" or "planner busy". A cook that was left records how far it
-          got, in quarters. It does not include what you typed. Those lines sit
-          in Google Cloud Logging for about 30 days.
+          I count that a recipe was saved, read from a link or shared, a plan
+          was made or failed, a cook started, finished or was left, a plan was
+          shared, or an example was opened. The count records the kind of input
+          (a link, pasted text, a photo, a named meal, a menu, or steps an
+          assistant sent), whether there were tweaks, the site a linked recipe
+          came from, and how many dishes, links or photos there were. A failed
+          plan records why in a word, such as "site blocked" or "planner busy".
+          A cook that was left records how far it got, in quarters. It does not
+          include what you typed. Those lines sit in Google Cloud Logging for
+          about 30 days.
         </p>
         <p>
           Your address is counted in memory so one address can't use the free

@@ -183,9 +183,9 @@ const guide = fs.readFileSync("./guide.js", "utf8");
   const html = fs.readFileSync("./index.html", "utf8");
   assert(
     guide.includes("let pickedKind = null;") &&
-      html.includes('placeholder="e.g. pulled pork sandwiches') &&
-      html.includes('id="examplePreview"') &&
-      guide.includes("renderExamplePreview();") &&
+      html.includes('placeholder="Paste a recipe, or a link to one"') &&
+      html.includes('id="exampleCard"') &&
+      guide.includes("renderExampleCard();") &&
       html.includes(
         "I only plan with this gear, so the method fits your kitchen.",
       ) &&
@@ -197,7 +197,7 @@ const guide = fs.readFileSync("./guide.js", "utf8");
       guide.includes(
         'keys.push("Hatched breaks are long waits, drawn short.")',
       ),
-    "first visit shows a plan, and a cook gets in-page questions and a quiet header",
+    "first visit shows a recipe in use, and a cook gets in-page questions and a quiet header",
   );
 }
 {
@@ -516,6 +516,97 @@ CUT_OFF`);
       /if \(key === bookKey\) return;/.test(guideCode) &&
       toolsCode.includes("ChompBook.proposePencils("),
     "a new headcount on a book's plan scales on the page, marks are saved with the plan, the clock doesn't redraw a mark being typed, and the review offers pencil marks",
+  ); // A card pasted with no headings still has its ingredients found, for the pantry check.
+  const card = Book.parseBook(`Coconut Rice
+Serves 4
+1 1/2 cups jasmine rice
+2 tbsp coconut oil
+Rinse the rice. Cook it in the rice cooker, 1 hr 10 min.`);
+  assert(
+    card.map((line) => line.kind).join(" ") ===
+      "title yield ingredient ingredient step" &&
+      Book.spansOf(card[4]).some(
+        (span) => span.text === "1 hr 10 min" && span.kind === "time",
+      ) &&
+      Book.minutesOf("1 hr 10 min").low === 70 &&
+      Book.minutesOf("1 hour and 5 minutes").high === 65 &&
+      Book.minutesOf("20-25 minutes").high === 25,
+    "an unheaded card's amount lines are ingredients, and 1 hr 10 min is one time of 70 minutes",
+  );
+  const appCode = fs.readFileSync("./app.js", "utf8");
+  assert(
+    /app\.post\("\/api\/recipe\/link"[\s\S]*?checkRestBudget\(req\)[\s\S]*?fetchRecipePage\(link\)/.test(
+      serverCode,
+    ) &&
+      !/app\.post\("\/api\/recipe\/link"[\s\S]*?generate\w*\([\s\S]*?\n\}\);/.test(
+        serverCode.slice(
+          serverCode.indexOf('app.post("/api/recipe/link"'),
+          serverCode.indexOf('app.post("/api/plan/translate"'),
+        ),
+      ) &&
+      guideCode.includes('fetch("/api/recipe/link"') &&
+      /if \(input\.kind === "link" \|\| input\.kind === "paste"\) \{\s*await saveBookFromBox\(input\);/.test(
+        guideCode,
+      ) &&
+      guideCode.includes("recipe: text,") &&
+      guideCode.includes("const text = plannedText();"),
+    "a link or a pasted recipe is saved as it is (a link costs a page fetch, not a model call), and Cook it plans the recipe with the cook's marks and steps",
+  );
+  assert(
+    appCode.includes('indexedDB.open("chomptron", 1)') &&
+      /function removeHistoryRecipe\(id\) \{\s*RecipeManager\.deleteRecipe\(id\);\s*PhotoStore\.remove\(id\);/.test(
+        appCode,
+      ) &&
+      appCode.includes("PhotoStore.remove(oldest.r.id)") &&
+      appCode.includes("PhotoStore.remove(recipes.pop().id)") &&
+      appCode.includes("PhotoStore.clear();") &&
+      guideCode.includes("session.pendingPhotos = images;") &&
+      guideCode.includes("PhotoStore.put(session.id, photos)") &&
+      page.includes('id="photoCheck"') &&
+      page.includes('id="bookOriginal"'),
+    "the photos a recipe was read from are kept in IndexedDB beside it, shown before saving and on its page, and go when it goes",
+  );
+  assert(
+    guideCode.includes('new CompressionStream("deflate-raw")') &&
+      guideCode.includes("#recipe=${await packRecipe(data)}") &&
+      /function openSharedRecipe\(\)[\s\S]*?from: "shared"/.test(guideCode) &&
+      guideCode.includes("safeLink(data.url)") &&
+      Book.normalizeMark(
+        {
+          line: 4,
+          start: card[4].text.indexOf("1 hr 10 min"),
+          end: card[4].text.indexOf("1 hr 10 min") + 11,
+          value: "1 hr 20 min",
+          from: "shared",
+        },
+        card,
+      ).from === "shared" &&
+      serverCode.includes('"recipe_shared"') &&
+      serverCode.includes('"recipe_saved"'),
+    "a shared recipe carries its text, source, marks and steps in the link, and the marks stay the sender's",
+  );
+  assert(
+    guideCode.includes("function renderShopping(lines)") &&
+      guideCode.includes('item.line.kind === "ingredient"') &&
+      guideCode.includes("bookAdds: session.bookAdds") &&
+      guideCode.includes("have: session.have") &&
+      page.includes('onclick="addOwnStep()"') &&
+      page.includes('onclick="toggleChecking()"'),
+    "a recipe has a pantry check that makes the shopping list, and the cook's own steps",
+  );
+  const Plan = require("./plan.js");
+  assert(
+    Plan.stepUses({ lane: "Rice cooker" }) === "rice-cooker" &&
+      serverCode.includes("air-fryer, rice-cooker, sous-vide"),
+    "a rice cooker is gear the planner can use",
+  );
+  assert(
+    /planFromRecipe\(\s*\{ \.\.\.body, recipe: args\.recipe, url: args\.url \},\s*\{ \.\.\.options, out \},?\s*\)/.test(
+      serverCode,
+    ) &&
+      serverCode.includes("recipeLink({") &&
+      fs.readFileSync("./server.json", "utf8").includes('"version": "3.1.0"'),
+    "plan_cook on a recipe also returns the link that keeps it, and the registry version moved",
   );
 }
 {
@@ -897,7 +988,7 @@ assert(
   "Enter in the ingredient box does not submit",
 );
 assert(
-  /class="history-toggle"[\s\S]{0,200}Your plans/.test(html),
+  /class="history-toggle"[\s\S]{0,200}Your recipes/.test(html),
   "history button has a name",
 );
 assert(html.includes("<h1"), "page has an h1");
@@ -1575,7 +1666,7 @@ assert(
   !html.includes('id="mealDayInput"') &&
     !html.includes('id="haveInput"') &&
     !html.includes('type="datetime-local"') &&
-    /Give me a recipe, a link, a photo/.test(html) &&
+    /Start with one you already cook/.test(html) &&
     !html.includes("I read links"),
   "chomptron asks for the details in one box instead of a form",
 );
@@ -1686,7 +1777,7 @@ assert(
 );
 assert(
   serverCode.includes("reason: failureReason(error)") &&
-    serverCode.split("reason: failureReason(error)").length === 6 &&
+    serverCode.split("reason: failureReason(error)").length === 8 &&
     serverCode.includes("text: assistantError(error)") &&
     serverCode.includes("call plan_cook again with recipe set to") &&
     fs.readFileSync("./recipe-page.js", "utf8").includes('"site_blocked"') &&
@@ -2793,13 +2884,20 @@ assert(
   }
 }
 assert(
-  html.includes("Give me a recipe, a link, a photo") &&
-    guide.includes(
-      '"Give me a recipe, a link, a photo, or just the name of the meal."',
+  html.includes("Start with one you already cook.") &&
+    guide.includes('"Start with one you already cook."') &&
+    html.includes("<h1>Your recipes, kept the way the card says them.</h1>") &&
+    !/language model|solver/i.test(
+      html.slice(
+        html.indexOf('class="start-hero"'),
+        html.indexOf('class="bot-say"'),
+      ),
     ) &&
-    html.includes("<h1>Dinner is a scheduling problem. I solve it.</h1>") &&
-    html.indexOf('class="start-hero"') < html.indexOf('class="bot-say"'),
-  "the start page leads with what chomptron does, then how to give it a meal",
+    html.indexOf('class="start-hero"') < html.indexOf('class="bot-say"') &&
+    html.indexOf('data-kind="photo"') < html.indexOf('data-kind="paste"') &&
+    !html.includes('data-kind="describe"') &&
+    html.includes("No recipe? I'll draft one"),
+  "the start page leads with the card, photo first, and drafting a meal is the side door",
 );
 assert(!/We'll|we'll/.test(html), "the page speaks as chomptron, not 'we'");
 assert(
@@ -3595,6 +3693,67 @@ setTimeout(() => {
               text.includes("Stove: steak: Sear the steaks") &&
               !text.includes("still doesn't fit"),
             "plan_cook times an assistant's own steps, adding the oven heat",
+          );
+          // save_recipe: no model call, a link that carries the recipe, its source and steps.
+          const mcpCall = async (id, method, params) => {
+            const response = await fetch(`${base}/mcp`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json, text/event-stream",
+                "x-synthetic-run-id": "test",
+              },
+              body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
+            });
+            const body = await response.text();
+            return JSON.parse(
+              body.includes("data: ")
+                ? body.split("data: ")[1].split("\n")[0]
+                : body,
+            );
+          };
+          const listed = await mcpCall(2, "tools/list", {});
+          const saved = await mcpCall(3, "tools/call", {
+            name: "save_recipe",
+            arguments: {
+              recipe:
+                "Coconut Rice\nServes 4\n1 1/2 cups jasmine rice\n2 tbsp coconut oil",
+              source: "https://example.com/coconut-rice",
+              addedSteps: ["Rice in the rice cooker, white rice setting"],
+            },
+          });
+          const both = await mcpCall(4, "tools/call", {
+            name: "save_recipe",
+            arguments: { recipe: "x", url: "https://example.com/" },
+          });
+          const savedText = saved.result.content[0].text;
+          const packed = savedText.match(/#recipe=z([A-Za-z0-9_-]+)/);
+          const carried =
+            packed &&
+            JSON.parse(
+              require("zlib")
+                .inflateRawSync(
+                  Buffer.from(
+                    packed[1].replace(/-/g, "+").replace(/_/g, "/"),
+                    "base64",
+                  ),
+                )
+                .toString(),
+            );
+          assert(
+            listed.result.tools.map((tool) => tool.name).join(",") ===
+              "save_recipe,plan_cook" &&
+              !saved.result.isError &&
+              savedText.startsWith(
+                "Coconut Rice, from https://example.com/coconut-rice.",
+              ) &&
+              carried.text.startsWith("Coconut Rice\nServes 4") &&
+              carried.url === "https://example.com/coconut-rice" &&
+              carried.kind === "link" &&
+              carried.adds[0] ===
+                "Rice in the rice cooker, white rice setting" &&
+              both.result.isError,
+            "save_recipe returns a link that carries the recipe, its source and the cook's steps",
           );
         } catch (error) {
           assert(

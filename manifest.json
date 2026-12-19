@@ -2,7 +2,7 @@
   "id": "/",
   "short_name": "Chomptron",
   "name": "Chomptron",
-  "description": "Plan the cook, then walk through every step.",
+  "description": "Your recipes, with the original kept and your changes beside it.",
   "icons": [
     {
       "src": "/chomptron_192x192.png",

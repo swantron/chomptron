@@ -51,6 +51,18 @@ const session = {
   fromPhoto: false,
   // Pencil marks offered after a cook that the cook passed on.
   skippedPencils: new Set(),
+  // Which page shows: the start screen, a recipe, or its timed plan.
+  view: "start",
+  // Steps the cook adds that the recipe doesn't have ("Sear it on the Blackstone").
+  bookAdds: [],
+  // The ingredient lines (by index) the cook has, while checking before a shop.
+  have: [],
+  checking: false,
+  // The photos just read into the box, kept with the recipe when it's saved.
+  pendingPhotos: null,
+  // The open recipe's original photos, loaded from the photo store.
+  photos: [],
+  photosFor: null,
 };
 
 function $(id) {
@@ -60,6 +72,8 @@ function $(id) {
 // What's in the box: a link to read, a pasted recipe, or a meal in the person's words.
 // A link can carry notes around it ("for 6 on Sunday https://...").
 function readInput(text) {
+  // Words read from a photo are a recipe, however short, even with a link in them.
+  if (session.fromPhoto && text.trim()) return { kind: "paste" };
   const match = text.match(/https?:\/\/[^\s<>"']+/i);
   if (match) {
     const url = match[0].replace(/[).,;!?]+$/, "");
@@ -70,7 +84,16 @@ function readInput(text) {
     };
   }
   if (!text.trim()) return { kind: "empty" };
-  return { kind: looksLikeRecipe(text) ? "paste" : "describe" };
+  if (looksLikeRecipe(text)) return { kind: "paste" };
+  // Short of a full recipe, the pill picked says which it is; with none, a few lines with
+  // amounts on them are a card, and a sentence is a meal to draft.
+  if (pickedPill === "describe") return { kind: "describe" };
+  if (pickedPill === "paste") return { kind: "paste" };
+  const lines = text.split("\n").filter((line) => line.trim());
+  const amounts = lines.filter((line) =>
+    /^\s*([-*•]\s*)?(\d|[½¼¾⅓⅔⅛])/.test(line),
+  ).length;
+  return { kind: lines.length >= 3 && amounts >= 2 ? "paste" : "describe" };
 }
 
 function siteOf(url) {
@@ -90,9 +113,15 @@ const KIND_EXAMPLES = {
 // Empty box: the last pill the person picked. Nothing is picked on a first visit, so the box
 // doesn't look like a meal is already chosen; typing or pasting picks the pill.
 let pickedKind = null;
+// The pill the person tapped, which settles a box that could be either a short card or a meal.
+let pickedPill = null;
 
 function renderInputKind() {
-  if (!$("ingredients").value.trim()) session.fromPhoto = false;
+  if (!$("ingredients").value.trim()) {
+    session.fromPhoto = false;
+    session.pendingPhotos = null;
+  }
+  renderPhotoCheck();
   const input = readInput($("ingredients").value);
   const kind = input.kind === "empty" ? pickedKind : input.kind;
   if (input.kind !== "empty") pickedKind = input.kind;
@@ -101,25 +130,28 @@ function renderInputKind() {
     pill.classList.toggle("is-on", on);
     pill.setAttribute("aria-pressed", on ? "true" : "false");
   });
-  let line = "Give me a recipe, a link, a photo, or just the name of the meal.";
-  let action = "Plan it";
+  let line = "Start with one you already cook.";
+  let action = "Save the recipe";
   if (input.kind === "link") {
-    line = `Recipe on ${siteOf(input.url)}. I'll read it from the page.`;
-    action = "Read the recipe";
+    line = `Recipe on ${siteOf(input.url)}. I'll copy it here and keep the link to it.`;
   } else if (input.kind === "paste") {
-    line = "Recipe received. I'll time every step.";
-    action = "Plan this recipe";
+    line = session.fromPhoto
+      ? "Check the words against your photo, then save it."
+      : "Recipe received. Save it, and cook from it whenever you like.";
+    if (session.fromPhoto) action = "Looks right, save it";
   } else if (input.kind === "describe") {
     const text = $("ingredients").value;
     const missing = [
       ChompPlan.saysWhen(text) ? null : "the day",
       ChompPlan.saysPeople(text) ? null : "the headcount",
     ].filter(Boolean);
-    line = missing.length
-      ? `Enough to plan. I'll ask for ${missing.join(" and ")} next.`
-      : "Enough to plan. Send it when you're ready.";
+    line = `No recipe? I'll draft one and time it. A draft has no original to check against.${missing.length ? ` I'll ask for ${missing.join(" and ")} next.` : ""}`;
+    action = "Draft and plan it";
+  } else if (pickedKind === "describe") {
+    line = "Name the meal and I'll draft a recipe and time it.";
+    action = "Draft and plan it";
   } else if (pickedKind === "link") {
-    line = "Paste a recipe link. I'll read the page.";
+    line = "Paste a recipe link. I'll copy the recipe and keep the link.";
   } else if (pickedKind === "paste") {
     line = "Paste the ingredients and the steps.";
   }
@@ -212,6 +244,38 @@ function say(line) {
   box.classList.add("is-new");
 }
 
+// The photo beside the words read from it, so a misread amount is caught before it's saved.
+function renderPhotoCheck() {
+  const box = $("photoCheck");
+  const photos = session.fromPhoto ? session.pendingPhotos || [] : [];
+  box.hidden = !photos.length;
+  if (box.hidden) {
+    $("photoThumbs").replaceChildren();
+    return;
+  }
+  if ($("photoThumbs").childElementCount === photos.length) return;
+  $("photoThumbs").replaceChildren(
+    ...photos.map((photo, index) => photoImage(photo, index)),
+  );
+}
+
+function photoImage(photo, index) {
+  const image = document.createElement("img");
+  image.src = `data:${photo.mimeType};base64,${photo.data}`;
+  image.alt = `The original, photo ${index + 1}`;
+  image.className = "original-photo";
+  image.tabIndex = 0;
+  const zoom = () => image.classList.toggle("is-zoomed");
+  image.addEventListener("click", zoom);
+  image.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      zoom();
+    }
+  });
+  return image;
+}
+
 function pickKind(kind) {
   // A photo isn't typed into the box: it opens the camera or the photo library, and what
   // chomptron reads from it lands in the box as a pasted recipe.
@@ -220,6 +284,7 @@ function pickKind(kind) {
     return;
   }
   pickedKind = kind;
+  pickedPill = kind;
   if (readInput($("ingredients").value).kind === "empty") {
     $("ingredients").placeholder = KIND_EXAMPLES[kind];
   }
@@ -305,11 +370,13 @@ async function readPhotos(fileList) {
     }
     $("ingredients").value = data.recipe;
     session.fromPhoto = true;
+    session.pendingPhotos = images;
+    $("photoThumbs").replaceChildren();
     renderInputKind();
     say(
       data.cutOff
         ? "The photos stop partway through the steps. Add a photo of the rest, or type it in below."
-        : "Here's the recipe from your photo. Check the amounts, then plan it.",
+        : "Here's the recipe from your photo. Check the words against it, then save it.",
     );
     $("ingredients").focus();
     $("ingredients").setSelectionRange(0, 0);
@@ -683,36 +750,60 @@ function dayName(day) {
 
 function rememberChart() {
   const chart = session.chart;
-  if (!chart) return;
-  const text = `**Recipe Name:** ${chart.title}\n\n${chart.summary || ""}\n`;
+  if (!chart && !session.book) return;
+  // A recipe is named by its own title; a draft or a menu by its plan's.
+  const name = session.book ? bookTitle(session.book) : chart.title;
+  const text = `**Recipe Name:** ${name}\n\n${(chart && chart.summary) || ""}\n`;
   if (!session.id) {
-    session.id = RecipeManager.saveRecipe(
-      session.sourceText || chart.title,
-      text,
-      {},
-    );
+    session.id = RecipeManager.saveRecipe(session.sourceText || name, text, {});
   }
   RecipeManager.updateRecipe(session.id, {
-    chart,
-    guideStage: session.stage,
+    chart: chart || null,
+    guideStage: chart ? session.stage : null,
     startedAt: session.startedAt,
     leftAt: null,
     marks: session.marks,
     log: session.log,
     book: session.book,
     bookMarks: session.bookMarks,
+    bookAdds: session.bookAdds,
+    have: session.have,
     marksPlanned: session.marksPlanned,
-    recipeName: chart.title,
+    recipeName: name,
     request: session.request,
   });
   RecipeManager.currentRecipeId = session.id;
   updateFavoriteButton();
 }
 
-function showChartPanel(show) {
-  $("chartPanel").classList.toggle("hidden", !show);
-  $("startPanel").classList.toggle("hidden", show);
-  document.body.classList.toggle("has-recipe", show);
+function showView(view) {
+  session.view = view;
+  $("startPanel").classList.toggle("hidden", view !== "start");
+  $("recipePanel").classList.toggle("hidden", view !== "recipe");
+  $("chartPanel").classList.toggle("hidden", view !== "plan");
+  document.body.classList.toggle("has-recipe", view !== "start");
+}
+
+function showRecipe() {
+  if (!session.book) return;
+  bookEditing = null;
+  addEditing = null;
+  bookKey = "";
+  const planned =
+    session.request &&
+    session.request.payload &&
+    session.request.payload.tweaks;
+  $("tweaksInput").value = planned || "";
+  showView("recipe");
+  renderBook();
+  window.scrollTo({ top: 0 });
+}
+
+function showPlan() {
+  if (!session.chart) return;
+  showView("plan");
+  render();
+  window.scrollTo({ top: 0 });
 }
 
 function openPlan(chart, stage, startedAt, marks) {
@@ -734,7 +825,7 @@ function openPlan(chart, stage, startedAt, marks) {
   $("loadingIndicator").classList.add("hidden");
   $("favoriteBtn").hidden = false;
   $("shareBtn").hidden = false;
-  showChartPanel(true);
+  showView("plan");
   render();
   if (session.stage === "cook") startClock();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -744,6 +835,8 @@ function openPlan(chart, stage, startedAt, marks) {
 function receiveChart(chart, book = null) {
   session.book = book;
   session.bookMarks = [];
+  session.bookAdds = [];
+  session.have = [];
   session.marksPlanned = "";
   session.skippedPencils = new Set();
   openPlan(chart, "plan");
@@ -766,18 +859,59 @@ function hidePlanParts() {
   ].forEach((id) => $(id).classList.add("hidden"));
 }
 
+// The recipe parts of a saved record: the book, the cook's marks and steps, the pantry check.
+function loadBook(record) {
+  session.book =
+    record.book && typeof record.book.text === "string" ? record.book : null;
+  session.bookMarks = session.book
+    ? ChompBook.normalizeMarks(
+        record.bookMarks,
+        ChompBook.parseBook(session.book.text),
+      )
+    : [];
+  session.bookAdds = Array.isArray(record.bookAdds)
+    ? record.bookAdds.map((step) => String(step).slice(0, 300)).filter(Boolean)
+    : [];
+  session.have = Array.isArray(record.have)
+    ? record.have.filter(Number.isInteger)
+    : [];
+  session.checking = false;
+  session.marksPlanned = String(record.marksPlanned || "");
+  session.skippedPencils = new Set();
+}
+
+// A recipe saved without a plan yet: its page, with Cook it.
+function openRecipeRecord(record) {
+  stopClock();
+  hideError();
+  $("loadingIndicator").classList.add("hidden");
+  session.chart = null;
+  session.stage = "plan";
+  session.startedAt = null;
+  session.marks = {};
+  session.log = {};
+  session.whenOpen = false;
+  session.id = record.id || null;
+  session.sourceText = record.ingredients || "";
+  session.request = record.request || null;
+  document.body.classList.remove("is-cooking");
+  loadBook(record);
+  RecipeManager.currentRecipeId = session.id;
+  showRecipe();
+}
+
 function showStoredChart(record) {
+  if (
+    record &&
+    record.book &&
+    typeof record.book.text === "string" &&
+    !(record.chart && record.chart.steps)
+  ) {
+    openRecipeRecord(record);
+    return;
+  }
   if (record && record.chart && record.chart.steps) {
-    session.book =
-      record.book && typeof record.book.text === "string" ? record.book : null;
-    session.bookMarks = session.book
-      ? ChompBook.normalizeMarks(
-          record.bookMarks,
-          ChompBook.parseBook(session.book.text),
-        )
-      : [];
-    session.marksPlanned = String(record.marksPlanned || "");
-    session.skippedPencils = new Set();
+    loadBook(record);
     openPlan(record.chart, record.guideStage, record.startedAt, record.marks);
     if (record.leftAt) RecipeManager.updateRecipe(record.id, { leftAt: null });
     session.log =
@@ -786,6 +920,8 @@ function showStoredChart(record) {
     session.sourceText = record.ingredients || "";
     session.request = record.request || null;
     updateFavoriteButton();
+    // A recipe opens on its page; a cook under way opens on the clock.
+    if (session.book && session.stage !== "cook") showRecipe();
     return;
   }
   // A recipe from before plans existed, or an old share link: show it as text.
@@ -793,7 +929,8 @@ function showStoredChart(record) {
   session.chart = null;
   session.stage = "start";
   session.id = record.id || null;
-  showChartPanel(true);
+  session.book = null;
+  showView("plan");
   hidePlanParts();
   $("favoriteBtn").hidden = !record.id;
   $("shareBtn").hidden = true;
@@ -838,6 +975,10 @@ async function submitGuide() {
     return;
   }
   const input = readInput(text);
+  if (input.kind === "link" || input.kind === "paste") {
+    await saveBookFromBox(input);
+    return;
+  }
   let endpoint = "/api/plan/build";
   let payload = { goal: text };
   let loading = "Working out the timing.";
@@ -893,6 +1034,108 @@ async function submitGuide() {
   } finally {
     $("generateBtn").disabled = false;
   }
+}
+
+// A recipe from the box, kept as it is: a link is copied from the page (no model call), a
+// pasted recipe or one read from a photo is kept as the cook checked it. The timed plan is
+// made later, from the recipe page.
+async function saveBookFromBox(input) {
+  const text = $("ingredients").value.trim();
+  const today = localDay(new Date());
+  hideError();
+  let book;
+  if (input.kind === "link") {
+    $("loadingIndicator").classList.remove("hidden");
+    $("loadingIndicator").querySelector("p").textContent =
+      `Copying the recipe from ${siteOf(input.url)}.`;
+    $("generateBtn").disabled = true;
+    try {
+      const response = await fetch("/api/recipe/link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: input.url }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "I couldn't read that page.");
+      }
+      book = {
+        kind: "link",
+        text: data.text,
+        url: data.url || input.url,
+        savedAt: today,
+      };
+    } catch (error) {
+      showError(error.message || "I couldn't read that page.");
+      return;
+    } finally {
+      $("loadingIndicator").classList.add("hidden");
+      $("generateBtn").disabled = false;
+    }
+  } else {
+    book = {
+      kind: session.fromPhoto ? "photo" : "paste",
+      text,
+      url: null,
+      savedAt: today,
+    };
+  }
+  const photos = book.kind === "photo" ? session.pendingPhotos : null;
+  const source = input.kind === "link" ? input.url : text.slice(0, 200);
+  clearBox();
+  // Words around a link ("for 6 on Sunday") are for the cook, not the recipe.
+  keepBook(book, [], [], source, photos);
+  if (input.kind === "link" && input.notes)
+    $("tweaksInput").value = input.notes;
+  track("recipe_saved", { input: book.kind });
+}
+
+function clearBox() {
+  pickedPill = null;
+  $("ingredients").value = "";
+  session.fromPhoto = false;
+  session.pendingPhotos = null;
+  renderInputKind();
+}
+
+// A new recipe in Your recipes, opened on its page. The same text saved before opens that one.
+// Photos it was read from are kept with it as the original.
+function keepBook(book, marks, adds, source, photos = null) {
+  const existing = RecipeManager.getRecipes().find(
+    (record) => record.book && record.book.text === book.text,
+  );
+  if (existing) {
+    loadRecipe(existing.id);
+    showToast("That recipe is already in Your recipes.");
+    return;
+  }
+  stopClock();
+  session.chart = null;
+  session.stage = "plan";
+  session.startedAt = null;
+  session.marks = {};
+  session.log = {};
+  session.request = null;
+  session.id = null;
+  session.sourceText = source;
+  session.book = book;
+  const lines = ChompBook.parseBook(book.text);
+  session.bookMarks = ChompBook.normalizeMarks(marks, lines);
+  session.bookAdds = adds;
+  session.have = [];
+  session.checking = false;
+  session.marksPlanned = "";
+  session.skippedPencils = new Set();
+  rememberChart();
+  if (photos && photos.length) {
+    session.photosFor = session.id;
+    session.photos = photos;
+    PhotoStore.put(session.id, photos);
+  }
+  showRecipe();
+  showToast(
+    book.sharedAt ? "Saved to Your recipes." : "Saved. It's in Your recipes.",
+  );
 }
 
 // Several dishes, one kitchen: the menu planner fits them together.
@@ -1206,13 +1449,15 @@ function shareChart() {
 function backToStart() {
   if (session.stage === "cook" && !finished()) {
     askInPage(
-      document.querySelector(".new-plan"),
-      "Leave this cook? It stays in Your plans, and opening it picks the clock back up.",
+      document.querySelector(
+        session.view === "recipe" ? ".recipe-done" : ".new-plan",
+      ),
+      "Leave this cook? It stays in Your recipes, and opening it picks the clock back up.",
       "Leave the cook",
       "Keep cooking",
       () => {
         trackLeft();
-        // Your plans says it was left, not that it's cooking.
+        // Your recipes says it was left, not that it's cooking.
         if (session.id)
           RecipeManager.updateRecipe(session.id, { leftAt: Date.now() });
         resetToStart();
@@ -1241,8 +1486,12 @@ function resetToStart() {
   session.bookMarks = [];
   session.marksPlanned = "";
   session.fromPhoto = false;
+  session.bookAdds = [];
+  session.have = [];
+  session.checking = false;
+  session.pendingPhotos = null;
   RecipeManager.currentRecipeId = null;
-  showChartPanel(false);
+  showView("start");
   hideError();
   if (location.hash) history.replaceState(null, "", location.pathname);
   window.scrollTo({ top: 0 });
@@ -1471,10 +1720,11 @@ function renderChomp() {
 
 function render() {
   const chart = session.chart;
+  renderBook();
   if (!chart) return;
   $("chartTitle").textContent = chart.title;
   // The tab names the meal on screen, so a cook with several tabs can find it.
-  document.title = `${chart.title} - Chomptron`;
+  if (session.view === "plan") document.title = `${chart.title} - Chomptron`;
   $("chartSummary").textContent = chart.summary;
   $("chartSummary").hidden = session.stage === "cook";
   const source = session.stage !== "cook" && chart.sourceUrl;
@@ -1489,11 +1739,11 @@ function render() {
   renderPrep();
   renderNeed();
   renderChart();
-  renderBook();
+  renderPlanRecipe();
   renderChomp();
   renderLive();
   renderActions();
-  // At the stove the header holds nothing to tap by mistake; Your plans keeps its copy.
+  // At the stove the header holds nothing to tap by mistake; Your recipes keeps its copy.
   const cooking = session.stage === "cook";
   $("favoriteBtn").hidden = cooking;
   $("shareBtn").hidden = cooking;
@@ -1701,111 +1951,641 @@ function bookDate(day) {
   });
 }
 
-function bookSourceLine(book) {
-  const when = book.savedAt ? `, ${bookDate(book.savedAt)}` : "";
-  if (book.kind === "link" && book.url) {
-    return `Read from ${siteOf(book.url)}${when}. Kept here, so the recipe stays if the page goes.`;
-  }
-  if (book.kind === "photo") {
-    return `Read from your photo${when}. If a word was misread, mark it and tick "read wrong".`;
-  }
-  return `As you pasted it${when}.`;
+function bookTitle(book) {
+  const first = ChompBook.parseBook(book.text).find(
+    (line) => line.kind === "title",
+  );
+  const name = first ? first.text.replace(/^[#*\s]+|[*\s]+$/g, "") : "";
+  return (name || "Recipe").slice(0, 80);
 }
 
+// What the plan is made from: the book with the cook's marks in it, and their own steps.
+function recipeSignature() {
+  const marks = marksSignature(session.bookMarks);
+  return session.bookAdds.length
+    ? `${marks}+${session.bookAdds.join("|")}`
+    : marks;
+}
+
+function plannedText() {
+  const text = ChompBook.markedText(bookLines(), session.bookMarks);
+  if (!session.bookAdds.length) return text;
+  return `${text}\n\nThe cook's own steps, which the recipe leaves out:\n${session.bookAdds
+    .map((step) => `- ${step}`)
+    .join("\n")}`;
+}
+
+function plannedTweaks() {
+  return (
+    (session.request &&
+      session.request.payload &&
+      session.request.payload.tweaks) ||
+    ""
+  );
+}
+
+// Where the recipe came from, with the page linked: the cite that travels with it.
+function renderBookSource(book) {
+  const line = $("bookSource");
+  line.replaceChildren();
+  const when = book.savedAt ? ` on ${bookDate(book.savedAt)}` : "";
+  if (book.sharedAt) {
+    line.append(`Shared with you on ${bookDate(book.sharedAt)}. `);
+  }
+  if (book.url) {
+    const link = document.createElement("a");
+    link.href = book.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = siteOf(book.url);
+    if (book.sharedAt) {
+      line.append("The recipe is from ", link, ".");
+    } else {
+      line.append(
+        "Copied from ",
+        link,
+        `${when}. Kept here, so it stays if the page goes.`,
+      );
+    }
+  } else if (book.kind === "photo") {
+    line.append(
+      book.sharedAt
+        ? "Read from a photo of the card; the photo stayed with whoever sent it."
+        : `Read from your photo${when}. If a word was misread, tap it and tick "read wrong".`,
+    );
+  } else if (book.kind === "example") {
+    line.append(
+      "An example. Mark it up, check the ingredients, or cook it with the clock.",
+    );
+  } else if (!book.sharedAt) {
+    line.append(`As you pasted it${when}.`);
+  }
+}
+
+// The original beside the copy: the card's photos, or for the example, the card itself.
+function renderOriginal(book) {
+  const figure = $("bookOriginal");
+  if (book.kind === "example") {
+    figure.hidden = false;
+    $("bookPhotos").replaceChildren(exampleCard(bookLines()));
+    return;
+  }
+  if (book.kind !== "photo" || !session.id) {
+    figure.hidden = true;
+    return;
+  }
+  if (session.photosFor !== session.id) {
+    const id = session.id;
+    session.photosFor = id;
+    session.photos = [];
+    figure.hidden = true;
+    PhotoStore.get(id).then((images) => {
+      if (session.id !== id || session.photosFor !== id) return;
+      session.photos = images;
+      if (session.book) renderOriginal(session.book);
+    });
+    return;
+  }
+  figure.hidden = !session.photos.length;
+  $("bookPhotos").replaceChildren(
+    ...session.photos.map((photo, index) => photoImage(photo, index)),
+  );
+}
+
+let addEditing = null;
+
 function renderBook() {
-  const panel = $("bookPanel");
-  const show =
-    Boolean(session.book && session.chart) && session.stage !== "start";
-  panel.classList.toggle("hidden", !show);
-  if (!show) {
+  if (!session.book || session.view !== "recipe") {
     bookKey = "";
     return;
   }
-  const marks = session.bookMarks;
-  const scale = session.chart.scale;
-  const planning = session.stage === "plan";
-  const signature = marksSignature(marks);
+  const book = session.book;
+  const signature = recipeSignature();
   // Drawn again only when something it shows changed: the cook clock re-renders every
   // minute, and that would throw away a mark being typed.
   const key = JSON.stringify([
-    session.book.text.length,
+    session.id,
+    book.text.length,
     signature,
     bookEditing,
+    addEditing,
     session.stage,
-    scale && scale.factor,
-    scale && scale.stated,
-    session.chart.servings,
+    Boolean(session.chart),
     session.marksPlanned,
+    session.checking,
+    session.have,
   ]);
   if (key === bookKey) return;
   bookKey = key;
   const lines = bookLines();
-  $("bookCount").textContent = marks.length
-    ? `${marks.length} mark${marks.length > 1 ? "s" : ""}`
-    : "";
-  $("bookSource").textContent = bookSourceLine(session.book);
+  const title = bookTitle(book);
+  $("recipeTitle").textContent = title;
+  document.title = `${title} - Chomptron`;
+  renderBookSource(book);
+  renderOriginal(book);
+  $("bookLines").replaceChildren(
+    ...lines.map((line, index) => bookRow(lines, session.bookMarks, index)),
+  );
+  renderAdds();
+  renderShopping(lines);
+  renderCookIt();
+  updateRecipeFavorite();
+  const field =
+    document.querySelector("#recipePanel .mark-editor input") ||
+    document.querySelector("#recipePanel .add-editor input");
+  if (field && ((bookEditing && bookEditing.focus) || addEditing !== null)) {
+    if (bookEditing) bookEditing.focus = false;
+    field.focus();
+  }
+}
+
+// The button under the recipe: cook it with the clock, open the plan it has, or get back to
+// a cook under way. A plan made before the latest marks or steps offers to plan again.
+function renderCookIt() {
+  if (!session.book) return;
+  const button = $("cookItBtn");
+  const planned = $("bookPlanned");
+  const cooking = session.stage === "cook" && session.chart;
+  $("tweaksRow").hidden = Boolean(cooking);
+  planned.replaceChildren();
+  if (cooking) {
+    button.textContent = "Back to the cook";
+    planned.hidden = true;
+    return;
+  }
+  if (!session.chart) {
+    button.textContent = "Cook it";
+    planned.hidden = false;
+    planned.append(
+      "I'll time every step to your kitchen and when you eat. Made it before? The recipe and your marks may be all you need.",
+    );
+    return;
+  }
+  const changed =
+    recipeSignature() !== session.marksPlanned ||
+    $("tweaksInput").value.trim() !== plannedTweaks();
+  button.textContent = changed
+    ? "Plan it again with my changes"
+    : "Open the timed plan";
+  planned.hidden = !changed;
+  if (changed) {
+    const earlier = document.createElement("button");
+    earlier.type = "button";
+    earlier.className = "link-btn";
+    earlier.textContent = "Open the plan as it was";
+    earlier.addEventListener("click", showPlan);
+    planned.append(
+      "The timed plan was made before your latest changes. ",
+      earlier,
+    );
+  }
+}
+
+// Make the timed plan from the recipe as the cook has it: the book, their marks, their own
+// steps and this cook's notes. The book itself never changes.
+async function cookIt() {
+  if (!session.book) return;
+  const chart = session.chart;
+  if (chart && session.stage === "cook") {
+    showPlan();
+    return;
+  }
+  const signature = recipeSignature();
+  const tweaks = $("tweaksInput").value.trim();
+  if (
+    chart &&
+    signature === session.marksPlanned &&
+    tweaks === plannedTweaks()
+  ) {
+    showPlan();
+    return;
+  }
+  const text = plannedText();
+  const button = $("cookItBtn");
+  button.disabled = true;
+  $("cookItLoading").classList.remove("hidden");
+  try {
+    const response = await fetch("/api/plan/translate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        recipe: text,
+        ...startDetails(),
+        ...(chart && !chart.ask.people ? { people: chart.servings } : {}),
+        ...(chart && chart.mealAt ? { mealAt: chart.mealAt } : {}),
+        ...(tweaks ? { tweaks } : {}),
+      }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "The plan could not be built.");
+    }
+    session.request = {
+      endpoint: "/api/plan/translate",
+      payload: { recipe: text, ...(tweaks ? { tweaks } : {}) },
+    };
+    session.marksPlanned = signature;
+    openPlan(data.chart, "plan");
+    rememberChart();
+  } catch (error) {
+    showToast(error.message || "The plan could not be built.");
+  } finally {
+    button.disabled = false;
+    $("cookItLoading").classList.add("hidden");
+  }
+}
+
+// Steps the recipe leaves out, in the cook's hand: the Blackstone part, the rice cooker.
+function renderAdds() {
+  const list = $("bookAdds");
+  const rows = session.bookAdds.map((step, index) => {
+    if (addEditing === index) return addEditor(step, index);
+    const row = document.createElement("div");
+    row.className = "book-add";
+    const text = document.createElement("button");
+    text.type = "button";
+    text.className = "book-add-text ink-pen";
+    text.textContent = step;
+    text.setAttribute("aria-label", `Your step: ${step}. Edit it`);
+    text.addEventListener("click", () => {
+      addEditing = index;
+      renderBook();
+    });
+    row.append(text);
+    return row;
+  });
+  if (addEditing === "new") rows.push(addEditor("", "new"));
+  list.replaceChildren(...rows);
+  list.hidden = !rows.length;
+  $("addStepBtn").hidden = addEditing !== null;
+}
+
+function addOwnStep() {
+  addEditing = "new";
+  bookEditing = null;
+  renderBook();
+}
+
+function addEditor(step, index) {
+  const box = document.createElement("form");
+  box.className = "add-editor";
+  const label = document.createElement("label");
+  label.textContent = "Your step: ";
+  const input = document.createElement("input");
+  input.type = "text";
+  input.maxLength = 300;
+  input.value = step;
+  input.placeholder = "Sear the chicken on the Blackstone, 4 min a side";
+  label.append(input);
+  const buttons = document.createElement("div");
+  buttons.className = "mark-buttons";
+  const save = document.createElement("button");
+  save.type = "submit";
+  save.textContent = "Save";
+  buttons.append(save);
+  if (index !== "new") {
+    const erase = document.createElement("button");
+    erase.type = "button";
+    erase.className = "btn-secondary";
+    erase.textContent = "Remove";
+    erase.addEventListener("click", () => saveAdd(index, ""));
+    buttons.append(erase);
+  }
+  const cancel = document.createElement("button");
+  cancel.type = "button";
+  cancel.className = "link-btn";
+  cancel.textContent = "Cancel";
+  cancel.addEventListener("click", () => {
+    addEditing = null;
+    renderBook();
+  });
+  buttons.append(cancel);
+  box.append(label, buttons);
+  box.addEventListener("submit", (event) => {
+    event.preventDefault();
+    saveAdd(index, input.value);
+  });
+  box.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    addEditing = null;
+    renderBook();
+  });
+  return box;
+}
+
+function saveAdd(index, raw) {
+  const step = String(raw || "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 300);
+  const adds = [...session.bookAdds];
+  if (index === "new") {
+    if (step) adds.push(step);
+  } else if (step) {
+    adds[index] = step;
+  } else {
+    adds.splice(index, 1);
+  }
+  session.bookAdds = adds.slice(0, 20);
+  addEditing = null;
+  rememberChart();
+  render();
+  renderBook();
+}
+
+// Before the shop: tick what's in the kitchen, and what's left is the list. Coconut oil you
+// don't have is a store run, found the day before, not at the stove.
+function renderShopping(lines) {
+  const ingredients = lines
+    .map((line, index) => ({ line, index }))
+    .filter((item) => item.line.kind === "ingredient");
+  const box = $("bookShop");
+  box.hidden = !ingredients.length;
+  if (box.hidden) return;
+  const toggle = $("checkBtn");
+  toggle.textContent = session.checking
+    ? "Done checking"
+    : session.have.length
+      ? "Check the ingredients again"
+      : "Check the ingredients";
+  toggle.setAttribute("aria-pressed", session.checking ? "true" : "false");
+  const summary = $("shopSummary");
+  summary.replaceChildren();
+  if (!session.checking && !session.have.length) {
+    summary.hidden = true;
+    return;
+  }
+  summary.hidden = false;
+  const need = ingredients.filter((item) => !session.have.includes(item.index));
+  if (!need.length) {
+    summary.append("You have everything.");
+    return;
+  }
+  const list = document.createElement("ul");
+  list.className = "shop-list";
+  need.forEach((item) => {
+    const entry = document.createElement("li");
+    entry.textContent = shopLine(item.line.text);
+    list.append(entry);
+  });
+  const share = document.createElement("button");
+  share.type = "button";
+  share.className = "btn-secondary";
+  share.textContent = "Send the list";
+  share.addEventListener("click", () => shareShopping(need));
+  summary.append(
+    `To get (${need.length}${session.checking ? ", tick what you have" : ""}):`,
+    list,
+    share,
+  );
+}
+
+function shopLine(text) {
+  return text.replace(/^[-•*]\s*/, "");
+}
+
+function toggleChecking() {
+  session.checking = !session.checking;
+  bookEditing = null;
+  rememberChart();
+  renderBook();
+}
+
+function setHave(index, has) {
+  const have = session.have.filter((item) => item !== index);
+  session.have = has ? [...have, index].sort((a, b) => a - b) : have;
+  rememberChart();
+  renderBook();
+}
+
+async function shareShopping(need) {
+  const title = bookTitle(session.book);
+  const text = `For ${title}:\n${need.map((item) => `- ${shopLine(item.line.text)}`).join("\n")}`;
+  await sendOut({ title: `Shopping for ${title}`, text }, "List copied.");
+}
+
+// The phone's share sheet (a text to whoever's at the store), or the clipboard.
+async function sendOut(data, copied) {
+  if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
+    try {
+      await navigator.share(data);
+      return;
+    } catch (error) {
+      if (error && error.name === "AbortError") return;
+    }
+  }
+  const text = [data.text, data.url].filter(Boolean).join("\n");
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(copied);
+  } catch {
+    showToast(text);
+  }
+}
+
+// ---------- Sharing a recipe ----------
+
+// A recipe travels in the link itself: the text, where it's from, the marks and the cook's
+// own steps, squeezed with the browser's deflate. No server keeps it. The photo stays here.
+function toBase64Url(bytes) {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++)
+    binary += String.fromCharCode(bytes[i]);
+  return btoa(binary)
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+}
+
+function fromBase64Url(text) {
+  const binary = atob(text.replace(/-/g, "+").replace(/_/g, "/"));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+async function packRecipe(data) {
+  const bytes = new TextEncoder().encode(JSON.stringify(data));
+  if (window.CompressionStream) {
+    const stream = new Blob([bytes])
+      .stream()
+      .pipeThrough(new CompressionStream("deflate-raw"));
+    return `z${toBase64Url(new Uint8Array(await new Response(stream).arrayBuffer()))}`;
+  }
+  return `j${toBase64Url(bytes)}`;
+}
+
+async function unpackRecipe(packed) {
+  const bytes = fromBase64Url(packed.slice(1));
+  if (packed[0] === "z") {
+    const stream = new Blob([bytes])
+      .stream()
+      .pipeThrough(new DecompressionStream("deflate-raw"));
+    return JSON.parse(await new Response(stream).text());
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+async function shareRecipe() {
+  const book = session.book;
+  if (!book) return;
+  const title = bookTitle(book);
+  const data = {
+    v: 1,
+    text: book.text,
+    url: book.url || null,
+    kind: book.kind === "example" ? "paste" : book.kind,
+    marks: session.bookMarks.map(
+      ({ line, start, end, printed, value, note, ink, kind }) => ({
+        line,
+        start,
+        end,
+        printed,
+        value,
+        note,
+        ink,
+        kind,
+      }),
+    ),
+    adds: session.bookAdds,
+  };
+  const link = `${location.origin}${location.pathname}#recipe=${await packRecipe(data)}`;
+  track("recipe_shared");
+  await sendOut(
+    {
+      title,
+      text: book.url ? `${title}, from ${siteOf(book.url)}` : title,
+      url: link,
+    },
+    "Link copied. It carries the recipe, where it's from, and your marks.",
+  );
+}
+
+function safeLink(raw) {
+  try {
+    const url = new URL(String(raw || ""));
+    return /^https?:$/.test(url.protocol) ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+// A recipe someone sent: saved to Your recipes with where it came from, their marks in it.
+async function openSharedRecipe() {
+  const match = location.hash.match(/^#recipe=([A-Za-z0-9_-]+)/);
+  if (!match) return;
+  // The hash goes once it's read (after the first await, so a reload mid-cook doesn't jump
+  // into the cook over the recipe someone sent).
+  const clear = () =>
+    history.replaceState(null, "", location.pathname + location.search);
+  try {
+    const data = await unpackRecipe(match[1]);
+    clear();
+    const text = String((data && data.text) || "").slice(0, 30000);
+    if (!text.trim()) throw new Error("No recipe in the link.");
+    const today = localDay(new Date());
+    const book = {
+      kind: ["link", "photo", "paste"].includes(data.kind)
+        ? data.kind
+        : "paste",
+      text,
+      url: safeLink(data.url),
+      savedAt: today,
+      sharedAt: today,
+    };
+    const marks = (Array.isArray(data.marks) ? data.marks : []).map((mark) => ({
+      ...mark,
+      from: "shared",
+      at: today,
+    }));
+    const adds = (Array.isArray(data.adds) ? data.adds : [])
+      .map((step) => String(step).replace(/\s+/g, " ").trim().slice(0, 300))
+      .filter(Boolean)
+      .slice(0, 20);
+    keepBook(book, marks, adds, book.url || bookTitle(book));
+  } catch {
+    clear();
+    showError("That recipe link could not be read.");
+  }
+}
+
+function updateRecipeFavorite() {
+  const button = $("recipeFavoriteBtn");
+  const record =
+    session.id &&
+    RecipeManager.getRecipes().find((item) => item.id === session.id);
+  button.hidden = !record;
+  const on = Boolean(record && record.favorite);
+  button.textContent = on ? "★ Favorite" : "☆ Favorite";
+  button.setAttribute("aria-pressed", on ? "true" : "false");
+}
+
+function toggleRecipeFavoriteHere() {
+  if (!session.id) return;
+  toggleRecipeFavorite(session.id);
+  updateRecipeFavorite();
+}
+
+// ---------- The plan's link back to its recipe ----------
+
+function renderPlanRecipe() {
+  const bar = $("planRecipe");
+  bar.hidden = !session.book;
+  if (!session.book) return;
+  const count = session.bookMarks.length + session.bookAdds.length;
+  $("planMarks").textContent =
+    recipeSignature() !== session.marksPlanned
+      ? "The recipe has changed since this plan."
+      : count
+        ? `Timed with your ${count} change${count > 1 ? "s" : ""} to it.`
+        : "Timed from the recipe as written.";
+  renderScaleLine();
+}
+
+function renderScaleLine() {
+  const scale = session.chart.scale;
+  const planning = session.stage === "plan";
   const scaled = $("bookScale");
   scaled.replaceChildren();
   scaled.hidden = !scale || (scale.stated !== false && scale.factor === 1);
-  if (!scaled.hidden) {
-    if (scale.stated === false) {
-      // No "serves" number in the book: the cook picks the batch, the headcount doesn't.
-      scaled.append(
-        scale.factor === 1
-          ? "The book doesn't say how many it serves, so the plan makes it as written. "
-          : `The plan makes ${batchName(scale.factor)} the book's amounts are below. `,
-      );
-      if (planning) {
-        [
-          [0.5, "Half"],
-          [1, "As written"],
-          [1.5, "One and a half"],
-          [2, "Double"],
-          [3, "Triple"],
-        ]
-          .filter(([factor]) => factor !== scale.factor)
-          .forEach(([factor, label], index) => {
-            if (index) scaled.append(" · ");
-            const pick = document.createElement("button");
-            pick.type = "button";
-            pick.className = "link-btn";
-            pick.textContent = label;
-            pick.addEventListener("click", () => setBatch(factor));
-            scaled.append(pick);
-          });
-      }
-    } else {
-      scaled.append(
-        `The book serves ${scale.bookServings}. The plan's amounts are scaled for ${session.chart.servings}; the book's are below. `,
-      );
-      if (planning) {
-        const back = document.createElement("button");
-        back.type = "button";
-        back.className = "link-btn";
-        back.textContent = `Cook it as written, for ${scale.bookServings}`;
-        back.addEventListener("click", cookAsWritten);
-        scaled.append(back);
-      }
-    }
+  if (scaled.hidden) return;
+  if (scale.stated === false) {
+    // No "serves" number in the recipe: the cook picks the batch, the headcount doesn't.
+    scaled.append(
+      scale.factor === 1
+        ? "The recipe doesn't say how many it serves, so the plan makes it as written. "
+        : `The plan makes ${batchName(scale.factor)} the recipe's own amounts are on its page. `,
+    );
+    if (!planning) return;
+    [
+      [0.5, "Half"],
+      [1, "As written"],
+      [1.5, "One and a half"],
+      [2, "Double"],
+      [3, "Triple"],
+    ]
+      .filter(([factor]) => factor !== scale.factor)
+      .forEach(([factor, label], index) => {
+        if (index) scaled.append(" · ");
+        const pick = document.createElement("button");
+        pick.type = "button";
+        pick.className = "link-btn";
+        pick.textContent = label;
+        pick.addEventListener("click", () => setBatch(factor));
+        scaled.append(pick);
+      });
+    return;
   }
-  $("bookLines").replaceChildren(
-    ...lines.map((line, index) => bookRow(lines, marks, index)),
+  scaled.append(
+    `The recipe serves ${scale.bookServings}. The plan's amounts are scaled for ${session.chart.servings}; the recipe's own are on its page. `,
   );
-  const changed = signature !== session.marksPlanned;
-  const replan = $("bookReplanBtn");
-  replan.hidden = !planning || !changed;
-  replan.textContent = signature
-    ? "Re-plan with my marks"
-    : "Re-plan from the book";
-  const planned = $("bookPlanned");
-  planned.hidden = !signature && !session.marksPlanned;
-  planned.textContent = changed
-    ? "The plan was made before your latest marks."
-    : "This plan cooks with your marks.";
-  const field = document.querySelector(".mark-editor input");
-  if (field && bookEditing && bookEditing.focus) {
-    bookEditing.focus = false;
-    field.focus();
+  if (planning) {
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "link-btn";
+    back.textContent = `Cook it as written, for ${scale.bookServings}`;
+    back.addEventListener("click", cookAsWritten);
+    scaled.append(back);
   }
 }
 
@@ -1823,6 +2603,18 @@ function bookRow(lines, marks, index) {
   ) {
     row.textContent = line.text;
     return wrap;
+  }
+  if (session.checking && line.kind === "ingredient") {
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.className = "have-check";
+    check.checked = session.have.includes(index);
+    check.setAttribute("aria-label", `Have it: ${line.text}`);
+    check.addEventListener("change", () => setHave(index, check.checked));
+    row.append(check, " ");
+    wrap.classList.add("is-checking");
+  } else if (line.kind === "ingredient" && session.have.length) {
+    wrap.classList.toggle("is-need", !session.have.includes(index));
   }
   const own = marks.filter((mark) => mark.line === index);
   const pieces = own
@@ -1909,9 +2701,11 @@ function markView(mark) {
   value.title =
     mark.kind === "reading"
       ? "The photo was read wrong; the card says this."
-      : mark.ink === "pen"
-        ? "In pen: how this kitchen cooks it."
-        : "In pencil: trying it.";
+      : mark.from === "shared"
+        ? `In ${mark.ink}, from whoever shared the recipe.`
+        : mark.ink === "pen"
+          ? "In pen: how this kitchen cooks it."
+          : "In pencil: trying it.";
   value.setAttribute(
     "aria-label",
     `The book says ${mark.printed}; your ${mark.ink} mark says ${mark.value}. Edit it`,
@@ -2108,52 +2902,6 @@ function cookAsWritten() {
   rememberChart();
   render();
   showToast(`Back to the book's amounts, for ${chart.scale.bookServings}.`);
-}
-
-// The book with the cook's values in it, planned again. The book itself stays as it was.
-async function replanWithMarks() {
-  const chart = session.chart;
-  if (!chart || !session.book) return;
-  const text = ChompBook.markedText(bookLines(), session.bookMarks);
-  const button = $("bookReplanBtn");
-  button.disabled = true;
-  const tweaks =
-    session.request &&
-    session.request.payload &&
-    session.request.payload.tweaks;
-  try {
-    const response = await fetch("/api/plan/translate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        recipe: text,
-        ...startDetails(),
-        ...(chart.ask.people ? {} : { people: chart.servings }),
-        ...(chart.mealAt ? { mealAt: chart.mealAt } : {}),
-        ...(tweaks ? { tweaks } : {}),
-      }),
-    });
-    const data = await response.json();
-    if (!response.ok || !data.success) {
-      throw new Error(data.error || "The plan could not be rebuilt.");
-    }
-    session.request = {
-      endpoint: "/api/plan/translate",
-      payload: { recipe: text, ...(tweaks ? { tweaks } : {}) },
-    };
-    session.marksPlanned = marksSignature(session.bookMarks);
-    openPlan(data.chart, "plan");
-    rememberChart();
-    showToast(
-      session.marksPlanned
-        ? "Re-planned with your marks."
-        : "Re-planned from the book.",
-    );
-  } catch (error) {
-    showToast(error.message || "The plan could not be rebuilt.");
-  } finally {
-    button.disabled = false;
-  }
 }
 
 function renderClockLine() {
@@ -3064,7 +3812,7 @@ function renderActions() {
   primary.textContent = soon ? "Start cooking now" : "Start the clock early";
   primary.onclick = cooking ? null : beginCook;
   document.querySelector(".new-plan").textContent =
-    cooking && !finished() ? "Leave this cook" : "Start a new plan";
+    cooking && !finished() ? "Leave this cook" : "Add another recipe";
 }
 
 function moveNowLine() {
@@ -3098,121 +3846,153 @@ const EXAMPLES = {
   "new-years-eve": "Example: New Year's Eve steak and lobster for two",
 };
 
-// The first screen shows what chomptron makes: the roast chicken plan in miniature, one bar
-// per step on the same folded clock as the real chart. Tapping it opens the full plan.
-function openTweaks(focus = true) {
-  $("tweaksRow").hidden = false;
-  $("tweaksBtn").hidden = true;
-  $("tweaksBtn").setAttribute("aria-expanded", "true");
-  if (focus) $("tweaksInput").focus();
+// The first screen shows one recipe in use: the card, the copy you cook from, and a mark in
+// pen beside the printed time. The plan it makes is the roast chicken example, so the mark
+// matches it: the card says 1 hr 10 min, the cook's pen says 1 hr 15, and the plan roasts 75.
+const EXAMPLE_BOOK = `Sunday Roast Chicken
+Serves 4
+1 whole chicken, about 4 lb
+1 tbsp plus 1 tsp kosher salt
+1 tsp black pepper
+4 tbsp olive oil
+1 lemon, halved
+2 lb Yukon Gold potatoes
+1 tsp dried rosemary
+1 lb green beans
+2 cloves garlic, minced
+1 tbsp butter
+2 tbsp flour
+1 1/2 cups chicken broth
+The night before, pat the chicken dry, rub it with 1 tbsp of the salt, and leave it uncovered in the fridge.
+Heat the oven to 425°F. Rub the chicken with 2 tbsp oil and the pepper, and put the lemon inside.
+Roast 1 hr 10 min, until the thigh reads 165°F. Rest it 15 min before carving.
+Cut the potatoes, toss them with the rest of the oil and salt and the rosemary, and roast alongside for 45 min.
+Stir the flour into the pan juices, whisk in the broth, and simmer 10 min for gravy.
+Cook the green beans with the butter and garlic, 8 min.`;
+const EXAMPLE_MARK = {
+  printed: "1 hr 10 min",
+  value: "1 hr 15 min",
+  note: "Took longer in my oven",
+};
+
+function exampleMarks(lines) {
+  const line = lines.findIndex((item) =>
+    item.text.includes(EXAMPLE_MARK.printed),
+  );
+  if (line < 0) return [];
+  const start = lines[line].text.indexOf(EXAMPLE_MARK.printed);
+  return ChompBook.normalizeMarks(
+    [
+      {
+        ...EXAMPLE_MARK,
+        line,
+        start,
+        end: start + EXAMPLE_MARK.printed.length,
+        ink: "pen",
+        kind: "book",
+        from: "you",
+        at: localDay(new Date()),
+      },
+    ],
+    lines,
+  );
 }
 
-// The example as a schedule, not a list: a row per station (oven, stove, hands), on the
-// clock, ending at dinner. Two things in the oven at once sit on two lines of its row, so
-// the sharing shows.
-const PREVIEW_STATIONS = [
-  ["oven", "Oven"],
-  ["burner", "Stove"],
-  ["hands", "Hands"],
-  ["none", "Resting"],
-];
-
-// "5 PM" on the hour, "5:30" between: short enough for a phone-width axis.
-function previewClock(minutes) {
-  const hour = Math.floor(minutes / 60) % 24;
-  const minute = minutes % 60;
-  const h12 = hour % 12 || 12;
-  if (!minute) return `${h12} ${hour < 12 ? "AM" : "PM"}`;
-  return `${h12}:${String(minute).padStart(2, "0")}`;
+// The card as it would look in the drawer: the same lines, in a hand.
+function exampleCard(lines, only) {
+  const card = document.createElement("div");
+  card.className = "index-card";
+  lines
+    .filter((line, index) => !only || only.includes(index))
+    .forEach((line) => {
+      const row = document.createElement("p");
+      row.className = line.kind === "title" ? "card-title" : "";
+      row.textContent = line.text;
+      card.append(row);
+    });
+  return card;
 }
 
-function clockOf(minutes) {
-  return `${pad(Math.floor(minutes / 60) % 24)}:${pad(minutes % 60)}`;
+function renderExampleCard() {
+  const lines = ChompBook.parseBook(EXAMPLE_BOOK);
+  const marks = exampleMarks(lines);
+  const roast = marks.length ? marks[0].line : 0;
+  const only = [0, 1, roast];
+  $("exampleOriginal").replaceChildren(exampleCard(lines, only));
+  // The copy, read-only: the printed time struck through, the pen beside it.
+  $("exampleCopy").replaceChildren(
+    ...only.map((index) => {
+      const line = lines[index];
+      const row = document.createElement("p");
+      row.className = `book-line kind-${line.kind}`;
+      ChompBook.segmentsOf(lines, marks, index).forEach((part) => {
+        if (!part.mark) {
+          row.append(part.text);
+          return;
+        }
+        const mark = document.createElement("span");
+        mark.className = "book-mark ink-pen";
+        const printed = document.createElement("s");
+        printed.className = "book-printed";
+        printed.textContent = part.mark.printed;
+        const value = document.createElement("span");
+        value.className = "mark-value";
+        value.textContent = part.mark.value;
+        mark.append(printed, " ", value);
+        row.append(mark);
+      });
+      if (index === roast && marks.length) {
+        const note = document.createElement("span");
+        note.className = "book-margin ink-pen";
+        note.textContent = marks[0].note;
+        row.append(" ", note);
+      }
+      return row;
+    }),
+  );
 }
 
-async function renderExamplePreview() {
-  const box = $("examplePreview");
-  if (!box) return;
+// Dated so it reads like a real plan: far enough out that the first job before the day
+// (tonight's dry brine, a two-day salt) hasn't already passed.
+function dateExample(chart) {
+  const lead = Math.max(0, ...chart.prep.map((item) => item.daysBefore));
+  const first = chart.prep.find((item) => item.daysBefore === lead);
+  const day = new Date();
+  const late =
+    first && day.getHours() * 60 + day.getMinutes() >= toMinutes(first.time);
+  day.setDate(day.getDate() + lead + (late || !first ? 1 : 0));
+  chart.mealAt = `${localDay(day)}T${chart.serveAt}`;
+  return chart;
+}
+
+// The example recipe, on its page, with the plan it makes already there. Nothing is saved
+// until the cook marks it or cooks it.
+async function openRecipeExample() {
   try {
     const response = await fetch("/examples/roast-chicken.json");
-    if (!response.ok) return;
-    const chart = ChompPlan.normalizeChart(await response.json());
-    const span = ChompPlan.spanMinutes(chart);
-    const serve = toMinutes(chart.serveAt || "18:00");
-    const start = serve - span;
-    const at = (minute) => `${(minute / span) * 100}%`;
-    const steps = [...chart.steps].sort(
-      (a, b) => a.startMinute - b.startMinute,
-    );
-    const oven = steps.find((step) => step.ovenF);
-    const head = document.createElement("span");
-    head.className = "preview-head";
-    head.textContent = `${chart.title} for ${chart.servings}: start ${timeLabel(clockOf(start))}, eat ${timeLabel(clockOf(serve))}. One oven, everything hot at once.`;
-
-    const grid = document.createElement("span");
-    grid.className = "preview-grid";
-    // The clock along the top: on the hour, or the half hour for a short cook.
-    const axis = document.createElement("span");
-    axis.className = "preview-axis";
-    axis.append(document.createElement("span"));
-    const ticks = document.createElement("span");
-    ticks.className = "preview-ticks";
-    const every = span > 90 ? 60 : 30;
-    for (
-      let clock = Math.ceil(start / every) * every;
-      clock <= serve;
-      clock += every
-    ) {
-      const tick = document.createElement("span");
-      tick.textContent = previewClock(clock);
-      tick.style.left = at(clock - start);
-      ticks.append(tick);
-    }
-    axis.append(ticks);
-    grid.append(axis);
-
-    PREVIEW_STATIONS.forEach(([uses, label]) => {
-      const here = steps.filter((step) => step.uses === uses);
-      if (!here.length) return;
-      // Overlapping steps on one station go on separate lines.
-      const lines = [];
-      const lineOf = new Map();
-      here.forEach((step) => {
-        let line = lines.findIndex((end) => end <= step.startMinute);
-        if (line < 0) line = lines.push(0) - 1;
-        lines[line] = step.startMinute + step.durationMinutes;
-        lineOf.set(step, line);
-      });
-      const row = document.createElement("span");
-      row.className = `preview-row is-${uses}`;
-      const name = document.createElement("span");
-      name.className = "preview-name";
-      name.textContent =
-        uses === "oven" && oven ? `${label} ${oven.ovenF}°` : label;
-      const track = document.createElement("span");
-      track.className = "preview-track";
-      track.style.setProperty("--lines", lines.length);
-      here.forEach((step) => {
-        const bar = document.createElement("span");
-        bar.className = "preview-bar";
-        // Only a long bar has room for its name; the rest carry it as a tooltip.
-        if (step.durationMinutes >= span * 0.25) bar.textContent = step.name;
-        bar.title = step.name;
-        bar.style.left = at(step.startMinute);
-        bar.style.width = at(step.durationMinutes);
-        bar.style.setProperty("--line", lineOf.get(step));
-        track.append(bar);
-      });
-      row.append(name, track);
-      grid.append(row);
-    });
-    const open = document.createElement("span");
-    open.className = "preview-open";
-    open.textContent = "See this plan →";
-    box.replaceChildren(head, grid, open);
-    box.hidden = false;
+    if (!response.ok) throw new Error("missing");
+    const chart = dateExample(await response.json());
+    session.id = null;
+    session.request = null;
+    session.sourceText = "Sunday Roast Chicken (example)";
+    session.book = {
+      kind: "example",
+      text: EXAMPLE_BOOK,
+      url: null,
+      savedAt: localDay(new Date()),
+    };
+    session.bookMarks = exampleMarks(bookLines());
+    session.bookAdds = [];
+    session.have = [];
+    session.checking = false;
+    session.skippedPencils = new Set();
+    RecipeManager.currentRecipeId = null;
+    openPlan(chart, "plan");
+    session.marksPlanned = recipeSignature();
+    showRecipe();
+    track("example_opened");
   } catch {
-    // Offline or blocked: the example links below still work.
+    showError("The example didn't load. Check your connection.");
   }
 }
 
@@ -3221,16 +4001,7 @@ async function openExample(name = "roast-chicken") {
   try {
     const response = await fetch(`/examples/${name}.json`);
     if (!response.ok) throw new Error("missing");
-    const chart = await response.json();
-    // Dated so it reads like a real plan: far enough out that the first job before the day
-    // (tonight's dry brine, a two-day salt) hasn't already passed.
-    const lead = Math.max(0, ...chart.prep.map((item) => item.daysBefore));
-    const first = chart.prep.find((item) => item.daysBefore === lead);
-    const day = new Date();
-    const late =
-      first && day.getHours() * 60 + day.getMinutes() >= toMinutes(first.time);
-    day.setDate(day.getDate() + lead + (late || !first ? 1 : 0));
-    chart.mealAt = `${localDay(day)}T${chart.serveAt}`;
+    const chart = dateExample(await response.json());
     session.id = null;
     session.request = null;
     session.sourceText = EXAMPLES[name];
@@ -3309,12 +4080,11 @@ document.addEventListener("DOMContentLoaded", () => {
     event.preventDefault();
     readPhotos(photos);
   });
-  // A browser that kept a typed tweak across a reload shows it, rather than hide it.
-  if ($("tweaksInput").value.trim()) openTweaks(false);
+  $("tweaksInput").addEventListener("input", renderCookIt);
   $("tweaksInput").addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
       event.preventDefault();
-      submitGuide();
+      cookIt();
     }
   });
   document
@@ -3324,8 +4094,9 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   renderInputKind();
   renderDishes();
-  renderExamplePreview();
+  renderExampleCard();
   openSharedPlan();
+  openSharedRecipe();
   const params = new URLSearchParams(location.search);
   const example = params.get("example");
   if (example && !location.hash) openExample(example);
@@ -3339,7 +4110,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // A reload mid-cook (a tap on refresh, the phone dropping the tab) lands back in the cook,
 // clock intact. Only a cook still running counts: one the cook left, or long over, waits in
-// Your plans.
+// Your recipes.
 function resumeLiveCook() {
   const live = RecipeManager.getRecipes()
     .filter((record) => planStatus(record).label === "Cooking now")

@@ -7,11 +7,14 @@
     <meta name="theme-color" content="#f97316" />
 
     <!-- Primary Meta Tags -->
-    <title>Chomptron - Plan the cook. Then run it.</title>
-    <meta name="title" content="Chomptron - Plan the cook. Then run it." />
+    <title>Chomptron - Your recipes, with the original kept</title>
+    <meta
+      name="title"
+      content="Chomptron - Your recipes, with the original kept"
+    />
     <meta
       name="description"
-      content="Give chomptron a recipe, a link, a photo or the name of the meal. It works out what to do ahead and when to start, then walks you through every step."
+      content="Snap the recipe card, paste a recipe or save a link. Chomptron keeps the original, writes your changes beside the printed numbers, shares a recipe with its source, and times every step when you cook."
     />
     <meta
       name="keywords"
@@ -30,11 +33,11 @@
     <meta property="og:url" content="https://chomptron.com" />
     <meta
       property="og:title"
-      content="Chomptron - Plan the cook. Then run it."
+      content="Chomptron - Your recipes, with the original kept"
     />
     <meta
       property="og:description"
-      content="Give chomptron a recipe, a link, a photo or the name of the meal. It works out what to do ahead and when to start, then walks you through every step."
+      content="Snap the recipe card, paste a recipe or save a link. Chomptron keeps the original, writes your changes beside the printed numbers, shares a recipe with its source, and times every step when you cook."
     />
     <meta
       property="og:image"
@@ -47,11 +50,11 @@
     <meta property="twitter:url" content="https://chomptron.com" />
     <meta
       property="twitter:title"
-      content="Chomptron - Plan the cook. Then run it."
+      content="Chomptron - Your recipes, with the original kept"
     />
     <meta
       property="twitter:description"
-      content="Give chomptron a recipe, a link, a photo or the name of the meal. It works out what to do ahead and when to start, then walks you through every step."
+      content="Snap the recipe card, paste a recipe or save a link. Chomptron keeps the original, writes your changes beside the printed numbers, shares a recipe with its source, and times every step when you cook."
     />
     <meta
       property="twitter:image"
@@ -121,11 +124,11 @@
       inert
     >
       <div class="history-header">
-        <h3 id="historyHeading">Your plans</h3>
+        <h3 id="historyHeading">Your recipes</h3>
         <button
           class="close-history"
           onclick="toggleHistory()"
-          aria-label="Close your plans"
+          aria-label="Close your recipes"
         >
           ✕
         </button>
@@ -136,8 +139,8 @@
           type="search"
           id="historySearch"
           class="history-search"
-          placeholder="Search plans..."
-          aria-label="Search plans"
+          placeholder="Search recipes..."
+          aria-label="Search recipes"
           oninput="filterHistory()"
         />
         <div class="history-buttons">
@@ -192,7 +195,7 @@
             aria-expanded="false"
             aria-controls="historyPanel"
           >
-            Your plans
+            Your recipes
           </button>
           <button
             type="button"
@@ -207,13 +210,13 @@
 
       <main>
         <section id="startPanel" class="input-section">
-          <!-- The promise first: what comes out, before the ways to put a recipe in. -->
+          <!-- The card first: the thing the cook already has. The machinery comes later. -->
           <div class="start-hero">
-            <h1>Dinner is a scheduling problem. I solve it.</h1>
+            <h1>Your recipes, kept the way the card says them.</h1>
             <p class="start-sub">
-              A language model breaks your recipes into steps. A solver fits
-              them onto your oven and burners, working back from when you eat,
-              and re-solves on the fly when something runs long.
+              Snap the card, paste the recipe, or drop a link. The original
+              stays, the words are searchable, and your changes sit beside the
+              printed numbers. When it's time to cook, I time every step.
             </p>
           </div>
           <div class="bot-say">
@@ -226,7 +229,7 @@
             />
             <div class="bot-bubble">
               <p id="sourceLabel" aria-live="polite">
-                Give me a recipe, a link, a photo, or just the name of the meal.
+                Start with one you already cook.
               </p>
             </div>
           </div>
@@ -235,17 +238,14 @@
             role="group"
             aria-label="What chomptron reads"
           >
-            <button type="button" class="kind-pill" data-kind="link">
-              <span aria-hidden="true">🔗</span> Recipe link
+            <button type="button" class="kind-pill" data-kind="photo">
+              <span aria-hidden="true">📷</span> Photo of the card
             </button>
             <button type="button" class="kind-pill" data-kind="paste">
               <span aria-hidden="true">📄</span> Paste a recipe
             </button>
-            <button type="button" class="kind-pill" data-kind="describe">
-              <span aria-hidden="true">💬</span> Name the meal
-            </button>
-            <button type="button" class="kind-pill" data-kind="photo">
-              <span aria-hidden="true">📷</span> Photo of a recipe
+            <button type="button" class="kind-pill" data-kind="link">
+              <span aria-hidden="true">🔗</span> Recipe link
             </button>
           </div>
           <input
@@ -257,8 +257,16 @@
             aria-label="Photos or screenshots of a recipe"
           />
           <label for="ingredients" class="visually-hidden"
-            >A recipe link, a pasted recipe, or the meal in your words</label
+            >A pasted recipe or a recipe link</label
           >
+          <!-- After a photo is read: the photo beside the text, to check before it's saved. -->
+          <div id="photoCheck" class="photo-check" hidden>
+            <div id="photoThumbs" class="photo-thumbs"></div>
+            <p class="photo-check-note">
+              Check the words against the photo before you save. [?] is a word I
+              couldn't read. The photo is kept with the recipe.
+            </p>
+          </div>
           <ol
             id="dishList"
             class="dish-list"
@@ -268,19 +276,17 @@
           <textarea
             id="ingredients"
             aria-describedby="sourceLabel"
-            placeholder="e.g. pulled pork sandwiches with tater tots for 6 on Sunday, or paste a recipe or a link"
+            placeholder="Paste a recipe, or a link to one"
             rows="4"
           ></textarea>
           <div class="box-links">
             <button
               type="button"
-              id="tweaksBtn"
+              id="draftBtn"
               class="link-btn"
-              aria-expanded="false"
-              aria-controls="tweaksRow"
-              onclick="openTweaks()"
+              onclick="pickKind('describe')"
             >
-              + Tweaks
+              No recipe? I'll draft one
             </button>
             <button
               type="button"
@@ -291,19 +297,8 @@
               + Add a second dish
             </button>
           </div>
-          <label id="tweaksRow" class="tweaks-row" for="tweaksInput" hidden>
-            <span class="tweaks-label">Tweaks</span>
-            <input
-              id="tweaksInput"
-              type="text"
-              maxlength="300"
-              autocomplete="off"
-              enterkeyhint="go"
-              placeholder="Optional: spicy, vegan, tofu for chicken"
-            />
-          </label>
           <button id="generateBtn" type="button" onclick="submitGuide()">
-            Plan it
+            Save the recipe
           </button>
           <div id="errorMessage" class="error hidden" role="alert"></div>
           <div
@@ -315,16 +310,28 @@
             <img src="/chomptron_192x192.png" alt="" class="loading-bot" />
             <p>Working out the timing.</p>
           </div>
-          <button
-            type="button"
-            id="examplePreview"
-            class="example-preview"
-            onclick="openExample('roast-chicken')"
-            aria-label="Open the roast chicken example plan"
-            hidden
-          ></button>
+          <!-- One recipe in use: the card, the copy you cook from, a mark beside the printed
+               number. guide.js draws it with the same code as a saved recipe. -->
+          <div class="example-card" id="exampleCard">
+            <p class="example-label">Example</p>
+            <div class="example-sheet">
+              <div
+                id="exampleOriginal"
+                class="example-original"
+                aria-hidden="true"
+              ></div>
+              <div id="exampleCopy" class="example-copy book-lines"></div>
+            </div>
+            <button
+              type="button"
+              class="btn-secondary"
+              onclick="openRecipeExample()"
+            >
+              Open the example and cook it
+            </button>
+          </div>
           <p class="example-links">
-            See an example:
+            Big meals, drafted and timed:
             <button
               type="button"
               class="link-btn"
@@ -366,7 +373,7 @@
             </button>
           </p>
           <p class="example-links">
-            For the holidays:
+            And for the holidays:
             <button
               type="button"
               class="link-btn"
@@ -418,6 +425,96 @@
           </details>
         </section>
 
+        <!-- A saved recipe: the original, the copy you cook from with your marks, and Cook it.
+             The timed plan is made from this page, never in place of it. -->
+        <section id="recipePanel" class="recipe-panel hidden">
+          <div class="recipe-header">
+            <h2 id="recipeTitle">Recipe</h2>
+            <div class="recipe-header-actions">
+              <button
+                type="button"
+                id="recipeFavoriteBtn"
+                class="favorite-toggle-btn"
+                onclick="toggleRecipeFavoriteHere()"
+                hidden
+              >
+                ☆ Favorite
+              </button>
+              <button type="button" class="share-btn" onclick="shareRecipe()">
+                Share
+              </button>
+            </div>
+          </div>
+          <p id="bookSource" class="book-source"></p>
+          <div id="bookSheet" class="book-sheet">
+            <figure id="bookOriginal" class="book-original" hidden>
+              <div id="bookPhotos" class="book-photos"></div>
+              <figcaption>The original</figcaption>
+            </figure>
+            <div class="book-copy">
+              <div id="bookShop" class="book-shop" hidden>
+                <button
+                  type="button"
+                  id="checkBtn"
+                  class="btn-secondary"
+                  aria-pressed="false"
+                  onclick="toggleChecking()"
+                >
+                  Check the ingredients
+                </button>
+                <div id="shopSummary" class="shop-summary" hidden></div>
+              </div>
+              <p class="book-hint">
+                Tap a time, a temperature or an amount to write yours beside it.
+                The printed one stays. ✎ adds a note to a line.
+              </p>
+              <div id="bookLines" class="book-lines"></div>
+              <div id="bookAdds" class="book-adds" hidden></div>
+              <button
+                type="button"
+                id="addStepBtn"
+                class="link-btn"
+                onclick="addOwnStep()"
+              >
+                + A step of your own
+              </button>
+            </div>
+          </div>
+          <div class="cook-it">
+            <label id="tweaksRow" class="tweaks-row" for="tweaksInput">
+              <span class="tweaks-label">For this cook</span>
+              <input
+                id="tweaksInput"
+                type="text"
+                maxlength="300"
+                autocomplete="off"
+                enterkeyhint="go"
+                placeholder="Optional: spicy, vegan, tofu for chicken"
+              />
+            </label>
+            <p id="bookPlanned" class="book-planned" hidden></p>
+            <button id="cookItBtn" type="button" onclick="cookIt()">
+              Cook it
+            </button>
+            <div
+              id="cookItLoading"
+              class="loading hidden"
+              role="status"
+              aria-live="polite"
+            >
+              <img src="/chomptron_192x192.png" alt="" class="loading-bot" />
+              <p>Timing every step.</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="link-btn recipe-done"
+            onclick="backToStart()"
+          >
+            Add another recipe
+          </button>
+        </section>
+
         <section id="chartPanel" class="chart-panel hidden">
           <div class="recipe-header">
             <h2 id="chartTitle">Plan</h2>
@@ -447,6 +544,14 @@
                 Image
               </button>
             </div>
+          </div>
+          <!-- A plan made from a recipe points back to it, and says what batch it cooks. -->
+          <div id="planRecipe" class="plan-recipe" hidden>
+            <button type="button" class="link-btn" onclick="showRecipe()">
+              ← The recipe
+            </button>
+            <span id="planMarks" class="plan-marks"></span>
+            <p id="bookScale" class="book-scale" hidden></p>
           </div>
           <div id="chompCard" class="chomp-card hidden">
             <img
@@ -684,31 +789,6 @@
               We're eating
             </button>
           </div>
-          <!-- The recipe as it was given, never edited, with the cook's marks beside it. -->
-          <details id="bookPanel" class="book-panel hidden">
-            <summary>
-              <span class="book-heading">The recipe as written</span>
-              <span id="bookCount" class="book-count"></span>
-            </summary>
-            <p id="bookSource" class="book-source"></p>
-            <p id="bookScale" class="book-scale" hidden></p>
-            <p class="book-hint">
-              Tap a time, a temperature or an amount to write yours beside it.
-              The book's stays. ✎ adds a note to a line.
-            </p>
-            <div id="bookLines" class="book-lines"></div>
-            <p id="bookPlanned" class="book-planned" hidden></p>
-            <button
-              type="button"
-              id="bookReplanBtn"
-              class="btn-secondary"
-              onclick="replanWithMarks()"
-              hidden
-            >
-              Re-plan with my marks
-            </button>
-          </details>
-
           <button
             type="button"
             class="link-btn new-plan"

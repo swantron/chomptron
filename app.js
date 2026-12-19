@@ -1,3 +1,61 @@
+// The photos a recipe was read from, kept as the original. localStorage holds about 5 MB for
+// the whole site, so the pictures live in IndexedDB, keyed by the recipe's id; the record in
+// localStorage keeps the text. Every call fails soft: a browser that refuses IndexedDB
+// (private mode in some) still keeps the recipe, just not its picture.
+const PhotoStore = {
+  open() {
+    if (this.ready) return this.ready;
+    this.ready = new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error("No IndexedDB"));
+      const request = indexedDB.open("chomptron", 1);
+      request.onupgradeneeded = () =>
+        request.result.createObjectStore("originals");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    this.ready.catch(() => {
+      this.ready = null;
+    });
+    return this.ready;
+  },
+
+  async run(mode, work) {
+    try {
+      const db = await this.open();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction("originals", mode);
+        const request = work(tx.objectStore("originals"));
+        tx.oncomplete = () => resolve(request ? request.result : undefined);
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      });
+    } catch (error) {
+      console.warn("Photo store:", error && error.message);
+      return undefined;
+    }
+  },
+
+  // images: [{ mimeType, data }], data in base64, as the page shrank them for reading.
+  put(id, images) {
+    return this.run("readwrite", (store) =>
+      store.put({ images, savedAt: Date.now() }, String(id)),
+    );
+  },
+
+  async get(id) {
+    const entry = await this.run("readonly", (store) => store.get(String(id)));
+    return entry && Array.isArray(entry.images) ? entry.images : [];
+  },
+
+  remove(id) {
+    return this.run("readwrite", (store) => store.delete(String(id)));
+  },
+
+  clear() {
+    return this.run("readwrite", (store) => store.clear());
+  },
+};
+
 // Recipe History & Favorites Manager
 const RecipeManager = {
   storageKey: "chomptron_recipes",
@@ -22,6 +80,7 @@ const RecipeManager = {
           .reverse()
           .find(({ r }) => !r.favorite && r.id !== this.currentRecipeId);
         if (!oldest) throw error;
+        PhotoStore.remove(oldest.r.id);
         list.splice(oldest.index, 1);
         showToast("This browser is full, so the oldest plan was removed.");
       }
@@ -50,7 +109,7 @@ const RecipeManager = {
 
     // Keep only last 100 recipes
     if (recipes.length > 100) {
-      recipes.pop();
+      PhotoStore.remove(recipes.pop().id);
       showToast("Oldest recipe removed. This browser keeps 100.");
     }
 
@@ -96,6 +155,7 @@ const RecipeManager = {
       "Keep them",
       () => {
         localStorage.removeItem(this.storageKey);
+        PhotoStore.clear();
         if (this.currentRecipeId) resetToStart();
         this.currentRecipeId = null;
         renderHistory();
@@ -692,7 +752,7 @@ function loadRecipeFromURL() {
 }
 
 // Share links from the old recipe generator still open, as plain text. Opening one doesn't
-// add anything to Your plans.
+// add anything to Your recipes.
 function showSharedRecipe(recipeData) {
   const parsed = parseRecipe(recipeData.recipe);
   showStoredChart({
@@ -720,7 +780,7 @@ function setHistoryOpen(open) {
       !search.hidden && window.matchMedia("(pointer: fine)").matches;
     (typing
       ? search
-      : document.querySelector("[aria-label='Close your plans']")
+      : document.querySelector("[aria-label='Close your recipes']")
     ).focus();
   }
 }
@@ -773,18 +833,18 @@ function renderHistory(searchQuery = "") {
     title.className = "empty-title";
     title.textContent =
       historyFilter === "favorites"
-        ? "No favorite plans yet"
+        ? "No favorite recipes yet"
         : searchQuery
-          ? "No plans match that search"
-          : "No plans yet";
+          ? "No recipes match that search"
+          : "No recipes yet";
     const hint = document.createElement("p");
     hint.className = "empty-hint";
     hint.textContent =
       historyFilter === "favorites"
-        ? "Star a plan and it shows up here."
+        ? "Star a recipe and it shows up here."
         : searchQuery
           ? "Try a meal name or an ingredient."
-          : "Make a plan and it stays in this browser.";
+          : "Save a recipe and it stays in this browser.";
     empty.append(title, hint);
     historyList.append(empty);
     return;
@@ -852,13 +912,31 @@ function renderHistory(searchQuery = "") {
 
     const preview = document.createElement("div");
     preview.className = "recipe-ingredients-preview";
-    const source = r.ingredients || "";
+    // A recipe says where it's from; a draft or a menu shows what was asked for.
+    const source = r.book ? recipeOrigin(r.book) : r.ingredients || "";
     preview.textContent =
       source.length > 60 ? source.substring(0, 60) + "..." : source;
 
     item.append(header, time, preview);
     historyList.append(item);
   });
+}
+
+function recipeOrigin(book) {
+  let site = "";
+  try {
+    site = book.url ? new URL(book.url).hostname.replace(/^www\./, "") : "";
+  } catch {
+    site = "";
+  }
+  const from = site
+    ? `From ${site}`
+    : book.kind === "photo"
+      ? "From a photo of the card"
+      : book.kind === "example"
+        ? "The example"
+        : "Pasted in";
+  return book.sharedAt ? `Shared with you. ${from}` : from;
 }
 
 // A saved plan as plain text: the ingredients, the days before, and the cooking day.
@@ -934,11 +1012,11 @@ function planStatus(record) {
 function deleteHistoryRecipe(id, card) {
   const recipes = RecipeManager.getRecipes();
   const recipe = recipes.find((r) => r.id === id);
-  const name = recipe ? cleanRecipeName(recipe.recipeName) : "this plan";
+  const name = recipe ? cleanRecipeName(recipe.recipeName) : "this recipe";
   const open = RecipeManager.currentRecipeId === id;
   askInPage(
     card,
-    `Delete ${name} from this browser?${open ? " It's the plan on screen, so it closes too." : ""}`,
+    `Delete ${name} from this browser?${open ? " It's open on screen, so it closes too." : ""}`,
     "Delete",
     "Keep it",
     () => removeHistoryRecipe(id),
@@ -949,6 +1027,7 @@ function deleteHistoryRecipe(id, card) {
 // gone and did nothing, so the cook carried on without being saved anywhere.
 function removeHistoryRecipe(id) {
   RecipeManager.deleteRecipe(id);
+  PhotoStore.remove(id);
   if (RecipeManager.currentRecipeId === id) resetToStart();
   renderHistory(document.getElementById("historySearch").value);
 }
