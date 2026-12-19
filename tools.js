@@ -512,7 +512,7 @@ function renderPencils(review) {
     ...offers.map((offer) => {
       const item = document.createElement("li");
       const text = document.createElement("p");
-      text.textContent = `${offer.note} The book says ${offer.printed}.`;
+      text.textContent = `${offer.note} The recipe says ${offer.printed}.`;
       const yes = document.createElement("button");
       yes.type = "button";
       yes.className = "btn-secondary";

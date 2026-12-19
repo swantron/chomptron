@@ -357,12 +357,12 @@ assert(serverCode.includes("/health"), "server has health check endpoint");
       forEight.scale.stated === false &&
       forEight.products.map((p) => p.amount).join("|") ===
         "3|1 1/2 cups|pinch" &&
-      /^The book doesn't say how many this serves/.test(
+      /^The recipe doesn't say how many this serves/.test(
         forEight.assumptions[0],
       ) &&
       doubled.servings === 8 &&
       doubled.products.map((p) => p.amount).join("|") === "6|3 cups|pinch" &&
-      /^The amounts are 2 times the book's/.test(doubled.assumptions[0]) &&
+      /^The amounts are 2 times the recipe's/.test(doubled.assumptions[0]) &&
       doubled.assumptions.length === 1 &&
       Book.scaleBy(doubled, 1).products[0].amount === "3",
     // "pinch of salt" keeps its salt: the shopping list's "pinch" no longer replaces it.

@@ -1218,7 +1218,7 @@ async function saveWhen() {
     chart = session.chart;
     showToast(
       chart.scale.stated === false
-        ? "The book doesn't say how many it serves, so the amounts stay as written."
+        ? "The recipe doesn't say how many it serves, so the amounts stay as written."
         : chart.scale.factor === 1
           ? `The recipe as written serves ${people}.`
           : `Amounts scaled for ${people}.`,
@@ -2708,7 +2708,7 @@ function markView(mark) {
           : "In pencil: trying it.";
   value.setAttribute(
     "aria-label",
-    `The book says ${mark.printed}; your ${mark.ink} mark says ${mark.value}. Edit it`,
+    `The recipe says ${mark.printed}; your ${mark.ink} mark says ${mark.value}. Edit it`,
   );
   value.addEventListener("click", () =>
     editMark({
@@ -2744,7 +2744,7 @@ function markEditor(lines, target) {
   let value = null;
   if (!target.note) {
     const label = document.createElement("label");
-    label.textContent = `The book says ${printed}. Yours: `;
+    label.textContent = `The recipe says ${printed}. Yours: `;
     value = document.createElement("input");
     value.type = "text";
     value.value = existing ? existing.value : "";
@@ -2887,7 +2887,7 @@ function setBatch(factor) {
   render();
   showToast(
     factor === 1
-      ? "Back to the book's amounts."
+      ? "Back to the recipe's amounts."
       : `Amounts set to ${batchName(factor).replace(";", "")}.`,
   );
 }
@@ -2901,7 +2901,7 @@ function cookAsWritten() {
   session.signature = "";
   rememberChart();
   render();
-  showToast(`Back to the book's amounts, for ${chart.scale.bookServings}.`);
+  showToast(`Back to the recipe's amounts, for ${chart.scale.bookServings}.`);
 }
 
 function renderClockLine() {

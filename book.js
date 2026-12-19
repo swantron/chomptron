@@ -210,7 +210,7 @@ function niceFactor(ratio) {
 
 // The lines scaling writes into a plan's notes. They're rewritten on every rescale.
 const SCALE_NOTE =
-  /^(The recipe serves \d+;|The amounts are [\d\s/and]+ times the book's|The book doesn't say how many)/;
+  /^(The recipe serves \d+;|The amounts are [\d\s/and]+ times the (book|recipe)'s|The (book|recipe) doesn't say how many)/;
 
 function factorText(factor) {
   return Number.isInteger(factor)
@@ -253,12 +253,12 @@ function baseOf(chart) {
 function scaleNote(scale, servings) {
   if (scale.stated === false) {
     return scale.factor === 1
-      ? "The book doesn't say how many this serves, so the amounts are as written. You can make more under The recipe as written."
-      : `The amounts are ${factorText(scale.factor)} times the book's. Times are the book's, and a fuller pan can take longer.`;
+      ? "The recipe doesn't say how many this serves, so the amounts are as written. Pick a bigger batch at the top of the plan."
+      : `The amounts are ${factorText(scale.factor)} times the recipe's. Times are the recipe's, and a fuller pan can take longer.`;
   }
   return scale.factor === 1
     ? ""
-    : `The recipe serves ${scale.bookServings}; the amounts are ${factorText(scale.factor)} times the book's for ${servings}. Times are the book's, and a fuller pan can take longer.`;
+    : `The recipe serves ${scale.bookServings}; the amounts are ${factorText(scale.factor)} times the recipe's for ${servings}. Times are the recipe's, and a fuller pan can take longer.`;
 }
 
 // The plan's amounts at factor times the book's. The book's own amounts ride on the chart
