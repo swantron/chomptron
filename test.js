@@ -192,7 +192,8 @@ const guide = fs.readFileSync("./guide.js", "utf8");
       !/confirm\(/.test(guide) &&
       guide.includes('askInPage(\n      $("primaryAction"),') &&
       guide.includes('$("favoriteBtn").hidden = cooking;') &&
-      tools.includes('$("imageBtn").hidden = !chart || Boolean(cooking);') &&
+      !html.includes('id="imageBtn"') &&
+      !tools.includes("saveChartImage") &&
       styles.includes("body.is-cooking .history-footer") &&
       guide.includes(
         'keys.push("Hatched breaks are long waits, drawn short.")',
@@ -2109,7 +2110,6 @@ assert(
   assert(
     [
       "function addToCalendar",
-      "function saveChartImage",
       "function toggleBigScreen",
       "function toggleVoice",
       "function renderReview",
@@ -2117,7 +2117,7 @@ assert(
     ].every((name) => tools.includes(name)) &&
       html.includes('<script src="tools.js" defer></script>') &&
       serverCode.includes('"/tools.js": "tools.js"'),
-    "the calendar, picture, big screen, voice and review ship with the app",
+    "the calendar, big screen, voice and review ship with the app",
   );
   assert(
     guide.includes("function addDish") &&

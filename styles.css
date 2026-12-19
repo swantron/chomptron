@@ -3262,7 +3262,7 @@ button.example-link {
 }
 
 /* ---------- Menus: several dishes, one kitchen ---------- */
-/* Dish colors match DISH_COLORS in tools.js (the shareable picture). */
+/* Each dish's color on a menu's chart. */
 .dish-0 {
   --dish: #f06a1d;
 }
