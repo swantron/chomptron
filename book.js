@@ -208,7 +208,9 @@ function niceFactor(ratio) {
   return Math.max(0.25, Math.round(ratio * 4) / 4);
 }
 
-const SCALE_NOTE = /^The recipe serves \d+/;
+// The lines scaling writes into a plan's notes. They're rewritten on every rescale.
+const SCALE_NOTE =
+  /^(The recipe serves \d+;|The amounts are [\d\s/and]+ times the book's|The book doesn't say how many)/;
 
 function factorText(factor) {
   return Number.isInteger(factor)
@@ -216,17 +218,54 @@ function factorText(factor) {
     : fractionText(factor).replace(" ", " and ");
 }
 
-// A plan from a book, re-sized for a headcount. The book's own amounts ride on the chart
+// "Serves 4", "Servings: 6", "Yield: 8 servings", "Makes 4 servings", "Feeds 10". Not "Makes one
+// loaf" or "Makes 24 cookies": those say how much, not for how many.
+function statedServings(text) {
+  for (const line of String(text || "").split("\n")) {
+    const trimmed = line.trim().replace(/^[-•*]\s*/, "");
+    let match = trimmed.match(
+      /^(?:serves|servings|feeds|serving size)\s*:?\s*(?:about\s*)?(\d+)/i,
+    );
+    if (!match) {
+      match = trimmed.match(
+        /^(?:yields?|makes|yield)\s*:?\s*(?:about\s*)?(\d+)(?:\s*(?:-|–|to)\s*\d+)?\s*(?:servings|people|portions)\b/i,
+      );
+    }
+    if (match) {
+      const value = Number(match[1]);
+      if (value >= 1 && value <= 200) return value;
+    }
+  }
+  return null;
+}
+
+function baseOf(chart) {
+  return (
+    chart.scale || {
+      bookServings: chart.servings,
+      stated: true,
+      amounts: chart.products.map((product) => product.amount),
+      adds: Object.fromEntries(chart.steps.map((step) => [step.id, step.adds])),
+    }
+  );
+}
+
+function scaleNote(scale, servings) {
+  if (scale.stated === false) {
+    return scale.factor === 1
+      ? "The book doesn't say how many this serves, so the amounts are as written. You can make more under The recipe as written."
+      : `The amounts are ${factorText(scale.factor)} times the book's. Times are the book's, and a fuller pan can take longer.`;
+  }
+  return scale.factor === 1
+    ? ""
+    : `The recipe serves ${scale.bookServings}; the amounts are ${factorText(scale.factor)} times the book's for ${servings}. Times are the book's, and a fuller pan can take longer.`;
+}
+
+// The plan's amounts at factor times the book's. The book's own amounts ride on the chart
 // (scale.amounts, scale.adds), so scaling again starts from the book, never from a copy of a
 // copy. Times stay the book's: the cook is told so.
-function scaleChart(chart, people) {
-  const base = chart.scale || {
-    bookServings: chart.servings,
-    amounts: chart.products.map((product) => product.amount),
-    adds: Object.fromEntries(chart.steps.map((step) => [step.id, step.adds])),
-  };
-  const book = base.bookServings || chart.servings;
-  const factor = niceFactor(people / book);
+function rescale(chart, factor, servings) {
+  const base = baseOf(chart);
   const products = chart.products.map((product, index) => ({
     ...product,
     amount: scaleLine(
@@ -240,22 +279,64 @@ function scaleChart(chart, people) {
       scaleLine(add, factor),
     ),
   }));
+  const scale = {
+    ...base,
+    bookServings: base.bookServings || chart.servings,
+    stated: base.stated !== false,
+    factor,
+  };
   const assumptions = chart.assumptions.filter(
     (line) => !SCALE_NOTE.test(line),
   );
-  if (factor !== 1) {
-    assumptions.unshift(
-      `The recipe serves ${book}; the amounts are ${factorText(factor)} times the book's for ${people}. Times are the book's, and a fuller pan can take longer.`,
-    );
-  }
+  const note = scaleNote(scale, servings);
+  if (note) assumptions.unshift(note);
   return {
     ...chart,
-    servings: people,
+    servings,
     products,
     steps,
     assumptions: assumptions.slice(0, 6),
-    scale: { ...base, bookServings: book, factor },
+    scale,
   };
+}
+
+// A plan from a book, first made: the book's amounts are the base. stated says the book gave
+// its own "serves" number; without one the yield is a guess and a headcount won't scale it.
+function fromBook(chart, servings, stated) {
+  return rescale(
+    {
+      ...chart,
+      servings,
+      scale: {
+        bookServings: servings,
+        stated,
+        amounts: chart.products.map((product) => product.amount),
+        adds: Object.fromEntries(
+          chart.steps.map((step) => [step.id, step.adds]),
+        ),
+        factor: 1,
+      },
+    },
+    1,
+    servings,
+  );
+}
+
+// A plan from a book, for a headcount. A book that says how many it serves scales by whole and
+// half batches; one that doesn't keeps whatever batch the cook picked (scaleBy).
+function scaleChart(chart, people) {
+  const base = baseOf(chart);
+  if (base.stated === false) return rescale(chart, base.factor || 1, people);
+  return rescale(
+    chart,
+    niceFactor(people / (base.bookServings || chart.servings)),
+    people,
+  );
+}
+
+// The cook's own batch: half, one and a half, double. The headcount stays what it is.
+function scaleBy(chart, factor) {
+  return rescale(chart, factor, chart.servings);
 }
 
 // ---------- The book's lines ----------
@@ -581,6 +662,9 @@ const ChompBook = {
   scaleLine,
   niceFactor,
   scaleChart,
+  scaleBy,
+  fromBook,
+  statedServings,
   parseBook,
   spansOf,
   minutesOf,

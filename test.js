@@ -319,7 +319,7 @@ assert(serverCode.includes("/health"), "server has health check endpoint");
       { name: "salt", amount: "pinch" },
     ],
   });
-  const asBook = Book.scaleChart(loaf, loaf.servings);
+  const asBook = Book.fromBook(loaf, loaf.servings, true);
   const sixteen = normChart(
     JSON.parse(JSON.stringify(Book.scaleChart(asBook, 16))),
   );
@@ -329,13 +329,51 @@ assert(serverCode.includes("/health"), "server has health check endpoint");
       !asBook.assumptions.length &&
       sixteen.servings === 16 &&
       sixteen.scale.factor === 2 &&
-      sixteen.steps[0].adds.join("|") === "6 ripe bananas|3 cups flour|pinch" &&
+      sixteen.steps[0].adds.join("|") ===
+        "6 ripe bananas|3 cups flour|pinch of salt" &&
       /^The recipe serves 8; the amounts are 2 times/.test(
         sixteen.assumptions[0],
       ) &&
       back.products.map((p) => p.amount).join("|") === "3|1 1/2 cups|pinch" &&
       !back.assumptions.length,
     "a plan from a book scales from the book's own amounts, survives a save, and scales back without drift",
+  );
+  assert(
+    Book.statedServings("Banana bread\nMakes one loaf") === null &&
+      Book.statedServings("Cookies\nMakes 24 cookies") === null &&
+      Book.statedServings("Chili\nServes 4-6") === 4 &&
+      Book.statedServings("X\nYield: 8 servings") === 8 &&
+      Book.statedServings("X\n- Servings: 6") === 6,
+    "a book states its servings only with a serves number, not a loaf or a count of cookies",
+  );
+  const guessed = Book.fromBook(loaf, 4, false);
+  const forEight = normChart(
+    JSON.parse(JSON.stringify(Book.scaleChart(guessed, 8))),
+  );
+  const doubled = Book.scaleBy(forEight, 2);
+  assert(
+    forEight.servings === 8 &&
+      forEight.scale.factor === 1 &&
+      forEight.scale.stated === false &&
+      forEight.products.map((p) => p.amount).join("|") ===
+        "3|1 1/2 cups|pinch" &&
+      /^The book doesn't say how many this serves/.test(
+        forEight.assumptions[0],
+      ) &&
+      doubled.servings === 8 &&
+      doubled.products.map((p) => p.amount).join("|") === "6|3 cups|pinch" &&
+      /^The amounts are 2 times the book's/.test(doubled.assumptions[0]) &&
+      doubled.assumptions.length === 1 &&
+      Book.scaleBy(doubled, 1).products[0].amount === "3",
+    // "pinch of salt" keeps its salt: the shopping list's "pinch" no longer replaces it.
+    normChart({
+      title: "x",
+      steps: [
+        { id: "a", name: "Mix", durationMinutes: 5, adds: ["pinch of salt"] },
+      ],
+      products: [{ name: "salt", amount: "pinch" }],
+    }).steps[0].adds[0] === "pinch of salt" &&
+      "a book with no serves number isn't scaled on a guessed yield; the cook picks the batch",
   );
   const lines = Book.parseBook(`Banana bread
 Makes one loaf
@@ -464,7 +502,10 @@ CUT_OFF`);
     serverCode.includes('"/book.js": "book.js"') &&
       page.indexOf('src="book.js"') > page.indexOf('src="plan.js"') &&
       page.indexOf('src="book.js"') < page.indexOf('src="guide.js"') &&
-      serverCode.includes("original: out.original || null"),
+      serverCode.includes("original: out.original || null") &&
+      serverCode.includes("stated || planned.servings") &&
+      serverCode.includes("!NAMES_AMOUNT.test(line)") &&
+      serverCode.includes("Assumptions name an ingredient, never its amount"),
     "book.js is in the app shell, loads before guide.js, and translate sends the recipe back as the book",
   );
   assert(

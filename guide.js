@@ -974,9 +974,11 @@ async function saveWhen() {
     );
     chart = session.chart;
     showToast(
-      chart.scale.factor === 1
-        ? `The recipe as written serves ${people}.`
-        : `Amounts scaled for ${people}.`,
+      chart.scale.stated === false
+        ? "The book doesn't say how many it serves, so the amounts stay as written."
+        : chart.scale.factor === 1
+          ? `The recipe as written serves ${people}.`
+          : `Amounts scaled for ${people}.`,
     );
   } else if (people && people !== chart.servings && session.request) {
     await replan(people, when || chart.mealAt);
@@ -1731,6 +1733,7 @@ function renderBook() {
     bookEditing,
     session.stage,
     scale && scale.factor,
+    scale && scale.stated,
     session.chart.servings,
     session.marksPlanned,
   ]);
@@ -1743,18 +1746,46 @@ function renderBook() {
   $("bookSource").textContent = bookSourceLine(session.book);
   const scaled = $("bookScale");
   scaled.replaceChildren();
-  scaled.hidden = !(scale && scale.factor !== 1);
+  scaled.hidden = !scale || (scale.stated !== false && scale.factor === 1);
   if (!scaled.hidden) {
-    scaled.append(
-      `The book serves ${scale.bookServings}. The plan's amounts are scaled for ${session.chart.servings}; the book's are below. `,
-    );
-    if (planning) {
-      const back = document.createElement("button");
-      back.type = "button";
-      back.className = "link-btn";
-      back.textContent = `Cook it as written, for ${scale.bookServings}`;
-      back.addEventListener("click", cookAsWritten);
-      scaled.append(back);
+    if (scale.stated === false) {
+      // No "serves" number in the book: the cook picks the batch, the headcount doesn't.
+      scaled.append(
+        scale.factor === 1
+          ? "The book doesn't say how many it serves, so the plan makes it as written. "
+          : `The plan makes ${batchName(scale.factor)} the book's amounts are below. `,
+      );
+      if (planning) {
+        [
+          [0.5, "Half"],
+          [1, "As written"],
+          [1.5, "One and a half"],
+          [2, "Double"],
+          [3, "Triple"],
+        ]
+          .filter(([factor]) => factor !== scale.factor)
+          .forEach(([factor, label], index) => {
+            if (index) scaled.append(" · ");
+            const pick = document.createElement("button");
+            pick.type = "button";
+            pick.className = "link-btn";
+            pick.textContent = label;
+            pick.addEventListener("click", () => setBatch(factor));
+            scaled.append(pick);
+          });
+      }
+    } else {
+      scaled.append(
+        `The book serves ${scale.bookServings}. The plan's amounts are scaled for ${session.chart.servings}; the book's are below. `,
+      );
+      if (planning) {
+        const back = document.createElement("button");
+        back.type = "button";
+        back.className = "link-btn";
+        back.textContent = `Cook it as written, for ${scale.bookServings}`;
+        back.addEventListener("click", cookAsWritten);
+        scaled.append(back);
+      }
     }
   }
   $("bookLines").replaceChildren(
@@ -1933,7 +1964,17 @@ function markEditor(lines, target) {
   const note = document.createElement("input");
   note.type = "text";
   note.value = existing ? existing.note : "";
-  note.placeholder = target.note ? "Use the dark pan" : "Runs hot, check at 40";
+  // The example fits what's marked: an oven runs hot, a step runs long, a recipe's too sweet.
+  const span = ChompBook.spansOf(lines[target.line]).find(
+    (item) => item.start === target.start && item.end === target.end,
+  );
+  note.placeholder = target.note
+    ? "Use the dark pan"
+    : span && span.kind === "temp"
+      ? "Runs hot, check at 40"
+      : span && span.kind === "time"
+        ? "Took longer in my oven"
+        : "Less is plenty";
   note.maxLength = 200;
   noteLabel.append(note);
   box.append(noteLabel);
@@ -2031,6 +2072,30 @@ function saveMark(target, raw) {
   bookEditing = null;
   rememberChart();
   render();
+}
+
+function batchName(factor) {
+  if (factor === 0.5) return "half a batch;";
+  if (factor === 1.5) return "a batch and a half;";
+  if (factor === 2) return "a double batch;";
+  if (factor === 3) return "a triple batch;";
+  return `${factor} batches;`;
+}
+
+// A batch the cook picks, for a book that doesn't say how many it serves.
+function setBatch(factor) {
+  if (!session.chart || !session.chart.scale) return;
+  session.chart = ChompPlan.normalizeChart(
+    ChompBook.scaleBy(session.chart, factor),
+  );
+  session.signature = "";
+  rememberChart();
+  render();
+  showToast(
+    factor === 1
+      ? "Back to the book's amounts."
+      : `Amounts set to ${batchName(factor).replace(";", "")}.`,
+  );
 }
 
 function cookAsWritten() {

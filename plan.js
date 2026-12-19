@@ -1396,6 +1396,9 @@ function normalizeScale(raw) {
   const factor = Number(raw.factor);
   return {
     bookServings: book,
+    // false when the book gives no "serves" number: the yield was the model's guess, so a
+    // headcount doesn't scale it (a one-loaf banana bread was doubled on a guess of 4).
+    stated: raw.stated !== false,
     factor: Number.isFinite(factor) && factor > 0 && factor <= 40 ? factor : 1,
     amounts,
     adds,
@@ -1424,7 +1427,7 @@ function fillAmounts(steps, products) {
     .forEach((step) => {
       step.adds = step.adds.map((add) => {
         if (
-          /\d|½|¼|¾|⅓|⅔|\b(one|two|three|four|half|a pinch|to taste)\b/i.test(
+          /\d|½|¼|¾|⅓|⅔|\b(one|two|three|four|half|pinch|dash|splash|handful|sprinkle|to taste)\b/i.test(
             add,
           )
         ) {
@@ -1440,6 +1443,8 @@ function fillAmounts(steps, products) {
         if (!product) return add;
         used.add(product.name);
         const amount = product.amount.toLowerCase();
+        // The amount already names the food ("one 4 lb chicken" for "whole chicken"): it
+        // replaces the add. A measure word ("pinch of salt") never gets here.
         return words(add).some((word) => amount.includes(word))
           ? product.amount
           : cleanLine(`${product.amount} ${add}`, 80);

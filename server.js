@@ -29,7 +29,10 @@ const {
 } = require("./plan");
 const { planText, shareLink } = require("./plan-text");
 const { solveChart } = require("./solve");
-const { scaleChart } = require("./book");
+const { scaleChart, fromBook, statedServings } = require("./book");
+// A note that names a measured amount ("at least 1/3 cup butter"): wrong once the plan is scaled.
+const NAMES_AMOUNT =
+  /\b\d+(?:\s+\d+\/\d+|\/\d+|\.\d+)?\s*(?:cups?|tbsps?|tsps?|tablespoons?|teaspoons?|lbs?|pounds?|oz|ounces?|g|grams?|kg|ml|liters?|cloves?|cans?|sticks?)\b/i;
 
 // Who decides when each step starts. "solver" (the default): the model writes the steps and
 // solve.js times them to fit the kitchen. "legacy": the model's own times, patched by code.
@@ -1246,7 +1249,7 @@ async function planFromRecipe(body, { req, spend, via, out = {} }) {
   const outcome = {};
   const planned = await chartFromPrompt(
     `Translate this recipe post into a time chart. Stay with the dishes, amounts of time, and "until" checks in the post, except where the person's tweaks or own words change them. Do not add a dish the post does not cook. Turn "meanwhile" and "while" into steps that share a startMinute. When the post gives no duration, estimate one and keep the done test from the post. Keep a rest or a preheat as its own step when the post includes it; work the post puts on an earlier day (an overnight marinade, a thaw) goes in prep. Keep a flip, a turn, or a pull as a cue on the step it happens in.
-Take the products and their amounts from the post's ingredient list, every amount exactly as the post writes it. servings is how many people the post's own yield feeds: its "serves" number, or for a loaf, a pan or a batch, how many it serves. Never scale an amount or a step for a different number of people; the app does that afterward. When a restriction conflicts with the post (an allergy, vegan, kosher), keep the post's dishes, put the swap in products, adjust the steps to match, retitle the dish if its main ingredient changed, and say what changed in dietNotes. The post's notes for other diets ("use gluten-free soy sauce for GF", "check labels") are options, not changes: apply one only when the person asked for that diet, and otherwise name the ingredient plainly.
+Take the products and their amounts from the post's ingredient list, every amount exactly as the post writes it. servings is how many people the post's own yield feeds: its "serves" number, or for a loaf, a pan or a batch, how many it serves. Never scale an amount or a step for a different number of people; the app does that afterward. Assumptions name an ingredient, never its amount: "check you have butter", not "check you have 1/3 cup butter". When a restriction conflicts with the post (an allergy, vegan, kosher), keep the post's dishes, put the swap in products, adjust the steps to match, retitle the dish if its main ingredient changed, and say what changed in dietNotes. The post's notes for other diets ("use gluten-free soy sauce for GF", "check labels") are options, not changes: apply one only when the person asked for that diet, and otherwise name the ingredient plainly.
 When the post groups its ingredients ("For the glaze:", "For the meatballs:", "For garnish:"), keep the parts apart: each part is made or added at its own step with its own ingredients and amounts, an ingredient in two groups goes in at both steps with each group's amount, and the garnish goes in at the step that finishes the dish.
 Leave serveAt null unless the post or the details below name a clock time. The chart is a relative clock that starts at minute 0.
 ${context.text}${notes ? `The person's own words about this cook: ${notes}\n` : ""}
@@ -1265,9 +1268,22 @@ ${CHART_SHAPE}`,
   );
   // Planned at the book's yield; the headcount scales it here. scale carries the book's own
   // amounts, so the page can re-scale for another headcount without asking the model again.
-  const book = scaleChart(planned, planned.servings);
+  // Scaled for a headcount only when the book says how many it serves ("Serves 4"). Without
+  // that, the model's servings is a guess: it read "Makes one loaf" as 4 and doubled the
+  // loaf for 8. The model's notes can't name an amount, since the amounts may be scaled after.
+  const stated = statedServings(recipe);
+  const book = fromBook(
+    {
+      ...planned,
+      assumptions: planned.assumptions.filter(
+        (line) => !NAMES_AMOUNT.test(line),
+      ),
+    },
+    stated || planned.servings,
+    Boolean(stated),
+  );
   const chart =
-    context.people && context.people !== planned.servings
+    context.people && context.people !== book.servings
       ? scaleChart(book, context.people)
       : book;
   out.original = { text: recipe, url: page ? page.url : null };
