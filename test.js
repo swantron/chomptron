@@ -819,14 +819,6 @@ assert(
   "App has toggleFavorite function",
 );
 assert(
-  html.includes("exportToJSON") || js.includes("exportToJSON"),
-  "App has exportToJSON function",
-);
-assert(
-  html.includes("exportToText") || js.includes("exportToText"),
-  "App has exportToText function",
-);
-assert(
   html.includes("clearAll") || js.includes("clearAll"),
   "App has clearAll function",
 );
@@ -874,9 +866,224 @@ assert(
   "App has toggleHistory function",
 );
 assert(
-  html.includes("exportJSON") || js.includes("exportJSON"),
-  "App has exportJSON function",
+  html.includes('onclick="backUpRecipes()"') &&
+    html.includes('onchange="restoreRecipes(this)"') &&
+    html.includes('<script src="backup.js" defer></script>') &&
+    !html.includes("exportJSON()") &&
+    fs
+      .readFileSync("./server.js", "utf8")
+      .includes('"/backup.js": "backup.js"'),
+  "Your recipes backs up to one zip and restores from it, and backup.js ships with the app",
 );
+
+// The backup: a zip by hand, the text copy, and a restore that only adds.
+const backupChecks = (async () => {
+  const Backup = require("./backup.js");
+  const BookModule = require("./book.js");
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+  assert(
+    Backup.crc32(encoder.encode("123456789")) === 0xcbf43926,
+    "the backup's zip checksum is CRC-32",
+  );
+  const photoBytes = new Uint8Array([255, 216, 255, 224, 0, 16, 1, 2, 3]);
+  const zipped = Backup.zipFiles([
+    { name: "recipes/crème.txt", bytes: encoder.encode("hello") },
+    { name: "photos/a-1.jpg", bytes: photoBytes },
+  ]);
+  const unzipped = await Backup.unzipFiles(zipped);
+  assert(
+    unzipped.length === 2 &&
+      unzipped[0].name === "recipes/crème.txt" &&
+      decoder.decode(unzipped[0].bytes) === "hello" &&
+      unzipped[1].bytes.join() === photoBytes.join(),
+    "a backup zip reads back byte for byte, names in UTF-8",
+  );
+  // A zip another tool re-saved deflates its entries.
+  {
+    const zlib = require("zlib");
+    const body = encoder.encode("deflated text ".repeat(20));
+    const packed = zlib.deflateRawSync(body);
+    const stored = Backup.zipFiles([{ name: "x.txt", bytes: body }]);
+    const nameLength = 5;
+    const out = new Uint8Array(stored.length - body.length + packed.length);
+    out.set(stored.subarray(0, 30 + nameLength));
+    out.set(packed, 30 + nameLength);
+    const central = stored.subarray(30 + nameLength + body.length);
+    out.set(central, 30 + nameLength + packed.length);
+    const fix = new DataView(out.buffer);
+    fix.setUint16(8, 8, true);
+    fix.setUint32(18, packed.length, true);
+    const c = 30 + nameLength + packed.length;
+    fix.setUint16(c + 10, 8, true);
+    fix.setUint32(c + 20, packed.length, true);
+    fix.setUint32(out.length - 6, c, true);
+    const read = await Backup.unzipFiles(out);
+    assert(
+      decoder.decode(read[0].bytes) === decoder.decode(body),
+      "restore reads a deflated zip too",
+    );
+  }
+  const record = {
+    id: "1765000000000",
+    ingredients: "https://example.com/coconut-rice",
+    recipe: "**Recipe Name:** Coconut Rice",
+    recipeName: "Coconut Rice",
+    timestamp: "2026-12-03T18:00:00.000Z",
+    favorite: true,
+    chart: null,
+    guideStage: null,
+    book: {
+      kind: "link",
+      text: "Coconut Rice\nServes 4\nIngredients\n- 2 cups jasmine rice, rinsed\n- 1 can coconut milk (13.5 oz)\n- 1 1/4 cups water\n- 2 tbsp coconut oil\nSteps\n1. Cook 18 minutes.",
+      url: "https://example.com/coconut-rice",
+      savedAt: "2026-12-03",
+    },
+    bookMarks: [
+      {
+        line: 5,
+        start: 2,
+        end: 12,
+        printed: "1 1/4 cups",
+        value: "1 cup",
+        note: "rice cooker runs wet",
+        ink: "pen",
+      },
+      {
+        line: 6,
+        start: 2,
+        end: 8,
+        printed: "2 tbsp",
+        value: "2 tsp",
+        ink: "pencil",
+      },
+    ],
+    bookAdds: ["Rice in the rice cooker, white rice setting"],
+    cooks: [
+      { day: "2026-12-10", timed: false, at: 2 },
+      { day: "2026-12-03", timed: true, late: 0, people: 4, at: 1 },
+    ],
+    batch: 2,
+  };
+  const copy = Backup.recipeText(record, 0, BookModule);
+  assert(
+    copy.startsWith(
+      "Coconut Rice\nFrom example.com on Dec 3, 2026: https://example.com/coconut-rice\n\nServes 4",
+    ) &&
+      copy.includes(
+        "- 1 1/4 cups [we use: 1 cup] water\n    Note: rice cooker runs wet",
+      ) &&
+      copy.includes("- 2 tbsp [trying: 2 tsp] coconut oil") &&
+      copy.includes(
+        "Our own steps (not in the recipe):\n- Rice in the rice cooker",
+      ) &&
+      copy.includes(
+        "Made twice:\n- Dec 10, 2026, made by heart.\n- Dec 3, 2026, for 4, timed with chomptron, dinner on time.",
+      ),
+    "the text copy cites the source, puts each mark beside the printed value, and keeps the steps and cooks",
+  );
+  globalThis.ChompBook = BookModule;
+  const photo = {
+    mimeType: "image/jpeg",
+    data: Buffer.from(photoBytes).toString("base64"),
+  };
+  const card = {
+    ...record,
+    id: "1765000000001",
+    recipeName: "Grandma's Card",
+    book: {
+      kind: "photo",
+      text: "Grandma's Card\n1 cup sugar",
+      url: "javascript:alert(1)",
+      savedAt: "2026-12-01",
+    },
+    guideStage: "cook",
+    startedAt: 5,
+  };
+  const files = Backup.backupFiles(
+    [record, card],
+    new Map([[card.id, [photo]]]),
+  );
+  const manifest = JSON.parse(decoder.decode(files[0].bytes));
+  assert(
+    files.map((file) => file.name).join() ===
+      "recipes.json,recipes/coconut-rice.txt,photos/grandma-s-card-1.jpg,recipes/grandma-s-card.txt" &&
+      manifest.schema === 1 &&
+      manifest.recipes[1].photos[0].path === "photos/grandma-s-card-1.jpg" &&
+      decoder
+        .decode(files[3].bytes)
+        .includes("The photo is in the photos folder."),
+    "a backup is recipes.json, a text copy of each recipe, and the photos beside them",
+  );
+  const restored = await Backup.readBackup(Backup.zipFiles(files));
+  const back = restored.records[1];
+  assert(
+    restored.records.length === 2 &&
+      restored.records[0].bookMarks.length === 2 &&
+      restored.records[0].batch === 2 &&
+      restored.records[0].favorite === true &&
+      back.book.url === null &&
+      back.guideStage === null &&
+      back.startedAt === null &&
+      restored.photos.get(card.id)[0].data === photo.data,
+    "a restore brings back the marks, steps, cooks and photos, drops a bad link and never resumes a cook",
+  );
+  const legacy = await Backup.readBackup(
+    encoder.encode(
+      JSON.stringify([
+        {
+          id: "1700",
+          recipe: "Old soup",
+          recipeName: "Old soup",
+          ingredients: "soup",
+          timestamp: "2025-01-01T00:00:00.000Z",
+        },
+        { nope: 1 },
+      ]),
+    ),
+  );
+  assert(
+    legacy.records.length === 1 && legacy.records[0].recipe === "Old soup",
+    "a JSON file from the old export still restores",
+  );
+  const here = [
+    { ...record, timestamp: "2026-12-05T00:00:00.000Z" },
+    {
+      id: "9",
+      book: { text: card.book.text },
+      timestamp: "2026-11-01T00:00:00.000Z",
+    },
+  ];
+  const merged = Backup.mergeRecords(
+    here,
+    restored.records.concat(legacy.records),
+  );
+  const full = Backup.mergeRecords(here, legacy.records, 2);
+  assert(
+    merged.added.length === 1 &&
+      merged.added[0].id === "1700" &&
+      merged.same === 2 &&
+      merged.list.length === 3 &&
+      merged.list[0].timestamp === "2026-12-05T00:00:00.000Z" &&
+      full.added.length === 0 &&
+      full.over === 1,
+    "restoring only adds: a recipe already here (same id or same text) stays as it is, and 100 is the cap",
+  );
+  let refused = "";
+  try {
+    await Backup.readBackup(
+      encoder.encode(
+        JSON.stringify({ app: "chomptron", schema: 9, recipes: [] }),
+      ),
+    );
+  } catch (error) {
+    refused = error.message;
+  }
+  assert(
+    refused.includes("newer chomptron"),
+    "a backup from a newer schema is refused, not half read",
+  );
+})().catch((error) => assert(false, `the backup checks ran (${error.stack})`));
 assert(
   html.includes("clearHistory") || js.includes("clearHistory"),
   "App has clearHistory function",
@@ -3853,7 +4060,8 @@ setTimeout(() => {
         done();
       }
 
-      function finish() {
+      async function finish() {
+        await backupChecks;
         // Summary
         console.log(`\n${"=".repeat(50)}`);
         console.log(`✓ ${passed} passed | ✗ ${failed} failed`);

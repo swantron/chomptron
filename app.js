@@ -162,42 +162,6 @@ const RecipeManager = {
       },
     );
   },
-
-  exportToJSON() {
-    const recipes = this.getRecipes();
-    const dataStr = JSON.stringify(recipes, null, 2);
-    const dataBlob = new Blob([dataStr], { type: "application/json" });
-    const url = URL.createObjectURL(dataBlob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `chomptron-recipes-${Date.now()}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
-  },
-
-  exportToText() {
-    const recipes = this.getRecipes();
-    let text = "CHOMPTRON PLANS\n";
-    text += "=".repeat(50) + "\n\n";
-
-    recipes.forEach((r, index) => {
-      text += `Recipe #${index + 1}: ${r.recipeName}\n`;
-      text += `Date: ${new Date(r.timestamp).toLocaleString()}\n`;
-      text += `Ingredients: ${r.ingredients}\n`;
-      text += `Favorite: ${r.favorite ? "⭐ Yes" : "No"}\n`;
-      text += "-".repeat(50) + "\n";
-      text += (r.chart ? planAsText(r.chart) : r.recipe) + "\n";
-      text += "=".repeat(50) + "\n\n";
-    });
-
-    const dataBlob = new Blob([text], { type: "text/plain" });
-    const url = URL.createObjectURL(dataBlob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `chomptron-recipes-${Date.now()}.txt`;
-    link.click();
-    URL.revokeObjectURL(url);
-  },
 };
 
 let historyFilter = "all"; // 'all' or 'favorites'
@@ -821,7 +785,10 @@ function renderHistory(searchQuery = "") {
   historyList.replaceChildren();
   const search = document.getElementById("historySearch");
   search.hidden = recipes.length < 6 && !searchQuery;
-  document.querySelector(".history-footer").hidden = recipes.length === 0;
+  document.querySelector(".history-footer").hidden = false;
+  document.getElementById("backupBtn").hidden = recipes.length === 0;
+  document.getElementById("clearAllBtn").hidden = recipes.length === 0;
+  if (typeof renderBackupNote === "function") renderBackupNote(recipes.length);
   // The All / Favorites switch only matters once something is starred.
   document.querySelector(".history-buttons").hidden =
     historyFilter !== "favorites" && !recipes.some((r) => r.favorite);
@@ -1135,22 +1102,6 @@ function updateFavoriteButton() {
     btn.classList.remove("favorited");
     btn.innerHTML = "☆ Favorite";
   }
-}
-
-function exportJSON() {
-  if (RecipeManager.getRecipes().length === 0) {
-    showToast("No recipes to export!");
-    return;
-  }
-  RecipeManager.exportToJSON();
-}
-
-function exportText() {
-  if (RecipeManager.getRecipes().length === 0) {
-    showToast("No recipes to export!");
-    return;
-  }
-  RecipeManager.exportToText();
 }
 
 function clearHistory(button) {

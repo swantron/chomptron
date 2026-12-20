@@ -3029,6 +3029,14 @@ button.kind-pill.is-on {
   color: var(--error-color);
 }
 
+.history-footer .backup-note {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--secondary-text);
+}
+
 .shop-when {
   margin: -4px 0 8px;
   font-weight: 700;

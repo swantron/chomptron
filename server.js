@@ -168,6 +168,7 @@ const SHELL_FILES = {
   "/book.js": "book.js",
   "/guide.js": "guide.js",
   "/tools.js": "tools.js",
+  "/backup.js": "backup.js",
   "/manifest.json": "manifest.json",
   "/favicon.ico": "favicon.ico",
   "/chomptron_192x192.png": "chomptron_192x192.png",

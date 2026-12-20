@@ -134,7 +134,9 @@
         </button>
       </div>
       <div class="history-controls">
-        <p class="history-note">Plans stay in this browser only, up to 100.</p>
+        <p class="history-note">
+          Recipes stay in this browser only, up to 100.
+        </p>
         <input
           type="search"
           id="historySearch"
@@ -166,19 +168,37 @@
       </div>
       <div id="historyList"></div>
       <div class="history-footer">
-        <button type="button" class="link-btn" onclick="exportText()">
-          Export as text
-        </button>
-        <button type="button" class="link-btn" onclick="exportJSON()">
-          Export as JSON
+        <button
+          type="button"
+          id="backupBtn"
+          class="link-btn"
+          onclick="backUpRecipes()"
+        >
+          Back up all
         </button>
         <button
           type="button"
+          class="link-btn"
+          onclick="document.getElementById('restoreInput').click()"
+        >
+          Restore a backup
+        </button>
+        <input
+          type="file"
+          id="restoreInput"
+          accept=".zip,.json,application/zip,application/json"
+          hidden
+          onchange="restoreRecipes(this)"
+        />
+        <button
+          type="button"
+          id="clearAllBtn"
           class="link-btn history-clear"
           onclick="clearHistory(this)"
         >
           Clear all
         </button>
+        <p id="backupNote" class="backup-note"></p>
       </div>
     </div>
 
@@ -861,5 +881,6 @@
     <script src="app.js" defer></script>
     <script src="guide.js" defer></script>
     <script src="tools.js" defer></script>
+    <script src="backup.js" defer></script>
   </body>
 </html>

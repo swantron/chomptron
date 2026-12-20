@@ -43,6 +43,7 @@ module.exports = [
         planStatus: "readonly",
         resetToStart: "readonly",
         PhotoStore: "readonly",
+        renderBackupNote: "readonly",
         loadRecipe: "readonly",
         toggleRecipeFavorite: "readonly",
       },
@@ -92,6 +93,24 @@ module.exports = [
         ...globals.browser,
         ...globals.node,
       },
+    },
+  },
+  {
+    // backup.js runs last in the page (and under node for the tests).
+    files: ["backup.js"],
+    languageOptions: {
+      sourceType: "script",
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+        RecipeManager: "readonly",
+        PhotoStore: "readonly",
+        showToast: "readonly",
+        renderHistory: "readonly",
+      },
+    },
+    rules: {
+      "no-unused-vars": "off", // backUpRecipes and restoreRecipes are called from HTML
     },
   },
   {
