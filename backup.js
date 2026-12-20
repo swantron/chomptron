@@ -569,17 +569,32 @@ async function backUpRecipes() {
   const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const name = `chomptron-recipes-${stamp}.zip`;
   const blob = new Blob([zip], { type: "application/zip" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  // On a phone the share sheet sends it straight to Files, iCloud or Drive, off the phone. A
+  // browser that won't share a zip (Chrome shares only some types) downloads it instead.
+  const file = new File([blob], name, { type: "application/zip" });
+  const phone = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+  let shared = false;
+  if (phone && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: "Chomptron recipes" });
+      shared = true;
+    } catch (error) {
+      if (error && error.name === "AbortError") return;
+    }
+  }
+  if (!shared) {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  }
   localStorage.setItem("chomptron_backed_up", now.toISOString());
   renderBackupNote();
   showToast(
-    `Saved ${name}: ${records.length} recipe${records.length === 1 ? "" : "s"}${photos.size ? " and their photos" : ""}. Keep a copy off this device.`,
+    `${shared ? "Backed up" : `Saved ${name}`}: ${records.length} recipe${records.length === 1 ? "" : "s"}${photos.size ? " and their photos" : ""}.${shared ? "" : " Keep a copy off this device."}`,
   );
 }
 
