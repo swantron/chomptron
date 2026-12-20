@@ -69,6 +69,8 @@ const UNITS = {
   pinch: "pinches",
   dash: "dashes",
   package: "packages",
+  handful: "handfuls",
+  piece: "pieces",
   egg: "eggs",
 };
 const PLURALS = Object.fromEntries(
@@ -114,6 +116,8 @@ const COUNTED_UNITS = new Set([
   "heads",
   "package",
   "packages",
+  "piece",
+  "pieces",
   "egg",
   "eggs",
 ]);
@@ -121,6 +125,7 @@ const COUNTED_UNITS = new Set([
 // Kitchen fractions: what a cup or a spoon can measure.
 const KITCHEN_FRACTIONS = [
   [0, ""],
+  [1 / 8, "1/8"],
   [1 / 4, "1/4"],
   [1 / 3, "1/3"],
   [1 / 2, "1/2"],
@@ -154,10 +159,12 @@ function amountText(value, unit, source) {
   if (DECIMAL_UNITS.has(key) || /\.\d/.test(source)) return decimalText(value);
   // A thing counted whole (2 eggs, 1 can) stays whole when the book counted it whole.
   const counted = !key || COUNTED_UNITS.has(key);
-  if (counted && /^\d+$/.test(String(source).trim())) {
+  // A stick of butter halves; an egg or a can doesn't.
+  const halves = /^sticks?$/.test(key);
+  if (counted && !halves && /^\d+$/.test(String(source).trim())) {
     return String(Math.max(1, Math.round(value)));
   }
-  if (counted) return fractionText(Math.max(0.5, Math.round(value * 2) / 2));
+  if (counted) return fractionText(Math.max(0.25, Math.round(value * 4) / 4));
   return fractionText(value);
 }
 
@@ -173,6 +180,91 @@ function unitFor(word, many) {
     : next;
 }
 
+// A spoon or cup too small to measure steps down: half of 1/4 cup is 2 tbsp, not "0 cup".
+const SMALLER = {
+  cup: { unit: "tbsp", times: 16, below: 1 / 4 },
+  tablespoon: { unit: "tsp", times: 3, below: 1 / 2 },
+  tbsp: { unit: "tsp", times: 3, below: 1 / 2 },
+};
+
+// Things a recipe counts but that don't take an s: "2 garlic", never "2 garlics".
+const UNCOUNTED = new Set(
+  "rice salt pepper garlic butter flour sugar water milk oil cheese spinach parsley cilantro basil mint thyme cream yogurt honey broth stock juice zest".split(
+    " ",
+  ),
+);
+const IRREGULAR = {
+  leaf: "leaves",
+  loaf: "loaves",
+  half: "halves",
+  potato: "potatoes",
+  tomato: "tomatoes",
+  mango: "mangoes",
+};
+
+function plural(word) {
+  const lower = word.toLowerCase();
+  if (IRREGULAR[lower]) return IRREGULAR[lower];
+  if (/s$/i.test(word) || UNCOUNTED.has(lower)) return word;
+  if (/(sh|ch|x|z)$/i.test(word)) return `${word}es`;
+  if (/[^aeiou]y$/i.test(word)) return `${word.slice(0, -1)}ies`;
+  return `${word}s`;
+}
+
+// "1 medium onion, diced" for two is "2 medium onions, diced": the thing counted is the last
+// of up to three plain words, ending at a comma, a bracket, the line's end or an "and".
+const STOP_WORDS = new Set([
+  "and",
+  "or",
+  "for",
+  "to",
+  "of",
+  "plus",
+  "with",
+  "in",
+]);
+
+function pluralThing(rest) {
+  const match = rest.match(/^(\s+)([\wÀ-ÿ-]+(?:\s+[A-Za-zÀ-ÿ-]+)*)/);
+  if (!match) return rest;
+  const words = match[2].split(/\s+/);
+  const stop = words.findIndex((word) => STOP_WORDS.has(word.toLowerCase()));
+  const phrase = stop < 0 ? words : words.slice(0, stop);
+  if (!phrase.length || phrase.length > 3) return rest;
+  // "1 small head cauliflower" is "2 small heads cauliflower": a measure in the phrase is
+  // what's counted.
+  const measure = phrase.findIndex((word) => {
+    const key = word.toLowerCase();
+    return UNITS[key] || PLURALS[key];
+  });
+  const last = measure >= 0 ? measure : phrase.length - 1;
+  phrase[last] =
+    measure >= 0 ? unitFor(phrase[last], true) : plural(phrase[last]);
+  const kept = stop < 0 ? [] : words.slice(stop);
+  return `${match[1]}${[...phrase, ...kept].join(" ")}${rest.slice(match[0].length)}`;
+}
+
+// Weights and volumes inside the bracket after a measure are the same amount another way,
+// so they scale with it: "2 cups (120g)" doubled is "4 cups (240g)". A size before a counted
+// thing ("1 (15 oz) can", "1 can (15 oz)") is the size of one, and stays.
+const EQUIVALENT = new RegExp(
+  `(${NUMBER})(\\s?)(g|grams?|kg|ml|l|oz|ounces?|lbs?|pounds?|cups?|tbsp|tsp)\\b`,
+  "gi",
+);
+
+function scaleEquivalent(text, factor) {
+  return text.replace(EQUIVALENT, (all, number, space, unit) => {
+    const value = numberOf(number);
+    if (value === null) return all;
+    return `${amountText(value * factor, unit, number)}${space}${unit}`;
+  });
+}
+
+function shownValue(amount) {
+  const value = numberOf(amount);
+  return value === null ? 0 : value;
+}
+
 // "1 1/2 cups flour" times 2 is "3 cups flour". A line with no number up front ("pinch of
 // salt", "salt to taste") is left as it is.
 function scaleLine(line, factor) {
@@ -180,24 +272,52 @@ function scaleLine(line, factor) {
   if (!factor || factor === 1) return text;
   const match = text.match(QUANTITY);
   if (!match) return text;
-  const low = numberOf(match[1]);
-  const high = match[3] ? numberOf(match[3]) : null;
+  let low = numberOf(match[1]);
+  let high = match[3] ? numberOf(match[3]) : null;
   if (low === null) return text;
-  const rest = text.slice(match[0].length);
+  let rest = text.slice(match[0].length);
+  // "1 (15 oz) can beans": the size sits between the number and the unit.
+  const sized = rest.match(/^(\s*\([^)]*\))(?=\s+[A-Za-z])/);
+  const size = sized ? sized[1] : "";
+  if (size) rest = rest.slice(size.length);
   const unitMatch = rest.match(/^(\s*)([A-Za-z]+)\b/);
-  const unit = unitMatch ? unitMatch[2] : "";
-  const known =
-    unit && (UNITS[unit.toLowerCase()] || PLURALS[unit.toLowerCase()]);
-  const scaledUnit = known ? unit : "";
-  let amount = amountText(low * factor, scaledUnit, match[1]);
-  if (high !== null) {
-    amount += `${match[2]}${amountText(high * factor, scaledUnit, match[3])}`;
+  const word = unitMatch ? unitMatch[2] : "";
+  const key = word.toLowerCase();
+  const one = PLURALS[key] || (UNITS[key] ? key : null);
+  let unit = one ? word : "";
+  let written = [match[1], match[3]];
+  low *= factor;
+  if (high !== null) high *= factor;
+  const step = one && SMALLER[one];
+  if (step && (high !== null ? high : low) < step.below) {
+    low *= step.times;
+    if (high !== null) high *= step.times;
+    unit = step.unit;
+    written = ["1/2", "1/2"];
   }
-  const top = (high !== null ? high : low) * factor;
-  const tail = known
-    ? `${unitMatch[1]}${unitFor(unit, top > 1)}${rest.slice(unitMatch[0].length)}`
-    : rest;
-  return `${amount}${tail}`;
+  let amount = amountText(low, unit, written[0]);
+  if (high !== null) {
+    amount += `${match[2]}${amountText(high, unit, written[1])}`;
+  }
+  const shown = shownValue(
+    high !== null ? amount.split(match[2]).pop() : amount,
+  );
+  const many = shown > 1;
+  let tail;
+  if (one) {
+    const after = rest.slice(unitMatch[0].length);
+    const named = unit === word ? unitFor(word, many) : unit;
+    const counted = COUNTED_UNITS.has(key);
+    tail = `${unitMatch[1]}${named}${counted ? after : after.replace(/^(\s*\()([^)]*)(\))/, (all, open, inside, close) => `${open}${scaleEquivalent(inside, factor)}${close}`)}`;
+  } else if (shown >= 1 && /^\s+of\s+an?\s+/i.test(rest)) {
+    // "1/2 of a lemon" doubled is "1 lemon", and "2 lemons" after that.
+    const thing = rest.replace(/^\s+of\s+an?/i, "");
+    tail = many ? pluralThing(thing) : thing;
+  } else {
+    const was = match[3] ? numberOf(match[3]) : numberOf(match[1]);
+    tail = many && was <= 1 && !size ? pluralThing(rest) : rest;
+  }
+  return `${amount}${size}${tail}`;
 }
 
 // Whole and half batches, the way a cook scales: 8 people from a recipe for 6 is a batch and a
@@ -326,7 +446,10 @@ function fromBook(chart, servings, stated) {
 // half batches; one that doesn't keeps whatever batch the cook picked (scaleBy).
 function scaleChart(chart, people) {
   const base = baseOf(chart);
-  if (base.stated === false) return rescale(chart, base.factor || 1, people);
+  // A loaf for 8 people is still a loaf: the headcount doesn't become its servings.
+  if (base.stated === false) {
+    return rescale(chart, base.factor || 1, chart.servings);
+  }
   return rescale(
     chart,
     niceFactor(people / (base.bookServings || chart.servings)),
@@ -732,12 +855,33 @@ function amountOf(text) {
 // rice".
 function ingredientName(text, span) {
   const raw = String(text || "");
-  const rest = span ? raw.slice(span.end) : raw.replace(/^[-•*]\s*/, "");
-  const name = rest
-    .replace(/^\s*(of\s+)?/i, "")
-    .split(/[,(;]| - /)[0]
-    .trim();
+  let rest = (span ? raw.slice(span.end) : raw.replace(/^[-•*]\s*/, ""))
+    // "2 cups (120g) flour", "1 (15 oz) can beans": the bracket and the measure aren't the name.
+    .replace(/^\s*\([^)]*\)/, "")
+    .replace(/^\s*(of\s+)?(an?\s+)?/i, "");
+  const first = rest.match(/^([A-Za-z]+)\s+(?:of\s+)?/);
+  if (
+    first &&
+    (UNITS[first[1].toLowerCase()] || PLURALS[first[1].toLowerCase()])
+  ) {
+    rest = rest.slice(first[0].length);
+  }
+  const name = rest.split(/[,(;]| - /)[0].trim();
   return name.slice(0, 40);
+}
+
+// A glance row at a batch: the amount (the cook's, or the book's) and the rest of the line,
+// scaled as one line so the rest agrees with it: "1 (15 oz) can beans" doubled is
+// "2 (15 oz) cans beans", "1/2 of a lemon" doubled is "1 lemon", "(120g)" doubles too.
+function glanceLine(amount, rest, factor) {
+  const shown = scaleLine(amount, factor);
+  const whole = scaleLine(`${amount}${rest}`, factor);
+  return {
+    amount: shown,
+    rest: whole.startsWith(shown)
+      ? whole.slice(shown.length).trim()
+      : rest.trim(),
+  };
 }
 
 // The ingredient lines as the cook makes them: each one's amount (the cook's own where they
@@ -832,10 +976,197 @@ function ratioOf(rows) {
   };
 }
 
+// ---------- The cook's changes, kept in the plan ----------
+//
+// The model plans from the recipe with the cook's marks written in, and it has dropped them:
+// a pen mark said simmer 12 minutes, the plan simmered 20 and left out the cook's own mash
+// step. So the marks are kept in code. A marked time or temperature is set on the plan step
+// its line describes, and an own step the plan leaves out goes back to the model once, then
+// is added as its own step if it's still missing.
+
+const PLAIN_WORDS = new Set(
+  "minut hour about until then with them into from over each more your this that time half".split(
+    " ",
+  ),
+);
+
+function contentWords(text) {
+  return new Set([...wordsOf(text)].filter((word) => !PLAIN_WORDS.has(word)));
+}
+
+function overlap(a, b) {
+  let count = 0;
+  a.forEach((word) => {
+    if (b.has(word)) count += 1;
+  });
+  return count;
+}
+
+function degreesOf(text) {
+  const match = String(text || "").match(
+    /(\d{2,3})\s*(°\s*([FC])?|degrees(?:\s*([FC]))?|([FC])\b)/i,
+  );
+  if (!match) return null;
+  const value = Number(match[1]);
+  const scale = (match[3] || match[4] || match[5] || "F").toUpperCase();
+  return scale === "C" ? Math.round((value * 9) / 5 + 32) : value;
+}
+
+// What the plan has to keep: each marked time and temperature with its line as the cook
+// reads it, and the cook's own steps.
+function cookChanges(lines, marks, adds) {
+  const times = [];
+  const temps = [];
+  (marks || []).forEach((mark) => {
+    if (!mark.value || mark.kind === "reading" || !lines[mark.line]) return;
+    if (lines[mark.line].kind === "ingredient") return;
+    const line = segmentsOf(lines, marks, mark.line)
+      .map((part) => (part.mark ? part.mark.value : part.text))
+      .join("")
+      .slice(0, 300);
+    if (/\b(minutes?|mins?|hours?|hrs?)\b/i.test(mark.printed)) {
+      const was = minutesOf(mark.printed);
+      const now = minutesOf(mark.value);
+      if (was && now && now.high !== was.high && now.high <= 24 * 60) {
+        times.push({
+          line,
+          was: was.high,
+          minutes: Math.max(1, Math.round(now.high)),
+        });
+      }
+      return;
+    }
+    const wasF = degreesOf(mark.printed);
+    const f = degreesOf(mark.value);
+    if (wasF && f && f !== wasF && f >= 150 && f <= 550) {
+      temps.push({ line, wasF, f });
+    }
+  });
+  return {
+    times: times.slice(0, 20),
+    temps: temps.slice(0, 10),
+    steps: (adds || [])
+      .map((step) => String(step).replace(/\s+/g, " ").trim().slice(0, 300))
+      .filter(Boolean)
+      .slice(0, 20),
+  };
+}
+
+function stepWords(step) {
+  return contentWords(
+    [step.name, step.nudge, step.doneTest, step.tip].filter(Boolean).join(" "),
+  );
+}
+
+// The step a line of the recipe describes: most words in common, a tie going to the one
+// that still has the printed value.
+function bestStep(steps, words, prefers = () => false, among = () => true) {
+  let best = -1;
+  let bestScore = 0;
+  steps.forEach((step, index) => {
+    if (!among(step)) return;
+    const score = overlap(words, stepWords(step)) + (prefers(step) ? 0.5 : 0);
+    if (score >= 1 && score > bestScore) {
+      best = index;
+      bestScore = score;
+    }
+  });
+  return best;
+}
+
+const OWN_STEP_GEAR = [
+  [/rice cooker/i, "rice-cooker"],
+  [/blackstone|griddle|flat ?top/i, "griddle"],
+  [/\bgrill/i, "grill"],
+  [/smoker/i, "smoker"],
+  [/air ?fryer/i, "air-fryer"],
+  [/instant pot|pressure cooker/i, "pressure-cooker"],
+  [/slow cooker|crock ?pot/i, "slow-cooker"],
+  [/microwave/i, "microwave"],
+  [/\b(skillet|saucepan|pot|pan|simmer|boil|saut|fry|sear|toast)/i, "burner"],
+];
+
+function stepId(text, used) {
+  let id =
+    `own-${String(text)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 30)}` || "own-step";
+  while (used.has(id)) id = `${id}-${used.size}`;
+  used.add(id);
+  return id;
+}
+
+// raw is the model's plan before it's timed. Returns it with the marked times and
+// temperatures in place, and the own steps it leaves out: as problems for the model to fix,
+// or with addMissing, added as steps after the step they share the most words with.
+function keepCookChanges(raw, changes, addMissing = false) {
+  const steps = (Array.isArray(raw && raw.steps) ? raw.steps : []).map(
+    (step) => ({
+      ...step,
+    }),
+  );
+  if (!changes) return { raw, missing: [] };
+  (changes.times || []).forEach((change) => {
+    const index = bestStep(
+      steps,
+      contentWords(change.line),
+      (step) => Number(step.durationMinutes) === change.was,
+    );
+    if (index >= 0) steps[index].durationMinutes = change.minutes;
+  });
+  (changes.temps || []).forEach((change) => {
+    const index = bestStep(
+      steps,
+      contentWords(change.line),
+      (step) => Number(step.ovenF) === change.wasF,
+      (step) => step.uses === "oven" || Number(step.ovenF) > 0,
+    );
+    if (index >= 0) steps[index].ovenF = change.f;
+  });
+  const missing = [];
+  const used = new Set(steps.map((step) => step.id));
+  (changes.steps || []).forEach((own) => {
+    const words = contentWords(own);
+    const need = Math.max(1, Math.ceil(words.size / 2));
+    if (steps.some((step) => overlap(words, stepWords(step)) >= need)) return;
+    if (!addMissing) {
+      missing.push(
+        `The cook's own step "${own}" is not in the plan. Make it its own step, after the step it follows.`,
+      );
+      return;
+    }
+    const near = bestStep(steps, words);
+    const gear = OWN_STEP_GEAR.find(([pattern]) => pattern.test(own));
+    const uses = gear ? gear[1] : "hands";
+    // "with a fork" isn't a minute: only a step that names a time has one.
+    const time = /\b(minutes?|mins?|hours?|hrs?)\b/i.test(own)
+      ? minutesOf(own)
+      : null;
+    const name = own.replace(/[.\s]+$/, "");
+    steps.push({
+      id: stepId(own, used),
+      name: name.slice(0, 80),
+      durationMinutes: time ? Math.max(1, Math.round(time.high)) : 5,
+      uses,
+      handsOn: uses === "hands",
+      attended: uses === "burner",
+      nudge: `${name}.`,
+      doneTest: "you say it's done",
+      adds: [],
+      after: near >= 0 && steps[near].id ? [steps[near].id] : [],
+      dish: near >= 0 ? steps[near].dish || "" : "",
+    });
+  });
+  return { raw: { ...raw, steps }, missing };
+}
+
 const ChompBook = {
   numberOf,
   amountOf,
   glanceRows,
+  glanceLine,
   ratioOf,
   scaleLine,
   niceFactor,
@@ -851,6 +1182,8 @@ const ChompBook = {
   segmentsOf,
   markedText,
   proposePencils,
+  cookChanges,
+  keepCookChanges,
 };
 
 if (typeof module === "object" && module.exports) {

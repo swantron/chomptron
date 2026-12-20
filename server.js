@@ -29,7 +29,12 @@ const {
 } = require("./plan");
 const { planText, shareLink, recipeLink } = require("./plan-text");
 const { solveChart } = require("./solve");
-const { scaleChart, fromBook, statedServings } = require("./book");
+const {
+  scaleChart,
+  fromBook,
+  statedServings,
+  keepCookChanges,
+} = require("./book");
 // A note that names a measured amount ("at least 1/3 cup butter"): wrong once the plan is scaled.
 const NAMES_AMOUNT =
   /\b\d+(?:\s+\d+\/\d+|\/\d+|\.\d+)?\s*(?:cups?|tbsps?|tsps?|tablespoons?|teaspoons?|lbs?|pounds?|oz|ounces?|g|grams?|kg|ml|liters?|cloves?|cans?|sticks?)\b/i;
@@ -1047,16 +1052,73 @@ function timed(raw, kitchen) {
 // steps that wait on unfinished work, dishes done too early, too few steps, ingredients that
 // never go in. A plan that fails goes back once with the exact problems; the fix is kept only
 // if it is better.
-async function checkedPlan(prompt, kitchen, outcome = {}, source = "") {
-  const draft = timed(parseModelJson(await generateJson(prompt)), kitchen);
-  const problems = checkSchedule(draft, kitchen, source);
+// The cook's marks and own steps, as the page sends them with a recipe (ChompBook.cookChanges).
+// Cut to the right types and sizes: the model never sees this, code keeps it in the plan.
+function cleanChanges(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const number = (value, max) => {
+    const n = Math.round(Number(value));
+    return Number.isFinite(n) && n > 0 && n <= max ? n : null;
+  };
+  const line = (value) => String(value || "").slice(0, 300);
+  const times = (Array.isArray(raw.times) ? raw.times : [])
+    .slice(0, 20)
+    .map((t) => ({
+      line: line(t && t.line),
+      was: number(t && t.was, 1440),
+      minutes: number(t && t.minutes, 1440),
+    }))
+    .filter((t) => t.line && t.was && t.minutes);
+  const temps = (Array.isArray(raw.temps) ? raw.temps : [])
+    .slice(0, 10)
+    .map((t) => ({
+      line: line(t && t.line),
+      wasF: number(t && t.wasF, 600),
+      f: number(t && t.f, 550),
+    }))
+    .filter((t) => t.line && t.wasF && t.f && t.f >= 150);
+  const steps = (Array.isArray(raw.steps) ? raw.steps : [])
+    .slice(0, 20)
+    .map((step) =>
+      String(step || "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 300),
+    )
+    .filter(Boolean);
+  return times.length || temps.length || steps.length
+    ? { times, temps, steps }
+    : null;
+}
+
+// The model drafts, code times and checks: oven temperatures, burner counts, one cook's hands,
+// steps that wait on unfinished work, dishes done too early, too few steps, ingredients that
+// never go in. A plan that fails goes back once with the exact problems; the fix is kept only
+// if it is better. The cook's marks are set in code before timing, and an own step the model
+// leaves out is one of the problems; still missing after the repair, it's added in code.
+async function checkedPlan(
+  prompt,
+  kitchen,
+  outcome = {},
+  source = "",
+  changes = null,
+) {
+  const kept = (raw) => keepCookChanges(raw, changes);
+  const finish = (raw, missing) =>
+    missing.length
+      ? timed(keepCookChanges(raw, changes, true).raw, kitchen)
+      : null;
+  const first = kept(parseModelJson(await generateJson(prompt)));
+  const draft = timed(first.raw, kitchen);
+  const problems = [...checkSchedule(draft, kitchen, source), ...first.missing];
   outcome.schedule = "clean";
   if (!problems.length) return draft;
   usageStats.scheduleRepairs++;
   outcome.schedule = "unfixed";
   try {
-    const fixed = parseModelJson(
-      await generateJson(`${prompt}
+    const fixed = kept(
+      parseModelJson(
+        await generateJson(`${prompt}
 
 Here is the plan you returned:
 ${JSON.stringify(draft)}
@@ -1065,19 +1127,23 @@ It breaks these rules:
 ${problems.map((problem) => `- ${problem}`).join("\n")}
 
 ${REPAIR_HOW}`),
+      ),
     );
-    const repaired = timed(fixed, kitchen);
-    const left = checkSchedule(repaired, kitchen, source);
+    const repaired = timed(fixed.raw, kitchen);
+    const left = [
+      ...checkSchedule(repaired, kitchen, source),
+      ...fixed.missing,
+    ];
     if (left.length < problems.length) {
       if (!left.length) usageStats.scheduleFixed++;
       outcome.schedule = left.length ? "improved" : "fixed";
-      return repaired;
+      return finish(fixed.raw, fixed.missing) || repaired;
     }
   } catch (error) {
     outcome.schedule = "repair_error";
     console.error("Schedule repair failed:", error.message);
   }
-  return draft;
+  return finish(first.raw, first.missing) || draft;
 }
 
 async function chartFromPrompt(prompt, source, context = {}) {
@@ -1096,6 +1162,7 @@ async function chartFromPrompt(prompt, source, context = {}) {
     context.kitchen,
     context.outcome || {},
     context.recipe || "",
+    context.changes || null,
   );
   // Days and times come from the person's words, never from the model's imagination. The
   // calendar day is worked out here (the model once read "Saturday" as a Sunday); the model's
@@ -1248,6 +1315,7 @@ async function planFromRecipe(body, { req, spend, via, out = {} }) {
     throw inputError("That recipe is too long to translate.");
   }
   const context = { ...planContext(body, { faithful: true }), faithful: true };
+  const changes = page ? null : cleanChanges(body && body.changes);
   if (!page) spend();
   const outcome = {};
   const planned = await chartFromPrompt(
@@ -1255,7 +1323,7 @@ async function planFromRecipe(body, { req, spend, via, out = {} }) {
 Take the products and their amounts from the post's ingredient list, every amount exactly as the post writes it. servings is how many people the post's own yield feeds: its "serves" number, or for a loaf, a pan or a batch, how many it serves. Never scale an amount or a step for a different number of people; the app does that afterward. Assumptions name an ingredient, never its amount: "check you have butter", not "check you have 1/3 cup butter". When a restriction conflicts with the post (an allergy, vegan, kosher), keep the post's dishes, put the swap in products, adjust the steps to match, retitle the dish if its main ingredient changed, and say what changed in dietNotes. The post's notes for other diets ("use gluten-free soy sauce for GF", "check labels") are options, not changes: apply one only when the person asked for that diet, and otherwise name the ingredient plainly.
 When the post groups its ingredients ("For the glaze:", "For the meatballs:", "For garnish:"), keep the parts apart: each part is made or added at its own step with its own ingredients and amounts, an ingredient in two groups goes in at both steps with each group's amount, and the garnish goes in at the step that finishes the dish.
 Leave serveAt null unless the post or the details below name a clock time. The chart is a relative clock that starts at minute 0.
-${context.text}${notes ? `The person's own words about this cook: ${notes}\n` : ""}
+${context.text}${notes ? `The person's own words about this cook: ${notes}\n` : ""}${changes ? "The cook's own times, temperatures and notes are already written into the recipe below; they are how this kitchen cooks it, so use them as written. Every one of the cook's own steps at the end is its own step in the chart, placed where it happens.\n" : ""}
 Recipe:
 ${recipe}
 
@@ -1267,6 +1335,7 @@ ${CHART_SHAPE}`,
       sourceUrl: page ? page.url : null,
       recipe,
       outcome,
+      changes,
     },
   );
   // Planned at the book's yield; the headcount scales it here. scale carries the book's own
@@ -1285,10 +1354,13 @@ ${CHART_SHAPE}`,
     stated || planned.servings,
     Boolean(stated),
   );
-  const chart =
+  const scaled =
     context.people && context.people !== book.servings
       ? scaleChart(book, context.people)
       : book;
+  // The recipe's own yield answers "how many": a "Serves 4" plan is for 4, not 4 assumed,
+  // and a loaf's plan makes the loaf whatever the headcount. The page doesn't ask.
+  const chart = { ...scaled, ask: { ...scaled.ask, people: false } };
   out.original = { text: recipe, url: page ? page.url : null };
   logEvent(req, "plan_made", {
     input: page ? "link" : "paste",

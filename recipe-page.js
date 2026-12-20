@@ -75,6 +75,32 @@ async function assertPublicHost(url) {
   }
 }
 
+// The yield as the card would print it. Sites publish recipeYield as a list, a bare count
+// first: King Arthur's banana bread is ["18", "1 loaf"], cookies ["36", "36 cookies"]. The 18
+// is slices, so the words win: "Makes 1 loaf". Only servings, people, portions or bowls say
+// "Serves", the line a headcount scales by; a bare number alone is taken as servings.
+const SERVING_WORDS =
+  /^(\d+(?:\s*(?:-|–|to)\s*\d+)?)\s*(?:servings?|people|persons?|portions?|bowls?|plates?)\b/i;
+
+function yieldLine(raw) {
+  const entries = (Array.isArray(raw) ? raw : [raw])
+    .map((entry) => decodeEntities(entry).replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .slice(0, 4);
+  if (!entries.length) return "";
+  const said = entries.find((entry) =>
+    /^(serves|feeds|makes|yields?)\b/i.test(entry),
+  );
+  if (said) return said.replace(/^yields?\s*:?\s*/i, "Makes ");
+  const serving = entries.find((entry) => SERVING_WORDS.test(entry));
+  if (serving) return `Serves ${serving.match(SERVING_WORDS)[1]}`;
+  const worded = entries.find((entry) => /[a-z]/i.test(entry));
+  if (worded) return `Makes ${worded}`;
+  return /^\d+$/.test(entries[0])
+    ? `Serves ${entries[0]}`
+    : `Makes ${entries[0]}`;
+}
+
 function decodeEntities(text) {
   return String(text || "")
     .replace(/<[^>]*>/g, " ")
@@ -199,11 +225,7 @@ function recipeFromHtml(html) {
     const steps = instructionLines(recipe.recipeInstructions).filter(Boolean);
     if (!ingredients.length || !steps.length) continue;
     const title = decodeEntities(recipe.name) || "Recipe";
-    const yieldText = decodeEntities(
-      Array.isArray(recipe.recipeYield)
-        ? recipe.recipeYield[0]
-        : recipe.recipeYield,
-    );
+    const yieldText = yieldLine(recipe.recipeYield);
     const times = [
       ["Prep", minutesOf(recipe.prepTime)],
       ["Cook", minutesOf(recipe.cookTime)],
@@ -212,7 +234,7 @@ function recipeFromHtml(html) {
       .filter(([, minutes]) => minutes)
       .map(([label, minutes]) => `${label} ${minutes} minutes`);
     const lines = [title];
-    if (yieldText) lines.push(`Serves: ${yieldText}`);
+    if (yieldText) lines.push(yieldText);
     if (times.length) lines.push(times.join(". "));
     lines.push("", "Ingredients");
     // The card's groups, when their line counts match the structured list exactly. Anything
@@ -310,4 +332,5 @@ module.exports = {
   recipeFromHtml,
   isPrivateAddress,
   parseLink,
+  yieldLine,
 };

@@ -61,9 +61,15 @@ function planText(chart, link) {
   const startMs = mealMs === null ? null : mealMs - span * 60000;
   const lines = [chart.title];
   if (chart.summary) lines.push(chart.summary);
-  lines.push(
-    `${chart.servings} servings${chart.ask.people ? " (assumed)" : ""} · ${formatDuration(span)} of cooking`,
-  );
+  // A recipe with no "serves" number (a loaf, a tray of cookies) makes its own batch.
+  const scale = chart.scale;
+  const amount =
+    scale && scale.stated === false
+      ? scale.factor && scale.factor !== 1
+        ? `${scale.factor} times the recipe's batch`
+        : "The recipe's own batch"
+      : `${chart.servings} servings${chart.ask.people ? " (assumed)" : ""}`;
+  lines.push(`${amount} · ${formatDuration(span)} of cooking`);
   if (mealMs !== null) {
     lines.push(
       `Eat ${clockText(mealMs)}. Start cooking ${clockText(startMs)}.`,

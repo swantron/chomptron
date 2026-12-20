@@ -1248,7 +1248,7 @@ async function saveWhen() {
     chart = session.chart;
     showToast(
       chart.scale.stated === false
-        ? "The recipe doesn't say how many it serves, so the amounts stay as written."
+        ? "The recipe doesn't say how many it serves, so a headcount doesn't change it. Pick a batch instead."
         : chart.scale.factor === 1
           ? `The recipe as written serves ${people}.`
           : `Amounts scaled for ${people}.`,
@@ -1257,8 +1257,9 @@ async function saveWhen() {
     await replan(people, when || chart.mealAt);
     return;
   }
+  // A loaf for 8 is still one loaf: without a "serves" number the headcount isn't the yield.
   if (people) {
-    chart.servings = people;
+    if (!(chart.scale && chart.scale.stated === false)) chart.servings = people;
     chart.ask.people = false;
   }
   if (when) {
@@ -2302,12 +2303,15 @@ function glanceRow(lines, row, factor) {
   }
   item.className = "glance-row";
   const text = lines[row.index].text;
+  const scaled = row.span
+    ? ChompBook.glanceLine(row.amount, text.slice(row.span.end), factor)
+    : null;
   let amount;
   if (row.span) {
     amount = document.createElement("button");
     amount.type = "button";
     amount.className = `glance-amount${row.mark ? ` ink-${row.mark.ink}` : ""}`;
-    amount.textContent = ChompBook.scaleLine(row.amount, factor);
+    amount.textContent = scaled.amount;
     amount.setAttribute(
       "aria-label",
       `${amount.textContent} ${row.name}: ${row.mark ? "edit your mark" : "write yours beside it"}`,
@@ -2326,7 +2330,7 @@ function glanceRow(lines, row, factor) {
   }
   const name = document.createElement("span");
   name.className = "glance-name";
-  name.textContent = row.span ? text.slice(row.span.end).trim() : row.line;
+  name.textContent = scaled ? scaled.rest : row.line;
   const note = document.createElement("button");
   note.type = "button";
   note.className = "book-note-btn";
@@ -2453,6 +2457,13 @@ async function cookIt() {
     return;
   }
   const text = plannedText();
+  // The marks and own steps again, apart from the text: the server keeps them in the plan in
+  // code, since the model has dropped them.
+  const changes = ChompBook.cookChanges(
+    bookLines(),
+    session.bookMarks,
+    session.bookAdds,
+  );
   const button = $("cookItBtn");
   button.disabled = true;
   $("cookItLoading").classList.remove("hidden");
@@ -2462,6 +2473,7 @@ async function cookIt() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         recipe: text,
+        changes,
         ...startDetails(),
         ...(chart && !chart.ask.people ? { people: chart.servings } : {}),
         ...(chart && chart.mealAt ? { mealAt: chart.mealAt } : {}),
@@ -2474,7 +2486,7 @@ async function cookIt() {
     }
     session.request = {
       endpoint: "/api/plan/translate",
-      payload: { recipe: text, ...(tweaks ? { tweaks } : {}) },
+      payload: { recipe: text, changes, ...(tweaks ? { tweaks } : {}) },
     };
     session.marksPlanned = signature;
     openPlan(data.chart, "plan");
@@ -3257,11 +3269,31 @@ function cookAsWritten() {
   showToast(`Back to the recipe's amounts, for ${chart.scale.bookServings}.`);
 }
 
+// How much the plan makes, for a recipe that gives no "serves" number: "Makes 2 loaves" from
+// "Makes 1 loaf" at a double batch. A headcount doesn't scale those, so it isn't servings.
+function yieldText(chart) {
+  const scale = chart.scale;
+  if (!scale || scale.stated !== false || !session.book) return null;
+  const factor = scale.factor || 1;
+  const line = bookLines().find((item) => item.kind === "yield");
+  const said = line
+    ? line.text.replace(/^(makes|yields?|yield)\s*:?\s*/i, "").trim()
+    : "";
+  if (!said) {
+    return factor === 1 ? "As written" : `${batchWords(factor)} batch`;
+  }
+  const scaled = ChompBook.scaleLine(said, factor);
+  return factor === 1 || scaled !== said
+    ? `Makes ${scaled}`
+    : `Makes ${said}, ${batchWords(factor).toLowerCase()} batch`;
+}
+
 function renderClockLine() {
   const chart = session.chart;
   const span = ChompPlan.spanMinutes(chart);
   const parts = [
-    `${chart.servings} servings${chart.ask.people ? " (assumed)" : ""}`,
+    yieldText(chart) ||
+      `${chart.servings} servings${chart.ask.people ? " (assumed)" : ""}`,
   ];
   if (session.stage === "cook") {
     const start = new Date(session.startedAt);
@@ -4453,6 +4485,11 @@ document.addEventListener("DOMContentLoaded", () => {
   renderExampleCard();
   openSharedPlan();
   openSharedRecipe();
+  // A link opened in a tab that already has chomptron only changes the hash: no reload.
+  window.addEventListener("hashchange", () => {
+    openSharedPlan();
+    openSharedRecipe();
+  });
   const params = new URLSearchParams(location.search);
   const example = params.get("example");
   if (example && !location.hash) openExample(example);

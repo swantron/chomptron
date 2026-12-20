@@ -1290,10 +1290,14 @@ function normalizeChart(raw, options = {}) {
       // (the solver, a saved plan) never turns a rest into the cook's work.
       lane:
         cleanLine(step.lane, 24) || DEFAULT_LANES[stepUses(step)] || "Hands",
-      name: cleanLine(step.name, 80) || "Step",
+      // The page writes its own full stop after a name or a done test ("Done when it's
+      // thick."), so one already there ("Mash half the beans.") would show twice.
+      name: cleanLine(step.name, 80).replace(/\.+$/, "") || "Step",
       startMinute,
       durationMinutes,
-      doneTest: cleanLine(step.doneTest, 120) || "You say it is done",
+      doneTest:
+        cleanLine(step.doneTest, 120).replace(/\.+$/, "") ||
+        "You say it is done",
       nudge:
         cleanLine(step.nudge, 180) ||
         cleanLine(step.name, 80) ||

@@ -289,6 +289,121 @@ assert(serverCode.includes("/health"), "server has health check endpoint");
       scaled("1 can (15 oz) beans", 2) === "2 cans (15 oz) beans",
     "amounts scale in code by one factor, in kitchen fractions, counted things whole",
   );
+  assert(
+    scaled("1/4 cup broth", 0.5) === "2 tbsp broth" &&
+      scaled("2 1/4 cups water", 0.5) === "1 1/8 cups water" &&
+      scaled("1 tbsp oil", 0.25) === "3/4 tsp oil" &&
+      scaled("1/4 tsp cumin", 0.5) === "1/8 tsp cumin" &&
+      scaled("1/2 of a lemon", 2) === "1 lemon" &&
+      scaled("1/2 of a lemon", 4) === "2 lemons" &&
+      scaled("1 (15 oz) can black beans", 2) === "2 (15 oz) cans black beans" &&
+      scaled("2 cups (120g) flour", 2) === "4 cups (240g) flour" &&
+      scaled("1 cup (240 ml) milk", 0.5) === "1/2 cup (120 ml) milk" &&
+      scaled("1 onion", 2) === "2 onions" &&
+      scaled("1 medium onion, diced", 2) === "2 medium onions, diced" &&
+      scaled("1 bay leaf", 2) === "2 bay leaves" &&
+      scaled("1 small head cauliflower", 2) === "2 small heads cauliflower" &&
+      scaled("1 onion and 2 carrots", 2) === "2 onions and 2 carrots" &&
+      scaled("1 stick butter", 0.5) === "1/2 stick butter",
+    "a half or double batch writes amounts a cook can measure: 2 tbsp not 0 cup, 1 1/8 cups not 1 cups, 2 onions, 2 (15 oz) cans, the grams in brackets scaled",
+  );
+  {
+    const beans = Book.parseBook(
+      "Skillet Beans\nIngredients\n- 1/2 of a lemon\n- 1 (15 oz) can black beans\n- 2 cups (120g) flour",
+    );
+    const rows = Book.glanceRows(beans, []);
+    const at = (row, f) => {
+      const line = Book.glanceLine(
+        row.amount,
+        beans[row.index].text.slice(row.span.end),
+        f,
+      );
+      return `${line.amount}|${line.rest}`;
+    };
+    assert(
+      at(rows[0], 2) === "1|lemon" &&
+        at(rows[1], 2) === "2|(15 oz) cans black beans" &&
+        at(rows[2], 0.5) === "1 cup|(60g) flour" &&
+        rows.map((row) => row.name).join() === "lemon,black beans,flour",
+      "the glance scales the rest of a line with its amount, and names the thing, not its bracket or its can",
+    );
+  }
+  {
+    const lines = Book.parseBook(
+      "Skillet Beans\nIngredients\n- 1 onion\nSteps\n1. Cook the onion 5 minutes.\n2. Add the beans and broth and simmer 10 minutes, stirring.\n3. Bake at 350°F for 20 minutes.",
+    );
+    const time = Book.spansOf(lines[5]).find((span) => span.kind === "time");
+    const temp = Book.spansOf(lines[6]).find((span) => span.kind === "temp");
+    const marks = Book.normalizeMarks(
+      [
+        {
+          line: 5,
+          start: time.start,
+          end: time.end,
+          printed: time.text,
+          value: "12 minutes",
+          ink: "pen",
+        },
+        {
+          line: 6,
+          start: temp.start,
+          end: temp.end,
+          printed: temp.text,
+          value: "375°F",
+          ink: "pen",
+        },
+      ],
+      lines,
+    );
+    const changes = Book.cookChanges(lines, marks, [
+      "Mash half the beans with a fork.",
+    ]);
+    const raw = {
+      steps: [
+        {
+          id: "cook-onion",
+          name: "Cook onion",
+          durationMinutes: 5,
+          uses: "burner",
+        },
+        {
+          id: "simmer-beans",
+          name: "Simmer beans",
+          nudge: "Add the beans and broth and simmer.",
+          durationMinutes: 20,
+          uses: "burner",
+        },
+        {
+          id: "bake",
+          name: "Bake",
+          uses: "oven",
+          ovenF: 350,
+          durationMinutes: 20,
+        },
+      ],
+    };
+    const kept = Book.keepCookChanges(raw, changes);
+    const added = Book.keepCookChanges(raw, changes, true).raw.steps.at(-1);
+    const already = Book.keepCookChanges(
+      { steps: [...raw.steps, { id: "mash", name: "Mash some of the beans" }] },
+      changes,
+    );
+    assert(
+      changes.times[0].minutes === 12 &&
+        changes.times[0].was === 10 &&
+        changes.temps[0].f === 375 &&
+        kept.raw.steps.map((step) => step.durationMinutes).join() ===
+          "5,12,20" &&
+        kept.raw.steps[2].ovenF === 375 &&
+        raw.steps[1].durationMinutes === 20 &&
+        kept.missing.length === 1 &&
+        added.name === "Mash half the beans with a fork" &&
+        added.after[0] === "simmer-beans" &&
+        added.uses === "hands" &&
+        already.missing.length === 0,
+      "Cook it keeps the cook's pen marks in the plan in code (simmer 12, not the model's 20) and an own step the model drops comes back after the step it follows",
+    );
+  }
   {
     const rice = Book.parseBook(
       "Coconut Rice\nServes 4\nIngredients\n- 2 cups jasmine rice, rinsed\n- 1 can coconut milk (13.5 oz)\n- 1 1/4 cups water\n- 1 tsp salt\nFor the top:\n- Salt to taste\nSteps\n1. Cook 18 minutes.",
@@ -417,7 +532,7 @@ assert(serverCode.includes("/health"), "server has health check endpoint");
   );
   const doubled = Book.scaleBy(forEight, 2);
   assert(
-    forEight.servings === 8 &&
+    forEight.servings === 4 &&
       forEight.scale.factor === 1 &&
       forEight.scale.stated === false &&
       forEight.products.map((p) => p.amount).join("|") ===
@@ -425,7 +540,7 @@ assert(serverCode.includes("/health"), "server has health check endpoint");
       /^The recipe doesn't say how many this serves/.test(
         forEight.assumptions[0],
       ) &&
-      doubled.servings === 8 &&
+      doubled.servings === 4 &&
       doubled.products.map((p) => p.amount).join("|") === "6|3 cups|pinch" &&
       /^The amounts are 2 times the recipe's/.test(doubled.assumptions[0]) &&
       doubled.assumptions.length === 1 &&
@@ -865,6 +980,35 @@ assert(
   html.includes("toggleHistory") || js.includes("toggleHistory"),
   "App has toggleHistory function",
 );
+{
+  const guideCode = fs.readFileSync("./guide.js", "utf8");
+  const serverCode = fs.readFileSync("./server.js", "utf8");
+  const { normalizeChart: normal } = require("./plan.js");
+  const step = normal({
+    steps: [
+      {
+        name: "Mash half the beans.",
+        doneTest: "It's thick.",
+        durationMinutes: 2,
+      },
+    ],
+  }).steps[0];
+  assert(
+    guideCode.includes('window.addEventListener("hashchange", () => {') &&
+      guideCode.includes(
+        "if (!(chart.scale && chart.scale.stated === false)) chart.servings = people;",
+      ) &&
+      guideCode.includes("yieldText(chart) ||") &&
+      serverCode.includes(
+        "const chart = { ...scaled, ask: { ...scaled.ask, people: false } };",
+      ) &&
+      serverCode.includes("context.changes || null") &&
+      guideCode.includes("        changes,\n") &&
+      step.name === "Mash half the beans" &&
+      step.doneTest === "It's thick",
+    "a share link opens in a tab already open, a recipe's yield isn't asked for or overwritten by a headcount, and a step's own full stop isn't doubled",
+  );
+}
 assert(
   html.includes('onclick="backUpRecipes()"') &&
     html.includes('onchange="restoreRecipes(this)"') &&
@@ -3622,6 +3766,31 @@ assert(
   recipeFromHtml("<html><body>No recipe here</body></html>") === null,
   "a page without recipe data reads as no recipe, not a guess",
 );
+{
+  const { yieldLine } = require("./recipe-page");
+  const { statedServings: servesOf } = require("./book.js");
+  const page = (recipeYield) =>
+    recipeFromHtml(
+      `<script type="application/ld+json">${JSON.stringify({
+        "@type": "Recipe",
+        name: "Banana Bread",
+        recipeYield,
+        recipeIngredient: ["3 ripe bananas"],
+        recipeInstructions: ["Bake 60 minutes."],
+      })}</script>`,
+    ).text.split("\n")[1];
+  assert(
+    page(["18", "1 loaf"]) === "Makes 1 loaf" &&
+      servesOf(page(["18", "1 loaf"])) === null &&
+      yieldLine(["36", "36 cookies"]) === "Makes 36 cookies" &&
+      yieldLine(["4", "4 bowls"]) === "Serves 4" &&
+      yieldLine("6 servings") === "Serves 6" &&
+      yieldLine("Yield: 12 muffins") === "Makes 12 muffins" &&
+      yieldLine(8) === "Serves 8" &&
+      sample.text.includes("\nServes 4\n"),
+    'a page\'s yield is read by its words: King Arthur\'s ["18", "1 loaf"] makes a loaf, it doesn\'t serve 18',
+  );
+}
 assert(
   isPrivateAddress("127.0.0.1") &&
     isPrivateAddress("10.2.3.4") &&
