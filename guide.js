@@ -174,6 +174,8 @@ function renderInputKind() {
   }
   say(line);
   $("generateBtn").textContent = action;
+  // A second dish only means something once there's a first.
+  $("addDishBtn").hidden = input.kind === "empty" && !queued;
 }
 
 // A dish for a menu, from what the box holds: a link, a pasted recipe, or a name.

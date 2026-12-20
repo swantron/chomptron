@@ -234,11 +234,9 @@
           <div class="start-hero">
             <h1>Keep the recipe. Notate it. Share it. Make it.</h1>
             <p class="start-sub">
-              Snap a card, paste a recipe, or drop a link. The original stays,
-              cited to where it came from. Your notes go beside the printed
-              numbers, every time you make it goes in its log, and a shared copy
-              keeps the source. When you cook, I time every step to your
-              kitchen.
+              The original stays as printed, with your notes beside it and a log
+              of every time you've made it. Share it with its source, or cook it
+              step by step on a clock.
             </p>
           </div>
           <div class="bot-say">
@@ -254,21 +252,6 @@
                 Start with one you already cook.
               </p>
             </div>
-          </div>
-          <div
-            class="input-kinds"
-            role="group"
-            aria-label="What chomptron reads"
-          >
-            <button type="button" class="kind-pill" data-kind="photo">
-              <span aria-hidden="true">📷</span> Photo of the card
-            </button>
-            <button type="button" class="kind-pill" data-kind="paste">
-              <span aria-hidden="true">📄</span> Paste a recipe
-            </button>
-            <button type="button" class="kind-pill" data-kind="link">
-              <span aria-hidden="true">🔗</span> Recipe link
-            </button>
           </div>
           <input
             id="photoInput"
@@ -301,7 +284,12 @@
             placeholder="Paste a recipe, or a link to one"
             rows="4"
           ></textarea>
+          <!-- Pasting or typing needs no button: the box reads a link or a recipe by itself.
+               A photo is the one way in that isn't typing. -->
           <div class="box-links">
+            <button type="button" class="kind-pill" data-kind="photo">
+              <span aria-hidden="true">📷</span> Photo of the card
+            </button>
             <button
               type="button"
               id="draftBtn"
@@ -315,6 +303,7 @@
               id="addDishBtn"
               class="link-btn add-dish"
               onclick="addDish()"
+              hidden
             >
               + Add a second dish
             </button>
@@ -349,11 +338,27 @@
               class="btn-secondary"
               onclick="openRecipeExample()"
             >
-              Open the example and cook it
+              Open the example
             </button>
           </div>
           <p class="example-links">
-            Big meals, drafted and timed:
+            Whole meals, drafted and timed:
+            <button
+              type="button"
+              class="link-btn"
+              onclick="openExample('christmas-dinner')"
+            >
+              Christmas dinner
+            </button>
+            ·
+            <button
+              type="button"
+              class="link-btn"
+              onclick="openExample('christmas-ham')"
+            >
+              Christmas ham
+            </button>
+            ·
             <button
               type="button"
               class="link-btn"
@@ -384,24 +389,6 @@
               onclick="openExample('pancake-breakfast')"
             >
               pancake breakfast
-            </button>
-            ·
-            <button
-              type="button"
-              class="link-btn"
-              onclick="openExample('christmas-dinner')"
-            >
-              Christmas dinner
-            </button>
-          </p>
-          <p class="example-links">
-            And for the holidays:
-            <button
-              type="button"
-              class="link-btn"
-              onclick="openExample('christmas-ham')"
-            >
-              Christmas ham
             </button>
             ·
             <button

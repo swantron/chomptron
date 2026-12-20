@@ -2205,10 +2205,9 @@ assert(html.includes('id="timeChart"'), "the page has a time chart");
 assert(html.includes('id="liveSteps"'), "the cook screen lists what needs you");
 assert(
   !html.includes('name="startMode"') &&
-    html.includes('data-kind="link"') &&
-    html.includes("Recipe link") &&
-    html.includes("Paste a recipe"),
-  "one box takes a link, a pasted recipe or a description, and says so",
+    !html.includes('data-kind="link"') &&
+    html.includes('placeholder="Paste a recipe, or a link to one"'),
+  "one box takes a link, a pasted recipe or a description, with no buttons to pick which",
 );
 assert(
   guide.includes("function looksLikeRecipe") &&
@@ -3418,10 +3417,14 @@ assert(
       ),
     ) &&
     html.indexOf('class="start-hero"') < html.indexOf('class="bot-say"') &&
-    html.indexOf('data-kind="photo"') < html.indexOf('data-kind="paste"') &&
+    html.indexOf('data-kind="photo"') < html.indexOf('id="generateBtn"') &&
+    !html.includes('data-kind="paste"') &&
+    guide.includes(
+      '$("addDishBtn").hidden = input.kind === "empty" && !queued',
+    ) &&
     !html.includes('data-kind="describe"') &&
     html.includes("No recipe? I'll draft one"),
-  "the start page leads with the card, photo first, and drafting a meal is the side door",
+  "the start page leads with the card, a photo is the one button, and drafting a meal or a second dish is a side door",
 );
 assert(!/We'll|we'll/.test(html), "the page speaks as chomptron, not 'we'");
 assert(
