@@ -2115,7 +2115,7 @@ function renderBook() {
     session.marksPlanned,
     session.checking,
     session.have,
-    session.cooks.length,
+    session.cooks.map((cook) => cook.verdict || (cook.skipped ? "-" : "")),
     session.recipeMode,
     session.batch,
   ]);
@@ -2145,6 +2145,8 @@ function renderBook() {
   }
   renderCookIt();
   renderCookLog();
+  renderNextTime();
+  renderVerdict("cookVerdict");
   updateRecipeFavorite();
   const field =
     document.querySelector("#recipePanel .mark-editor input") ||
@@ -2208,8 +2210,9 @@ function renderGlance(lines) {
   const marks = session.bookMarks;
   const factor = session.batch;
   const cooks = session.cooks;
+  const last = cooks[0];
   $("glanceMade").textContent = cooks.length
-    ? `Made ${timesText(cooks.length)}, last on ${bookDate(cooks[0].day)}.`
+    ? `Made ${timesText(cooks.length)}, last on ${bookDate(last.day)}${last.verdict === "keeper" ? ": a keeper" : last.verdict === "miss" ? ": a miss" : ""}.`
     : "";
   $("glanceMade").hidden = !cooks.length;
   $("glanceBatch").replaceChildren(
@@ -2499,6 +2502,235 @@ async function cookIt() {
   }
 }
 
+// ---------- How it went ----------
+// After a cook, one card asks how it went: a keeper, fine or a miss, which pencil marks it
+// tried stay (inked in pen) or go, and a line for next time. Nothing is asked twice: Not now
+// waves it off, and a cook older than two weeks isn't asked about.
+
+let verdictDraft = null;
+const verdictKeys = {};
+
+function renderVerdicts() {
+  renderVerdict("cookVerdict");
+  renderVerdict("reviewVerdict");
+}
+
+function renderVerdict(boxId) {
+  const box = $(boxId);
+  const cook =
+    session.book && !(session.stage === "cook" && session.chart && !finished())
+      ? ChompBook.cookToRate(session.cooks, localDay(new Date()))
+      : null;
+  if (!cook) {
+    box.hidden = true;
+    box.replaceChildren();
+    verdictKeys[boxId] = "";
+    return;
+  }
+  if (!verdictDraft || verdictDraft.at !== cook.at) {
+    verdictDraft = { at: cook.at, verdict: null, choices: {}, next: "" };
+  }
+  const draft = verdictDraft;
+  const pencils = ChompBook.pencilMarks(session.bookMarks);
+  const key = JSON.stringify([
+    cook.at,
+    draft.verdict,
+    draft.choices,
+    pencils.map((mark) => `${mark.id}:${mark.value}`),
+  ]);
+  if (verdictKeys[boxId] === key && !box.hidden) return;
+  verdictKeys[boxId] = key;
+  box.hidden = false;
+  const head = document.createElement("h4");
+  head.textContent =
+    cook.day === localDay(new Date())
+      ? "How was it today?"
+      : `How was it on ${bookDate(cook.day)}?`;
+  const picks = document.createElement("div");
+  picks.className = "verdict-picks";
+  picks.setAttribute("role", "group");
+  picks.setAttribute("aria-label", "How it went");
+  [
+    ["keeper", "A keeper"],
+    ["fine", "Fine"],
+    ["miss", "A miss"],
+  ].forEach(([value, label]) => {
+    const pick = document.createElement("button");
+    pick.type = "button";
+    pick.className = "verdict-pick";
+    pick.textContent = label;
+    pick.setAttribute("aria-pressed", String(draft.verdict === value));
+    pick.addEventListener("click", () => {
+      draft.verdict = draft.verdict === value ? null : value;
+      renderVerdicts();
+    });
+    picks.append(pick);
+  });
+  const parts = [head, picks];
+  if (pencils.length) {
+    const lead = document.createElement("p");
+    lead.className = "verdict-lead";
+    lead.textContent =
+      pencils.length === 1
+        ? "You were trying a pencil mark. Keep it?"
+        : "You were trying these pencil marks. Keep them?";
+    const list = document.createElement("ul");
+    list.className = "verdict-marks";
+    pencils.forEach((mark) => {
+      const item = document.createElement("li");
+      const what = document.createElement("p");
+      const value = document.createElement("span");
+      value.className = "ink-pencil verdict-value";
+      value.textContent = mark.value || mark.note;
+      what.append(value);
+      if (mark.value) {
+        what.append(` (the recipe says ${mark.printed})`);
+        if (mark.note) what.append(`: ${mark.note}`);
+      } else {
+        what.append(
+          ` (a note on "${bookLines()[mark.line].text.slice(0, 40)}")`,
+        );
+      }
+      const choose = document.createElement("div");
+      choose.className = "verdict-choose";
+      [
+        ["pen", "Keep it, in pen"],
+        ["erase", "Erase it"],
+      ].forEach(([value, label]) => {
+        const pick = document.createElement("button");
+        pick.type = "button";
+        pick.className = "link-btn verdict-choice";
+        pick.textContent = label;
+        pick.setAttribute(
+          "aria-pressed",
+          String(draft.choices[mark.id] === value),
+        );
+        pick.addEventListener("click", () => {
+          if (draft.choices[mark.id] === value) delete draft.choices[mark.id];
+          else draft.choices[mark.id] = value;
+          renderVerdicts();
+        });
+        choose.append(pick);
+      });
+      item.append(what, choose);
+      list.append(item);
+    });
+    parts.push(lead, list);
+  }
+  const label = document.createElement("label");
+  label.className = "verdict-next";
+  label.append("Next time");
+  const input = document.createElement("input");
+  input.type = "text";
+  input.maxLength = 200;
+  input.enterKeyHint = "done";
+  input.placeholder = "Less salt. Start the rice sooner.";
+  input.value = draft.next;
+  input.addEventListener("input", () => {
+    draft.next = input.value;
+  });
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      saveVerdict();
+    }
+  });
+  label.append(input);
+  const save = document.createElement("button");
+  save.type = "button";
+  save.className = "btn-secondary";
+  save.textContent = "Save";
+  save.addEventListener("click", saveVerdict);
+  const later = document.createElement("button");
+  later.type = "button";
+  later.className = "link-btn";
+  later.textContent = "Not now";
+  later.addEventListener("click", () => {
+    const result = ChompBook.rateCook(
+      session.cooks,
+      session.bookMarks,
+      cook.at,
+      {
+        skip: true,
+      },
+    );
+    session.cooks = result.cooks;
+    verdictDraft = null;
+    afterVerdict();
+  });
+  const actions = document.createElement("div");
+  actions.className = "verdict-actions";
+  actions.append(save, later);
+  parts.push(label, actions);
+  box.replaceChildren(...parts);
+}
+
+function saveVerdict() {
+  const draft = verdictDraft;
+  if (!draft) return;
+  const keep = Object.keys(draft.choices).filter(
+    (id) => draft.choices[id] === "pen",
+  );
+  const drop = Object.keys(draft.choices).filter(
+    (id) => draft.choices[id] === "erase",
+  );
+  const next = draft.next.trim();
+  if (!draft.verdict && !next && !keep.length && !drop.length) {
+    showToast("Pick how it went, or tap Not now.");
+    return;
+  }
+  const result = ChompBook.rateCook(
+    session.cooks,
+    session.bookMarks,
+    draft.at,
+    {
+      verdict: draft.verdict,
+      next,
+      keep,
+      drop,
+    },
+  );
+  session.cooks = result.cooks;
+  session.bookMarks = ChompBook.normalizeMarks(result.marks, bookLines());
+  verdictDraft = null;
+  const said = ["Saved to the cook log."];
+  if (keep.length) {
+    said.push(
+      `${keep.length === 1 ? "The mark is" : `${keep.length} marks are`} in pen now.`,
+    );
+  }
+  if (drop.length)
+    said.push(
+      `${drop.length === 1 ? "A mark" : `${drop.length} marks`} erased.`,
+    );
+  if (next) said.push("Your note shows on the recipe next time.");
+  afterVerdict();
+  showToast(said.join(" "));
+}
+
+function afterVerdict() {
+  rememberChart();
+  bookKey = "";
+  renderBook();
+  renderVerdicts();
+  if (session.view === "plan") render();
+}
+
+// The last rated cook's line for next time, at the top of the recipe until a later cook is rated.
+function renderNextTime() {
+  const note = $("nextTime");
+  const next = ChompBook.nextTime(session.cooks);
+  note.hidden = !next;
+  if (!next) return;
+  const label = document.createElement("strong");
+  label.textContent = "Next time: ";
+  note.replaceChildren(
+    label,
+    `${next.text.replace(/[.\s]+$/, "")}.`,
+    ` (from ${bookDate(next.day)})`,
+  );
+}
+
 // ---------- The cook log ----------
 
 // Each time the recipe was made. A timed cook says how it ran (dinner on time or not, the
@@ -2517,7 +2749,28 @@ function madeItToday() {
   showToast("Logged. Your notes are on the recipe for next time.");
 }
 
+const VERDICT_WORDS = { keeper: "A keeper.", fine: "Fine.", miss: "A miss." };
+
+// What a rating added to a cook: the verdict, the marks it settled, the line for next time.
+function verdictLine(cook) {
+  const parts = [];
+  if (VERDICT_WORDS[cook.verdict]) parts.push(VERDICT_WORDS[cook.verdict]);
+  const kept = (cook.kept || []).length;
+  const dropped = (cook.dropped || []).length;
+  if (kept)
+    parts.push(`Inked ${kept === 1 ? "a mark" : `${kept} marks`} in pen.`);
+  if (dropped)
+    parts.push(`Erased ${dropped === 1 ? "a mark" : `${dropped} marks`}.`);
+  if (cook.next) parts.push(`Next time: ${cook.next.replace(/[.\s]+$/, "")}.`);
+  return parts.join(" ");
+}
+
 function cookLine(cook) {
+  const said = verdictLine(cook);
+  return said ? `${madeLine(cook)} ${said}` : madeLine(cook);
+}
+
+function madeLine(cook) {
   const parts = [bookDate(cook.day)];
   if (cook.people) parts.push(`for ${cook.people}`);
   if (!cook.timed) return `${parts.join(", ")}, made by heart.`;
@@ -2539,13 +2792,23 @@ function cookLine(cook) {
   return `${parts.join(", ")}, timed${ran.length ? `: ${ran.join("; ")}` : ""}.`;
 }
 
+// "Made 4 times, a keeper 3 of 4 times" (of the cooks that were rated).
+function keeperText(tally) {
+  if (!tally.keepers) return "";
+  if (tally.keepers === tally.rated) {
+    return tally.rated > 1 ? ", a keeper every time" : ", a keeper";
+  }
+  return `, a keeper ${tally.keepers} of ${tally.rated} times`;
+}
+
 function renderCookLog() {
   const cooks = session.cooks;
   const box = $("cookLog");
   const cooking = session.stage === "cook" && session.chart && !finished();
   $("madeItBtn").hidden = Boolean(cooking);
+  const tally = ChompBook.verdictTally(cooks);
   $("cookLogHead").textContent = cooks.length
-    ? `Made ${cooks.length === 1 ? "once" : cooks.length === 2 ? "twice" : `${cooks.length} times`}`
+    ? `Made ${cooks.length === 1 ? "once" : cooks.length === 2 ? "twice" : `${cooks.length} times`}${keeperText(tally)}`
     : "Not made yet";
   box.replaceChildren(
     ...cooks.slice(0, 10).map((cook) => {

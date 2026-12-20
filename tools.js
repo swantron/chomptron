@@ -264,6 +264,7 @@ function renderReview() {
     }
   }
   renderPencils(review);
+  renderVerdict("reviewVerdict");
 }
 
 // A step that ran well past or short of the book's time, offered as a pencil mark on that time

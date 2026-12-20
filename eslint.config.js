@@ -78,6 +78,7 @@ module.exports = [
         lowerFirst: "readonly",
         localDay: "readonly",
         logCook: "readonly",
+        renderVerdict: "readonly",
         render: "readonly",
       },
     },

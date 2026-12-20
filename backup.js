@@ -266,7 +266,13 @@ function cookText(cook) {
           ? `, dinner ${-cook.late} min early`
           : ", dinner on time";
   }
-  return `- ${line}.`;
+  const verdict = { keeper: " A keeper.", fine: " Fine.", miss: " A miss." }[
+    cook.verdict
+  ];
+  const next = cook.next
+    ? ` Next time: ${String(cook.next).replace(/[.\s]+$/, "")}.`
+    : "";
+  return `- ${line}.${verdict || ""}${next}`;
 }
 
 // The recipe as a person reads it, with nothing but a text editor.

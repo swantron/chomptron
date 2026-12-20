@@ -976,6 +976,93 @@ function ratioOf(rows) {
   };
 }
 
+// ---------- After a cook: was it a keeper, and what stays ----------
+//
+// A recipe gets refined by cooking it. Each cook can say how it went (a keeper, fine, a miss),
+// which of the pencil marks it tried stay (inked in pen) or go (erased), and one line for next
+// time. The line shows on the recipe until a later cook is rated. The verdict is the cook's
+// alone: it stays in the cook log and doesn't travel in a share link.
+
+const VERDICTS = ["keeper", "fine", "miss"];
+// A cook is asked about for two weeks; after that it's just a line in the log.
+const ASK_DAYS = 14;
+
+function dayNumber(day) {
+  const match = String(day || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return match
+    ? Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])) /
+        86400000
+    : null;
+}
+
+// The newest cook, if it hasn't been rated or waved off and is recent enough to remember.
+function cookToRate(cooks, today) {
+  const cook = Array.isArray(cooks) ? cooks[0] : null;
+  if (!cook || cook.verdict || cook.skipped) return null;
+  const age = dayNumber(today) - dayNumber(cook.day);
+  return Number.isFinite(age) && age >= 0 && age <= ASK_DAYS ? cook : null;
+}
+
+// The marks a cook was trying: pencil, on the book itself (not a fix to how a photo was read).
+function pencilMarks(marks) {
+  return (marks || []).filter(
+    (mark) =>
+      mark.ink === "pencil" &&
+      mark.kind !== "reading" &&
+      (mark.value || mark.note),
+  );
+}
+
+// rating: { verdict, next, keep: [mark ids to ink], drop: [mark ids to erase], skip }.
+// Returns the cook log and marks after it: the cook carries its verdict, its next-time line
+// and the pencil marks it tried; kept marks turn to pen, dropped ones go.
+function rateCook(cooks, marks, at, rating) {
+  const keep = new Set((rating && rating.keep) || []);
+  const drop = new Set((rating && rating.drop) || []);
+  const tried = pencilMarks(marks).map((mark) => mark.id);
+  const nextCooks = (cooks || []).map((cook) => {
+    if (cook.at !== at) return cook;
+    if (rating && rating.skip) return { ...cook, skipped: true };
+    const verdict = VERDICTS.includes(rating && rating.verdict)
+      ? rating.verdict
+      : null;
+    const next = String((rating && rating.next) || "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 200);
+    return {
+      ...cook,
+      ...(verdict ? { verdict } : {}),
+      ...(next ? { next } : {}),
+      tried,
+      kept: tried.filter((id) => keep.has(id)),
+      dropped: tried.filter((id) => drop.has(id) && !keep.has(id)),
+      rated: true,
+    };
+  });
+  const nextMarks = (marks || [])
+    .filter((mark) => !(drop.has(mark.id) && !keep.has(mark.id)))
+    .map((mark) =>
+      keep.has(mark.id) && mark.ink === "pencil"
+        ? { ...mark, ink: "pen" }
+        : mark,
+    );
+  return { cooks: nextCooks, marks: nextMarks };
+}
+
+// What the last rated cook said to do next time, until a later cook is rated.
+function nextTime(cooks) {
+  const rated = (cooks || []).find((cook) => cook.rated || cook.verdict);
+  return rated && rated.next ? { text: rated.next, day: rated.day } : null;
+}
+
+// How a recipe has gone: "a keeper 3 of 4 times".
+function verdictTally(cooks) {
+  const rated = (cooks || []).filter((cook) => VERDICTS.includes(cook.verdict));
+  const keepers = rated.filter((cook) => cook.verdict === "keeper").length;
+  return { rated: rated.length, keepers };
+}
+
 // ---------- The cook's changes, kept in the plan ----------
 //
 // The model plans from the recipe with the cook's marks written in, and it has dropped them:
@@ -1184,6 +1271,11 @@ const ChompBook = {
   proposePencils,
   cookChanges,
   keepCookChanges,
+  cookToRate,
+  pencilMarks,
+  rateCook,
+  nextTime,
+  verdictTally,
 };
 
 if (typeof module === "object" && module.exports) {

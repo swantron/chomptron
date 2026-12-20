@@ -4377,3 +4377,124 @@ button.glance-switch {
 .book-copy button.glance-switch {
   margin: 4px 0 8px;
 }
+
+/* After a cook: how it went, which pencil marks stay, a line for next time. */
+.next-time {
+  margin: 8px 0 12px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--pen);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.cook-verdict {
+  margin: 8px 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+}
+
+.cook-verdict h4 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.verdict-picks {
+  display: inline-flex;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+button.verdict-pick {
+  width: auto;
+  min-height: 40px;
+  margin: 0;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--primary-text);
+  font-weight: 600;
+}
+
+button.verdict-pick + button.verdict-pick {
+  border-left: 1px solid var(--border-color);
+}
+
+button.verdict-pick[aria-pressed="true"] {
+  background: var(--accent-color);
+  color: #0f172a;
+}
+
+.verdict-lead {
+  margin: 4px 0 6px;
+  font-size: 0.92rem;
+  color: var(--secondary-text);
+}
+
+.verdict-marks {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+}
+
+.verdict-marks li + li {
+  margin-top: 8px;
+}
+
+.verdict-marks p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.verdict-value {
+  font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+  font-weight: 700;
+}
+
+.verdict-choose {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+button.verdict-choice[aria-pressed="true"] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.verdict-next {
+  display: block;
+  margin: 6px 0 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.verdict-next input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 4px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--primary-bg);
+  color: var(--primary-text);
+  font: inherit;
+  font-weight: 400;
+}
+
+.verdict-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.verdict-actions .btn-secondary {
+  width: auto;
+  margin: 0;
+}

@@ -405,6 +405,82 @@ assert(serverCode.includes("/health"), "server has health check endpoint");
     );
   }
   {
+    const marks = [
+      {
+        id: "water",
+        line: 4,
+        ink: "pencil",
+        kind: "book",
+        value: "1 cup",
+        printed: "1 1/4 cups",
+      },
+      {
+        id: "oil",
+        line: 5,
+        ink: "pencil",
+        kind: "book",
+        value: "2 tsp",
+        printed: "2 tbsp",
+      },
+      {
+        id: "salt",
+        line: 6,
+        ink: "pen",
+        kind: "book",
+        value: "1/2 tsp",
+        printed: "1 tsp",
+      },
+      {
+        id: "read",
+        line: 7,
+        ink: "pencil",
+        kind: "reading",
+        value: "cumin",
+        printed: "cumln",
+      },
+    ];
+    const cooks = [
+      { day: "2026-12-19", at: 2, timed: false },
+      {
+        day: "2026-12-03",
+        at: 1,
+        timed: true,
+        verdict: "fine",
+        rated: true,
+        next: "More garlic.",
+      },
+    ];
+    const rated = Book.rateCook(cooks, marks, 2, {
+      verdict: "keeper",
+      next: "  Start the rice   sooner ",
+      keep: ["water"],
+      drop: ["oil"],
+    });
+    const skipped = Book.rateCook(cooks, marks, 2, { skip: true });
+    assert(
+      Book.pencilMarks(marks)
+        .map((mark) => mark.id)
+        .join() === "water,oil" &&
+        Book.cookToRate(cooks, "2026-12-20") === cooks[0] &&
+        Book.cookToRate(cooks, "2027-01-10") === null &&
+        Book.cookToRate(rated.cooks, "2026-12-20") === null &&
+        Book.cookToRate(skipped.cooks, "2026-12-20") === null &&
+        rated.cooks[0].verdict === "keeper" &&
+        rated.cooks[0].next === "Start the rice sooner" &&
+        rated.cooks[0].tried.join() === "water,oil" &&
+        rated.cooks[0].kept.join() === "water" &&
+        rated.cooks[0].dropped.join() === "oil" &&
+        rated.marks.map((mark) => `${mark.id}:${mark.ink}`).join() ===
+          "water:pen,salt:pen,read:pencil" &&
+        Book.nextTime(cooks).text === "More garlic." &&
+        Book.nextTime(rated.cooks).text === "Start the rice sooner" &&
+        Book.nextTime(skipped.cooks).text === "More garlic." &&
+        Book.verdictTally(rated.cooks).keepers === 1 &&
+        Book.verdictTally(rated.cooks).rated === 2,
+      "after a cook, a keeper inks the pencil marks it kept, erases the ones it dropped, and its line for next time replaces the last one",
+    );
+  }
+  {
     const rice = Book.parseBook(
       "Coconut Rice\nServes 4\nIngredients\n- 2 cups jasmine rice, rinsed\n- 1 can coconut milk (13.5 oz)\n- 1 1/4 cups water\n- 1 tsp salt\nFor the top:\n- Salt to taste\nSteps\n1. Cook 18 minutes.",
     );
@@ -1005,6 +1081,14 @@ assert(
       serverCode.includes("context.changes || null") &&
       guideCode.includes("        changes,\n") &&
       step.name === "Mash half the beans" &&
+      guideCode.includes('renderVerdict("cookVerdict");') &&
+      fs
+        .readFileSync("./tools.js", "utf8")
+        .includes('renderVerdict("reviewVerdict");') &&
+      html.includes(
+        '<div id="cookVerdict" class="cook-verdict" hidden></div>',
+      ) &&
+      html.includes('<p id="nextTime" class="next-time" hidden></p>') &&
       step.doneTest === "It's thick",
     "a share link opens in a tab already open, a recipe's yield isn't asked for or overwritten by a headcount, and a step's own full stop isn't doubled",
   );
