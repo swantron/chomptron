@@ -72,12 +72,12 @@ assert(
   assert(
     pages.every((page) => !/fonts\.(googleapis|gstatic)\.com/.test(page)) &&
       !fs.readFileSync("./sw.js", "utf8").includes("fonts.gstatic.com") &&
-      css.includes('url("/fonts/inter-latin.woff2")') &&
-      css.includes('url("/fonts/outfit-latin.woff2")') &&
-      fs.existsSync("./fonts/inter-latin.woff2") &&
-      fs.existsSync("./fonts/outfit-latin.woff2") &&
+      css.includes('url("/fonts/newsreader-latin.woff2")') &&
+      css.includes('url("/fonts/source-sans-3-latin.woff2")') &&
+      fs.existsSync("./fonts/newsreader-latin.woff2") &&
+      fs.existsSync("./fonts/source-sans-3-latin.woff2") &&
       serverCode.includes(
-        '"/fonts/inter-latin.woff2": "fonts/inter-latin.woff2"',
+        '"/fonts/source-sans-3-latin.woff2": "fonts/source-sans-3-latin.woff2"',
       ),
     "the fonts are served from chomptron.com and cached with the app",
   );
@@ -1519,8 +1519,8 @@ assert(
 assert(html.includes("<h1"), "page has an h1");
 assert(html.includes("inert"), "closed history panel is inert");
 assert(
-  js.includes("prefers-color-scheme: dark"),
-  "theme follows the operating system when no choice is saved",
+  html.includes('class="dark-mode"') && !html.includes("theme-toggle"),
+  "the app stays in dark mode",
 );
 
 console.log("\nCook chart tests:");

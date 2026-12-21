@@ -176,12 +176,13 @@ const SHELL_FILES = {
   "/backup.js": "backup.js",
   "/manifest.json": "manifest.json",
   "/favicon.ico": "favicon.ico",
+  "/favicon.svg": "favicon.svg",
   "/chomptron_192x192.png": "chomptron_192x192.png",
   "/chomptron_512x512.png": "chomptron_512x512.png",
   "/icons/maskable-512.png": "icons/maskable-512.png",
   "/icons/apple-touch-icon.png": "icons/apple-touch-icon.png",
-  "/fonts/inter-latin.woff2": "fonts/inter-latin.woff2",
-  "/fonts/outfit-latin.woff2": "fonts/outfit-latin.woff2",
+  "/fonts/newsreader-latin.woff2": "fonts/newsreader-latin.woff2",
+  "/fonts/source-sans-3-latin.woff2": "fonts/source-sans-3-latin.woff2",
 };
 const shellHash = require("crypto").createHash("sha256");
 for (const file of Object.values(SHELL_FILES).concat("sw.js")) {
@@ -207,8 +208,9 @@ const PUBLIC_FILES = new Set([
   "chomptron.png",
   "favicon.png",
   "llms.txt",
-  "fonts/LICENSE-inter.txt",
-  "fonts/LICENSE-outfit.txt",
+  "favicon.svg",
+  "fonts/LICENSE-newsreader.txt",
+  "fonts/LICENSE-source-sans-3.txt",
 ]);
 const publicFiles = express.static(__dirname);
 app.use((req, res, next) => {

@@ -2,9 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f97316" />
+    <meta name="theme-color" content="#0c0b0a" />
 
     <!-- Primary Meta Tags -->
     <title>Chomptron - Keep the recipe. Notate it. Share it. Make it.</title>
@@ -64,7 +65,7 @@
     <!-- Fonts come from this site, not Google, so a visit tells no one else. -->
     <link
       rel="preload"
-      href="/fonts/inter-latin.woff2"
+      href="/fonts/source-sans-3-latin.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -105,7 +106,7 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
 
-  <body>
+  <body class="dark-mode">
     <!-- History Backdrop -->
     <div
       id="historyBackdrop"
@@ -205,6 +206,13 @@
     <div class="container">
       <header class="site-header">
         <a class="brand" href="/">
+          <img
+            class="brand-logo"
+            src="/favicon.svg"
+            alt=""
+            width="34"
+            height="34"
+          />
           <span class="brand-name">chomptron</span>
         </a>
         <div class="header-actions">
@@ -216,14 +224,6 @@
             aria-controls="historyPanel"
           >
             Your recipes
-          </button>
-          <button
-            type="button"
-            class="theme-toggle"
-            onclick="toggleTheme()"
-            aria-label="Switch to dark mode"
-          >
-            🌙
           </button>
         </div>
       </header>
@@ -288,7 +288,7 @@
                A photo is the one way in that isn't typing. -->
           <div class="box-links">
             <button type="button" class="kind-pill" data-kind="photo">
-              <span aria-hidden="true">📷</span> Photo of the card
+              Photo of the card
             </button>
             <button
               type="button"
@@ -325,7 +325,14 @@
                replaced. guide.js draws it with the same code as a saved recipe. -->
           <div class="example-card" id="exampleCard">
             <p class="example-label">Example</p>
-            <div id="exampleCopy" class="example-copy book-lines"></div>
+            <div class="example-sheet">
+              <div
+                id="exampleOriginal"
+                class="index-card"
+                aria-label="The original card"
+              ></div>
+              <div id="exampleCopy" class="example-copy book-lines"></div>
+            </div>
             <button
               type="button"
               class="btn-secondary"
@@ -335,7 +342,7 @@
             </button>
           </div>
           <p class="example-links">
-            Whole meals, drafted and timed:
+            <span class="example-kicker">Whole meals, drafted and timed</span>
             <button
               type="button"
               class="link-btn"
@@ -343,7 +350,6 @@
             >
               Christmas dinner
             </button>
-            ·
             <button
               type="button"
               class="link-btn"
@@ -351,39 +357,34 @@
             >
               Christmas ham
             </button>
-            ·
             <button
               type="button"
               class="link-btn"
               onclick="openExample('roast-chicken')"
             >
-              roast chicken
+              Roast chicken
             </button>
-            ·
             <button
               type="button"
               class="link-btn"
               onclick="openExample('enchiladas')"
             >
-              enchiladas
+              Enchiladas
             </button>
-            ·
             <button
               type="button"
               class="link-btn"
               onclick="openExample('spaghetti-and-meatballs')"
             >
-              spaghetti and meatballs
+              Spaghetti and meatballs
             </button>
-            ·
             <button
               type="button"
               class="link-btn"
               onclick="openExample('pancake-breakfast')"
             >
-              pancake breakfast
+              Pancake breakfast
             </button>
-            ·
             <button
               type="button"
               class="link-btn"
@@ -391,7 +392,6 @@
             >
               Christmas morning
             </button>
-            ·
             <button
               type="button"
               class="link-btn"
@@ -486,6 +486,7 @@
               <figcaption>The original</figcaption>
             </figure>
             <div class="book-copy">
+              <p class="book-copy-label">The copy you cook from</p>
               <div id="bookShop" class="book-shop" hidden>
                 <button
                   type="button"

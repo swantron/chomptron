@@ -206,28 +206,31 @@ function planPage(slug) {
 <meta property="og:description" content="${escape(page.description)}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${SITE}/chomptron_512x512.png">
-<link rel="icon" href="/favicon.ico">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
 <style>
-:root { color-scheme: light dark; --text: #1f160f; --muted: #6b5444; --line: #eadfd5; --accent: #f06a1d; --card: #fff8f1; }
-@media (prefers-color-scheme: dark) { :root { --text: #f4ede6; --muted: #b9a596; --line: #3a2f27; --card: #221a14; } body { background: #15100c; } }
-body { margin: 0; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); }
+@font-face { font-family: "Newsreader"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/newsreader-latin.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/source-sans-3-latin.woff2") format("woff2"); }
+:root { color-scheme: dark; --text: #f7f2eb; --muted: #c4bbb1; --line: #3a332c; --accent: #f97316; --card: #1a1714; --paper: #0c0b0a; }
+body { margin: 0; font: 17px/1.55 "Source Sans 3", system-ui, sans-serif; color: var(--text); background: var(--paper); }
 main { max-width: 760px; margin: 0 auto; padding: 24px 20px 60px; }
 a { color: var(--accent); }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; text-decoration: none; font-size: 1.2rem; }
-h1 { font-size: 2rem; line-height: 1.15; margin: 28px 0 12px; }
-h2 { margin: 36px 0 12px; font-size: 1.3rem; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: "Newsreader", Georgia, serif; font-weight: 600; text-decoration: none; font-size: 1.35rem; color: var(--text); }
+.brand img { border-radius: 8px; }
+h1 { font-family: "Newsreader", Georgia, serif; font-weight: 600; font-size: 2.15rem; line-height: 1.15; margin: 28px 0 12px; letter-spacing: -0.03em; }
+h2 { margin: 36px 0 12px; font-family: "Newsreader", Georgia, serif; font-weight: 600; font-size: 1.4rem; }
 .facts { color: var(--muted); font-weight: 600; }
-.cta { display: inline-block; margin: 14px 0 4px; padding: 13px 22px; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; }
+.cta { display: inline-block; margin: 14px 0 4px; padding: 12px 20px; border-radius: 8px; background: var(--accent); color: #1a0f08; font-weight: 700; text-decoration: none; }
 .steps { list-style: none; padding: 0; margin: 0; }
 .steps li { display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
-.steps time { font-weight: 800; font-variant-numeric: tabular-nums; }
+.steps time { font-weight: 700; font-variant-numeric: tabular-nums; }
 .steps h3 { margin: 0 0 4px; font-size: 1.05rem; }
 .steps h3 span { font-weight: 500; color: var(--muted); font-size: 0.9rem; }
 .steps p { margin: 0 0 4px; }
 .adds { font-weight: 600; }
 .tip { color: var(--muted); }
 .prep li, .menu li { margin-bottom: 8px; }
-.note { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.note { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
 footer { margin-top: 40px; color: var(--muted); font-size: 0.9rem; }
 </style>
 </head>
@@ -290,19 +293,25 @@ ${everyday.map(item).join("\n")}
 <title>Example cooking timelines | chomptron</title>
 <meta name="description" content="Hand-checked cooking timelines for holiday and weeknight dinners, timed for a home kitchen with one oven.">
 <link rel="canonical" href="${SITE}/plans">
-<link rel="icon" href="/favicon.ico">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
 <style>
-:root { color-scheme: light dark; }
-body { margin: 0; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+@font-face { font-family: "Newsreader"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/newsreader-latin.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/source-sans-3-latin.woff2") format("woff2"); }
+:root { color-scheme: dark; --text: #f7f2eb; --muted: #c4bbb1; --accent: #f97316; --paper: #0c0b0a; }
+body { margin: 0; font: 17px/1.55 "Source Sans 3", system-ui, sans-serif; color: var(--text); background: var(--paper); }
 main { max-width: 760px; margin: 0 auto; padding: 24px 20px 60px; }
-a { color: #f06a1d; }
+a { color: var(--accent); }
+h1 { font-family: "Newsreader", Georgia, serif; font-weight: 600; letter-spacing: -0.03em; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: "Newsreader", Georgia, serif; font-weight: 600; text-decoration: none; font-size: 1.35rem; color: var(--text); }
+.brand img { border-radius: 8px; }
 li { margin-bottom: 18px; }
-li p { margin: 4px 0 0; }
+li p { margin: 4px 0 0; color: var(--muted); }
 </style>
 </head>
 <body>
 <main>
-<a href="/"><strong>chomptron</strong></a>
+<a class="brand" href="/"><img src="/chomptron_64x64.png" alt="" width="34" height="34">chomptron</a>
 <h1>Example cooking timelines</h1>
 ${items}
 <p><a href="/">Plan your own</a></p>

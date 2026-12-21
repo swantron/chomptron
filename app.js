@@ -168,42 +168,7 @@ let historyFilter = "all"; // 'all' or 'favorites'
 let currentServingMultiplier = 1;
 let currentRecipeData = null;
 
-// Theme Management
-function applyTheme(theme) {
-  const isDark = theme === "dark";
-  document.body.classList.toggle("dark-mode", isDark);
-  const btn = document.querySelector(".theme-toggle");
-  btn.textContent = isDark ? "☀️" : "🌙";
-  btn.setAttribute(
-    "aria-label",
-    isDark ? "Switch to light mode" : "Switch to dark mode",
-  );
-}
-
-function initTheme() {
-  const savedTheme = localStorage.getItem("chomptron_theme");
-  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  applyTheme(savedTheme || (prefersDark ? "dark" : "light"));
-
-  if (!savedTheme) {
-    window
-      .matchMedia("(prefers-color-scheme: dark)")
-      .addEventListener("change", (event) => {
-        if (!localStorage.getItem("chomptron_theme")) {
-          applyTheme(event.matches ? "dark" : "light");
-        }
-      });
-  }
-}
-
-function toggleTheme() {
-  const next = document.body.classList.contains("dark-mode") ? "light" : "dark";
-  localStorage.setItem("chomptron_theme", next);
-  applyTheme(next);
-}
-
-// Initialize theme on load
-initTheme();
+document.body.classList.add("dark-mode");
 
 function stripMarkdown(line) {
   return String(line || "")

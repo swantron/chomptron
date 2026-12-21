@@ -4566,6 +4566,18 @@ function renderExampleCard() {
   const marks = exampleMarks(lines);
   const roast = marks.length ? marks[0].line : 0;
   const only = [0, 1, roast];
+  const original = $("exampleOriginal");
+  if (original) {
+    original.replaceChildren(
+      ...only.map((index) => {
+        const line = lines[index];
+        const row = document.createElement("p");
+        row.className = line.kind === "title" ? "card-title" : "";
+        row.textContent = line.text;
+        return row;
+      }),
+    );
+  }
   // The copy, read-only: the printed time struck through, the pen beside it.
   $("exampleCopy").replaceChildren(
     ...only.map((index) => {
