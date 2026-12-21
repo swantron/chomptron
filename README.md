@@ -76,7 +76,7 @@ On localhost the page signs in and stores recipes against the Firebase emulators
 
 ## Accounts and storage
 
-Firebase on the `chomptron` project: Auth (Google, email link), Firestore database `recipes` (nam5, point-in-time recovery for 7 days, delete protection), Cloud Storage bucket `chomptron-recipe-photos`, App Check with reCAPTCHA Enterprise. The browser reads and writes directly; the rules are the backend. The design and its reasons: [backend plan](https://claude.ai/artifact/18vBVA6BfViuymWJ1aqjQk).
+Firebase on the `chomptron` project: Auth (Google, email link), Firestore database `recipes` (nam5, point-in-time recovery for 7 days, delete protection), Cloud Storage bucket `chomptron-recipe-photos`, App Check with reCAPTCHA Enterprise (enforced on Firestore since 2026-12-21; Storage and Auth still monitoring only, so any new Firestore client must send App Check tokens; the emulators and firebase-admin don't need them). The browser API key is limited to Firebase services and to chomptron.com, chomptron.firebaseapp.com and chomptron.web.app; a new domain that signs in needs adding there. The browser reads and writes directly; the rules are the backend. The design and its reasons: [backend plan](https://claude.ai/artifact/18vBVA6BfViuymWJ1aqjQk).
 
 - `boxes/{uid}`: a person's box (households later share one, through `memberIds` and `roles`, which no browser can change).
 - `boxes/{uid}/recipes/{id}`: the recipe. `original` (page, paste, photo or draft, the text, the photos' paths, the citation) is written once. Marks and cooks are maps keyed by id, each entry with its author, so a save sends only the entries that changed. A delete sets `deleted` (Recently deleted); nothing is removed from the browser.
