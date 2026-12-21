@@ -4885,6 +4885,15 @@ button.kind-pill {
   border-color: var(--accent-color);
 }
 
+/* All plans: a plain link after the meal chips. */
+.example-links .example-all {
+  align-self: center;
+  margin-left: 4px;
+  color: var(--accent-text);
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
+
 .history-panel {
   background: var(--secondary-bg);
   backdrop-filter: none;

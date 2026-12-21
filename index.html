@@ -346,11 +346,14 @@
               Open the example
             </button>
           </div>
+          <!-- One holiday at most, in its season (guide.js shows it); the rest are on /plans. -->
           <p class="example-links">
             <span class="example-kicker">Whole meals, drafted and timed</span>
             <button
               type="button"
               class="link-btn"
+              data-season="1201-1225"
+              hidden
               onclick="openExample('christmas-dinner')"
             >
               Christmas dinner
@@ -358,9 +361,11 @@
             <button
               type="button"
               class="link-btn"
-              onclick="openExample('christmas-ham')"
+              data-season="1226-0101"
+              hidden
+              onclick="openExample('new-years-eve')"
             >
-              Christmas ham
+              New Year's Eve for two
             </button>
             <button
               type="button"
@@ -390,20 +395,7 @@
             >
               Pancake breakfast
             </button>
-            <button
-              type="button"
-              class="link-btn"
-              onclick="openExample('christmas-morning')"
-            >
-              Christmas morning
-            </button>
-            <button
-              type="button"
-              class="link-btn"
-              onclick="openExample('new-years-eve')"
-            >
-              New Year's Eve for two
-            </button>
+            <a class="example-all" href="/plans">All plans</a>
           </p>
 
           <details id="kitchenBox" class="kitchen-box">

@@ -4658,6 +4658,21 @@ async function openRecipeExample() {
   }
 }
 
+// "1201-1225": the first to the 25th of December. A season can run over New Year ("1226-0101").
+function inSeason(season, now = new Date()) {
+  const [from, to] = season.split("-").map(Number);
+  const day = (now.getMonth() + 1) * 100 + now.getDate();
+  return from <= to ? day >= from && day <= to : day >= from || day <= to;
+}
+
+// The start screen shows a holiday meal only in its season, so the list doesn't read as a
+// Christmas app in December or a stale one in March.
+function showSeasonal(now = new Date()) {
+  for (const meal of document.querySelectorAll("[data-season]")) {
+    meal.hidden = !inSeason(meal.dataset.season, now);
+  }
+}
+
 async function openExample(name = "roast-chicken") {
   if (!EXAMPLES[name]) return;
   try {
@@ -4764,6 +4779,7 @@ document.addEventListener("DOMContentLoaded", () => {
     openSharedPlan();
     openSharedRecipe();
   });
+  showSeasonal();
   const params = new URLSearchParams(location.search);
   const example = params.get("example");
   if (example && !location.hash) openExample(example);

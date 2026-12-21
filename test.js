@@ -2249,6 +2249,38 @@ assert(
     guide.includes("function addsList"),
   "each step carries what goes in and how much, in cooking amounts, shown on the cook card",
 );
+{
+  // The start screen: everyday meals, one holiday at most and only in its season, and /plans.
+  const seasonal = (name) =>
+    new RegExp(
+      `data-season="[0-9-]+"\\s+hidden\\s+onclick="openExample\\('${name}'\\)"`,
+    ).test(html);
+  const sandbox = {};
+  vm.runInNewContext(
+    guide.slice(
+      guide.indexOf("function inSeason"),
+      guide.indexOf("// The start screen shows"),
+    ) + "this.inSeason = inSeason;",
+    sandbox,
+  );
+  const on = (season, month, day) =>
+    sandbox.inSeason(season, new Date(2026, month - 1, day));
+  assert(
+    seasonal("christmas-dinner") &&
+      seasonal("new-years-eve") &&
+      !html.includes("openExample('christmas-ham')") &&
+      !html.includes("openExample('christmas-morning')") &&
+      html.includes('href="/plans">All plans</a>') &&
+      on("1201-1225", 12, 20) &&
+      !on("1201-1225", 12, 26) &&
+      !on("1201-1225", 3, 1) &&
+      on("1226-0101", 12, 31) &&
+      on("1226-0101", 1, 1) &&
+      !on("1226-0101", 1, 2) &&
+      guide.includes("showSeasonal();"),
+    "the start screen shows one holiday meal at most, in its season, and links all plans",
+  );
+}
 const EXAMPLE_NAMES = [
   "roast-chicken",
   "christmas-dinner",
@@ -2276,8 +2308,10 @@ for (const name of EXAMPLE_NAMES) {
           step.after.length ===
           (example.steps.find((s) => s.id === step.id).after || []).length,
       ) &&
-      html.includes(`openExample('${name}')`),
-    `the ${name} example passes the schedule checker and opens from the start screen`,
+      require("./plan-pages")
+        .planPage(name)
+        .includes(`href="/?example=${name}"`),
+    `the ${name} example passes the schedule checker and opens from its page`,
   );
 }
 assert(
