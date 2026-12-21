@@ -1,0 +1,16 @@
+rules_version = '2';
+
+// The photos a recipe was read from: its original, so they're written once and never
+// replaced. Only the box's owner reads them (households will check Firestore membership).
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /boxes/{boxId}/recipes/{recipeId}/original/{name} {
+      allow read: if request.auth != null && request.auth.uid == boxId;
+      allow create: if request.auth != null && request.auth.uid == boxId
+        && resource == null
+        && request.resource.size < 4 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow update, delete: if false;
+    }
+  }
+}

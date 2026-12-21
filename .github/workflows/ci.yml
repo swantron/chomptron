@@ -32,6 +32,11 @@ jobs:
       - name: Run tests
         run: npm test
 
+      # The security rules are the backend: each promise they keep has a test, run against the
+      # Firestore and Storage emulators (Java is on the runner).
+      - name: Test security rules
+        run: npx --yes firebase-tools@15 emulators:exec --only firestore,storage --project demo-chomptron "node --test rules-tests/rules.test.js"
+
   deploy:
     needs: test
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'

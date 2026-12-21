@@ -1,7 +1,8 @@
-// The photos a recipe was read from, kept as the original. localStorage holds about 5 MB for
-// the whole site, so the pictures live in IndexedDB, keyed by the recipe's id; the record in
-// localStorage keeps the text. Every call fails soft: a browser that refuses IndexedDB
-// (private mode in some) still keeps the recipe, just not its picture.
+// The photos a recipe was read from, kept as the original. Signed in, they're stored with
+// the recipe in the account (cloud.js); this browser keeps a copy in IndexedDB, keyed by the
+// recipe's id, so a recipe opens with its pictures offline and a photo waits here until it's
+// uploaded. Every call fails soft: a browser that refuses IndexedDB (private mode in some)
+// still keeps the recipe, and the pictures come from the account.
 const PhotoStore = {
   open() {
     if (this.ready) return this.ready;
@@ -36,15 +37,35 @@ const PhotoStore = {
   },
 
   // images: [{ mimeType, data }], data in base64, as the page shrank them for reading.
-  put(id, images) {
+  // uploaded: already in the account, so nothing waits on this copy.
+  put(id, images, uploaded = false) {
+    if (!uploaded && window.Cloud) Cloud.photosAdded(id, images);
     return this.run("readwrite", (store) =>
-      store.put({ images, savedAt: Date.now() }, String(id)),
+      store.put({ images, savedAt: Date.now(), uploaded }, String(id)),
     );
   },
 
-  async get(id) {
+  async entry(id) {
     const entry = await this.run("readonly", (store) => store.get(String(id)));
-    return entry && Array.isArray(entry.images) ? entry.images : [];
+    return entry && Array.isArray(entry.images) ? entry : null;
+  },
+
+  // This browser's copy, or the account's when this browser has none (and then it keeps one).
+  async get(id, { local = false } = {}) {
+    const entry = await this.entry(id);
+    if (entry && entry.images.length) return entry.images;
+    if (local || !window.Cloud) return [];
+    const record = RecipeManager.getRecipes().find(
+      (r) => String(r.id) === String(id),
+    );
+    const images = await Cloud.downloadPhotos(record);
+    if (images.length) this.put(id, images, true);
+    return images;
+  },
+
+  async markUploaded(id) {
+    const entry = await this.entry(id);
+    if (entry) await this.put(id, entry.images, true);
   },
 
   remove(id) {
@@ -56,44 +77,47 @@ const PhotoStore = {
   },
 };
 
-// Recipe History & Favorites Manager
+// Your recipes, as records the page works with. Signed in, they come from the account and each
+// change is saved to it (cloud.js); this list is what's on screen. Signed out, saving needs an
+// account: a recipe made then lasts until the tab closes, and is kept the moment the person
+// signs in.
 const RecipeManager = {
-  storageKey: "chomptron_recipes",
+  records: [],
+  trash: [],
   currentRecipeId: null,
 
   getRecipes() {
-    const stored = localStorage.getItem(this.storageKey);
-    return stored ? JSON.parse(stored) : [];
+    return this.records;
   },
 
-  // A browser holds about 5 MB per site, and a book can be 24,000 characters. When a save
-  // won't fit, the oldest plans that aren't starred or open go, one at a time, until it does.
+  signedIn() {
+    return Boolean(window.Cloud && Cloud.user);
+  },
+
+  // Recipes made before signing in, waiting for an account.
+  unsaved() {
+    return this.records.filter((r) => !r.ownerUid);
+  },
+
+  save(id) {
+    if (window.Cloud) Cloud.save(id);
+    renderKeepNote();
+  },
+
+  // A restored backup: every record it adds is saved.
   write(recipes) {
-    const list = [...recipes];
-    for (;;) {
-      try {
-        localStorage.setItem(this.storageKey, JSON.stringify(list));
-        return list;
-      } catch (error) {
-        const oldest = list
-          .map((r, index) => ({ r, index }))
-          .reverse()
-          .find(({ r }) => !r.favorite && r.id !== this.currentRecipeId);
-        if (!oldest) throw error;
-        PhotoStore.remove(oldest.r.id);
-        list.splice(oldest.index, 1);
-        showToast("This browser is full, so the oldest plan was removed.");
-      }
-    }
+    const known = new Set(this.records.map((r) => r.id));
+    this.records = [...recipes];
+    for (const r of this.records) if (!known.has(r.id)) this.save(r.id);
+    return this.records;
   },
 
   saveRecipe(ingredients, recipe, dietaryPreferences = {}) {
-    const recipes = this.getRecipes();
     const id = Date.now().toString();
     const recipeName = this.extractRecipeName(recipe);
     const parsedRecipe = parseRecipe(recipe);
 
-    const newRecipe = {
+    this.records.unshift({
       id,
       ingredients,
       recipe,
@@ -103,27 +127,17 @@ const RecipeManager = {
       rating: 0,
       servingSize: parsedRecipe.servingSize || null,
       dietaryPreferences: dietaryPreferences,
-    };
-
-    recipes.unshift(newRecipe);
-
-    // Keep only last 100 recipes
-    if (recipes.length > 100) {
-      PhotoStore.remove(recipes.pop().id);
-      showToast("Oldest recipe removed. This browser keeps 100.");
-    }
-
+    });
     this.currentRecipeId = id;
-    this.write(recipes);
+    this.save(id);
     return id;
   },
 
   updateRecipe(id, updates) {
-    const recipes = this.getRecipes();
-    const recipe = recipes.find((r) => r.id === id);
+    const recipe = this.records.find((r) => r.id === id);
     if (recipe) {
       Object.assign(recipe, updates);
-      this.write(recipes);
+      this.save(id);
     }
   },
 
@@ -132,33 +146,88 @@ const RecipeManager = {
   },
 
   toggleFavorite(id) {
-    const recipes = this.getRecipes();
-    const recipe = recipes.find((r) => r.id === id);
+    const recipe = this.records.find((r) => r.id === id);
     if (recipe) {
       recipe.favorite = !recipe.favorite;
-      this.write(recipes);
+      this.save(id);
     }
     return recipe?.favorite;
   },
 
+  // Signed in, a deleted recipe goes to the trash, where it can be brought back.
   deleteRecipe(id) {
-    let recipes = this.getRecipes();
-    recipes = recipes.filter((r) => r.id !== id);
-    this.write(recipes);
+    const recipe = this.records.find((r) => r.id === id);
+    this.records = this.records.filter((r) => r.id !== id);
+    if (recipe && recipe.ownerUid) {
+      this.trash.unshift(recipe);
+      Cloud.trash(id);
+    }
+    renderKeepNote();
+  },
+
+  restoreRecipe(id) {
+    const recipe = this.trash.find((r) => r.id === id);
+    if (!recipe) return;
+    this.trash = this.trash.filter((r) => r.id !== id);
+    this.records.unshift(recipe);
+    this.records.sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+    Cloud.trash(id, true);
+  },
+
+  // What the account holds. A record this page is still sending stays as it is here; a
+  // recipe made before signing in joins the account.
+  receive(records, trash, changed) {
+    const here = new Map(this.records.map((r) => [r.id, r]));
+    const changes = new Set(changed);
+    const next = records.map((r) =>
+      here.has(r.id) && (!changes.has(r.id) || Cloud.isQueued(r.id))
+        ? Object.assign(here.get(r.id), {
+            ownerUid: r.ownerUid,
+            photoPaths: r.photoPaths,
+          })
+        : r,
+    );
+    const inAccount = new Set([...records, ...trash].map((r) => r.id));
+    const joining = this.records.filter(
+      (r) => !r.ownerUid && !inAccount.has(r.id),
+    );
+    for (const r of joining) {
+      r.ownerUid = Cloud.user.uid;
+      next.push(r);
+    }
+    this.records = next.sort((a, b) =>
+      String(b.timestamp).localeCompare(String(a.timestamp)),
+    );
+    this.trash = trash.sort((a, b) =>
+      String(b.timestamp).localeCompare(String(a.timestamp)),
+    );
+    joining.forEach((r) => Cloud.save(r.id));
+    if (joining.length) {
+      showToast(
+        `Kept ${joining.length === 1 ? "it" : `all ${joining.length}`} in your account.`,
+      );
+    }
+    return next.filter((r) => changes.has(r.id) && here.get(r.id) !== r);
+  },
+
+  // Signing out takes the account's recipes off the screen with it.
+  forget() {
+    this.records = [];
+    this.trash = [];
   },
 
   clearAll(anchor) {
     askInPage(
       anchor,
-      `Delete every saved plan from this browser? This cannot be undone.${this.currentRecipeId ? " The plan on screen closes too." : ""}`,
-      "Delete them all",
+      `Close every recipe made in this tab? None of them were saved.${this.currentRecipeId ? " The one on screen closes too." : ""}`,
+      "Close them all",
       "Keep them",
       () => {
-        localStorage.removeItem(this.storageKey);
-        PhotoStore.clear();
+        this.records = [];
         if (this.currentRecipeId) resetToStart();
         this.currentRecipeId = null;
         renderHistory();
+        renderKeepNote();
       },
     );
   },
@@ -737,6 +806,11 @@ function toggleHistory() {
 function renderHistory(searchQuery = "") {
   const recipes = RecipeManager.getRecipes();
   const historyList = document.getElementById("historyList");
+  renderAccount();
+  if (historyFilter === "trash") {
+    renderTrash(historyList);
+    return;
+  }
 
   let filtered = recipes;
 
@@ -763,7 +837,13 @@ function renderHistory(searchQuery = "") {
   search.hidden = recipes.length < 6 && !searchQuery;
   document.querySelector(".history-footer").hidden = false;
   document.getElementById("backupBtn").hidden = recipes.length === 0;
-  document.getElementById("clearAllBtn").hidden = recipes.length === 0;
+  // Signed in, recipes are deleted one at a time, into the trash. Signed out, nothing was
+  // saved, so closing them all is all there is.
+  document.getElementById("clearAllBtn").hidden =
+    RecipeManager.signedIn() || recipes.length === 0;
+  const trashBtn = document.getElementById("trashBtn");
+  trashBtn.hidden = !RecipeManager.trash.length;
+  trashBtn.setAttribute("aria-pressed", "false");
   if (typeof renderBackupNote === "function") renderBackupNote(recipes.length);
   // The All / Favorites switch only matters once something is starred.
   document.querySelector(".history-buttons").hidden =
@@ -787,7 +867,9 @@ function renderHistory(searchQuery = "") {
         ? "Star a recipe and it shows up here."
         : searchQuery
           ? "Try a meal name or an ingredient."
-          : "Save a recipe and it stays in this browser.";
+          : RecipeManager.signedIn()
+            ? "Save a recipe and it's kept in your account."
+            : "Sign in above, then every recipe you save is kept.";
     empty.append(title, hint);
     historyList.append(empty);
     return;
@@ -957,20 +1039,82 @@ function deleteHistoryRecipe(id, card) {
   const recipe = recipes.find((r) => r.id === id);
   const name = recipe ? cleanRecipeName(recipe.recipeName) : "this recipe";
   const open = RecipeManager.currentRecipeId === id;
+  const saved = Boolean(recipe && recipe.ownerUid);
   askInPage(
     card,
-    `Delete ${name} from this browser?${open ? " It's open on screen, so it closes too." : ""}`,
-    "Delete",
+    saved
+      ? `Delete ${name}? It goes to Recently deleted, where you can bring it back.${open ? " It's open on screen, so it closes." : ""}`
+      : `Close ${name}? It wasn't saved, so it's gone for good.${open ? " It's open on screen, so it closes too." : ""}`,
+    saved ? "Delete" : "Close it",
     "Keep it",
     () => removeHistoryRecipe(id),
   );
 }
 
+// Recently deleted: what the account keeps in its trash, each one a tap from coming back.
+function renderTrash(list) {
+  document.getElementById("historySearch").hidden = true;
+  document.querySelector(".history-buttons").hidden = true;
+  document.getElementById("clearAllBtn").hidden = true;
+  document.getElementById("backupBtn").hidden = true;
+  document.getElementById("backupNote").textContent = "";
+  const trashBtn = document.getElementById("trashBtn");
+  trashBtn.hidden = false;
+  trashBtn.setAttribute("aria-pressed", "true");
+  const head = document.createElement("p");
+  head.className = "empty-hint trash-head";
+  head.textContent = RecipeManager.trash.length
+    ? "Deleted recipes stay here, notes and all, until you bring them back."
+    : "Nothing deleted.";
+  const back = document.createElement("button");
+  back.type = "button";
+  back.className = "link-btn";
+  back.textContent = "Back to your recipes";
+  back.addEventListener("click", toggleTrash);
+  head.append(" ", back);
+  list.replaceChildren(
+    head,
+    ...RecipeManager.trash.map((r) => {
+      const item = document.createElement("div");
+      item.className = "recipe-item recipe-item-trashed";
+      const header = document.createElement("div");
+      header.className = "recipe-item-header";
+      const name = document.createElement("span");
+      name.className = "recipe-name";
+      name.textContent = cleanRecipeName(r.recipeName);
+      const restore = document.createElement("button");
+      restore.type = "button";
+      restore.className = "link-btn";
+      restore.textContent = "Bring back";
+      restore.addEventListener("click", () => {
+        RecipeManager.restoreRecipe(r.id);
+        showToast(`${cleanRecipeName(r.recipeName)} is back in Your recipes.`);
+        if (!RecipeManager.trash.length) historyFilter = "all";
+        renderHistory();
+      });
+      header.append(name, restore);
+      item.append(header);
+      return item;
+    }),
+  );
+}
+
+function toggleTrash() {
+  historyFilter = historyFilter === "trash" ? "all" : "trash";
+  document.getElementById("historySearch").value = "";
+  updateHistoryFilterButtons();
+  renderHistory();
+}
+
 // Deleting the plan on screen closes it. Left open, its next save looked up an id that was
 // gone and did nothing, so the cook carried on without being saved anywhere.
 function removeHistoryRecipe(id) {
+  const saved = RecipeManager.getRecipes().some(
+    (r) => r.id === id && r.ownerUid,
+  );
   RecipeManager.deleteRecipe(id);
-  PhotoStore.remove(id);
+  // A recipe in the trash keeps its photos, for when it comes back.
+  if (!saved) PhotoStore.remove(id);
   if (RecipeManager.currentRecipeId === id) resetToStart();
   renderHistory(document.getElementById("historySearch").value);
 }
@@ -1388,7 +1532,235 @@ function clearRecipe() {
 // Load recipe from URL on page load
 window.addEventListener("DOMContentLoaded", () => {
   loadRecipeFromURL();
+  startAccount();
 });
+
+// ---------- The account ----------
+
+function renderAccount() {
+  const user = window.Cloud && Cloud.user;
+  document.getElementById("signedOutBox").hidden = Boolean(user);
+  document.getElementById("signedInBox").hidden = !user;
+  if (user) {
+    document.getElementById("accountName").textContent =
+      user.email || user.displayName || "you";
+  }
+}
+
+function accountMessage(text, isError = false) {
+  const message = document.getElementById("accountMessage");
+  message.hidden = !text;
+  message.textContent = text || "";
+  message.classList.toggle("is-error", isError);
+}
+
+function signInError(error) {
+  const code = (error && error.code) || "";
+  if (
+    code === "auth/popup-closed-by-user" ||
+    code === "auth/cancelled-popup-request"
+  )
+    return "";
+  if (code === "auth/popup-blocked")
+    return "The browser blocked the sign-in window. Allow pop-ups for chomptron.com, or use the email link.";
+  if (code === "auth/network-request-failed")
+    return "No connection. Sign in once you have a signal.";
+  if (code === "auth/invalid-email")
+    return "That email address doesn't look right.";
+  if (
+    code === "auth/invalid-action-code" ||
+    code === "auth/expired-action-code"
+  )
+    return "That sign-in link has expired or was already used. Ask for a new one.";
+  return "Sign-in didn't work. Try again in a moment.";
+}
+
+async function signInWithGoogle() {
+  accountMessage("");
+  try {
+    await Cloud.signInWithGoogle();
+  } catch (error) {
+    const text = signInError(error);
+    if (text) accountMessage(text, true);
+  }
+}
+
+async function sendSignInLink(event) {
+  event.preventDefault();
+  const input = document.getElementById("signInEmail");
+  const email = input.value.trim();
+  if (!email) return;
+  // A link opened on another device asks for the address it was sent to.
+  if (Cloud.linkWaiting) {
+    accountMessage("Signing in…");
+    const ok = await Cloud.finishEmailLink(email);
+    if (!ok)
+      accountMessage(
+        "That address doesn't match the link. Check it and try again.",
+        true,
+      );
+    return;
+  }
+  const button = event.submitter || event.target.querySelector("button");
+  button.disabled = true;
+  try {
+    await Cloud.sendEmailLink(email);
+    accountMessage(`Sent. Open the link in the email to ${email} to sign in.`);
+    input.value = "";
+  } catch (error) {
+    accountMessage(signInError(error), true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function signOutOfChomptron() {
+  Cloud.signOut().then(() => showToast("Signed out."));
+}
+
+// Everything the account holds goes, at once: it can't be brought back, so the question says
+// so and offers the backup first.
+function deleteAccount(button) {
+  const count = RecipeManager.getRecipes().length + RecipeManager.trash.length;
+  askInPage(
+    button,
+    `Delete your account and ${count === 1 ? "its recipe" : `all ${count} recipes`}, with every note, photo and cook log? This can't be undone.${count ? " Back up all first if you want a copy." : ""}`,
+    "Delete everything",
+    "Keep my account",
+    async () => {
+      try {
+        const token = await Cloud.idToken();
+        const response = await fetch("/api/account/delete", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok)
+          throw new Error(body.error || "Deleting didn't finish.");
+        await Cloud.signOut();
+        showToast("Your account and everything in it are deleted.");
+      } catch (error) {
+        showToast(
+          navigator.onLine === false
+            ? "No connection. Delete your account once you have a signal."
+            : error.message,
+        );
+      }
+    },
+  );
+}
+
+function openSignIn() {
+  if (!document.getElementById("historyPanel").classList.contains("open")) {
+    toggleHistory();
+  }
+  setTimeout(() => document.getElementById("googleSignInBtn").focus(), 50);
+}
+
+// Signed out, what the page makes isn't kept: a line under the header says so while there's
+// something to lose, and leaving the page asks first.
+function renderKeepNote() {
+  const note = document.getElementById("keepNote");
+  if (!note) return;
+  const count = RecipeManager.unsaved().length;
+  const show = Boolean(window.Cloud && Cloud.known && !Cloud.user && count);
+  note.hidden = !show;
+  if (show) {
+    document.getElementById("keepNoteText").textContent =
+      count === 1
+        ? "Not saved yet: this recipe lasts until you close the tab."
+        : `Not saved yet: these ${count} recipes last until you close the tab.`;
+  }
+}
+
+window.addEventListener("beforeunload", (event) => {
+  if (
+    window.Cloud &&
+    Cloud.known &&
+    !Cloud.user &&
+    RecipeManager.unsaved().length
+  ) {
+    event.preventDefault();
+  }
+});
+
+function startAccount() {
+  if (!window.Cloud || !Cloud.start()) {
+    renderAccount();
+    return;
+  }
+  let firstLoad = true;
+  Cloud.watch((event) => {
+    if (event.type === "user") {
+      if (!event.user && event.before) {
+        // Signed out: the account's recipes leave the screen.
+        RecipeManager.forget();
+        historyFilter = "all";
+        if (RecipeManager.currentRecipeId) resetToStart();
+        RecipeManager.currentRecipeId = null;
+        firstLoad = true;
+      }
+      if (event.user) {
+        accountMessage("");
+        if (
+          document.getElementById("historyPanel").classList.contains("open") &&
+          !event.before
+        ) {
+          showToast("Signed in. Your recipes are kept in your account.");
+        }
+      }
+      renderHistory(document.getElementById("historySearch").value);
+      renderKeepNote();
+    } else if (event.type === "recipes") {
+      const replaced = RecipeManager.receive(
+        event.records,
+        event.trash,
+        event.changed,
+      );
+      renderHistory(document.getElementById("historySearch").value);
+      renderKeepNote();
+      if (typeof refreshOpenRecord === "function") {
+        const open = replaced.find(
+          (r) => r.id === RecipeManager.currentRecipeId,
+        );
+        if (open) refreshOpenRecord(open);
+      }
+      if (firstLoad) {
+        firstLoad = false;
+        Cloud.uploadWaitingPhotos();
+        if (
+          typeof resumeLiveCook === "function" &&
+          !RecipeManager.currentRecipeId
+        ) {
+          resumeLiveCook();
+        }
+      }
+    } else if (event.type === "box") {
+      if (typeof receiveSettings === "function") receiveSettings(event.box);
+    } else if (event.type === "needs-email") {
+      openSignIn();
+      accountMessage("Enter the email address the sign-in link was sent to.");
+      document.getElementById("signInEmail").focus();
+    } else if (event.type === "link-failed") {
+      openSignIn();
+      accountMessage(signInError(event.error), true);
+    } else if (event.type === "write-failed") {
+      console.warn(
+        "Save failed:",
+        event.error && (event.error.code || event.error),
+      );
+      showToast(
+        "That change couldn't be saved to your account. Reload and try again.",
+      );
+    } else if (event.type === "error") {
+      console.warn(
+        "Account:",
+        event.error && (event.error.code || event.error),
+      );
+    }
+  });
+  renderAccount();
+}
 
 function copyRecipe(event) {
   const recipeContent = document.getElementById("recipeContent");

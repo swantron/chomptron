@@ -810,17 +810,14 @@ Rinse the rice. Cook it in the rice cooker, 1 hr 10 min.`);
   );
   assert(
     appCode.includes('indexedDB.open("chomptron", 1)') &&
-      /function removeHistoryRecipe\(id\) \{\s*RecipeManager\.deleteRecipe\(id\);\s*PhotoStore\.remove\(id\);/.test(
-        appCode,
-      ) &&
-      appCode.includes("PhotoStore.remove(oldest.r.id)") &&
-      appCode.includes("PhotoStore.remove(recipes.pop().id)") &&
-      appCode.includes("PhotoStore.clear();") &&
+      appCode.includes("if (!saved) PhotoStore.remove(id);") &&
+      appCode.includes("Cloud.photosAdded(id, images)") &&
+      appCode.includes("Cloud.downloadPhotos(record)") &&
       guideCode.includes("session.pendingPhotos = images;") &&
       guideCode.includes("PhotoStore.put(session.id, photos)") &&
       page.includes('id="photoCheck"') &&
       page.includes('id="bookOriginal"'),
-    "the photos a recipe was read from are kept in IndexedDB beside it, shown before saving and on its page, and go when it goes",
+    "the photos a recipe was read from are kept beside it (this browser's copy, the account's original), shown before saving and on its page, and kept while it's in the trash",
   );
   assert(
     guideCode.includes('new CompressionStream("deflate-raw")') &&
@@ -992,10 +989,6 @@ console.log("\nRecipe History & Favorites Tests:");
 assert(
   html.includes("RecipeManager") || js.includes("RecipeManager"),
   "App includes RecipeManager object",
-);
-assert(
-  html.includes("chomptron_recipes") || js.includes("chomptron_recipes"),
-  "App defines recipe storage key",
 );
 assert(
   html.includes("getRecipes") || js.includes("getRecipes"),
@@ -1295,7 +1288,7 @@ const backupChecks = (async () => {
       merged.list[0].timestamp === "2026-12-05T00:00:00.000Z" &&
       full.added.length === 0 &&
       full.over === 1,
-    "restoring only adds: a recipe already here (same id or same text) stays as it is, and 100 is the cap",
+    "restoring only adds: a recipe already here (same id or same text) stays as it is, and a limit holds when one is given",
   );
   let refused = "";
   try {
@@ -1361,29 +1354,227 @@ assert(
   "App has mobile breakpoint",
 );
 
-// localStorage integration tests
-console.log("\nLocalStorage Integration Tests:");
-assert(
-  html.includes("localStorage.getItem") || js.includes("localStorage.getItem"),
-  "App uses localStorage.getItem",
-);
-assert(
-  html.includes("localStorage.setItem") || js.includes("localStorage.setItem"),
-  "App uses localStorage.setItem",
-);
-assert(
-  html.includes("localStorage.removeItem") ||
-    js.includes("localStorage.removeItem"),
-  "App uses localStorage.removeItem",
-);
-assert(
-  html.includes("JSON.parse") || js.includes("JSON.parse"),
-  "App parses stored JSON",
-);
-assert(
-  html.includes("JSON.stringify") || js.includes("JSON.stringify"),
-  "App stringifies data for storage",
-);
+// Accounts and storage: a record split into the stored model and put back together.
+console.log("\nAccount storage tests:");
+{
+  const CloudModel = require("./cloud.js");
+  const cloudCode = fs.readFileSync("./cloud.js", "utf8");
+  const record = {
+    id: "1734700000000",
+    ingredients: "https://example.com/biscuits",
+    recipe: "**Recipe Name:** Biscuits\n\n",
+    recipeName: "Grandma's Biscuits",
+    timestamp: "2026-12-20T18:00:00.000Z",
+    favorite: true,
+    rating: 0,
+    servingSize: null,
+    dietaryPreferences: {},
+    book: {
+      kind: "link",
+      text: "Biscuits\n2 cups flour\n1 cup buttermilk",
+      url: "https://www.example.com/biscuits",
+      savedAt: "2026-12-20",
+    },
+    bookMarks: [
+      {
+        id: "m2-0-6",
+        line: 2,
+        start: 0,
+        end: 5,
+        printed: "1 cup",
+        value: "3/4 cup",
+        note: "too wet",
+        ink: "pen",
+        kind: "book",
+        from: "you",
+        at: "2026-12-20",
+      },
+      {
+        id: "m1-0-6",
+        line: 1,
+        start: 0,
+        end: 6,
+        printed: "2 cups",
+        value: "2 1/4 cups",
+        note: "",
+        ink: "pencil",
+        kind: "book",
+        from: "you",
+        at: null,
+      },
+    ],
+    bookAdds: ["Chill the dough 20 minutes"],
+    cooks: [
+      { day: "2026-12-20", timed: false, at: 1734720000000, verdict: "keeper" },
+      {
+        day: "2026-12-01",
+        timed: true,
+        at: 1733000000000,
+        steps: [{ name: "Bake", planned: 15, took: 18 }],
+      },
+    ],
+    have: [1],
+    batch: 2,
+    chart: { title: "Biscuits", steps: [{ id: "a", grid: [[1, 2], [3]] }] },
+    guideStage: "cook",
+    startedAt: 1734720000000,
+    marks: { a: "done" },
+    log: {},
+    marksPlanned: "x",
+    request: { kind: "recipe", payload: { tweaks: "for 6" } },
+    leftAt: null,
+  };
+  const doc = CloudModel.recipeDoc(record, "ann");
+  const plan = { state: CloudModel.planState(record) };
+  const back = CloudModel.toRecord(record.id, doc, plan, "ann");
+  // Same content, whatever order the keys come back in.
+  const canon = (value) =>
+    JSON.stringify(value, (key, v) =>
+      v && typeof v === "object" && !Array.isArray(v)
+        ? Object.fromEntries(
+            Object.entries(v).sort(([a], [b]) => a.localeCompare(b)),
+          )
+        : v,
+    );
+  const keys = [
+    "id",
+    "ingredients",
+    "recipe",
+    "recipeName",
+    "timestamp",
+    "favorite",
+    "book",
+    "bookAdds",
+    "cooks",
+    "have",
+    "batch",
+    "chart",
+    "guideStage",
+    "startedAt",
+    "marks",
+    "marksPlanned",
+    "request",
+  ];
+  assert(
+    keys.every((key) => canon(back[key]) === canon(record[key])) &&
+      JSON.stringify(back.bookMarks.map((m) => m.id)) ===
+        JSON.stringify(["m1-0-6", "m2-0-6"]) &&
+      back.bookMarks[1].value === "3/4 cup" &&
+      back.ownerUid === "ann",
+    "a recipe stored in the account opens exactly as it was saved: book, marks, steps, cook log, pantry, star and the plan under way",
+  );
+  assert(
+    doc.schema === 1 &&
+      doc.original.kind === "page" &&
+      doc.original.text === record.book.text &&
+      doc.original.cite.url === record.book.url &&
+      doc.original.cite.site === "example.com" &&
+      doc.original.capturedBy === "ann" &&
+      doc.original.capturedAt === "2026-12-20" &&
+      doc.deleted === null &&
+      doc.marks["m2-0-6"].by === "ann" &&
+      doc.marks["m2-0-6"].readingHash ===
+        CloudModel.textHash(record.book.text) &&
+      doc.cooks["1734720000000"].verdict === "keeper" &&
+      doc.starredBy.ann === true &&
+      typeof plan.state === "string",
+    "the stored recipe follows the model: an original with its citation, each mark and cook under its own key with its author, a personal star, and the plan as one string",
+  );
+  const photoBook = {
+    ...record,
+    book: {
+      kind: "photo",
+      text: "Read from the card",
+      url: null,
+      savedAt: "2026-12-20",
+    },
+  };
+  const photoDoc = CloudModel.recipeDoc(photoBook, "ann", [
+    { mimeType: "image/jpeg", data: "AAAA" },
+    { mimeType: "image/jpeg", data: "BBBB" },
+  ]);
+  const draft = CloudModel.recipeDoc({ ...record, book: null }, "ann");
+  assert(
+    photoDoc.original.kind === "photo" &&
+      photoDoc.original.text === "" &&
+      photoDoc.reading.text === "Read from the card" &&
+      JSON.stringify(photoDoc.original.photos.map((p) => p.path)) ===
+        JSON.stringify([
+          "boxes/ann/recipes/1734700000000/original/0.jpg",
+          "boxes/ann/recipes/1734700000000/original/1.jpg",
+        ]) &&
+      CloudModel.toRecord(record.id, photoDoc, null, "ann").book.text ===
+        "Read from the card" &&
+      draft.original.kind === "draft" &&
+      CloudModel.toRecord(record.id, draft, null, "ann").book === null &&
+      CloudModel.planState({ ...record, chart: null }) === null,
+    "a photo's original is its pictures (named at creation) with the reading beside it; a drafted meal is a draft with no book; no plan, no plan document",
+  );
+  const before = CloudModel.liveFields(record, "ann");
+  const edited = {
+    ...record,
+    recipeName: "Grandma's",
+    favorite: false,
+    bookMarks: [{ ...record.bookMarks[0], value: "2/3 cup" }],
+  };
+  const changes = CloudModel.diff(before, CloudModel.liveFields(edited, "ann"));
+  const paths = changes
+    .map(
+      ([path, value]) =>
+        `${path.join(".")}=${value === undefined ? "deleted" : "set"}`,
+    )
+    .sort();
+  assert(
+    JSON.stringify(paths) ===
+      JSON.stringify([
+        "marks.m1-0-6=deleted",
+        "marks.m2-0-6=set",
+        "name=set",
+        "starredBy.ann=deleted",
+        "stats=set",
+      ]) &&
+      CloudModel.diff(before, CloudModel.liveFields(record, "ann")).length ===
+        0,
+    "a save sends only what changed: one field per mark, cook or star touched, so another device's notes are left alone",
+  );
+  assert(
+    cloudCode.includes("persistentLocalCache") &&
+      cloudCode.includes("persistentMultipleTabManager") &&
+      cloudCode.includes('"recipes",') &&
+      cloudCode.includes("ReCaptchaEnterpriseProvider") &&
+      cloudCode.includes("connectFirestoreEmulator") &&
+      /if \(!LOCAL\) \{\s*try \{\s*fb\.initializeAppCheck/.test(cloudCode) &&
+      !/await fb\.(setDoc|updateDoc)/.test(cloudCode),
+    "the account works offline (Firestore's cache, every tab), writes never wait on the network, App Check guards the real database and local copies use the emulators",
+  );
+  assert(
+    !js.includes("localStorage.setItem(this.storageKey") &&
+      !js.includes('"chomptron_recipes"') &&
+      js.includes("this.trash.unshift(recipe);") &&
+      js.includes("Cloud.trash(id);") &&
+      js.includes("Cloud.trash(id, true);") &&
+      html.includes('id="googleSignInBtn"') &&
+      html.includes('id="emailSignInForm"') &&
+      html.includes('id="keepNote"') &&
+      html.includes('id="trashBtn"') &&
+      js.includes('window.addEventListener("beforeunload"') &&
+      html.indexOf('src="vendor/firebase.js"') <
+        html.indexOf('src="cloud.js"') &&
+      html.indexOf('src="cloud.js"') < html.indexOf('src="app.js"'),
+    "saving needs an account: nothing is kept in this browser's storage, signed-out work is flagged and guarded on leaving, sign-in is Google or an email link, and deleting goes to a trash you can bring recipes back from",
+  );
+  assert(
+    serverCode.includes('"/cloud.js": "cloud.js"') &&
+      serverCode.includes('"/vendor/firebase.js": "vendor/firebase.js"') &&
+      serverCode.includes('res.set("Content-Encoding", "gzip")') &&
+      fs
+        .readFileSync("./vendor/firebase.js", "utf8")
+        .startsWith(
+          `/* Firebase JS SDK ${require("./node_modules/firebase/package.json").version},`,
+        ),
+    "the Firebase SDK is bundled from the installed version, served gzipped, and cached with the app shell",
+  );
+}
 
 // Recipe save integration
 console.log("\nRecipe Save Integration Tests:");
@@ -1398,11 +1589,6 @@ assert(
   html.includes("RecipeManager.currentRecipeId") ||
     js.includes("RecipeManager.currentRecipeId"),
   "App tracks current recipe ID",
-);
-assert(
-  html.match(/if\s*\(\s*recipes\.length\s*>\s*100\s*\)/) ||
-    js.match(/if\s*\(\s*recipes\.length\s*>\s*100\s*\)/),
-  "App limits history to 100 recipes",
 );
 
 // Parser, scaling, and share-link behavior
@@ -4014,6 +4200,22 @@ assert(
     require("./plan-pages").sitemapXml().includes("/privacy"),
   "the public site has a privacy page",
 );
+{
+  const privacy = fs.readFileSync("./privacy.html", "utf8");
+  assert(
+    privacy.includes("Only you can read them") &&
+      privacy.includes("Without an account nothing is") &&
+      privacy.includes("Delete my account") &&
+      privacy.includes("reCAPTCHA") &&
+      !privacy.includes("There's no account") &&
+      !privacy.includes("up to 100") &&
+      serverCode.includes("db.recursiveDelete(db.doc(`boxes/${uid}`))") &&
+      serverCode.includes("auth.deleteUser(uid)") &&
+      serverCode.includes("deleteFiles({ prefix: `boxes/${uid}/` })") &&
+      serverCode.includes("user.auth_time > 30 * 60"),
+    "the privacy page says what the account keeps, who can read it and how it's deleted, and Delete my account removes it all after a recent sign-in",
+  );
+}
 
 // Node.js version check
 console.log("\nEnvironment Tests:");
@@ -4172,6 +4374,18 @@ setTimeout(() => {
               ) &&
               xml.includes("<lastmod>2026-12-16</lastmod>"),
             "/sitemap.xml is built from the example pages, with their dates",
+          );
+          const noToken = await fetch(`${base}/api/account/delete`, {
+            method: "POST",
+          });
+          const bundle = await fetch(`${base}/vendor/firebase.js`, {
+            headers: { "Accept-Encoding": "gzip" },
+          });
+          assert(
+            noToken.status === 401 &&
+              bundle.status === 200 &&
+              bundle.headers.get("content-type").includes("javascript"),
+            "deleting an account needs a sign-in, and the Firebase bundle is served",
           );
           const ham = await (await fetch(`${base}/plans/christmas-ham`)).text();
           const index = await (await fetch(`${base}/plans`)).text();

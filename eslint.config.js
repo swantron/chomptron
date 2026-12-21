@@ -46,6 +46,11 @@ module.exports = [
         renderBackupNote: "readonly",
         loadRecipe: "readonly",
         toggleRecipeFavorite: "readonly",
+        Cloud: "readonly",
+        renderKeepNote: "readonly",
+        refreshOpenRecord: "readonly",
+        resumeLiveCook: "readonly",
+        receiveSettings: "readonly",
       },
     },
     rules: {
@@ -80,10 +85,24 @@ module.exports = [
         logCook: "readonly",
         renderVerdict: "readonly",
         render: "readonly",
+        Cloud: "readonly",
       },
     },
     rules: {
       "no-unused-vars": "off",
+    },
+  },
+  {
+    // cloud.js runs before app.js (and its model under node for the tests).
+    files: ["cloud.js"],
+    languageOptions: {
+      sourceType: "script",
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+        RecipeManager: "readonly",
+        PhotoStore: "readonly",
+      },
     },
   },
   {
@@ -135,6 +154,6 @@ module.exports = [
     },
   },
   {
-    ignores: ["node_modules/**", "yarn.lock", "package-lock.json"],
+    ignores: ["node_modules/**", "vendor/**", "yarn.lock", "package-lock.json"],
   },
 ];

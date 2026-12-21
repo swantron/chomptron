@@ -5,13 +5,12 @@
 // beside the printed values, their own steps and the cook log, readable with no software.
 //
 // Restore reads the same zip (or the JSON an older export wrote) and adds what isn't here
-// already. It never replaces a recipe this browser has: the one here may be newer.
+// already. It never replaces a recipe that's here: the one here may be newer.
 //
 // The zip is written by hand, stored (photos are already JPEGs, text is small), so there's no
 // library to load. Reading also takes deflated entries, for a zip someone opened and re-saved.
 
 const SCHEMA = 1;
-const MAX_RECIPES = 100;
 const MONTHS = [
   "Jan",
   "Feb",
@@ -503,9 +502,9 @@ async function readBackup(bytes) {
   return { records, photos };
 }
 
-// What restoring adds: records this browser doesn't have, by id or by the same recipe text,
-// newest first, up to the 100 the browser keeps.
-function mergeRecords(existing, incoming, limit = MAX_RECIPES) {
+// What restoring adds: records Your recipes doesn't have, by id or by the same recipe text,
+// newest first, up to a limit if one is given (an account has none).
+function mergeRecords(existing, incoming, limit = Infinity) {
   const ids = new Set(existing.map((record) => String(record.id)));
   const texts = new Set(
     existing.filter((r) => r.book && r.book.text).map((r) => r.book.text),
@@ -607,13 +606,9 @@ async function restoreRecipes(input) {
       new Uint8Array(await file.arrayBuffer()),
     );
     const existing = RecipeManager.getRecipes();
-    const { list, added, same, over } = mergeRecords(existing, records);
+    const { list, added, same } = mergeRecords(existing, records);
     if (!added.length) {
-      showToast(
-        over
-          ? "This browser already keeps 100 recipes, so nothing was added."
-          : "Every recipe in that backup is already here.",
-      );
+      showToast("Every recipe in that backup is already here.");
       return;
     }
     RecipeManager.write(list);
@@ -628,9 +623,7 @@ async function restoreRecipes(input) {
     ];
     if (same)
       parts.push(`${same} ${same === 1 ? "was" : "were"} already here.`);
-    if (over) {
-      parts.push(`${over} didn't fit: this browser keeps 100.`);
-    }
+    if (!RecipeManager.signedIn()) parts.push("Sign in to keep them.");
     showToast(parts.join(" "));
   } catch (error) {
     showToast(
@@ -646,7 +639,12 @@ function renderBackupNote(count = RecipeManager.getRecipes().length) {
   const note = document.getElementById("backupNote");
   if (!note) return;
   if (!count) {
-    note.textContent = "Have a backup from another browser? Restore it here.";
+    note.textContent = "Have a backup file? Restore it here.";
+    return;
+  }
+  if (RecipeManager.signedIn()) {
+    note.textContent =
+      "Your account keeps every recipe. A backup is one file you keep yourself: every recipe, its photos and a copy you can read anywhere.";
     return;
   }
   const last = new Date(localStorage.getItem("chomptron_backed_up") || "");

@@ -336,10 +336,9 @@ function saveLessons(lessons) {
   const kept = readLessons().filter(
     (old) => !lessons.some((fresh) => fresh.uses === old.uses),
   );
-  localStorage.setItem(
-    "chomptron_lessons",
-    JSON.stringify([...lessons, ...kept].slice(0, 4)),
-  );
+  const list = [...lessons, ...kept].slice(0, 4);
+  localStorage.setItem("chomptron_lessons", JSON.stringify(list));
+  if (window.Cloud) Cloud.saveSetting("lessons", list);
 }
 
 // Same meal, another day: a fresh copy of the plan, ready for a new date and headcount.

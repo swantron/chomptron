@@ -20,3 +20,6 @@ Thumbs.db
 
 # Google Cloud
 .gcloudignore
+firebase-debug.log
+firestore-debug.log
+ui-debug.log

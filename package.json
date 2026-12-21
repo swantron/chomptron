@@ -7,7 +7,11 @@
     "start": "node server.js",
     "test": "node test.js",
     "format": "prettier --write .",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "vendor": "node scripts/build-firebase.mjs",
+    "test:rules": "firebase emulators:exec --only firestore,storage --project demo-chomptron \"node --test rules-tests/rules.test.js\"",
+    "emulators": "firebase emulators:start --only auth,firestore,storage --project demo-chomptron",
+    "deploy:rules": "scripts/deploy-rules.sh"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
@@ -17,13 +21,17 @@
     "@opentelemetry/core": "^2.8.0",
     "@swantron/otel-bootstrap": "^0.1.0",
     "express": "^5.0.0",
+    "firebase-admin": "^14.7.0",
     "zod": "^4.6.5"
   },
   "engines": {
     "node": ">=24.0.0"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "esbuild": "^0.28.2",
     "eslint": "^10.4.0",
+    "firebase": "^13.5.1",
     "globals": "^16.0.0",
     "prettier": "^3.8.3"
   }

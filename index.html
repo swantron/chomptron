@@ -152,10 +152,65 @@
           ✕
         </button>
       </div>
+      <section id="accountBox" class="account-box" aria-live="polite">
+        <div id="signedOutBox" class="account-out">
+          <p class="account-lead">
+            Sign in to keep your recipes. They're saved to your account and open
+            on any device you sign in on.
+          </p>
+          <button
+            type="button"
+            id="googleSignInBtn"
+            class="account-google"
+            onclick="signInWithGoogle()"
+          >
+            Continue with Google
+          </button>
+          <form
+            id="emailSignInForm"
+            class="account-email"
+            onsubmit="sendSignInLink(event)"
+          >
+            <label for="signInEmail" class="account-or"
+              >Or get a sign-in link by email</label
+            >
+            <div class="account-email-row">
+              <input
+                type="email"
+                id="signInEmail"
+                autocomplete="email"
+                placeholder="you@example.com"
+                required
+              />
+              <button type="submit" class="account-send">
+                Email me a link
+              </button>
+            </div>
+          </form>
+          <p id="accountMessage" class="account-message" hidden></p>
+        </div>
+        <div id="signedInBox" class="account-in" hidden>
+          <p>
+            Saved to your account as <strong id="accountName"></strong>.
+            <button
+              type="button"
+              class="link-btn"
+              onclick="signOutOfChomptron()"
+            >
+              Sign out
+            </button>
+          </p>
+          <button
+            type="button"
+            id="deleteAccountBtn"
+            class="link-btn account-delete"
+            onclick="deleteAccount(this)"
+          >
+            Delete my account
+          </button>
+        </div>
+      </section>
       <div class="history-controls">
-        <p class="history-note">
-          Recipes stay in this browser only, up to 100.
-        </p>
         <input
           type="search"
           id="historySearch"
@@ -211,11 +266,21 @@
         />
         <button
           type="button"
+          id="trashBtn"
+          class="link-btn"
+          onclick="toggleTrash()"
+          aria-pressed="false"
+          hidden
+        >
+          Recently deleted
+        </button>
+        <button
+          type="button"
           id="clearAllBtn"
           class="link-btn history-clear"
           onclick="clearHistory(this)"
         >
-          Clear all
+          Close all
         </button>
         <p id="backupNote" class="backup-note"></p>
       </div>
@@ -240,6 +305,12 @@
         </div>
       </header>
 
+      <p id="keepNote" class="keep-note" hidden>
+        <span id="keepNoteText"></span>
+        <button type="button" class="link-btn" onclick="openSignIn()">
+          Sign in to keep it
+        </button>
+      </p>
       <main>
         <section id="startPanel" class="input-section">
           <!-- The card first: the thing the cook already has. The machinery comes later. -->
@@ -405,7 +476,7 @@
               <span class="kitchen-edit">Change</span>
               <span class="kitchen-why"
                 >I only plan with this gear, so the method fits your kitchen.
-                This device remembers it.</span
+                Signed in, every device you use remembers it.</span
               >
             </summary>
             <div id="kitchenList" class="kitchen-list"></div>
@@ -859,6 +930,8 @@
       </footer>
     </div>
 
+    <script src="vendor/firebase.js" defer></script>
+    <script src="cloud.js" defer></script>
     <script src="plan.js" defer></script>
     <script src="solve.js" defer></script>
     <script src="book.js" defer></script>

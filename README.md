@@ -2,13 +2,13 @@
 
 [![watchtron](https://img.shields.io/endpoint?url=https%3A%2F%2Fwatch.swantron.com%2Fbadge%2Fchomptron)](https://watch.swantron.com/)
 
-Keep the recipe, notate it, share it, make it. Snap a recipe card, paste a recipe, or save a link: chomptron keeps the original (the photo, or the page's link), a copy you cook from, and your changes written beside the printed numbers. When it's time to cook, it times every step to your kitchen and when you eat. Live at [chomptron.com](https://chomptron.com). Uses Google Gemini. No account.
+Keep the recipe, notate it, share it, make it. Snap a recipe card, paste a recipe, or save a link: chomptron keeps the original (the photo, or the page's link), a copy you cook from, and your changes written beside the printed numbers. When it's time to cook, it times every step to your kitchen and when you eat. Live at [chomptron.com](https://chomptron.com). Sign in with Google or an email link, and your recipes are kept in your account on every device.
 
 The hosted service needs nothing from a caller. A Gemini key is only for running your own copy.
 
 ## What a cook does
 
-1. Save a recipe: a photo of the card (read by the model, checked against the photo before it's saved), pasted text, or a link (copied from the page, no model call). The recipe is never edited after that. Photos live in this browser's IndexedDB; the text and everything else in localStorage, up to 100 recipes.
+1. Save a recipe: a photo of the card (read by the model, checked against the photo before it's saved), pasted text, or a link (copied from the page, no model call). The recipe is never edited after that. Saving needs an account: signed out, a recipe lasts until the tab closes (see Accounts and storage).
 2. Mark it up. Tap a time, temperature or amount to write yours beside it, in pencil (trying it) or pen (how this kitchen cooks it); the printed one stays. ✎ adds a note to a line, and "a step of your own" adds what the recipe leaves out (the Blackstone part, the rice cooker). After a cook, the review offers pencil marks from what actually ran long or short.
 3. Log it. A timed cook adds itself to the recipe's log when it ends (the day, the headcount, whether dinner landed on time, the steps that ran long or short); "I made it today" logs one made by heart. The log stays on the device and isn't shared. Then one card asks how it went: a keeper, fine or a miss; for each pencil mark it tried, keep it (inked in pen) or erase it; and a line for next time, which shows at the top of the recipe until a later cook is rated. Not now waves it off, and a cook older than two weeks isn't asked about. That's how a recipe gets refined: an idea goes in pencil, a cook tests it, and what works is kept in pen.
 4. Read it at a glance. A recipe made twice opens as its ingredients: your own amounts in place of the printed ones (the printed one under it), scaled to the batch you pick (kept with the recipe), the ratio where it's honest (volume with volume, weight with weight, never cups against grams, and it names what it leaves out), and the method folded away. The screen stays on while it's open. "The whole recipe, as written" is a tap away, and "Just the numbers" goes back.
@@ -35,7 +35,7 @@ claude mcp add --transport http chomptron https://chomptron.com/mcp
 
 Two tools.
 
-`save_recipe`: give `recipe` (the text as the source writes it, with `source`, the page it came from) or `url` (a page chomptron copies), and optionally `addedSteps`. The answer is a `https://chomptron.com/#recipe=…` link: the recipe, its source and the added steps, deflated into the hash (the same link the site's Share makes). Opening it saves the recipe, cited, to that browser's recipes. No model call and no daily budget; a `url` counts as a page fetch against the hourly limit.
+`save_recipe`: give `recipe` (the text as the source writes it, with `source`, the page it came from) or `url` (a page chomptron copies), and optionally `addedSteps`. The answer is a `https://chomptron.com/#recipe=…` link: the recipe, its source and the added steps, deflated into the hash (the same link the site's Share makes). Opening it saves the recipe, cited, to the person's recipes (signed in). No model call and no daily budget; a `url` counts as a page fetch against the hourly limit.
 
 `plan_cook`: give exactly one of `recipe`, `url`, `meal`, `dishes` (2 to 5), or `steps`. Optional: `tweaks`, `people`, `mealAt`, `now` (local `YYYY-MM-DDTHH:MM`), `kitchen`, `burners`. The answer is the plan as text plus a `https://chomptron.com/#plan=…` link that opens cook mode, and for a `recipe` or `url`, the `#recipe=` link that keeps the recipe itself.
 
@@ -45,7 +45,7 @@ The website allows 30 plans an hour per address (`REST_HOURLY_RECIPE_LIMIT`). As
 
 ## Privacy
 
-[chomptron.com/privacy](https://chomptron.com/privacy). Recipes, their photos, marks and plans stay on the device. Recipe text and photos go to Gemini to read a photo or build a plan and are not written to a database or to the event log.
+[chomptron.com/privacy](https://chomptron.com/privacy). Recipes, their photos, marks, cook logs and plans are kept in the person's account, readable only by them (the security rules). Recipe text and photos go to Gemini to read a photo or build a plan and are not stored there or in the event log. Delete my account removes everything at once (`POST /api/account/delete`).
 
 ## Local development
 
@@ -71,6 +71,19 @@ Open http://localhost:8080. Key: https://aistudio.google.com/apikey
 | `WATCHTRON_OTLP_ENDPOINT`  |                                  | Optional. Tracing stays off until this is set.                 |
 
 `GET /ready` reports the model in use. `GET /api/usage` reports counts for this process.
+
+On localhost the page signs in and stores recipes against the Firebase emulators, never the real data: run `npm run emulators` (Java needed) beside `npm start`. The email link shows up in the auth emulator (`http://127.0.0.1:9099/emulator/v1/projects/demo-chomptron/oobCodes`).
+
+## Accounts and storage
+
+Firebase on the `chomptron` project: Auth (Google, email link), Firestore database `recipes` (nam5, point-in-time recovery for 7 days, delete protection), Cloud Storage bucket `chomptron-recipe-photos`, App Check with reCAPTCHA Enterprise. The browser reads and writes directly; the rules are the backend. The design and its reasons: [backend plan](https://claude.ai/artifact/18vBVA6BfViuymWJ1aqjQk).
+
+- `boxes/{uid}`: a person's box (households later share one, through `memberIds` and `roles`, which no browser can change).
+- `boxes/{uid}/recipes/{id}`: the recipe. `original` (page, paste, photo or draft, the text, the photos' paths, the citation) is written once. Marks and cooks are maps keyed by id, each entry with its author, so a save sends only the entries that changed. A delete sets `deleted` (Recently deleted); nothing is removed from the browser.
+- `boxes/{uid}/plans/{id}`: the plan and the cook under way, as one JSON string; a working copy.
+- Photos: `boxes/{uid}/recipes/{id}/original/{n}.jpg`, written once.
+
+`cloud.js` maps the app's records to that model (`CloudModel`, tested in `test.js`) and keeps them in sync: Firestore's offline cache, fire-and-forget writes, a listener per collection. `vendor/firebase.js` is the SDK, built by `npm run vendor` and committed. `npm run test:rules` tests the rules against the emulators (CI runs it); `npm run deploy:rules` publishes them (CI doesn't).
 
 ## API
 
@@ -104,7 +117,7 @@ In cook mode, "Shift the rest" re-plans with the same solver on the phone: what'
 
 `evals/meals.json` is a fixed set of meals: single dishes, named menus, menus, pasted recipes, and odd kitchens. `node scripts/eval.mjs --record` asks the planner for each (`CHOMPTRON_URL=https://chomptron.com` to use the live one; it waits out the 30-an-hour limit and skips what's saved) and saves the plans in `evals/recorded/`. `node scripts/eval.mjs` scores them with no model call: problems, timing problems, span, minutes food waits, and menus with two dishes cooked as one step, each as the planner made it and as the solver re-times it. `--verbose` prints a line per plan, `--baseline` saves the totals to `evals/baseline.json`.
 
-Plans, the kitchen, and the last cook's timing live in `localStorage` on that device. The service worker caches the app shell. GitHub Actions on `main` runs format, lint, and tests, then builds the image and deploys. `.buildkite/pipeline.yml` runs the same three checks in parallel on the `gcp` queue and does not deploy.
+Recipes, plans, the kitchen and the last cook's timing live in the account (see Accounts and storage). The service worker caches the app shell. GitHub Actions on `main` runs format, lint, and tests, then builds the image and deploys. `.buildkite/pipeline.yml` runs the same three checks in parallel on the `gcp` queue and does not deploy.
 
 ## License
 

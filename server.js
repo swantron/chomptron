@@ -174,6 +174,8 @@ const SHELL_FILES = {
   "/guide.js": "guide.js",
   "/tools.js": "tools.js",
   "/backup.js": "backup.js",
+  "/cloud.js": "cloud.js",
+  "/vendor/firebase.js": "vendor/firebase.js",
   "/manifest.json": "manifest.json",
   "/favicon.ico": "favicon.ico",
   "/favicon.svg": "favicon.svg",
@@ -214,6 +216,21 @@ const PUBLIC_FILES = new Set([
   "fonts/LICENSE-newsreader.txt",
   "fonts/LICENSE-source-sans-3.txt",
 ]);
+// The Firebase SDK is most of what the page downloads (about 700 kB), so it goes gzipped, made
+// once at start. The service worker keeps it after the first visit.
+const zlib = require("zlib");
+const firebaseBundle = fs.readFileSync(`${__dirname}/vendor/firebase.js`);
+const firebaseGzip = zlib.gzipSync(firebaseBundle, { level: 9 });
+app.get("/vendor/firebase.js", (req, res) => {
+  res.type("application/javascript");
+  res.set("Vary", "Accept-Encoding");
+  if (/\bgzip\b/.test(req.headers["accept-encoding"] || "")) {
+    res.set("Content-Encoding", "gzip");
+    return res.send(firebaseGzip);
+  }
+  res.send(firebaseBundle);
+});
+
 const publicFiles = express.static(__dirname);
 app.use((req, res, next) => {
   let file;
@@ -303,6 +320,63 @@ app.get("/api/usage", (req, res) => {
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),
   });
+});
+
+// Deleting an account: the recipes, plans and box, the photos, the settings, then the sign-in
+// itself. The browser can't do it: the rules let it delete nothing (a recipe goes to the trash).
+// It needs a sign-in from the last 30 minutes, so a phone left signed in can't be emptied by
+// whoever picks it up. Firebase Admin is loaded on first use, so starting the server doesn't
+// wait for it.
+const PHOTO_BUCKET = "chomptron-recipe-photos";
+let firebaseAdmin = null;
+function admin() {
+  if (!firebaseAdmin) {
+    const { initializeApp } = require("firebase-admin/app");
+    const app = initializeApp({ projectId: "chomptron" }, "account");
+    firebaseAdmin = {
+      auth: require("firebase-admin/auth").getAuth(app),
+      db: require("firebase-admin/firestore").getFirestore(app, "recipes"),
+      storage: require("firebase-admin/storage").getStorage(app),
+    };
+  }
+  return firebaseAdmin;
+}
+
+app.post("/api/account/delete", async (req, res) => {
+  const header = String(req.headers.authorization || "");
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  if (!token) return res.status(401).json({ error: "Sign in first." });
+  let user;
+  try {
+    user = await admin().auth.verifyIdToken(token, true);
+  } catch {
+    return res.status(401).json({ error: "Sign in again, then delete." });
+  }
+  if (Date.now() / 1000 - user.auth_time > 30 * 60) {
+    return res.status(403).json({
+      error: "For safety, sign out and back in, then delete your account.",
+      reason: "stale_sign_in",
+    });
+  }
+  const uid = user.uid;
+  try {
+    const { auth, db, storage } = admin();
+    await db.recursiveDelete(db.doc(`boxes/${uid}`));
+    await db.doc(`users/${uid}`).delete();
+    await storage.bucket(PHOTO_BUCKET).deleteFiles({ prefix: `boxes/${uid}/` });
+    await auth.deleteUser(uid);
+    logEvent(req, "account_deleted");
+    res.json({ deleted: true });
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        severity: "ERROR",
+        message: "Account delete failed",
+        code: error && error.code,
+      }),
+    );
+    res.status(500).json({ error: "Deleting didn't finish. Try again." });
+  }
 });
 
 // What the browser reports: the moments a plan gets used, which the server never sees.

@@ -1,0 +1,72 @@
+rules_version = '2';
+
+// The rules are the backend: the browser reads and writes Firestore directly. They keep the
+// promises in the backend plan: a recipe's original is written once, nothing is deleted at
+// once (a recipe goes to the trash), and no one can add themselves to someone else's box.
+// rules-tests/ holds a test for each.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function boxPath(boxId) {
+      return /databases/$(database)/documents/boxes/$(boxId);
+    }
+
+    // Everyone's personal box has their uid as its id. A household box (later) lists its
+    // members.
+    function isMember(boxId) {
+      return signedIn() && (boxId == request.auth.uid
+        || (exists(boxPath(boxId))
+          && request.auth.uid in get(boxPath(boxId)).data.memberIds));
+    }
+
+    function canWrite(boxId) {
+      return isMember(boxId) && (boxId == request.auth.uid
+        || get(boxPath(boxId)).data.roles[request.auth.uid] in ['owner', 'editor']);
+    }
+
+    function changed() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /boxes/{boxId} {
+      allow read: if isMember(boxId);
+      // Only your own personal box, with you as its one owner.
+      allow create: if signedIn() && boxId == request.auth.uid
+        && request.resource.data.memberIds == [request.auth.uid]
+        && request.resource.data.roles == {(request.auth.uid): 'owner'};
+      // Members and roles never change from the browser.
+      allow update: if canWrite(boxId)
+        && changed().hasOnly(['name', 'kitchen', 'lessons', 'updatedAt']);
+      allow delete: if false;
+
+      match /recipes/{recipeId} {
+        allow read: if isMember(boxId);
+        allow create: if canWrite(boxId)
+          && request.resource.data.schema == 1
+          && request.resource.data.original.kind in ['page', 'paste', 'photo', 'draft']
+          && request.resource.data.original.text is string
+          && request.resource.data.original.text.size() <= 40000
+          && request.resource.data.original.capturedBy == request.auth.uid
+          && request.resource.data.deleted == null;
+        // The original, when it was saved and the record's id never change.
+        allow update: if canWrite(boxId)
+          && !changed().hasAny(['schema', 'original', 'createdAt', 'localId']);
+        // Deleting moves a recipe to the trash (deleted); only the purge job removes it.
+        allow delete: if false;
+      }
+
+      // Plans are working copies, made again whenever the recipe changes.
+      match /plans/{planId} {
+        allow read: if isMember(boxId);
+        allow create, update, delete: if canWrite(boxId);
+      }
+    }
+  }
+}

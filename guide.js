@@ -600,7 +600,33 @@ function saveKitchen() {
     burners: $("burnerInput").value,
   });
   localStorage.setItem("chomptron_kitchen", JSON.stringify(kitchen));
+  if (window.Cloud) Cloud.saveSetting("kitchen", kitchen);
   renderKitchenSummary(kitchen);
+}
+
+// The kitchen and what past cooks taught about its gear belong to the account, so every
+// device plans with them. This device keeps a copy, read when a plan is made.
+function receiveSettings(box) {
+  const take = (field, key) => {
+    if (typeof box[field] !== "string") return false;
+    if (localStorage.getItem(key) === box[field]) return false;
+    localStorage.setItem(key, box[field]);
+    return true;
+  };
+  if (take("kitchen", "chomptron_kitchen")) setupKitchen();
+  take("lessons", "chomptron_lessons");
+}
+
+// Another device changed the recipe on screen: show its version, unless a note is being
+// written here right now (that one is saved over it, as the newest).
+function refreshOpenRecord(record) {
+  if (session.id !== record.id || !session.book) return;
+  if (bookEditing || addEditing) return;
+  loadBook(record);
+  if (session.view === "recipe") {
+    bookKey = "";
+    renderBook();
+  }
 }
 
 // Name the kitchen. A long one keeps the first few tools and a count of the rest.
@@ -1166,7 +1192,11 @@ function keepBook(book, marks, adds, source, photos = null) {
   }
   showRecipe();
   showToast(
-    book.sharedAt ? "Saved to Your recipes." : "Saved. It's in Your recipes.",
+    !RecipeManager.signedIn()
+      ? "Ready. Sign in to keep it."
+      : book.sharedAt
+        ? "Saved to Your recipes."
+        : "Saved. It's in Your recipes.",
   );
 }
 
