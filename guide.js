@@ -4548,18 +4548,16 @@ function exampleMarks(lines) {
   );
 }
 
-// The card as it would look in the drawer: the same lines, in a hand.
-function exampleCard(lines, only) {
+// The original, as printed: the same lines, no marks.
+function exampleCard(lines) {
   const card = document.createElement("div");
   card.className = "index-card";
-  lines
-    .filter((line, index) => !only || only.includes(index))
-    .forEach((line) => {
-      const row = document.createElement("p");
-      row.className = line.kind === "title" ? "card-title" : "";
-      row.textContent = line.text;
-      card.append(row);
-    });
+  lines.forEach((line) => {
+    const row = document.createElement("p");
+    row.className = line.kind === "title" ? "card-title" : "";
+    row.textContent = line.text;
+    card.append(row);
+  });
   return card;
 }
 
@@ -4568,7 +4566,6 @@ function renderExampleCard() {
   const marks = exampleMarks(lines);
   const roast = marks.length ? marks[0].line : 0;
   const only = [0, 1, roast];
-  $("exampleOriginal").replaceChildren(exampleCard(lines, only));
   // The copy, read-only: the printed time struck through, the pen beside it.
   $("exampleCopy").replaceChildren(
     ...only.map((index) => {
