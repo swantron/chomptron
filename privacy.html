@@ -14,7 +14,7 @@
     <title>Privacy — chomptron</title>
     <meta
       name="description"
-      content="Chomptron keeps your recipes, their photos and your marks on this device. Recipe text and photos go to Gemini to read them or build a plan and are not stored."
+      content="Chomptron keeps your recipes, their photos and your marks on this device. What it sends to read a photo or time a cook is not stored."
     />
     <link rel="canonical" href="https://chomptron.com/privacy" />
     <meta name="robots" content="index, follow" />
@@ -42,24 +42,9 @@
       </header>
       <main class="legal">
         <h1>Privacy</h1>
-        <p>I don't keep an account for you. There is no sign-in.</p>
-
-        <h2>What I send out</h2>
         <p>
-          To read a photo of a recipe I send it to Google's Gemini API. To time
-          a cook I send Gemini the recipe with your marks and your own steps in
-          it, the meal in your words if you asked me to draft one, your notes
-          for the cook, how many people are eating, when you eat, and which
-          equipment your kitchen has. Photos shrink on this device before they
-          leave. I use the answer to write out the recipe or build the plan. I
-          don't write the recipe, the photos, or your words into a database, and
-          I don't put them in my logs.
-        </p>
-        <p>
-          When you give me a link, I fetch that page myself and say I'm
-          chomptron, and send the recipe I find on it back to you. Saving it
-          doesn't involve Gemini; timing a cook from it does, as above. Some
-          sites refuse.
+          There's no account and no sign-in. Your recipes live in your browser,
+          not on my server.
         </p>
 
         <h2>What stays on this device</h2>
@@ -72,6 +57,26 @@
           whether a piece of gear ran long or short last time. Clear this site's
           data, or clear your recipes in the app, and they're gone, photos too.
           Another browser does not have them.
+        </p>
+
+        <h2>What leaves it, and when</h2>
+        <p>
+          Saving a recipe you pasted or linked uses no model. Three things need
+          a language model, and for those I send what they need to Google's
+          Gemini API: reading a photo (shrunk on this device first), drafting a
+          recipe from the meal you describe, and timing a cook (the recipe with
+          your marks and your own steps, your notes for the cook, how many are
+          eating, when you eat, and your kitchen's equipment). The answer comes
+          back as the recipe or the plan.
+        </p>
+        <p>
+          I don't write any of it into a database or my logs, I don't sell it,
+          and I don't train a model on it. The model provider handles API
+          requests under its own terms.
+        </p>
+        <p>
+          When you give me a link, I fetch that page myself, say I'm chomptron,
+          and send the recipe I find on it back to you. Some sites refuse.
         </p>
 
         <h2>A link you share</h2>
@@ -94,7 +99,7 @@
           came from, and how many dishes, links or photos there were. A failed
           plan records why in a word, such as "site blocked" or "planner busy".
           A cook that was left records how far it got, in quarters. It does not
-          include what you typed. Those lines sit in Google Cloud Logging for
+          include what you typed. Those lines are kept in my host's logs for
           about 30 days.
         </p>
         <p>
@@ -102,9 +107,13 @@
           plan up for everyone. That count lasts about an hour on the server
           that handled the request. I don't build a profile from it. My own
           monitoring sees which page was asked for and how long it took, without
-          your address or browser. Google Cloud keeps its own request logs for
-          the host. I only count them, to see which pages get read and which
-          sites sent people here, never to follow one person.
+          your address or browser. The host (Google Cloud) keeps its own request
+          logs. I only count them, to see which pages get read and which sites
+          sent people here, never to follow one person.
+        </p>
+        <p>
+          The fonts come from chomptron.com, not a font service, so opening a
+          page tells no one else.
         </p>
 
         <h2>Assistants</h2>
@@ -114,19 +123,8 @@
           server share a daily cap.
         </p>
 
-        <h2>Google</h2>
-        <p>
-          Gemini is Google's model. I send it the cook so it can write the plan.
-          What Google does with an API request is Google's own policy. I don't
-          sell what you send, and I don't train a model of my own on it.
-        </p>
-        <p>
-          The fonts on these pages come from chomptron.com, so opening a page
-          doesn't tell Google.
-        </p>
-
         <p class="legal-meta">
-          Joseph Swanson runs chomptron. 17 December 2026.
+          Joseph Swanson runs chomptron. 20 December 2026.
         </p>
       </main>
     </div>
