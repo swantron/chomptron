@@ -5,6 +5,11 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="theme-color"
+      content="#f7f3ec"
+      media="(prefers-color-scheme: light)"
+    />
     <meta name="theme-color" content="#0c0b0a" />
 
     <!-- Primary Meta Tags -->
@@ -70,6 +75,13 @@
       type="font/woff2"
       crossorigin
     />
+    <link
+      rel="preload"
+      href="/fonts/newsreader-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="dns-prefetch" href="//chomptron.com" />
 
     <!-- PWA Support -->
@@ -107,6 +119,12 @@
   </head>
 
   <body class="dark-mode">
+    <script>
+      // Light when the phone is set to light, before the first paint; app.js follows changes.
+      if (window.matchMedia("(prefers-color-scheme: light)").matches) {
+        document.body.classList.remove("dark-mode");
+      }
+    </script>
     <!-- History Backdrop -->
     <div
       id="historyBackdrop"
@@ -206,13 +224,7 @@
     <div class="container">
       <header class="site-header">
         <a class="brand" href="/">
-          <img
-            class="brand-logo"
-            src="/favicon.svg"
-            alt=""
-            width="34"
-            height="34"
-          />
+          <span class="brand-logo" aria-hidden="true"></span>
           <span class="brand-name">chomptron</span>
         </a>
         <div class="header-actions">
@@ -240,13 +252,6 @@
             </p>
           </div>
           <div class="bot-say">
-            <img
-              src="/chomptron_192x192.png"
-              alt=""
-              class="bot-face"
-              width="64"
-              height="64"
-            />
             <div class="bot-bubble">
               <p id="sourceLabel" aria-live="polite">
                 Start with one you already cook.
@@ -481,12 +486,8 @@
             </button>
           </div>
           <div id="bookSheet" class="book-sheet">
-            <figure id="bookOriginal" class="book-original" hidden>
-              <div id="bookPhotos" class="book-photos"></div>
-              <figcaption>The original</figcaption>
-            </figure>
-            <div class="book-copy">
-              <p class="book-copy-label">The copy you cook from</p>
+            <!-- Over both columns, so the original and the copy start level. -->
+            <div class="book-tools">
               <div id="bookShop" class="book-shop" hidden>
                 <button
                   type="button"
@@ -512,6 +513,13 @@
                 Tap a time, a temperature or an amount to write yours beside it.
                 The printed one stays. ✎ adds a note to a line.
               </p>
+            </div>
+            <figure id="bookOriginal" class="book-original" hidden>
+              <div id="bookPhotos" class="book-photos"></div>
+              <figcaption>The original</figcaption>
+            </figure>
+            <div class="book-copy">
+              <p class="book-copy-label">The copy you cook from</p>
               <div id="bookLines" class="book-lines"></div>
               <div id="bookAdds" class="book-adds" hidden></div>
               <button

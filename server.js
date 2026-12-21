@@ -177,6 +177,7 @@ const SHELL_FILES = {
   "/manifest.json": "manifest.json",
   "/favicon.ico": "favicon.ico",
   "/favicon.svg": "favicon.svg",
+  "/logo-mark.svg": "logo-mark.svg",
   "/chomptron_192x192.png": "chomptron_192x192.png",
   "/chomptron_512x512.png": "chomptron_512x512.png",
   "/icons/maskable-512.png": "icons/maskable-512.png",
@@ -209,6 +210,7 @@ const PUBLIC_FILES = new Set([
   "favicon.png",
   "llms.txt",
   "favicon.svg",
+  "logo-mark.svg",
   "fonts/LICENSE-newsreader.txt",
   "fonts/LICENSE-source-sans-3.txt",
 ]);

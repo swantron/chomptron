@@ -5,6 +5,11 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="theme-color"
+      content="#f7f3ec"
+      media="(prefers-color-scheme: light)"
+    />
     <meta name="theme-color" content="#0c0b0a" />
     <title>Privacy — chomptron</title>
     <meta
@@ -23,16 +28,15 @@
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body class="dark-mode">
+    <script>
+      if (window.matchMedia("(prefers-color-scheme: light)").matches) {
+        document.body.classList.remove("dark-mode");
+      }
+    </script>
     <div class="container">
       <header class="site-header">
         <a class="brand" href="/">
-          <img
-            class="brand-logo"
-            src="/favicon.svg"
-            alt=""
-            width="34"
-            height="34"
-          />
+          <span class="brand-logo" aria-hidden="true"></span>
           <span class="brand-name">chomptron</span>
         </a>
       </header>
@@ -65,9 +69,9 @@
           link, with the link), the photos it was read from, the marks and steps
           you add, what you ticked as having, and any plan made from it. So do
           your kitchen, whether sound is on, which cooks have finished, and
-          whether a piece of gear ran long or short last time.
-          Clear this site's data, or clear your recipes in the app, and they're
-          gone, photos too. Another browser does not have them.
+          whether a piece of gear ran long or short last time. Clear this site's
+          data, or clear your recipes in the app, and they're gone, photos too.
+          Another browser does not have them.
         </p>
 
         <h2>A link you share</h2>

@@ -212,11 +212,12 @@ function planPage(slug) {
 @font-face { font-family: "Newsreader"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/newsreader-latin.woff2") format("woff2"); }
 @font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/source-sans-3-latin.woff2") format("woff2"); }
 :root { color-scheme: dark; --text: #f7f2eb; --muted: #c4bbb1; --line: #3a332c; --accent: #f97316; --card: #1a1714; --paper: #0c0b0a; }
+@media (prefers-color-scheme: light) { :root { color-scheme: light; --text: #1c1712; --muted: #5a5047; --line: #d9cfc1; --accent: #c2410c; --card: #fffdf9; --paper: #f7f3ec; } a.cta { background: #f97316; } }
 body { margin: 0; font: 17px/1.55 "Source Sans 3", system-ui, sans-serif; color: var(--text); background: var(--paper); }
 main { max-width: 760px; margin: 0 auto; padding: 24px 20px 60px; }
 a { color: var(--accent); }
 .brand { display: flex; align-items: center; gap: 10px; font-family: "Newsreader", Georgia, serif; font-weight: 600; text-decoration: none; font-size: 1.35rem; color: var(--text); }
-.brand img { border-radius: 8px; }
+.brand i { width: 36px; height: 36px; background: var(--text); -webkit-mask: url("/logo-mark.svg") center / contain no-repeat; mask: url("/logo-mark.svg") center / contain no-repeat; }
 h1 { font-family: "Newsreader", Georgia, serif; font-weight: 600; font-size: 2.15rem; line-height: 1.15; margin: 28px 0 12px; letter-spacing: -0.03em; }
 h2 { margin: 36px 0 12px; font-family: "Newsreader", Georgia, serif; font-weight: 600; font-size: 1.4rem; }
 .facts { color: var(--muted); font-weight: 600; }
@@ -236,7 +237,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: 0.9rem; }
 </head>
 <body>
 <main>
-<a class="brand" href="/"><img src="/chomptron_64x64.png" alt="" width="36" height="36">chomptron</a>
+<a class="brand" href="/"><i aria-hidden="true"></i>chomptron</a>
 <h1>${escape(page.heading)}</h1>
 <p class="facts">${escape(chart.servings)} servings · ${escape(formatDuration(span))} of cooking · start ${escape(clock(start))}, eat ${escape(clock(serve))}</p>
 ${page.intro.map((line) => `<p>${escape(line)}</p>`).join("\n")}
@@ -299,19 +300,20 @@ ${everyday.map(item).join("\n")}
 @font-face { font-family: "Newsreader"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/newsreader-latin.woff2") format("woff2"); }
 @font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/source-sans-3-latin.woff2") format("woff2"); }
 :root { color-scheme: dark; --text: #f7f2eb; --muted: #c4bbb1; --accent: #f97316; --paper: #0c0b0a; }
+@media (prefers-color-scheme: light) { :root { color-scheme: light; --text: #1c1712; --muted: #5a5047; --accent: #c2410c; --paper: #f7f3ec; } }
 body { margin: 0; font: 17px/1.55 "Source Sans 3", system-ui, sans-serif; color: var(--text); background: var(--paper); }
 main { max-width: 760px; margin: 0 auto; padding: 24px 20px 60px; }
 a { color: var(--accent); }
 h1 { font-family: "Newsreader", Georgia, serif; font-weight: 600; letter-spacing: -0.03em; }
 .brand { display: flex; align-items: center; gap: 10px; font-family: "Newsreader", Georgia, serif; font-weight: 600; text-decoration: none; font-size: 1.35rem; color: var(--text); }
-.brand img { border-radius: 8px; }
+.brand i { width: 36px; height: 36px; background: var(--text); -webkit-mask: url("/logo-mark.svg") center / contain no-repeat; mask: url("/logo-mark.svg") center / contain no-repeat; }
 li { margin-bottom: 18px; }
 li p { margin: 4px 0 0; color: var(--muted); }
 </style>
 </head>
 <body>
 <main>
-<a class="brand" href="/"><img src="/chomptron_64x64.png" alt="" width="34" height="34">chomptron</a>
+<a class="brand" href="/"><i aria-hidden="true"></i>chomptron</a>
 <h1>Example cooking timelines</h1>
 ${items}
 <p><a href="/">Plan your own</a></p>

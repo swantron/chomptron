@@ -48,6 +48,16 @@
   --step-label: 320px;
   --pencil: #cfc6bc;
   --pen: #9ec0ff;
+
+  --accent-text: #f97316;
+  --accent-hover: #ff8a3d;
+  --field-bg: #12100e;
+  --field-edge: #5a5046;
+  --placeholder: #9d948a;
+  --sheet-bg: #141210;
+  --original-bg: #221e1a;
+  --original-edge: #4a4036;
+  --control-hover: #2e2924;
 }
 
 /* The hidden attribute always hides, even on elements whose class sets a display. */
@@ -259,7 +269,7 @@ button:disabled {
 
 .recipe-output h2 {
   font-family: var(--font-title);
-  color: var(--accent-color);
+  color: var(--accent-text);
   margin-bottom: 20px;
   font-size: 2.2em;
   font-weight: 800;
@@ -275,7 +285,7 @@ button:disabled {
 }
 
 #recipeContent strong {
-  color: var(--accent-color);
+  color: var(--accent-text);
   font-size: 1.1em;
 }
 
@@ -339,7 +349,7 @@ footer {
 }
 
 .legal a {
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 
 .legal-meta {
@@ -362,7 +372,7 @@ footer:has(#installBtn:not([hidden])) {
   border: 2px solid var(--accent-color);
   border-radius: 999px;
   background: transparent;
-  color: var(--accent-color);
+  color: var(--accent-text);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -407,7 +417,7 @@ footer:has(#installBtn:not([hidden])) {
 .dietary-toggle .dropdown-arrow {
   font-size: 0.8em;
   transition: transform var(--transition-speed);
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 
 .dietary-toggle.open .dropdown-arrow {
@@ -618,7 +628,7 @@ button.star {
 }
 
 .recipe-content-structured .recipe-section h3 {
-  color: var(--accent-color);
+  color: var(--accent-text);
   font-size: 1.3em;
   margin-bottom: 10px;
   border-bottom: 2px solid var(--accent-color);
@@ -646,7 +656,7 @@ button.star {
 
 .recipe-content-structured .recipe-meta-label {
   font-weight: 600;
-  color: var(--accent-color);
+  color: var(--accent-text);
   font-size: 0.8em;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -773,6 +783,41 @@ body.dark-mode {
   --pen: #9ec0ff;
 }
 
+/* Light: the phone's light setting, and every print. Warm paper with the same orange, which
+   darkens where it's text so it stays readable on white. */
+body:not(.dark-mode) {
+  color-scheme: light;
+  --primary-bg: #f7f3ec;
+  --secondary-bg: #efe9df;
+  --primary-text: #1c1712;
+  --secondary-text: #5a5047;
+  --border-color: #d9cfc1;
+  --glass-bg: #efe9df;
+  --glass-border: #d9cfc1;
+  --control-bg: #ece5da;
+  --card-bg: #fffdf9;
+  --card-edge: #d6c9b7;
+  --paper-line: #e6dccd;
+  --accent-text: #c2410c;
+  --accent-hover: #ea6a0c;
+  --error-color: #b42318;
+  --success-color: #1e7a46;
+  --field-bg: #fffdf9;
+  --field-edge: #cbbca8;
+  --placeholder: #857a6f;
+  --sheet-bg: #fffdf9;
+  --original-bg: #f3ede3;
+  --original-edge: #d6c9b7;
+  --control-hover: #e4dccf;
+  --pencil: #57534e;
+  --pen: #1d4ed8;
+}
+
+html:has(> body:not(.dark-mode)) {
+  color-scheme: light;
+  background: #f7f3ec;
+}
+
 body.dark-mode {
   background: var(--primary-bg);
 }
@@ -870,7 +915,7 @@ body.dark-mode .close-history {
 }
 
 .history-header h3 {
-  color: var(--accent-color);
+  color: var(--accent-text);
   margin: 0;
 }
 
@@ -970,7 +1015,7 @@ button.recipe-name {
 button.recipe-name:hover {
   transform: none;
   box-shadow: none;
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 
 .favorite-btn {
@@ -1075,14 +1120,10 @@ body.dark-mode .favorite-toggle-btn.favorited {
     right: -100%;
   }
 
+  /* A short title keeps its buttons beside it; a long one, or two buttons, wraps under. */
   .recipe-header {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-wrap: wrap;
     gap: 10px;
-  }
-
-  .recipe-header-actions {
-    width: 100%;
   }
 }
 
@@ -1784,7 +1825,7 @@ button.ingredient-step-head,
 
 .ingredient-split {
   grid-column: 2;
-  color: var(--accent-color);
+  color: var(--accent-text);
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -2010,7 +2051,7 @@ button.copy-list-btn[hidden] {
 }
 
 .prep-when {
-  color: var(--accent-color);
+  color: var(--accent-text);
   font-weight: 700;
   font-size: 0.9em;
   text-transform: uppercase;
@@ -2107,7 +2148,7 @@ button.copy-list-btn[hidden] {
   font-family: var(--font-title);
   font-size: 1.6rem;
   font-weight: 800;
-  color: var(--accent-color);
+  color: var(--accent-text);
   letter-spacing: -0.02em;
 }
 
@@ -2154,7 +2195,7 @@ button.theme-toggle {
 
 .intro-lead {
   font-weight: 700;
-  color: var(--accent-color);
+  color: var(--accent-text);
   margin-bottom: 4px;
 }
 
@@ -2376,7 +2417,7 @@ button.page-ask-yes {
 
 .book-sheet {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 14px;
   align-items: start;
 }
@@ -2535,7 +2576,7 @@ button.link-btn {
   background: none;
   border: 0;
   box-shadow: none;
-  color: var(--accent-color);
+  color: var(--accent-text);
   font-family: var(--font-main);
   font-size: 0.95rem;
   font-weight: 600;
@@ -2679,7 +2720,7 @@ body.dark-mode .live-step {
 }
 
 .live-step.is-due .live-meta {
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 
 .live-step.is-late .live-meta {
@@ -2851,7 +2892,7 @@ body.dark-mode .live-step {
 }
 
 .kitchen-edit {
-  color: var(--accent-color);
+  color: var(--accent-text);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -2942,7 +2983,7 @@ button.kind-pill.is-on {
 }
 
 .source-line a {
-  color: var(--accent-color);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -3063,7 +3104,7 @@ button.kind-pill.is-on {
 .shop-when {
   margin: -4px 0 8px;
   font-weight: 700;
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 
 /* A tapped step: chomptron's call for it, right under the row. */
@@ -3113,7 +3154,7 @@ button.kind-pill.is-on {
 
 .need-count {
   font-weight: 700;
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 
 .need-panel .product-list {
@@ -3733,7 +3774,7 @@ body.dark-mode {
 }
 
 .book-original {
-  margin: 14px 0 0;
+  margin: 0;
   position: sticky;
   top: 12px;
   display: flex;
@@ -3774,7 +3815,7 @@ body.dark-mode {
 }
 
 .book-copy .book-lines {
-  margin-top: 8px;
+  margin-top: 0;
 }
 
 .book-shop {
@@ -3784,6 +3825,67 @@ body.dark-mode {
 .book-shop > .btn-secondary {
   width: auto;
   margin: 0;
+}
+
+/* The copy's tools sit over both columns, so the original and the copy start on the same line
+   and read across. */
+.book-tools {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin: 0 0 6px;
+}
+
+.book-tools .book-shop {
+  display: contents;
+}
+
+.book-tools .shop-summary,
+.book-tools .book-hint {
+  flex: 1 0 100%;
+  margin: 0;
+}
+
+.book-tools .shop-summary {
+  order: 2;
+}
+
+.book-tools .book-hint {
+  order: 3;
+}
+
+.book-tools button.glance-switch {
+  margin: 0;
+}
+
+/* The original keeps the copy's type, line height and row spacing, and the columns are the same
+   width, so line 12 of one sits across from line 12 of the other all the way down. */
+.book-original .index-card {
+  padding: 16px;
+  font-size: 1.02rem;
+  line-height: 1.6;
+}
+
+.book-original .index-card p + p {
+  margin-top: 3px;
+}
+
+.book-original .index-card .card-title {
+  font-size: 1.2rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .book-tools {
+    gap: 8px 14px;
+  }
+
+  .book-tools #checkBtn {
+    padding: 10px 16px;
+  }
 }
 
 .shop-summary {
@@ -4083,6 +4185,26 @@ button.book-note-btn:hover,
 button.book-note-btn:focus-visible {
   opacity: 1;
   transform: none;
+}
+
+/* With a mouse, a line's ✎ shows on that line only, so twenty of them don't line the page.
+   On a touchscreen there's no hover, so they stay, faint. */
+@media (hover: hover) and (pointer: fine) {
+  .book-lines button.book-note-btn {
+    opacity: 0;
+  }
+
+  .book-lines .book-row:hover button.book-note-btn,
+  .book-lines .book-line:hover button.book-note-btn,
+  .book-lines button.book-note-btn:focus-visible {
+    opacity: 0.7;
+  }
+}
+
+@media (hover: none) {
+  .book-lines button.book-note-btn {
+    opacity: 0.4;
+  }
 }
 
 button.book-margin {
@@ -4562,10 +4684,15 @@ body {
   gap: 10px;
 }
 
+/* The drawn mark, in the text color: one file for dark and light. */
 .brand-logo {
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
+  display: block;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  background-color: var(--primary-text);
+  -webkit-mask: url("/logo-mark.svg") center / contain no-repeat;
+  mask: url("/logo-mark.svg") center / contain no-repeat;
 }
 
 .brand-name {
@@ -4651,6 +4778,17 @@ body.dark-mode button.theme-toggle .icon-moon {
   padding: 10px 14px;
 }
 
+/* On the start screen the mark is already in the header: the ask is the box's label. */
+#startPanel .bot-say {
+  margin: 22px 0 10px;
+}
+
+#startPanel .bot-bubble {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
 #sourceLabel {
   font-family: var(--font-title);
   font-size: 1.12rem;
@@ -4658,15 +4796,7 @@ body.dark-mode button.theme-toggle .icon-moon {
 
 #startPanel textarea {
   min-height: 8.5rem;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent,
-    transparent 1.7rem,
-    var(--paper-line) 1.7rem,
-    var(--paper-line) calc(1.7rem + 1px)
-  );
-  background-attachment: local;
-  line-height: 1.7rem;
+  line-height: 1.6;
 }
 
 button.kind-pill {
@@ -4697,7 +4827,7 @@ button.kind-pill {
   border: 1px solid var(--card-edge);
   border-left: 3px solid var(--margin-rule);
   border-radius: 4px;
-  background: #221e1a;
+  background: var(--original-bg);
   color: var(--primary-text);
   font-family: var(--font-recipe);
   box-shadow: none;
@@ -4780,8 +4910,7 @@ button.kind-pill {
 .when-panel,
 .kitchen-strip,
 .review-panel,
-.assumption-panel,
-.prep-panel {
+.assumption-panel {
   background: var(--card-bg);
   border-color: var(--card-edge);
 }
@@ -4832,7 +4961,7 @@ button.favorite-toggle-btn.favorited {
 body.dark-mode #generateBtn:hover:not(:disabled),
 body.dark-mode #cookItBtn:hover:not(:disabled),
 body.dark-mode #primaryAction:hover:not(:disabled) {
-  background: #ff8a3d;
+  background: var(--accent-hover);
 }
 
 body.dark-mode button.link-btn:hover:not(:disabled) {
@@ -4937,14 +5066,14 @@ textarea,
 .history-search,
 .tweaks-row input,
 .verdict-next input {
-  background: #12100e;
-  border-color: #5a5046;
+  background: var(--field-bg);
+  border-color: var(--field-edge);
   color: var(--primary-text);
 }
 
 textarea::placeholder,
 .history-search::placeholder {
-  color: #9d948a;
+  color: var(--placeholder);
   opacity: 1;
 }
 
@@ -4957,7 +5086,6 @@ textarea::placeholder,
 .kitchen-strip,
 .review-panel,
 .assumption-panel,
-.prep-panel,
 .recipe-item,
 .book-lines,
 .shop-summary {
@@ -4971,19 +5099,28 @@ textarea::placeholder,
 
 .example-copy.book-lines,
 .book-copy .book-lines {
-  background: #141210;
+  background: var(--sheet-bg);
 }
 
 .index-card {
-  background: #221e1a;
+  background: var(--original-bg);
   color: var(--primary-text);
-  border-color: #4a4036;
+  border-color: var(--original-edge);
   border-left-color: var(--margin-rule);
 }
 
 .history-panel {
   background: var(--secondary-bg);
+  box-shadow: none;
+}
+
+/* The shadow only while it's open: closed, it sits just off the right edge and would show. */
+.history-panel.open {
   box-shadow: -16px 0 40px rgba(0, 0, 0, 0.45);
+}
+
+body:not(.dark-mode) .history-panel.open {
+  box-shadow: -12px 0 28px rgba(28, 23, 18, 0.14);
 }
 
 button.btn-secondary,
@@ -5006,7 +5143,7 @@ button.kind-pill:hover:not(:disabled),
 .share-btn:hover,
 .favorite-toggle-btn:hover,
 .example-links button.link-btn:hover:not(:disabled) {
-  background: #2e2924;
+  background: var(--control-hover);
   border-color: var(--accent-color);
 }
 

@@ -168,7 +168,18 @@ let historyFilter = "all"; // 'all' or 'favorites'
 let currentServingMultiplier = 1;
 let currentRecipeData = null;
 
-document.body.classList.add("dark-mode");
+// Light or dark follows the phone's setting, dark when it has none (the page's own script sets
+// it before the first paint). A print is always light.
+const lightScheme = window.matchMedia("(prefers-color-scheme: light)");
+function followScheme() {
+  document.body.classList.toggle("dark-mode", !lightScheme.matches);
+}
+followScheme();
+lightScheme.addEventListener("change", followScheme);
+window.addEventListener("beforeprint", () =>
+  document.body.classList.remove("dark-mode"),
+);
+window.addEventListener("afterprint", followScheme);
 
 function stripMarkdown(line) {
   return String(line || "")

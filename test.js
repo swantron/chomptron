@@ -1519,8 +1519,11 @@ assert(
 assert(html.includes("<h1"), "page has an h1");
 assert(html.includes("inert"), "closed history panel is inert");
 assert(
-  html.includes('class="dark-mode"') && !html.includes("theme-toggle"),
-  "the app stays in dark mode",
+  html.includes('class="dark-mode"') &&
+    html.includes('matchMedia("(prefers-color-scheme: light)")') &&
+    js.includes('lightScheme.addEventListener("change", followScheme)') &&
+    !html.includes("theme-toggle"),
+  "light or dark follows the phone, dark when it has no setting",
 );
 
 console.log("\nCook chart tests:");
@@ -3988,13 +3991,16 @@ assert(
 
 // Health check endpoint test
 console.log("\nHealth Check Tests:");
+// Port 0: the system picks a free one, so a chomptron already running on 8080 can't answer
+// in its place.
+process.env.PORT = "0";
 const server = require("./server.js");
-const port = 8080;
+const port = () => server.address().port;
 
 setTimeout(() => {
   const options = {
     hostname: "localhost",
-    port: port,
+    port: port(),
     path: "/health",
     method: "GET",
   };
@@ -4120,7 +4126,7 @@ setTimeout(() => {
       // The generated sitemap and the holiday pages, served; and a left cook is counted with
       // how far it got, and nothing else.
       async function pageAndEventChecks(done) {
-        const base = `http://localhost:${port}`;
+        const base = `http://localhost:${port()}`;
         try {
           const map = await fetch(`${base}/sitemap.xml`);
           const xml = await map.text();
