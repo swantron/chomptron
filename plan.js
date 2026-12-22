@@ -333,8 +333,29 @@ const CUT_WORDS =
   /\b(sliced|diced|minced|chopped|grated|cubed|julienned|trimmed|peeled|halved|quartered|crushed|pressed|zested|smashed|cut|wedges)\b/i;
 const NOT_FRESH =
   /\b(sauce|paste|powder|broth|stock|oil|vinegar|juice|dried|ground|canned|frozen|jarred|flakes|salt|seasoning|bouillon|ketchup|salsa|starch|sugar|extract|ale)\b/i;
+// What comes out of a can, a jar or a carton is never cut: "1 can (14 oz) crushed tomatoes"
+// was once planned as "Slice 1 can (14 oz) crushed tomatoes".
+const PACKAGED =
+  /\b(cans?|tins?|jars?|cartons?|bottles?|packages?|packets?|pouch(?:es)?|boxe?s?|tubes?)\b|\b(crushed|whole peeled|stewed|fire[- ]roasted) tomato(?:es)?\b|\b(passata|pur[eé]e|puree)\b/i;
 const IN_WATER =
   /\b(noodles?|pasta|spaghetti|linguine|fettuccine|penne|rigatoni|macaroni|orzo|ramen|udon|soba|gnocchi|ravioli|tortellini)\b/i;
+
+// The words about boiling the water, taken off a step whose water now boils in a step of its
+// own: "Bring a pot of salted water to a boil and add the spaghetti" becomes "Add the
+// spaghetti". With nothing left, the step's name says what goes in.
+const BOIL_CLAUSE =
+  /\b(bring|heat|get) (a |the |your )?((large|big) )?(pot|saucepan|pan) of (well[- ])?(salted )?water (up )?to (a )?(rolling |full )?boil(,| and| then|;|\.)*\s*(then )?|\bboil(ing)? (the |a pot of )?(salted )?water(,| and| then|;|\.)*\s*(then )?/i;
+
+function withoutTheBoil(step) {
+  const nudge = String(step.nudge || "");
+  if (!BOIL_CLAUSE.test(nudge)) return nudge;
+  const rest = nudge.replace(BOIL_CLAUSE, "").trim();
+  // "...to a boil for the noodles." leaves only what the water was for.
+  if (!/[a-z]/i.test(rest) || /^(for|so|to|in)\b/i.test(rest)) {
+    return `${step.name}.`;
+  }
+  return rest.charAt(0).toUpperCase() + rest.slice(1);
+}
 
 function isWaterStep(step) {
   const name = String(step.name || "");
@@ -344,7 +365,7 @@ function isWaterStep(step) {
 // What a line in adds needs cut, as a short name ("onion", "green onion"), or "".
 function cutName(add) {
   const text = String(add || "");
-  if (NOT_FRESH.test(text)) return "";
+  if (NOT_FRESH.test(text) || PACKAGED.test(text)) return "";
   const produce = text.match(NEEDS_CUTTING);
   if (produce) {
     const word = produce[1].toLowerCase();
@@ -591,18 +612,51 @@ function addPrepTime(raw) {
     step.handsOn = false;
     step.uses = "burner";
   });
+  // Pasta goes into water that is already boiling. A plan once had its own water step and
+  // a pasta step that didn't wait for it, so both ran in the same 12 minutes, and the pasta
+  // step still said to bring the water to a boil. Pasta with a water step that doesn't finish
+  // before it now waits on it; the solver moves it after.
+  const inWater = (step) =>
+    stepUses(step) === "burner" &&
+    !isWaterStep(step) &&
+    IN_WATER.test(`${step.name} ${(step.adds || []).join(" ")}`);
+  const boiledBefore = (step) =>
+    steps.some(
+      (other) =>
+        isWaterStep(other) &&
+        startOf(other) + num(other.durationMinutes) <= startOf(step),
+    );
+  const pots = steps.filter(isWaterStep);
+  steps
+    .filter((step) => inWater(step) && !boiledBefore(step))
+    .forEach((step) => {
+      const pot =
+        pots.find((water) => (step.after || []).includes(water.id)) ||
+        pots.find(
+          (water) =>
+            !steps.some(
+              (other) =>
+                other !== step &&
+                inWater(other) &&
+                (other.after || []).includes(water.id),
+            ),
+        );
+      if (!pot) return;
+      step.after = [...new Set([...(step.after || []), pot.id])];
+      step.nudge = withoutTheBoil(step);
+    });
+  // Pasta with no pot at all gets one, unless its step is long enough to hold the boil as well
+  // as the cooking.
   byStart()
     .filter(
       (step) =>
-        stepUses(step) === "burner" &&
-        !isWaterStep(step) &&
-        IN_WATER.test(`${step.name} ${(step.adds || []).join(" ")}`) &&
-        num(step.durationMinutes) < WATER_MINUTES &&
+        inWater(step) &&
+        num(step.durationMinutes) < WATER_MINUTES + 5 &&
         !steps.some(
           (other) =>
-            isWaterStep(other) &&
-            startOf(other) + num(other.durationMinutes) <= startOf(step),
-        ),
+            isWaterStep(other) && (step.after || []).includes(other.id),
+        ) &&
+        !boiledBefore(step),
     )
     .forEach((step) => {
       if (steps.length >= MAX_STEPS) return;
@@ -623,14 +677,7 @@ function addPrepTime(raw) {
         after: [],
       });
       step.after = [...new Set([...(step.after || []), id])];
-      // The step's own words were about the water; now it's only the food going in.
-      if (
-        /bring .*to a (rolling )?boil|\bboil(ing)? (the |a pot of )?water/i.test(
-          String(step.nudge || ""),
-        )
-      ) {
-        step.nudge = `${step.name}.`;
-      }
+      step.nudge = withoutTheBoil(step);
     });
 
   // Noodles and pasta are cooked last, so they don't sit in the bowl going soft while the

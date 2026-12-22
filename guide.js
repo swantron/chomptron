@@ -111,6 +111,7 @@ function siteOf(url) {
   }
 }
 
+const DEFAULT_PLACEHOLDER = "Paste a recipe, or a link to one";
 const KIND_EXAMPLES = {
   link: "Paste the link to any recipe page",
   paste: "Paste the ingredients and the steps",
@@ -174,8 +175,17 @@ function renderInputKind() {
   }
   say(line);
   $("generateBtn").textContent = action;
-  // A second dish only means something once there's a first.
+  $("draftBtn").textContent =
+    input.kind === "empty" && pickedKind === "describe" && !queued
+      ? "I have the recipe"
+      : "No recipe? I'll draft one";
+  // A second dish only means something once there's a first. Next to a recipe being saved,
+  // it says it's the way to a menu, not part of saving.
   $("addDishBtn").hidden = input.kind === "empty" && !queued;
+  $("addDishBtn").textContent =
+    !queued && (input.kind === "link" || input.kind === "paste")
+      ? "+ Plan it with a second dish"
+      : "+ Add a second dish";
 }
 
 // A dish for a menu, from what the box holds: a link, a pasted recipe, or a name.
@@ -283,6 +293,21 @@ function photoImage(photo, index) {
     }
   });
   return image;
+}
+
+// The draft link is a way in and, once picked, the way back out to pasting a recipe.
+function toggleDraft() {
+  if (pickedKind !== "describe") {
+    pickKind("describe");
+    return;
+  }
+  pickedKind = null;
+  pickedPill = null;
+  if (readInput($("ingredients").value).kind === "empty") {
+    $("ingredients").placeholder = DEFAULT_PLACEHOLDER;
+  }
+  $("ingredients").focus();
+  renderInputKind();
 }
 
 function pickKind(kind) {
@@ -1020,7 +1045,11 @@ async function submitGuide() {
     return;
   }
   if (!text) {
-    showError("Give me something to cook.");
+    showError(
+      pickedKind === "describe"
+        ? "Name a meal first."
+        : "Paste a recipe or a link first.",
+    );
     $("ingredients").focus();
     return;
   }
@@ -4760,6 +4789,17 @@ document.addEventListener("DOMContentLoaded", () => {
     whenDayChanged(event.target),
   );
   setupKitchen();
+  // The logo goes home. With a recipe or a plan open, home is the start of this page, which
+  // a reload of "/" never reached: it reopened what was open. A cook asks first, as
+  // "Add another recipe" does.
+  document
+    .querySelector(".site-header .brand")
+    .addEventListener("click", (event) => {
+      if (!document.body.classList.contains("has-recipe")) return;
+      event.preventDefault();
+      backToStart();
+      window.scrollTo(0, 0);
+    });
   $("ingredients").addEventListener("input", renderInputKind);
   $("photoInput").addEventListener("change", (event) => {
     const files = [...event.target.files];

@@ -24,6 +24,30 @@ assert(fs.existsSync("./index.html"), "index.html exists");
 assert(fs.existsSync("./Dockerfile"), "Dockerfile exists");
 assert(fs.existsSync("./cloudbuild.yaml"), "cloudbuild.yaml exists");
 
+const appCodeForUpdate = fs.readFileSync("./app.js", "utf8");
+
+// The copy a signed-out cook sees never calls an unkept recipe saved, draft mode has a way
+// back to pasting, the logo goes home from an open recipe, and an empty Save asks for the
+// recipe it saves.
+{
+  const app = appCodeForUpdate;
+  const guideCode = fs.readFileSync("./guide.js", "utf8");
+  assert(
+    app.includes('r.ownerUid ? ` Saved ${saved}` : " This tab only"') &&
+      app.includes("Sign in above to keep them.") &&
+      !app.includes("Not saved yet") &&
+      !guideCode.includes("Give me something to cook.") &&
+      guideCode.includes('"Paste a recipe or a link first."') &&
+      guideCode.includes("function toggleDraft()") &&
+      guideCode.includes('"I have the recipe"') &&
+      guideCode.includes('.querySelector(".site-header .brand")') &&
+      fs
+        .readFileSync("./index.html", "utf8")
+        .includes('onclick="toggleDraft()"'),
+    "signed out, nothing is called saved; drafting has a way back; the logo goes home; an empty Save asks for a recipe",
+  );
+}
+
 // The page's scripts share one global scope, so a second top-level function with the same
 // name silently replaces the first. backup.js's base64Of(bytes) once replaced guide.js's
 // base64Of(blob), and every photo of a recipe card went to the server empty.
@@ -3163,6 +3187,68 @@ assert(
         quick.steps.length === 3,
       "a three-minute pot of water becomes twelve, and everything after it moves back",
     );
+    // From a live run (a three-step tomato pasta, its boil marked 10 to 12): the model's water
+    // step and its pasta step ran in the same 12 minutes, the pasta step still said to bring
+    // the water to a boil, and the knife work said to slice the can of tomatoes.
+    const weeknight = require("./solve.js").solveChart(
+      addPrepTime({
+        steps: [
+          {
+            id: "water",
+            name: "Bring a pot of water to a boil",
+            startMinute: 0,
+            durationMinutes: 12,
+            uses: "burner",
+          },
+          {
+            id: "pasta",
+            name: "Cook spaghetti",
+            startMinute: 0,
+            durationMinutes: 12,
+            uses: "burner",
+            nudge:
+              "Bring a pot of salted water to a boil and add the spaghetti.",
+            adds: ["8 oz spaghetti"],
+          },
+          {
+            id: "sauce",
+            name: "Simmer the sauce",
+            startMinute: 0,
+            durationMinutes: 10,
+            uses: "burner",
+            adds: [
+              "1 can (14 oz) crushed tomatoes",
+              "2 cloves garlic, sliced",
+              "1 jar roasted red peppers",
+            ],
+          },
+          {
+            id: "toss",
+            name: "Toss the pasta with the sauce",
+            startMinute: 12,
+            durationMinutes: 2,
+            uses: "hands",
+            after: ["pasta", "sauce"],
+          },
+        ],
+      }),
+      require("./plan").DEFAULT_KITCHEN,
+    ).chart;
+    const wk = (id) => weeknight.steps.find((s) => s.id === id);
+    const knife = weeknight.steps.filter(
+      (s) => s.uses === "hands" && s.id !== "toss",
+    );
+    assert(
+      wk("pasta").startMinute >= wk("water").startMinute + 12 &&
+        wk("pasta").after.includes("water") &&
+        wk("pasta").nudge === "Add the spaghetti." &&
+        weeknight.steps.filter((s) => /water to a boil/.test(s.name)).length ===
+          1 &&
+        knife.length === 1 &&
+        /garlic/.test(`${knife[0].name} ${knife[0].nudge}`) &&
+        !/tomato|can\b|pepper/i.test(`${knife[0].name} ${knife[0].nudge}`),
+      "pasta waits for its pot of water and stops saying to boil it, and nothing from a can or a jar is sliced",
+    );
     // From a live run: the model made the broth wait on the noodles, so the noodles were
     // cooked first and sat for 20 minutes.
     const stuck = normalizeChart(
@@ -4429,6 +4515,19 @@ setTimeout(() => {
               bundle.status === 200 &&
               bundle.headers.get("content-type").includes("javascript"),
             "deleting an account needs a sign-in, and the Firebase bundle is served",
+          );
+          const live = await (await fetch(`${base}/api/version`)).json();
+          const worker = await (await fetch(`${base}/sw.js`)).text();
+          assert(
+            /^[0-9a-f]{12}$/.test(live.version) &&
+              worker.startsWith(
+                `const VERSION = ${JSON.stringify(live.version)};`,
+              ) &&
+              worker.includes('event.data === "version"') &&
+              appCodeForUpdate.includes("async function checkForUpdate(") &&
+              appCodeForUpdate.includes('fetch("/api/version"') &&
+              appCodeForUpdate.includes("registration.update()"),
+            "a page compares its worker's build with the live one, and a page a build behind updates at once",
           );
           const purgeBare = await fetch(`${base}/api/jobs/purge-trash`, {
             method: "POST",

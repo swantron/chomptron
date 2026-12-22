@@ -40,6 +40,13 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// The page asks which build this worker runs, to compare with /api/version.
+self.addEventListener("message", (event) => {
+  if (event.data === "version" && event.ports[0]) {
+    event.ports[0].postMessage(VERSION);
+  }
+});
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   // Recipe and plan calls (/api/*) and /mcp are POSTs: always the network, never cached.

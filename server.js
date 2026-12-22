@@ -191,10 +191,18 @@ const shellHash = require("crypto").createHash("sha256");
 for (const file of Object.values(SHELL_FILES).concat("sw.js")) {
   shellHash.update(fs.readFileSync(`${__dirname}/${file}`));
 }
+const SHELL_VERSION = shellHash.digest("hex").slice(0, 12);
 const serviceWorker =
-  `const VERSION = ${JSON.stringify(shellHash.digest("hex").slice(0, 12))};\n` +
+  `const VERSION = ${JSON.stringify(SHELL_VERSION)};\n` +
   `const SHELL = ${JSON.stringify(Object.keys(SHELL_FILES))};\n` +
   fs.readFileSync(`${__dirname}/sw.js`, "utf8");
+
+// The build that's live, for a page to compare with the one its service worker runs: a page
+// opened from an old cache finds out at once, not after the new worker downloads.
+app.get("/api/version", (req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json({ version: SHELL_VERSION });
+});
 
 app.get("/sw.js", (req, res) => {
   res.type("application/javascript");

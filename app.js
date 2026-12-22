@@ -805,7 +805,7 @@ function renderHistory(searchQuery = "") {
           ? "Try a meal name or an ingredient."
           : RecipeManager.signedIn()
             ? "Save a recipe and it's kept in your account."
-            : "Sign in above, then every recipe you save is kept.";
+            : "Recipes you open stay here until you close the tab. Sign in above to keep them.";
     empty.append(title, hint);
     historyList.append(empty);
     return;
@@ -869,7 +869,8 @@ function renderHistory(searchQuery = "") {
       month: "short",
       day: "numeric",
     });
-    time.append(badge, ` Saved ${saved}`);
+    // Signed out, nothing is saved: the list says so instead of giving it a date.
+    time.append(badge, r.ownerUid ? ` Saved ${saved}` : " This tab only");
 
     const preview = document.createElement("div");
     preview.className = "recipe-ingredients-preview";
@@ -1604,8 +1605,8 @@ function renderKeepNote() {
   if (show) {
     document.getElementById("keepNoteText").textContent =
       count === 1
-        ? "Not saved yet: this recipe lasts until you close the tab."
-        : `Not saved yet: these ${count} recipes last until you close the tab.`;
+        ? "Not kept: this recipe lasts until you close the tab."
+        : `Not kept: these ${count} recipes last until you close the tab.`;
   }
 }
 
@@ -1879,20 +1880,104 @@ function showToast(message, duration = 3000) {
 // Installable app: the service worker caches the page so it opens with no signal (saved recipes
 // and a cook in progress keep working), and the footer offers a one-tap install where the
 // browser allows it (Chrome, Edge, Android). iOS installs from Safari's Share menu.
+// Nothing a reload would lose: no recipe open, nothing typed, nothing signed out and unkept.
+function pageIdle() {
+  return (
+    !document.body.classList.contains("has-recipe") &&
+    !document.getElementById("ingredients").value.trim() &&
+    !RecipeManager.unsaved().length
+  );
+}
+
+// A line under the header while a new version is on its way, and a Reload button once it's
+// ready on a page that has something to lose.
+function showUpdateNote(text, reload) {
+  let note = document.getElementById("updateNote");
+  if (!note) {
+    note = document.createElement("p");
+    note.id = "updateNote";
+    note.className = "keep-note update-note";
+    note.setAttribute("role", "status");
+    const header = document.querySelector(".site-header");
+    header.after(note);
+  }
+  note.textContent = text;
+  if (reload) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "link-btn";
+    button.textContent = "Reload";
+    button.onclick = () => window.location.reload();
+    note.append(" ", button);
+  }
+}
+
+// The build this page's worker runs, or null from a worker too old to say.
+function workerVersion() {
+  const worker = navigator.serviceWorker.controller;
+  if (!worker) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    const timer = setTimeout(() => resolve(null), 2000);
+    channel.port1.onmessage = (event) => {
+      clearTimeout(timer);
+      resolve(event.data);
+    };
+    worker.postMessage("version", [channel.port2]);
+  });
+}
+
+// A page opened from the cache can be a build behind: the worker only notices a deploy on
+// its own schedule, then downloads the whole shell before anything changes. The page asks
+// which build is live; behind, it says so, has the browser update now, and reloads when the
+// new one is ready. An update that never arrives (a worker stuck installing) is started over
+// from a clean cache, once per live build, on a page with nothing to lose.
+async function checkForUpdate(registration) {
+  try {
+    const [running, live] = await Promise.all([
+      workerVersion(),
+      fetch("/api/version", { cache: "no-store" })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((data) => data && data.version),
+    ]);
+    if (!running || !live || running === live) return;
+    showUpdateNote("Updating chomptron…", false);
+    registration.update().catch(() => {});
+    setTimeout(async () => {
+      if (!document.getElementById("updateNote")) return;
+      if (sessionStorage.getItem("chomptron_update_reset") === live) return;
+      if (!pageIdle()) {
+        showUpdateNote("A new version of chomptron is out.", true);
+        return;
+      }
+      sessionStorage.setItem("chomptron_update_reset", live);
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((key) => key.startsWith("chomptron-shell-"))
+          .map((key) => caches.delete(key)),
+      );
+      await registration.unregister();
+      window.location.reload();
+    }, 20000);
+  } catch {
+    // Offline or no answer: the cached build is the one to use.
+  }
+}
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     // Only an update replaces an existing controller; the first install doesn't need a note
     const hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (!hadController) return;
-      // Nothing typed and no plan open: just load the new version. Otherwise ask.
-      const idle =
-        !document.body.classList.contains("has-recipe") &&
-        !document.getElementById("ingredients").value.trim();
-      if (idle) window.location.reload();
-      else showToast("Chomptron updated. Reload for the new version.", 6000);
+      if (pageIdle()) window.location.reload();
+      else showUpdateNote("A new version of chomptron is ready.", true);
     });
-    navigator.serviceWorker.register("/sw.js").catch(() => {});
+    navigator.serviceWorker
+      .register("/sw.js")
+      .then((registration) => checkForUpdate(registration))
+      .catch(() => {});
   });
 }
 
