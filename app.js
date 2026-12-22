@@ -1607,6 +1607,8 @@ function renderKeepNote() {
       count === 1
         ? "Not kept: this recipe lasts until you close the tab."
         : `Not kept: these ${count} recipes last until you close the tab.`;
+    document.getElementById("keepNoteBtn").textContent =
+      count === 1 ? "Sign in to keep it" : "Sign in to keep them";
   }
 }
 

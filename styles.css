@@ -3909,6 +3909,10 @@ body.dark-mode {
   margin: 0;
 }
 
+.shop-count {
+  margin: 0 0 8px;
+}
+
 input.have-check {
   width: 20px;
   height: 20px;

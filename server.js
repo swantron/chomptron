@@ -953,7 +953,7 @@ const CHART_SHAPE = `Return one JSON object and nothing else:
     }
   ],
   "dietNotes": ["One sentence per allergy or diet on how this plan handles it"],
-  "assumptions": ["One sentence per guess the cook should check"],
+  "assumptions": ["One sentence per guess to check, said to the cook as you: \"Check that the turkey is thawed\""],
   "dishes": [],
   "steps": [
     {

@@ -343,8 +343,10 @@ const IN_WATER =
 // The words about boiling the water, taken off a step whose water now boils in a step of its
 // own: "Bring a pot of salted water to a boil and add the spaghetti" becomes "Add the
 // spaghetti". With nothing left, the step's name says what goes in.
+// Only a clause that opens the step is taken off: "Add the spaghetti to the boiling water"
+// is already right, and taking "boiling water" out of it left "Add the 8 oz spaghetti to".
 const BOIL_CLAUSE =
-  /\b(bring|heat|get) (a |the |your )?((large|big) )?(pot|saucepan|pan) of (well[- ])?(salted )?water (up )?to (a )?(rolling |full )?boil(,| and| then|;|\.)*\s*(then )?|\bboil(ing)? (the |a pot of )?(salted )?water(,| and| then|;|\.)*\s*(then )?/i;
+  /^\s*(?:(?:bring|heat|get) (?:a |the |your )?(?:(?:large|big) )?(?:pot|saucepan|pan) of (?:well[- ])?(?:salted )?water (?:up )?to (?:a )?(?:rolling |full )?boil|boil (?:the |a pot of )?(?:salted )?water)(?:,|;|\.)?\s*(?:and |then |, then )?/i;
 
 function withoutTheBoil(step) {
   const nudge = String(step.nudge || "");
@@ -357,9 +359,39 @@ function withoutTheBoil(step) {
   return rest.charAt(0).toUpperCase() + rest.slice(1);
 }
 
+// A pot of water coming to a boil, whatever the step is called: "Boil water", or "Heat the
+// pot" with water in its words and nothing but water and salt going in.
 function isWaterStep(step) {
   const name = String(step.name || "");
-  return /\bwater\b/i.test(name) && /\bboil/i.test(name);
+  if (/\bwater\b/i.test(name) && /\bboil/i.test(name)) return true;
+  const text = `${name} ${step.nudge || ""}`;
+  const food = (Array.isArray(step.adds) ? step.adds : []).filter(
+    (add) => !/\b(salt|water)\b/i.test(String(add)),
+  );
+  return (
+    !food.length &&
+    !IN_WATER.test(name) &&
+    /\b(boil|heat)/i.test(name) &&
+    /\bwater\b/i.test(text) &&
+    /\bboil/i.test(text)
+  );
+}
+
+// A step that cooks pasta or noodles in water. Tossing, draining or plating them isn't, and
+// "reserved pasta water" in a sauce doesn't make the sauce pasta.
+function cooksInWater(step) {
+  if (stepUses(step) !== "burner" || isWaterStep(step)) return false;
+  const name = String(step.name || "");
+  if (
+    /\b(toss|combine|drain|mix|serve|plate|assemble|finish|top)\b/i.test(name)
+  ) {
+    return false;
+  }
+  const words = `${name} ${(step.adds || []).join(" ")}`.replace(
+    /\b(pasta|noodle|cooking) water\b/gi,
+    "",
+  );
+  return IN_WATER.test(words);
 }
 
 // What a line in adds needs cut, as a short name ("onion", "green onion"), or "".
@@ -612,57 +644,35 @@ function addPrepTime(raw) {
     step.handsOn = false;
     step.uses = "burner";
   });
-  // Pasta goes into water that is already boiling. A plan once had its own water step and
-  // a pasta step that didn't wait for it, so both ran in the same 12 minutes, and the pasta
-  // step still said to bring the water to a boil. Pasta with a water step that doesn't finish
-  // before it now waits on it; the solver moves it after.
-  const inWater = (step) =>
-    stepUses(step) === "burner" &&
-    !isWaterStep(step) &&
-    IN_WATER.test(`${step.name} ${(step.adds || []).join(" ")}`);
-  const boiledBefore = (step) =>
-    steps.some(
-      (other) =>
-        isWaterStep(other) &&
-        startOf(other) + num(other.durationMinutes) <= startOf(step),
-    );
+  // Pasta goes into water that is already boiling, in one pot. Live plans went wrong two
+  // ways: the model's water step and the pasta ran in the same 12 minutes (nothing linked
+  // them, so the solver put them side by side), and a water step the model named for the pot
+  // ("Heat the water") wasn't seen, so code added a second, identical one. Each pasta step
+  // now waits on a pot: the one it names, else one no other pasta uses, else its dish's. A
+  // pot is added only when its dish has none, and not for a step long enough to hold the
+  // boil as well as the cooking.
   const pots = steps.filter(isWaterStep);
-  steps
-    .filter((step) => inWater(step) && !boiledBefore(step))
+  const sameDish = (pot, step) =>
+    !pot.dish || !step.dish || pot.dish === step.dish;
+  const taken = new Set();
+  byStart()
+    .filter(cooksInWater)
     .forEach((step) => {
       const pot =
         pots.find((water) => (step.after || []).includes(water.id)) ||
-        pots.find(
-          (water) =>
-            !steps.some(
-              (other) =>
-                other !== step &&
-                inWater(other) &&
-                (other.after || []).includes(water.id),
-            ),
-        );
-      if (!pot) return;
-      step.after = [...new Set([...(step.after || []), pot.id])];
-      step.nudge = withoutTheBoil(step);
-    });
-  // Pasta with no pot at all gets one, unless its step is long enough to hold the boil as well
-  // as the cooking.
-  byStart()
-    .filter(
-      (step) =>
-        inWater(step) &&
-        num(step.durationMinutes) < WATER_MINUTES + 5 &&
-        !steps.some(
-          (other) =>
-            isWaterStep(other) && (step.after || []).includes(other.id),
-        ) &&
-        !boiledBefore(step),
-    )
-    .forEach((step) => {
+        pots.find((water) => !taken.has(water.id) && sameDish(water, step)) ||
+        pots.find((water) => sameDish(water, step));
+      if (pot) {
+        taken.add(pot.id);
+        step.after = [...new Set([...(step.after || []), pot.id])];
+        step.nudge = withoutTheBoil(step);
+        return;
+      }
+      if (num(step.durationMinutes) >= WATER_MINUTES + 5) return;
       if (steps.length >= MAX_STEPS) return;
       shiftAll(WATER_MINUTES - startOf(step));
       const id = `water-${slug(step.id || step.name, "pot")}`;
-      steps.push({
+      const added = {
         id,
         lane: step.lane || "Stovetop",
         name: "Bring a pot of water to a boil",
@@ -675,7 +685,11 @@ function addPrepTime(raw) {
         uses: "burner",
         adds: [],
         after: [],
-      });
+        dish: step.dish || "",
+      };
+      steps.push(added);
+      pots.push(added);
+      taken.add(id);
       step.after = [...new Set([...(step.after || []), id])];
       step.nudge = withoutTheBoil(step);
     });
@@ -685,13 +699,7 @@ function addPrepTime(raw) {
   // another step is waiting on them.
   const last = byStart().pop();
   steps
-    .filter(
-      (step) =>
-        step !== last &&
-        stepUses(step) === "burner" &&
-        !isWaterStep(step) &&
-        IN_WATER.test(`${step.name} ${(step.adds || []).join(" ")}`),
-    )
+    .filter((step) => step !== last && cooksInWater(step))
     .forEach((step) => {
       // Only a step that handles the noodles (draining, tossing them in sauce) really waits on
       // them. A broth "after" the noodles is the model's mistake: that wait is dropped.
@@ -766,6 +774,17 @@ function checkSchedule(raw, kitchenInput, source) {
   const chart = normalizeChart(raw, { keepBrokenAfter: true });
   const problems = checkTiming(raw, kitchenInput);
   const steps = chart.steps;
+  // One pot of water per pasta: a second, identical pot was once in the plan and in cook mode.
+  // A pot nothing waits on, next to the pot the pasta uses, is that extra pot. (A pot for
+  // potatoes or eggs has its own step waiting on it.)
+  const pots = steps.filter(isWaterStep);
+  const waitedOn = (pot) => steps.some((step) => step.after.includes(pot.id));
+  const idle = pots.filter((pot) => !waitedOn(pot));
+  if (steps.some(cooksInWater) && idle.length && idle.length < pots.length) {
+    problems.push(
+      `${idle.map((pot) => `"${pot.name}"`).join(" and ")} boil${idle.length === 1 ? "s" : ""} water that no step uses; the pasta already has its pot. Remove the extra pot of water.`,
+    );
+  }
   // A menu planned as a few big lumps can't be cooked from: each dish needs its prep, its
   // cooking and its serving as steps of their own.
   // Work on earlier days counts: rolls shaped the night before are baked in one step.
@@ -1277,11 +1296,34 @@ function normalizePrep(raw) {
   );
 }
 
+// Notes talk to the cook, not about them: "The cook should check the butter is soft" is
+// "Check the butter is soft", and "the cook's pan" is "your pan".
+function toTheCook(line) {
+  const said = line
+    .replace(
+      /^(?:the )?cooks? (?:should|needs? to|must|will need to|may want to|has to|have to) /i,
+      "",
+    )
+    .replace(/\bthe cook's\b/gi, "your")
+    .replace(
+      /\bthe cook (has|is|was|does|wants|needs|likes|prefers|owns|uses)\b/gi,
+      (_, verb) =>
+        `you ${{ has: "have", is: "are", was: "were", does: "do" }[verb.toLowerCase()] || verb.toLowerCase().replace(/s$/, "")}`,
+    )
+    .replace(
+      /\bthe cook (?:should|needs to|must|will need to)\b/gi,
+      "you should",
+    )
+    .replace(/\bthe cook\b/gi, "you");
+  return said.charAt(0).toUpperCase() + said.slice(1);
+}
+
 function normalizeNotes(raw, max) {
   const list = Array.isArray(raw) ? raw : [];
   return list
     .map((line) => cleanLine(line, 200))
     .filter(Boolean)
+    .map(toTheCook)
     .slice(0, max);
 }
 

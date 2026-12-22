@@ -175,10 +175,9 @@ function renderInputKind() {
   }
   say(line);
   $("generateBtn").textContent = action;
-  $("draftBtn").textContent =
-    input.kind === "empty" && pickedKind === "describe" && !queued
-      ? "I have the recipe"
-      : "No recipe? I'll draft one";
+  $("draftBtn").textContent = drafting()
+    ? "I have the recipe"
+    : "No recipe? I'll draft one";
   // A second dish only means something once there's a first. Next to a recipe being saved,
   // it says it's the way to a menu, not part of saving.
   $("addDishBtn").hidden = input.kind === "empty" && !queued;
@@ -295,17 +294,29 @@ function photoImage(photo, index) {
   return image;
 }
 
-// The draft link is a way in and, once picked, the way back out to pasting a recipe.
+// The draft link is a way in and, once drafting (picked, or a meal name in the box), the
+// way back out to pasting a recipe. Out of drafting, a meal name typed in the box goes: the
+// recipe goes there instead.
+function drafting() {
+  const kind = readInput($("ingredients").value).kind;
+  return (
+    !session.dishes.length &&
+    (kind === "describe" || (kind === "empty" && pickedKind === "describe"))
+  );
+}
+
 function toggleDraft() {
-  if (pickedKind !== "describe") {
+  hideError();
+  if (!drafting()) {
     pickKind("describe");
     return;
   }
+  if (readInput($("ingredients").value).kind === "describe") {
+    $("ingredients").value = "";
+  }
   pickedKind = null;
   pickedPill = null;
-  if (readInput($("ingredients").value).kind === "empty") {
-    $("ingredients").placeholder = DEFAULT_PLACEHOLDER;
-  }
+  $("ingredients").placeholder = DEFAULT_PLACEHOLDER;
   $("ingredients").focus();
   renderInputKind();
 }
@@ -317,6 +328,7 @@ function pickKind(kind) {
     $("photoInput").click();
     return;
   }
+  hideError();
   pickedKind = kind;
   pickedPill = kind;
   if (readInput($("ingredients").value).kind === "empty") {
@@ -1586,6 +1598,15 @@ function resetToStart() {
   session.batch = 1;
   session.pendingPhotos = null;
   RecipeManager.currentRecipeId = null;
+  // Home starts empty: a meal name left in the box kept the page in draft mode, with the
+  // button still saying "Draft and plan it" and the draft link doing nothing.
+  $("ingredients").value = "";
+  $("ingredients").placeholder = DEFAULT_PLACEHOLDER;
+  pickedKind = null;
+  pickedPill = null;
+  session.dishes = [];
+  renderDishes();
+  renderInputKind();
   showView("start");
   hideError();
   if (location.hash) history.replaceState(null, "", location.pathname);
@@ -3007,6 +3028,21 @@ function renderShopping(lines) {
     summary.append("You have everything.");
     return;
   }
+  const share = document.createElement("button");
+  share.type = "button";
+  share.className = "btn-secondary";
+  share.textContent = "Send the list";
+  share.addEventListener("click", () => shareShopping(need));
+  // While checking, the ticks on the recipe's own lines are the list: a second copy above
+  // them, every ingredient before the first tick, only repeated it. A count says where it
+  // stands; the list itself is shown once checking is done.
+  if (session.checking) {
+    const count = document.createElement("p");
+    count.className = "shop-count";
+    count.textContent = `Tick what you have. ${need.length} left to get.`;
+    summary.append(count, share);
+    return;
+  }
   const list = document.createElement("ul");
   list.className = "shop-list";
   need.forEach((item) => {
@@ -3014,16 +3050,7 @@ function renderShopping(lines) {
     entry.textContent = shopLine(item.line.text);
     list.append(entry);
   });
-  const share = document.createElement("button");
-  share.type = "button";
-  share.className = "btn-secondary";
-  share.textContent = "Send the list";
-  share.addEventListener("click", () => shareShopping(need));
-  summary.append(
-    `To get (${need.length}${session.checking ? ", tick what you have" : ""}):`,
-    list,
-    share,
-  );
+  summary.append(`To get (${need.length}):`, list, share);
 }
 
 function shopLine(text) {

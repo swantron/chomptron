@@ -46,6 +46,31 @@ const appCodeForUpdate = fs.readFileSync("./app.js", "utf8");
         .includes('onclick="toggleDraft()"'),
     "signed out, nothing is called saved; drafting has a way back; the logo goes home; an empty Save asks for a recipe",
   );
+  const notes = require("./plan").normalizeChart({
+    steps: [{ id: "a", name: "Toast", startMinute: 0, durationMinutes: 3 }],
+    assumptions: [
+      "The cook should check that the bread is not stale.",
+      "Make sure the cook has a thermometer.",
+      "Cook the pasta until done.",
+    ],
+  }).assumptions;
+  assert(
+    notes.join("|") ===
+      "Check that the bread is not stale.|Make sure you have a thermometer.|Cook the pasta until done." &&
+      app.includes('"Sign in to keep them"') &&
+      guideCode.includes("function drafting()") &&
+      /function resetToStart\(\) \{[\s\S]*?\$\("ingredients"\)\.value = "";[\s\S]*?pickedKind = null;/.test(
+        guideCode,
+      ) &&
+      /function toggleDraft\(\) \{\s*hideError\(\);/.test(guideCode),
+    "notes talk to the cook as you; the banner says them for several; home after a draft starts empty; switching modes clears the error",
+  );
+  assert(
+    /if \(session\.checking\) \{[\s\S]*?Tick what you have\. \$\{need\.length\} left to get\.[\s\S]*?return;\s*\}\s*const list = document\.createElement\("ul"\);/.test(
+      guideCode,
+    ),
+    "checking the ingredients counts what's left instead of listing them all again above the recipe; the list comes once checking is done",
+  );
 }
 
 // The page's scripts share one global scope, so a second top-level function with the same
@@ -3248,6 +3273,137 @@ assert(
         /garlic/.test(`${knife[0].name} ${knife[0].nudge}`) &&
         !/tomato|can\b|pepper/i.test(`${knife[0].name} ${knife[0].nudge}`),
       "pasta waits for its pot of water and stops saying to boil it, and nothing from a can or a jar is sliced",
+    );
+    // From the next live run: the model called its pot "Heat the water", so code didn't see it
+    // and added a second, identical pot, and taking "boiling water" out of "Add the 8 oz
+    // spaghetti to the boiling water" left "Add the 8 oz spaghetti to".
+    const pipeline = (steps) =>
+      require("./solve.js").solveChart(
+        addPrepTime({ steps }),
+        require("./plan").DEFAULT_KITCHEN,
+      ).chart;
+    const pastaSauce = () => ({
+      id: "sauce",
+      name: "Simmer the sauce",
+      startMinute: 0,
+      durationMinutes: 10,
+      uses: "burner",
+      adds: ["1 can (14 oz) crushed tomatoes", "1/2 cup reserved pasta water"],
+    });
+    const pastaToss = () => ({
+      id: "toss",
+      name: "Combine pasta and sauce",
+      startMinute: 12,
+      durationMinutes: 2,
+      uses: "burner",
+      after: ["pasta", "sauce"],
+    });
+    const named = pipeline([
+      {
+        id: "heat",
+        name: "Heat the water",
+        startMinute: 0,
+        durationMinutes: 12,
+        uses: "burner",
+        nudge: "Bring a large pot of salted water to a boil.",
+        adds: ["1 tbsp salt"],
+      },
+      {
+        id: "pasta",
+        name: "Cook spaghetti",
+        startMinute: 0,
+        durationMinutes: 12,
+        uses: "burner",
+        nudge:
+          "Add the 8 oz spaghetti to the boiling water and cook 12 minutes.",
+        adds: ["8 oz spaghetti"],
+      },
+      pastaSauce(),
+      pastaToss(),
+    ]);
+    const bare = pipeline([
+      {
+        id: "pasta",
+        name: "Cook spaghetti",
+        startMinute: 0,
+        durationMinutes: 12,
+        uses: "burner",
+        nudge: "Bring a pot of salted water to a boil, then add the spaghetti.",
+        adds: ["8 oz spaghetti"],
+      },
+      pastaSauce(),
+      pastaToss(),
+    ]);
+    const potsIn = (chart) =>
+      chart.steps.filter(
+        (s) => /water/i.test(s.name) && /boil|heat/i.test(s.name),
+      );
+    const of = (chart, id) => chart.steps.find((s) => s.id === id);
+    assert(
+      potsIn(named).length === 1 &&
+        of(named, "pasta").after.includes("heat") &&
+        of(named, "pasta").startMinute >= 12 &&
+        of(named, "pasta").nudge ===
+          "Add the 8 oz spaghetti to the boiling water and cook 12 minutes." &&
+        potsIn(bare).length === 1 &&
+        of(bare, "pasta").nudge === "Add the spaghetti." &&
+        of(bare, "sauce").startMinute + of(bare, "sauce").durationMinutes ===
+          of(bare, "pasta").startMinute + of(bare, "pasta").durationMinutes &&
+        checkSchedule(named, require("./plan").DEFAULT_KITCHEN).length === 0 &&
+        checkSchedule(bare, require("./plan").DEFAULT_KITCHEN).length === 0,
+      "one pot of water whatever the model calls it, the pasta step keeps its own words, reserved pasta water doesn't make a sauce pasta, and the sauce is done with the pasta",
+    );
+    const twoPots = pipeline([
+      {
+        id: "w1",
+        name: "Boil water for pasta",
+        startMinute: 0,
+        durationMinutes: 12,
+        uses: "burner",
+      },
+      {
+        id: "pasta",
+        name: "Cook spaghetti",
+        startMinute: 12,
+        durationMinutes: 10,
+        uses: "burner",
+        after: ["w1"],
+        adds: ["8 oz spaghetti"],
+      },
+      {
+        id: "w2",
+        name: "Boil water for potatoes",
+        startMinute: 0,
+        durationMinutes: 12,
+        uses: "burner",
+      },
+      {
+        id: "potatoes",
+        name: "Boil potatoes",
+        startMinute: 12,
+        durationMinutes: 15,
+        uses: "burner",
+        after: ["w2"],
+        adds: ["1 lb potatoes"],
+      },
+    ]);
+    const extraPot = {
+      ...twoPots,
+      steps: [
+        ...twoPots.steps,
+        {
+          ...of(twoPots, "w1"),
+          id: "w3",
+          name: "Bring a pot of water to a boil",
+        },
+      ],
+    };
+    assert(
+      checkSchedule(twoPots, require("./plan").DEFAULT_KITCHEN).length === 0 &&
+        checkSchedule(extraPot, require("./plan").DEFAULT_KITCHEN).some((p) =>
+          /no step uses/.test(p),
+        ),
+      "a pot for the potatoes is fine; a pot nothing uses, next to the pasta's, goes back to the model as a problem",
     );
     // From a live run: the model made the broth wait on the noodles, so the noodles were
     // cooked first and sat for 20 minutes.
