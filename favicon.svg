@@ -1,18 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- The small mark, for tabs and the header: the app icon's face, with the hat cropped so the face fills the tile. -->
+  <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
   <rect width="512" height="512" rx="112" fill="#f97316"/>
-  <path fill="#f7f2eb" d="M118 214C64 216 30 184 34 144 38 104 76 82 116 94 112 70 124 50 148 44 166 22 206 10 244 10 294 10 334 22 354 42 376 40 392 56 390 78 432 66 472 90 476 130 480 170 446 200 394 200L164 216Z"/>
-  <rect x="134" y="210" width="240" height="62" rx="8" fill="#f7f2eb" transform="rotate(-2.2 254 241)"/>
-  <rect x="172" y="222" width="16" height="38" rx="5" fill="#14100d" transform="rotate(-2.2 180 241)"/>
-  <rect x="218" y="220" width="16" height="38" rx="5" fill="#14100d" transform="rotate(-2.2 226 239)"/>
-  <rect x="272" y="218" width="16" height="38" rx="5" fill="#14100d" transform="rotate(-2.2 280 237)"/>
-  <rect x="322" y="216" width="16" height="38" rx="5" fill="#14100d" transform="rotate(-2.2 330 235)"/>
-  <path fill="#14100d" d="M128 276L376 270 398 456q3 20-18 20L120 478q-22 0-18-22z"/>
-  <rect x="146" y="298" width="94" height="82" rx="18" fill="#f7f2eb"/>
-  <rect x="264" y="304" width="94" height="82" rx="18" fill="#f7f2eb"/>
-  <circle cx="190" cy="344" r="22" fill="#14100d"/>
-  <circle cx="318" cy="350" r="22" fill="#14100d"/>
-  <path fill="#f7f2eb" d="M154 406L348 398 354 442 148 450Z"/>
-  <path fill="#14100d" d="M202 404L218 403 220 447 204 448Z"/>
-  <path fill="#14100d" d="M248 402L264 401 266 445 250 446Z"/>
-  <path fill="#14100d" d="M296 400L312 399 314 443 298 444Z"/>
+  <g clip-path="url(#tile)">
+    <path fill="#f7f2eb" d="M96 150C70 150 52 130 56 104 60 78 84 64 110 70 112 40 140 22 172 26 192 0 232-10 268-6 306-2 334 14 344 34 372 26 402 40 408 66 436 62 460 84 456 112 452 138 430 150 404 150Z"/>
+  </g>
+  <rect x="104" y="140" width="304" height="62" rx="10" fill="#f7f2eb" transform="rotate(-2 256 171)"/>
+  <rect x="168" y="154" width="24" height="34" rx="6" fill="#14100d" transform="rotate(-2 180 171)"/>
+  <rect x="244" y="152" width="24" height="34" rx="6" fill="#14100d" transform="rotate(-2 256 169)"/>
+  <rect x="320" y="150" width="24" height="34" rx="6" fill="#14100d" transform="rotate(-2 332 167)"/>
+  <path fill="#14100d" d="M100 210L412 202 432 446q3 26-24 26L104 474q-26 0-22-26z"/>
+  <rect x="124" y="238" width="124" height="108" rx="26" fill="#f7f2eb"/>
+  <rect x="268" y="232" width="124" height="108" rx="26" fill="#f7f2eb"/>
+  <circle cx="186" cy="292" r="32" fill="#14100d"/>
+  <circle cx="330" cy="286" r="32" fill="#14100d"/>
+  <path fill="#f7f2eb" d="M138 376L378 368 384 436 132 444Z"/>
+  <path fill="#14100d" d="M206 372L228 371 231 442 209 443Z"/>
+  <path fill="#14100d" d="M284 370L306 369 309 440 287 441Z"/>
 </svg>
