@@ -217,7 +217,7 @@ body { margin: 0; font: 17px/1.55 "Source Sans 3", system-ui, sans-serif; color:
 main { max-width: 760px; margin: 0 auto; padding: 24px 20px 60px; }
 a { color: var(--accent); }
 .brand { display: flex; align-items: center; gap: 10px; font-family: "Newsreader", Georgia, serif; font-weight: 600; text-decoration: none; font-size: 1.35rem; color: var(--text); }
-.brand i { width: 36px; height: 36px; background: var(--text); -webkit-mask: url("/logo-mark.svg") center / contain no-repeat; mask: url("/logo-mark.svg") center / contain no-repeat; }
+.brand i { width: 36px; height: 36px; background: url("/favicon.svg") center / contain no-repeat; }
 h1 { font-family: "Newsreader", Georgia, serif; font-weight: 600; font-size: 2.15rem; line-height: 1.15; margin: 28px 0 12px; letter-spacing: -0.03em; }
 h2 { margin: 36px 0 12px; font-family: "Newsreader", Georgia, serif; font-weight: 600; font-size: 1.4rem; }
 .facts { color: var(--muted); font-weight: 600; }
@@ -306,7 +306,7 @@ main { max-width: 760px; margin: 0 auto; padding: 24px 20px 60px; }
 a { color: var(--accent); }
 h1 { font-family: "Newsreader", Georgia, serif; font-weight: 600; letter-spacing: -0.03em; }
 .brand { display: flex; align-items: center; gap: 10px; font-family: "Newsreader", Georgia, serif; font-weight: 600; text-decoration: none; font-size: 1.35rem; color: var(--text); }
-.brand i { width: 36px; height: 36px; background: var(--text); -webkit-mask: url("/logo-mark.svg") center / contain no-repeat; mask: url("/logo-mark.svg") center / contain no-repeat; }
+.brand i { width: 36px; height: 36px; background: url("/favicon.svg") center / contain no-repeat; }
 li { margin-bottom: 18px; }
 li p { margin: 4px 0 0; color: var(--muted); }
 </style>

@@ -4688,15 +4688,13 @@ body {
   gap: 10px;
 }
 
-/* The drawn mark, in the text color: one file for dark and light. */
+/* The app icon, same mark as the phone screen. */
 .brand-logo {
   display: block;
   flex: 0 0 auto;
   width: 40px;
   height: 40px;
-  background-color: var(--primary-text);
-  -webkit-mask: url("/logo-mark.svg") center / contain no-repeat;
-  mask: url("/logo-mark.svg") center / contain no-repeat;
+  background: url("/favicon.svg") center / contain no-repeat;
 }
 
 .brand-name {
