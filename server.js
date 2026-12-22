@@ -262,6 +262,11 @@ app.get("/privacy", (req, res) => {
   res.sendFile(__dirname + "/privacy.html");
 });
 
+app.get("/terms", (req, res) => {
+  res.set("Cache-Control", "public, max-age=3600");
+  res.sendFile(__dirname + "/terms.html");
+});
+
 // The sitemap is built from the example pages (plan-pages.js), so a new one can't be left out.
 app.get("/sitemap.xml", (req, res) => {
   res.set("Cache-Control", "public, max-age=3600");
@@ -376,6 +381,63 @@ app.post("/api/account/delete", async (req, res) => {
       }),
     );
     res.status(500).json({ error: "Deleting didn't finish. Try again." });
+  }
+});
+
+// Emptying Recently deleted (trash.js). Cloud Scheduler calls this once a day with a
+// Google-signed token for the jobs account; the service is public, so the server checks the
+// token itself.
+const { purgeTrash } = require("./trash");
+const JOB_AUDIENCE = "https://chomptron.com/api/jobs/purge-trash";
+const JOB_ACCOUNT =
+  process.env.JOB_ACCOUNT || "chomptron-jobs@chomptron.iam.gserviceaccount.com";
+let jobTokens = null;
+async function fromJobAccount(req) {
+  const header = String(req.headers.authorization || "");
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  if (!token) return false;
+  if (!jobTokens) {
+    const { OAuth2Client } = require("google-auth-library");
+    jobTokens = new OAuth2Client();
+  }
+  try {
+    const ticket = await jobTokens.verifyIdToken({
+      idToken: token,
+      audience: JOB_AUDIENCE,
+    });
+    const claims = ticket.getPayload() || {};
+    return claims.email === JOB_ACCOUNT && claims.email_verified === true;
+  } catch {
+    return false;
+  }
+}
+
+app.post("/api/jobs/purge-trash", async (req, res) => {
+  if (!(await fromJobAccount(req))) return res.status(401).end();
+  try {
+    const { db, storage } = admin();
+    const purged = await purgeTrash({
+      db,
+      bucket: storage.bucket(PHOTO_BUCKET),
+    });
+    console.log(
+      JSON.stringify({
+        severity: "INFO",
+        message: "chomptron trash purged",
+        event: "trash_purged",
+        purged,
+      }),
+    );
+    res.json({ purged });
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        severity: "ERROR",
+        message: "Trash purge failed",
+        code: error && error.code,
+      }),
+    );
+    res.status(500).end();
   }
 });
 

@@ -4229,6 +4229,21 @@ assert(
   "the public site has a privacy page",
 );
 {
+  const terms = fs.readFileSync("./terms.html", "utf8");
+  assert(
+    serverCode.includes('app.get("/terms"') &&
+      html.includes('href="/terms"') &&
+      html.includes('class="account-terms"') &&
+      require("./plan-pages").sitemapXml().includes("/terms") &&
+      terms.includes(
+        '<link rel="canonical" href="https://chomptron.com/terms"',
+      ) &&
+      terms.includes("Back up all") &&
+      terms.includes("with a thermometer"),
+    "the public site has a terms page, linked from the footer and from sign-in",
+  );
+}
+{
   const privacy = fs.readFileSync("./privacy.html", "utf8");
   assert(
     privacy.includes("Only you can read them") &&
@@ -4414,6 +4429,19 @@ setTimeout(() => {
               bundle.status === 200 &&
               bundle.headers.get("content-type").includes("javascript"),
             "deleting an account needs a sign-in, and the Firebase bundle is served",
+          );
+          const purgeBare = await fetch(`${base}/api/jobs/purge-trash`, {
+            method: "POST",
+          });
+          const purgeForged = await fetch(`${base}/api/jobs/purge-trash`, {
+            method: "POST",
+            headers: { Authorization: "Bearer not-a-google-token" },
+          });
+          assert(
+            purgeBare.status === 401 &&
+              purgeForged.status === 401 &&
+              require("./trash").TRASH_DAYS === 30,
+            "emptying the trash takes only the jobs account's token, and keeps a deleted recipe 30 days (the emulator test runs the purge itself)",
           );
           const ham = await (await fetch(`${base}/plans/christmas-ham`)).text();
           const index = await (await fetch(`${base}/plans`)).text();

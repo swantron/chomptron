@@ -9,7 +9,7 @@
     "format": "prettier --write .",
     "lint": "eslint .",
     "vendor": "node scripts/build-firebase.mjs",
-    "test:rules": "firebase emulators:exec --only firestore,storage --project demo-chomptron \"node --test rules-tests/rules.test.js\"",
+    "test:rules": "firebase emulators:exec --only firestore,storage --project demo-chomptron \"node --test rules-tests/rules.test.js rules-tests/purge.test.js\"",
     "emulators": "firebase emulators:start --only auth,firestore,storage --project demo-chomptron",
     "deploy:rules": "scripts/deploy-rules.sh"
   },
@@ -22,6 +22,7 @@
     "@swantron/otel-bootstrap": "^0.1.0",
     "express": "^5.0.0",
     "firebase-admin": "^14.7.0",
+    "google-auth-library": "^11.4.1",
     "zod": "^4.6.5"
   },
   "engines": {

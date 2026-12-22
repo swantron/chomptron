@@ -5253,6 +5253,16 @@ button.account-send:hover:not(:disabled) {
   color: var(--secondary-text);
 }
 
+.account-terms {
+  margin: 12px 0 0;
+  font-size: 0.85em;
+  color: var(--secondary-text);
+}
+
+.account-terms a {
+  color: inherit;
+}
+
 .account-message.is-error {
   color: var(--error-color, #f87171);
 }

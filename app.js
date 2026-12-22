@@ -979,7 +979,7 @@ function deleteHistoryRecipe(id, card) {
   askInPage(
     card,
     saved
-      ? `Delete ${name}? It goes to Recently deleted, where you can bring it back.${open ? " It's open on screen, so it closes." : ""}`
+      ? `Delete ${name}? It goes to Recently deleted, where you can bring it back for 30 days.${open ? " It's open on screen, so it closes." : ""}`
       : `Close ${name}? It wasn't saved, so it's gone for good.${open ? " It's open on screen, so it closes too." : ""}`,
     saved ? "Delete" : "Close it",
     "Keep it",
@@ -1000,7 +1000,7 @@ function renderTrash(list) {
   const head = document.createElement("p");
   head.className = "empty-hint trash-head";
   head.textContent = RecipeManager.trash.length
-    ? "Deleted recipes stay here, notes and all, until you bring them back."
+    ? "Deleted recipes stay here for 30 days, notes and all. Bring one back before then, or it's gone for good."
     : "Nothing deleted.";
   const back = document.createElement("button");
   back.type = "button";
