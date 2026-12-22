@@ -168,7 +168,7 @@ function bytesOf(base64) {
   return bytes;
 }
 
-function base64Of(bytes) {
+function base64OfBytes(bytes) {
   let binary = "";
   for (let i = 0; i < bytes.length; i += 0x8000) {
     binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
@@ -495,7 +495,7 @@ async function readBackup(bytes) {
         mimeType: /^image\/(jpeg|png|webp)$/.test(photo.mimeType)
           ? photo.mimeType
           : "image/jpeg",
-        data: base64Of(byName.get(photo.path)),
+        data: base64OfBytes(byName.get(photo.path)),
       }));
     if (images.length) photos.set(record.id, images);
   });

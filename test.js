@@ -24,6 +24,34 @@ assert(fs.existsSync("./index.html"), "index.html exists");
 assert(fs.existsSync("./Dockerfile"), "Dockerfile exists");
 assert(fs.existsSync("./cloudbuild.yaml"), "cloudbuild.yaml exists");
 
+// The page's scripts share one global scope, so a second top-level function with the same
+// name silently replaces the first. backup.js's base64Of(bytes) once replaced guide.js's
+// base64Of(blob), and every photo of a recipe card went to the server empty.
+{
+  const page = fs.readFileSync("./index.html", "utf8");
+  const scripts = [...page.matchAll(/<script src="([^"]+)"/g)]
+    .map((m) => m[1])
+    .filter((src) => !src.startsWith("vendor/") && !/^https?:/.test(src));
+  const declared = {};
+  for (const src of scripts) {
+    const code = fs.readFileSync(`./${src}`, "utf8");
+    const names = code.matchAll(
+      /^(?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)|^(?:const|let|var|class)\s+([A-Za-z_$][\w$]*)/gm,
+    );
+    for (const m of names) {
+      const name = m[1] || m[2];
+      (declared[name] = declared[name] || []).push(src);
+    }
+  }
+  const clashes = Object.entries(declared)
+    .filter(([, files]) => files.length > 1)
+    .map(([name, files]) => `${name} (${files.join(", ")})`);
+  assert(
+    scripts.length >= 8 && clashes.length === 0,
+    `no two page scripts declare the same top-level name${clashes.length ? `: ${clashes.join("; ")}` : ""}`,
+  );
+}
+
 // Package dependencies test
 console.log("\nDependency Tests:");
 const pkg = require("./package.json");
