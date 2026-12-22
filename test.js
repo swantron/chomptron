@@ -71,6 +71,21 @@ const appCodeForUpdate = fs.readFileSync("./app.js", "utf8");
     ),
     "checking the ingredients counts what's left instead of listing them all again above the recipe; the list comes once checking is done",
   );
+  const serverForPhotos = fs.readFileSync("./server.js", "utf8");
+  assert(
+    guideCode.includes("function addPhotoPage()") &&
+      /const earlier =\s*addingPage && session\.fromPhoto/.test(guideCode) &&
+      guideCode.includes("lastPage.saved.push(") &&
+      serverForPhotos.includes(
+        'start a handwritten one with \\"Handwritten: \\"',
+      ) === false &&
+      serverForPhotos.includes(
+        'start a handwritten one with "Handwritten: "',
+      ) &&
+      serverForPhotos.includes("add a last line OTHERS:") &&
+      /if \(!text \|\| \/\^NO_RECIPE/.test(serverForPhotos),
+    "a cookbook page: the next page is added to the ones read and read with them, its notes and handwriting are kept, and the other recipes on it are offered until saved",
+  );
 }
 
 // The page's scripts share one global scope, so a second top-level function with the same

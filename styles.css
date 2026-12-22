@@ -4039,6 +4039,15 @@ button.book-add-text:hover {
   color: var(--secondary-text);
 }
 
+.photo-check #addPageBtn {
+  margin-top: 4px;
+}
+
+.other-recipes {
+  margin: 6px 0 0;
+  font-size: 0.92rem;
+}
+
 .book-source,
 .book-hint,
 .book-scale,

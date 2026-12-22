@@ -350,12 +350,21 @@
             >A pasted recipe or a recipe link</label
           >
           <!-- After a photo is read: the photo beside the text, to check before it's saved. -->
+          <p id="otherRecipes" class="other-recipes" hidden></p>
           <div id="photoCheck" class="photo-check" hidden>
             <div id="photoThumbs" class="photo-thumbs"></div>
             <p class="photo-check-note">
               Check the words against the photo before you save. [?] is a word I
               couldn't read. The photo is kept with the recipe.
             </p>
+            <button
+              type="button"
+              id="addPageBtn"
+              class="link-btn"
+              onclick="addPhotoPage()"
+            >
+              + Add the next page
+            </button>
           </div>
           <ol
             id="dishList"
@@ -373,7 +382,7 @@
                A photo is the one way in that isn't typing. -->
           <div class="box-links">
             <button type="button" class="kind-pill" data-kind="photo">
-              Photo of the card
+              Photo of the recipe
             </button>
             <button
               type="button"

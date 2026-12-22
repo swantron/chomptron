@@ -271,6 +271,7 @@ function renderPhotoCheck() {
     $("photoThumbs").replaceChildren();
     return;
   }
+  $("addPageBtn").hidden = photos.length >= MAX_PHOTOS;
   if ($("photoThumbs").childElementCount === photos.length) return;
   $("photoThumbs").replaceChildren(
     ...photos.map((photo, index) => photoImage(photo, index)),
@@ -325,6 +326,8 @@ function pickKind(kind) {
   // A photo isn't typed into the box: it opens the camera or the photo library, and what
   // chomptron reads from it lands in the box as a pasted recipe.
   if (kind === "photo") {
+    // A new recipe's photos; a picker closed after "Add the next page" mustn't leave that on.
+    addingPage = false;
     $("photoInput").click();
     return;
   }
@@ -384,26 +387,53 @@ async function shrinkPhoto(file) {
   return { mimeType: file.type, data: await base64Of(file) };
 }
 
+// A recipe that runs onto the next page: a phone's camera takes one photo at a time, so the
+// next page is added to the ones already read, and all of them are read again together, in
+// order, so the steps carry on across the page turn.
+let addingPage = false;
+
+function addPhotoPage() {
+  addingPage = true;
+  $("photoInput").click();
+}
+
 async function readPhotos(fileList) {
   const files = [...fileList].filter((file) => file.type.startsWith("image/"));
+  const earlier =
+    addingPage && session.fromPhoto ? session.pendingPhotos || [] : [];
+  addingPage = false;
   if (!files.length) return;
-  if (files.length > MAX_PHOTOS) {
+  if (earlier.length + files.length > MAX_PHOTOS) {
     showError(`Up to ${MAX_PHOTOS} photos of one recipe.`);
     return;
   }
+  if (!earlier.length) lastPage = null;
+  let images;
+  try {
+    images = [...earlier, ...(await Promise.all(files.map(shrinkPhoto)))];
+  } catch (error) {
+    showError(error.message || "I couldn't read that photo.");
+    return;
+  }
+  await sendPhotos(images, "");
+}
+
+// The photos to the reader; want is another recipe on the same page, picked from the list
+// the last read gave ("This page also has...").
+async function sendPhotos(images, want) {
   hideError();
   $("loadingIndicator").classList.remove("hidden");
-  $("loadingIndicator").querySelector("p").textContent =
-    files.length > 1
-      ? `Reading the recipe from ${files.length} photos.`
+  $("loadingIndicator").querySelector("p").textContent = want
+    ? `Reading ${want} from the photo.`
+    : images.length > 1
+      ? `Reading the recipe from ${images.length} photos.`
       : "Reading the recipe from your photo.";
   $("generateBtn").disabled = true;
   try {
-    const images = await Promise.all(files.map(shrinkPhoto));
     const response = await fetch("/api/recipe/read", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ images }),
+      body: JSON.stringify(want ? { images, want } : { images }),
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.success) {
@@ -418,11 +448,14 @@ async function readPhotos(fileList) {
     session.fromPhoto = true;
     session.pendingPhotos = images;
     $("photoThumbs").replaceChildren();
+    renderOtherRecipes(images, Array.isArray(data.others) ? data.others : []);
     renderInputKind();
     say(
       data.cutOff
-        ? "The photos stop partway through the steps. Add a photo of the rest, or type it in below."
-        : "Here's the recipe from your photo. Check the words against it, then save it.",
+        ? "The photo stops partway through the steps. Add the next page, or type the rest in below."
+        : images.length > 1
+          ? `Here's the recipe from ${images.length} photos. Check the words against them, then save it.`
+          : "Here's the recipe from your photo. Check the words against it, then save it.",
     );
     $("ingredients").focus();
     $("ingredients").setSelectionRange(0, 0);
@@ -433,6 +466,51 @@ async function readPhotos(fileList) {
     $("loadingIndicator").classList.add("hidden");
     $("generateBtn").disabled = false;
   }
+}
+
+// A cookbook page with two recipes: the reader writes out the bigger one and names the rest,
+// and each name reads that one from the same photos instead. The page stays in memory after
+// a save, so home offers the rest of it without another photo; the next photo replaces it.
+let lastPage = null;
+
+// Titles as the reader might write them twice: "Pecan Pie" and "pecan pie." match.
+function sameTitle(title) {
+  return String(title || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function renderOtherRecipes(images, others) {
+  const saved = lastPage && lastPage.images === images ? lastPage.saved : [];
+  lastPage = others.length ? { images, others, saved } : null;
+  showOtherRecipes();
+}
+
+function showOtherRecipes() {
+  const box = $("otherRecipes");
+  box.replaceChildren();
+  const others = lastPage
+    ? lastPage.others.filter(
+        (title) => !lastPage.saved.includes(sameTitle(title)),
+      )
+    : [];
+  box.hidden = !others.length;
+  if (!others.length) return;
+  const { images } = lastPage;
+  const label = document.createElement("span");
+  label.textContent = session.fromPhoto
+    ? "This page also has:"
+    : "Also on the last page you read:";
+  box.append(label);
+  others.forEach((title) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "link-btn";
+    button.textContent = title;
+    button.addEventListener("click", () => sendPhotos(images, title));
+    box.append(" ", button);
+  });
 }
 
 // A screenshot pasted or dropped into the box is read like a picked photo.
@@ -1172,6 +1250,7 @@ async function saveBookFromBox(input) {
     };
   }
   const photos = book.kind === "photo" ? session.pendingPhotos : null;
+  if (photos && lastPage) lastPage.saved.push(sameTitle(text.split("\n")[0]));
   const source = input.kind === "link" ? input.url : text.slice(0, 200);
   clearBox();
   // Words around a link ("for 6 on Sunday") are for the cook, not the recipe.
@@ -1186,6 +1265,7 @@ function clearBox() {
   $("ingredients").value = "";
   session.fromPhoto = false;
   session.pendingPhotos = null;
+  showOtherRecipes();
   renderInputKind();
 }
 
@@ -1607,6 +1687,7 @@ function resetToStart() {
   session.dishes = [];
   renderDishes();
   renderInputKind();
+  showOtherRecipes();
   showView("start");
   hideError();
   if (location.hash) history.replaceState(null, "", location.pathname);

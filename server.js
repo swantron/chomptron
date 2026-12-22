@@ -1553,7 +1553,7 @@ const MAX_IMAGES = 4;
 const MAX_IMAGE_CHARS = 4 * 1024 * 1024;
 const READ_PROMPT = `These images are photos or screenshots of one recipe: a cookbook page, a recipe card (maybe handwritten), or a screenshot of a recipe site, app or post. The images can be pages of the same recipe, in order.
 Write the recipe out as plain text with no markdown: the title on the first line; the yield if it says one; a line "Ingredients" and then each ingredient on its own line starting with "- ", with its amount; a line "Steps" and then each step on its own line, numbered "1." and so on. Keep every amount, time, temperature and "until" check as written. Copy the recipe; don't fix it, convert it or add to it.
-Leave out everything that isn't the recipe: ads, comments, page numbers, the story before it. If the images hold more than one recipe, write out the one that takes up the most space. When a word can't be read, write [?] in its place.
+Keep what the cook wrote about the recipe: after the steps, a line "Notes" and then each note on its own line, as written. Notes are the book's tips and variations, a line or two above the recipe about who it's from, and anything written by hand on the page (a margin note, a crossed-out amount, "double the topping!"); start a handwritten one with "Handwritten: ". If the page numbers show, add a last note "Pages 112-113" (or "Page 112"). Leave out everything else: ads, comments, and a long story before a recipe on a website or blog. If the images hold more than one recipe, write out the one that takes up the most space, and add a last line OTHERS: with the other recipes' titles, separated by " | ". When a word can't be read, write [?] in its place.
 If the recipe is cut off (the steps stop partway because the images end), write out what is there and add a last line: CUT_OFF
 If there is no recipe in the images, reply with only NO_RECIPE.`;
 
@@ -1574,24 +1574,50 @@ async function recipeFromImages(body, { req, spend }) {
     }
     return { inlineData: { mimeType, data } };
   });
+  // "Read the other one": a page with two recipes, read again for the one the cook picked.
+  const want = String((body && body.want) || "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 120);
+  const prompt = want
+    ? `${READ_PROMPT}\nWrite out the recipe titled "${want.replace(/"/g, "'")}", not the biggest one, and list the others after OTHERS: as before.`
+    : READ_PROMPT;
   spend();
-  const text = String(
-    await generateContentWithRetry([{ text: READ_PROMPT }, ...parts], 2),
+  let text = String(
+    await generateContentWithRetry([{ text: prompt }, ...parts], 2),
   ).trim();
+  // The last lines can say CUT_OFF and OTHERS: in either order.
+  const lines = text.split("\n");
+  let others = [];
+  let cutOff = false;
+  for (;;) {
+    const last = (lines[lines.length - 1] || "").trim();
+    const listed = last.match(/^OTHERS:\s*(.*)$/);
+    if (listed) {
+      others = listed[1]
+        .split("|")
+        .map((title) => title.replace(/\s+/g, " ").trim().slice(0, 120))
+        .filter((title) => title && !/^none$/i.test(title))
+        .slice(0, 4);
+    } else if (last === "CUT_OFF") {
+      cutOff = true;
+    } else if (last) {
+      break;
+    }
+    lines.pop();
+  }
+  text = lines.join("\n").trim();
   if (!text || /^NO_RECIPE\b/.test(text)) {
     throw inputError(
       "I couldn't find a recipe in that photo. Try a closer, sharper shot of the ingredients and steps.",
     );
   }
-  const cutOff = /(^|\n)\s*CUT_OFF\s*$/.test(text);
-  logEvent(req, "recipe_read", { images: images.length, cutOff });
-  return {
-    recipe: text
-      .replace(/\n?\s*CUT_OFF\s*$/, "")
-      .trim()
-      .slice(0, 24000),
+  logEvent(req, "recipe_read", {
+    images: images.length,
     cutOff,
-  };
+    others: others.length,
+  });
+  return { recipe: text.slice(0, 24000), cutOff, others };
 }
 
 // A menu: several recipes, links or named dishes cooked in one kitchen for one meal. One
@@ -1772,11 +1798,11 @@ app.post("/api/plan/translate", async (req, res) => {
 
 app.post(READ_PATH, express.json({ limit: "17mb" }), async (req, res) => {
   try {
-    const { recipe, cutOff } = await recipeFromImages(req.body, {
+    const { recipe, cutOff, others } = await recipeFromImages(req.body, {
       req,
       spend: () => checkRestBudget(req),
     });
-    res.json({ success: true, recipe, cutOff });
+    res.json({ success: true, recipe, cutOff, others });
   } catch (error) {
     logEvent(req, "read_failed", {
       status: error.status || 500,
