@@ -305,12 +305,12 @@ app.get("/ready", (req, res) => {
 // event and a few flags are logged, never what anyone typed. Watchtron's synthetic probes
 // are left out so they don't count as cooks.
 const eventCounts = {};
-function logEvent(req, event, fields = {}) {
+function logEvent(req, event, fields = {}, severity = "INFO") {
   if (req.headers["x-synthetic-run-id"]) return;
   eventCounts[event] = (eventCounts[event] || 0) + 1;
   console.log(
     JSON.stringify({
-      severity: "INFO",
+      severity,
       message: `chomptron event ${event}`,
       event,
       ...fields,
@@ -450,9 +450,21 @@ const CLIENT_EVENTS = new Set([
   "example_opened",
   "recipe_saved",
   "recipe_shared",
+  "save_failed",
 ]);
 // How far a cook got before it was left, in quarters of its steps.
 const LEFT_PROGRESS = new Set(["0-25", "25-50", "50-75", "75-99"]);
+// A save the account refused (cloud.js): what was being saved and Firebase's error code. It's
+// logged at WARNING, which the "chomptron: saves failing" alert policy watches.
+const SAVE_PARTS = new Set(["recipe", "plan", "trash", "setting", "photo"]);
+function saveFailure(body) {
+  const where = String((body && body.where) || "");
+  const code = String((body && body.code) || "");
+  return {
+    where: SAVE_PARTS.has(where) ? where : "other",
+    code: /^[a-z0-9/_-]{1,60}$/.test(code) ? code : "other",
+  };
+}
 const eventHits = new Map();
 app.post("/api/event", (req, res) => {
   const type = String((req.body && req.body.type) || "");
@@ -464,6 +476,10 @@ app.post("/api/event", (req, res) => {
     eventHits.set(ip, { count: 1, start: now });
   } else if (++hit.count > 60) {
     return res.status(429).end();
+  }
+  if (type === "save_failed") {
+    logEvent(req, type, saveFailure(req.body), "WARNING");
+    return res.status(204).end();
   }
   const progress = String((req.body && req.body.progress) || "");
   logEvent(

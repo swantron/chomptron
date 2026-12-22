@@ -303,6 +303,40 @@ const Cloud = (() => {
     }
   }
 
+  // A save that failed is told to the server, which alerts on it: what was being saved and
+  // Firebase's error code, nothing of the recipe. Once per kind of failure per page, so a
+  // broken save doesn't send one for every change.
+  const reported = new Set();
+  function reportFailure(where, error) {
+    const code = String((error && error.code) || "unknown").slice(0, 60);
+    const key = `${where}:${code}`;
+    if (reported.has(key)) return;
+    reported.add(key);
+    const body = JSON.stringify({ type: "save_failed", where, code });
+    try {
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(
+          "/api/event",
+          new Blob([body], { type: "application/json" }),
+        );
+        return;
+      }
+      fetch("/api/event", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+        keepalive: true,
+      }).catch(() => {});
+    } catch {
+      // Reporting is best effort; the person already sees the failure.
+    }
+  }
+
+  function failed(where, error, id) {
+    reportFailure(where, error);
+    notify({ type: "write-failed", error, id });
+  }
+
   function start() {
     if (fb || !window.ChompFirebase) return Boolean(fb);
     fb = window.ChompFirebase;
@@ -563,7 +597,7 @@ const Cloud = (() => {
       sent.set(id, fields);
       stored.add(id);
       fb.setDoc(ref, { ...doc, updatedAt: fb.serverTimestamp() }).catch(
-        (error) => notify({ type: "write-failed", error, id }),
+        (error) => failed("recipe", error, id),
       );
       if (photos.length) uploadPhotos(id, photos);
     } else {
@@ -579,7 +613,7 @@ const Cloud = (() => {
         }
         args.push("updatedAt", fb.serverTimestamp());
         fb.updateDoc(ref, ...args).catch((error) =>
-          notify({ type: "write-failed", error, id }),
+          failed("recipe", error, id),
         );
       }
     }
@@ -591,7 +625,7 @@ const Cloud = (() => {
         state,
         by: uid,
         updatedAt: fb.serverTimestamp(),
-      }).catch((error) => notify({ type: "write-failed", error, id }));
+      }).catch((error) => failed("plan", error, id));
     }
   }
 
@@ -602,7 +636,7 @@ const Cloud = (() => {
     fb.updateDoc(ref, {
       deleted: back ? null : { at: Date.now(), by: user.uid },
       updatedAt: fb.serverTimestamp(),
-    }).catch((error) => notify({ type: "write-failed", error, id }));
+    }).catch((error) => failed("trash", error, id));
   }
 
   function saveSetting(name, value) {
@@ -610,7 +644,10 @@ const Cloud = (() => {
     fb.updateDoc(fb.doc(db, "boxes", user.uid), {
       [name]: JSON.stringify(value),
       updatedAt: fb.serverTimestamp(),
-    }).catch((error) => console.warn(`Saving ${name}:`, error.code || error));
+    }).catch((error) => {
+      console.warn(`Saving ${name}:`, error.code || error);
+      reportFailure("setting", error);
+    });
   }
 
   // ---------- Photos ----------
@@ -632,21 +669,34 @@ const Cloud = (() => {
     let done = 0;
     for (let index = 0; index < images.length; index++) {
       const image = images[index];
+      const photoRef = fb.ref(storage, CloudModel.photoPath(uid, id, index));
       try {
-        await fb.uploadString(
-          fb.ref(storage, CloudModel.photoPath(uid, id, index)),
-          image.data,
-          "base64",
-          { contentType: image.mimeType || "image/jpeg" },
-        );
+        await fb.uploadString(photoRef, image.data, "base64", {
+          contentType: image.mimeType || "image/jpeg",
+        });
         done++;
       } catch (error) {
-        // Already there: a photo is written once, so a second upload is refused.
-        if (error && error.code === "storage/unauthorized") done++;
-        else console.warn("Photo upload:", error.code || error);
+        // A photo is written once, so a second upload is refused. But App Check, a photo over
+        // the size limit and a lost sign-in are refused with the same code: it's only done if
+        // the photo is there.
+        if (await photoStored(photoRef)) {
+          done++;
+        } else {
+          console.warn("Photo upload:", error.code || error);
+          reportFailure("photo", error);
+        }
       }
     }
     if (done === images.length) PhotoStore.markUploaded(id);
+  }
+
+  async function photoStored(photoRef) {
+    try {
+      await fb.getMetadata(photoRef);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   async function uploadWaitingPhotos() {

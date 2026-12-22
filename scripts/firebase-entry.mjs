@@ -37,6 +37,7 @@ export {
   ref,
   uploadString,
   getBytes,
+  getMetadata,
 } from "firebase/storage";
 export {
   initializeAppCheck,

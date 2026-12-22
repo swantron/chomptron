@@ -4476,6 +4476,31 @@ setTimeout(() => {
               !("progress" in lines[1]),
             "a left cook is counted with how far it got, and an odd value is dropped",
           );
+          const failLog = [];
+          console.log = (line) => failLog.push(String(line));
+          const failure = (where, code) =>
+            fetch(`${base}/api/event`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ type: "save_failed", where, code }),
+            });
+          const real = await failure("photo", "storage/unauthorized");
+          const junk = await failure("Grandma's biscuits", "<b>bad code</b>");
+          console.log = log;
+          const fails = failLog
+            .filter((line) => line.includes('"save_failed"'))
+            .map((line) => JSON.parse(line));
+          assert(
+            real.status === 204 &&
+              junk.status === 204 &&
+              fails.length === 2 &&
+              fails.every((line) => line.severity === "WARNING") &&
+              fails[0].where === "photo" &&
+              fails[0].code === "storage/unauthorized" &&
+              fails[1].where === "other" &&
+              fails[1].code === "other",
+            "a failed save is logged at WARNING with where and its code, and anything else becomes 'other'",
+          );
           // An assistant's own steps are timed with no model call.
           const call = await fetch(`${base}/mcp`, {
             method: "POST",
