@@ -1318,6 +1318,19 @@ function toTheCook(line) {
   return said.charAt(0).toUpperCase() + said.slice(1);
 }
 
+// "Check that you have bread" repeats the ingredient list right below it; it isn't a guess.
+// A tool ("Make sure you have a thermometer") isn't on that list, so it stays.
+const HAVE_IT =
+  /^(?:check|make sure|confirm)(?: that)? you(?:'ve| have| got| bought)\b/i;
+
+function asksForIngredient(line, products) {
+  if (!HAVE_IT.test(line)) return false;
+  const said = line.toLowerCase();
+  return products.some(
+    (product) => product.name && said.includes(product.name.toLowerCase()),
+  );
+}
+
 function normalizeNotes(raw, max) {
   const list = Array.isArray(raw) ? raw : [];
   return list
@@ -1461,7 +1474,9 @@ function normalizeChart(raw, options = {}) {
     products,
     prep: normalizePrep(raw && raw.prep),
     dietNotes: normalizeNotes(raw && raw.dietNotes, 6),
-    assumptions: normalizeNotes(raw && raw.assumptions, 6),
+    assumptions: normalizeNotes(raw && raw.assumptions, 6).filter(
+      (line) => !asksForIngredient(line, products),
+    ),
     dishes,
     steps,
     source,

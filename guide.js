@@ -132,10 +132,7 @@ let savePickKey = "";
 function renderSavePick(kind) {
   const box = $("shelfPick");
   const show =
-    !session.dishes.length &&
-    kind !== "describe" &&
-    !(kind === "empty" && pickedKind === "describe") &&
-    (kind !== "empty" || RecipeManager.getRecipes().length > 0);
+    !session.dishes.length && kind !== "describe" && kind !== "empty";
   const key = JSON.stringify([show, savingShelf(), allShelves()]);
   if (key === savePickKey) return;
   savePickKey = key;
@@ -209,9 +206,18 @@ function renderInputKind() {
   }
   say(line);
   $("generateBtn").textContent = action;
-  $("draftBtn").textContent = drafting()
+  // Nothing to save, nothing to press: Save shows once the box has something (or a menu
+  // is waiting to be planned).
+  $("generateBtn").hidden = input.kind === "empty" && !queued;
+  const draft = drafting();
+  $("draftBtn").textContent = draft
     ? "I have the recipe"
     : "No recipe? I'll draft one";
+  // A draft starts from the meal's name: a photo of a recipe isn't a way into one.
+  document.querySelector(".entry-photo").hidden = draft;
+  $("ingredientsLabel").textContent = draft
+    ? "The meal to draft a recipe for"
+    : "A pasted recipe or a recipe link";
   // A second dish only means something once there's a first. Next to a recipe being saved,
   // it says it's the way to a menu, not part of saving.
   $("addDishBtn").hidden = input.kind === "empty" && !queued;
@@ -996,6 +1002,7 @@ function showRecipe() {
     session.request.payload &&
     session.request.payload.tweaks;
   $("tweaksInput").value = planned || "";
+  tweaksOpen = false;
   showView("recipe");
   renderBook();
   window.scrollTo({ top: 0 });
@@ -1739,7 +1746,9 @@ function resetToStart() {
   showOtherRecipes();
   showView("start");
   hideError();
-  if (location.hash) history.replaceState(null, "", location.pathname);
+  // Home has no link of its own: an ?example= left in the address would reopen it on reload.
+  if (location.hash || location.search)
+    history.replaceState(null, "", location.pathname);
   window.scrollTo({ top: 0 });
   $("ingredients").focus();
 }
@@ -2154,11 +2163,18 @@ function renderPrep() {
     top.append(box, text);
     row.append(top);
     const at = ChompPlan.prepAt(chart, item);
-    if (!item.done && at && at < now) {
+    // Started early: a job planned for after the clock started has no time of its own
+    // any more. It was due before cooking, so it's due now.
+    const overtaken =
+      cooking && session.startedAt && at && at > new Date(session.startedAt);
+    if (overtaken) when.textContent = "Before cooking";
+    if (!item.done && at && (at < now || overtaken)) {
       row.classList.add("is-past");
       const late = document.createElement("span");
       late.className = "prep-late";
-      late.textContent = "This time has passed. Do it now.";
+      late.textContent = overtaken
+        ? "The clock started before this. Do it now."
+        : "This time has passed. Do it now.";
       row.append(late);
     }
     if (item.detail && !item.done) {
@@ -2308,12 +2324,20 @@ function renderBookSource(book) {
   }
 }
 
-// The original beside the copy: the card's photos, or for the example, the card itself.
+// The original beside the copy: the card's photos, for the example the card itself, and for
+// a pasted or copied recipe the text as it came in, without your marks.
 function renderOriginal(book) {
   const figure = $("bookOriginal");
+  figure.classList.remove("is-text");
   if (book.kind === "example") {
     figure.hidden = false;
     $("bookPhotos").replaceChildren(exampleCard(bookLines()));
+    return;
+  }
+  if (book.kind === "paste" || book.kind === "link") {
+    figure.hidden = false;
+    figure.classList.add("is-text");
+    $("bookPhotos").replaceChildren(textOriginal(book));
     return;
   }
   if (book.kind !== "photo" || !session.id) {
@@ -2336,6 +2360,25 @@ function renderOriginal(book) {
   $("bookPhotos").replaceChildren(
     ...session.photos.map((photo, index) => photoImage(photo, index)),
   );
+}
+
+// A text original folds on a phone, where it would print the recipe a second time down the
+// page; beside the copy on a wider screen it starts open.
+function textOriginal(book) {
+  const fold = document.createElement("details");
+  fold.className = "original-fold";
+  fold.dataset.recipe = session.id || "";
+  const before = $("bookPhotos").querySelector(".original-fold");
+  fold.open =
+    before && before.dataset.recipe === fold.dataset.recipe
+      ? before.open
+      : window.matchMedia("(min-width: 601px)").matches;
+  const summary = document.createElement("summary");
+  summary.textContent = book.url
+    ? `The original, as copied from ${siteOf(book.url)}`
+    : "The original, as you pasted it";
+  fold.append(summary, exampleCard(bookLines()));
+  return fold;
 }
 
 let addEditing = null;
@@ -2646,12 +2689,23 @@ function glanceStep(lines, index) {
 
 // The button under the recipe: cook it with the clock, open the plan it has, or get back to
 // a cook under way. A plan made before the latest marks or steps offers to plan again.
+// "For this cook" stays folded behind a link until it's opened or has something in it.
+let tweaksOpen = false;
+
+function openTweaks() {
+  tweaksOpen = true;
+  renderCookIt();
+  $("tweaksInput").focus();
+}
+
 function renderCookIt() {
   if (!session.book) return;
   const button = $("cookItBtn");
   const planned = $("bookPlanned");
   const cooking = session.stage === "cook" && session.chart;
-  $("tweaksRow").hidden = Boolean(cooking);
+  const open = tweaksOpen || Boolean($("tweaksInput").value.trim());
+  $("tweaksRow").hidden = Boolean(cooking) || !open;
+  $("tweaksToggle").hidden = Boolean(cooking) || open;
   planned.replaceChildren();
   if (cooking) {
     button.textContent = "Back to the cook";
@@ -2661,9 +2715,7 @@ function renderCookIt() {
   if (!session.chart) {
     button.textContent = "Cook it";
     planned.hidden = false;
-    planned.append(
-      "I'll time every step to your kitchen and when you eat. Made it before? The recipe and your marks may be all you need.",
-    );
+    planned.append("I'll time every step to your kitchen.");
     return;
   }
   const changed =
@@ -3392,6 +3444,9 @@ function updateRecipeFavorite() {
     session.id &&
     RecipeManager.getRecipes().find((item) => item.id === session.id);
   button.hidden = !record;
+  // The example isn't in Your recipes: nothing to star, and nothing of yours to share yet.
+  $("recipeShareBtn").hidden =
+    !record && Boolean(session.book) && session.book.kind === "example";
   const on = Boolean(record && record.favorite);
   button.textContent = on ? "★ Favorite" : "☆ Favorite";
   button.setAttribute("aria-pressed", on ? "true" : "false");
@@ -3803,59 +3858,61 @@ function yieldText(chart) {
     : `Makes ${said}, ${batchWords(factor).toLowerCase()} batch`;
 }
 
+// When you eat leads, large; when to start is next; the batch and the length are plain facts
+// after them. Four equal pills read as four equal questions.
 function renderClockLine() {
   const chart = session.chart;
   const span = ChompPlan.spanMinutes(chart);
-  const parts = [
+  const facts = [
     yieldText(chart) ||
-      `${chart.servings} servings${chart.ask.people ? " (assumed)" : ""}`,
+      `${chart.servings} ${chart.servings === 1 ? "serving" : "servings"}${chart.ask.people ? " (assumed)" : ""}`,
   ];
+  let eat = "";
+  let start = "";
   if (session.stage === "cook") {
-    const start = new Date(session.startedAt);
+    const began = new Date(session.startedAt);
     const minute = nowMinute();
-    const plate = atMinute(start, span);
-    // Started off the plan's own clock: one chip says dinner moved, not two equal facts.
-    const serve = ChompPlan.serveDate(chart, start);
+    const plate = atMinute(began, span);
+    // Started off the plan's own clock: say dinner moved, not two equal facts.
+    const serve = ChompPlan.serveDate(chart, began);
     const moved = chart.mealAt && serve && Math.abs(serve - plate) > 5 * 60000;
-    parts.push(
+    start =
       minute < 0
-        ? `starts ${dayTimeLabel(start)}`
-        : `${ChompPlan.formatDuration(minute)} in`,
-      moved
-        ? `eat around ${dayTimeLabel(plate)}, moved from ${dayTimeLabel(serve)}`
-        : `eat around ${dayTimeLabel(plate)}`,
-    );
+        ? `starts ${dayTimeLabel(began)}`
+        : `${ChompPlan.formatDuration(minute)} in`;
+    eat = moved
+      ? `eat around ${dayTimeLabel(plate)}, moved from ${dayTimeLabel(serve)}`
+      : `eat around ${dayTimeLabel(plate)}`;
   } else {
-    parts.push(`${ChompPlan.formatDuration(span)} of cooking`);
+    facts.push(`${ChompPlan.formatDuration(span)} of cooking`);
     if (needsDay(chart)) {
-      if (chart.serveAt)
-        parts.push(`eat at ${timeLabel(chart.serveAt)} on the day`);
+      if (chart.serveAt) eat = `eat at ${timeLabel(chart.serveAt)} on the day`;
     } else {
       const now = new Date();
       const serve = ChompPlan.serveDate(chart, now);
       if (serve) {
-        const start = suggestedFrom(chart);
-        if (start < now - 60000) {
-          parts.push(
-            "start now",
-            `eat around ${dayTimeLabel(atMinute(now, span))}`,
-          );
+        const from = suggestedFrom(chart);
+        if (from < now - 60000) {
+          start = "start now";
+          eat = `eat around ${dayTimeLabel(atMinute(now, span))}`;
         } else {
-          parts.push(
-            `start ${dayTimeLabel(start)}`,
-            `eat ${dayTimeLabel(serve)}`,
-          );
+          start = `start ${dayTimeLabel(from)}`;
+          eat = `eat ${dayTimeLabel(serve)}`;
         }
       }
     }
   }
+  const piece = (text, kind) => {
+    const part = document.createElement("span");
+    part.className = kind;
+    part.textContent = text.charAt(0).toUpperCase() + text.slice(1);
+    return part;
+  };
   const clock = $("chartClock");
   clock.replaceChildren(
-    ...parts.map((text) => {
-      const chip = document.createElement("span");
-      chip.textContent = text.charAt(0).toUpperCase() + text.slice(1);
-      return chip;
-    }),
+    ...(eat ? [piece(eat, "clock-eat")] : []),
+    ...(start ? [piece(start, "clock-start")] : []),
+    piece(facts.join(" · "), "clock-facts"),
   );
 }
 
@@ -4047,7 +4104,7 @@ function renderChart() {
 
   const keys = [];
   if (!cooking && steps.some((step) => slack[step.id] === 0)) {
-    keys.push("Outlined bars set dinner time.");
+    keys.push("An outlined step can't run late without moving dinner.");
   }
   if (fit.folds.length) {
     keys.push("Hatched breaks are long waits, drawn short.");
@@ -4711,6 +4768,12 @@ function renderActions() {
   primary.classList.toggle("is-early", !cooking && !soon);
   primary.textContent = soon ? "Start cooking now" : "Start the clock early";
   primary.onclick = cooking ? null : beginCook;
+  // Planning, the way to start sits under the clock line, not after the whole chart. Cooking,
+  // Shift and We're eating stay under the chart they act on.
+  const actions = document.querySelector("#chartPanel .recipe-actions");
+  const anchor = cooking ? document.querySelector(".new-plan") : $("whenPanel");
+  if (actions.nextElementSibling !== anchor)
+    anchor.parentElement.insertBefore(actions, anchor);
   document.querySelector(".new-plan").textContent =
     cooking && !finished() ? "Leave this cook" : "Add another recipe";
 }
@@ -4991,7 +5054,11 @@ document.addEventListener("DOMContentLoaded", () => {
       backToStart();
       window.scrollTo(0, 0);
     });
-  $("ingredients").addEventListener("input", renderInputKind);
+  // Changing what's in the box answers the last error (a blocked link replaced by another).
+  $("ingredients").addEventListener("input", () => {
+    hideError();
+    renderInputKind();
+  });
   $("photoInput").addEventListener("change", (event) => {
     const files = [...event.target.files];
     event.target.value = "";
@@ -5043,8 +5110,12 @@ document.addEventListener("DOMContentLoaded", () => {
   showSeasonal();
   const params = new URLSearchParams(location.search);
   const example = params.get("example");
-  if (example && !location.hash) openExample(example);
-  else if (
+  // The roast chicken is also the recipe on the home page: a link to it opens that recipe,
+  // the same as "Open the example", with its plan behind Cook it.
+  if (example && !location.hash) {
+    if (example === "roast-chicken") openRecipeExample();
+    else openExample(example);
+  } else if (
     !location.hash &&
     !params.has("ingredients") &&
     !params.has("recipe")

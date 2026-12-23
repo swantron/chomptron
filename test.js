@@ -88,6 +88,27 @@ const appCodeForUpdate = fs.readFileSync("./app.js", "utf8");
   );
 }
 
+// "Check that you have bread" sat right above a shopping list with bread on it. A guess about
+// a tool stays; one that only repeats an ingredient goes. One serving is one serving.
+{
+  const chart = require("./plan").normalizeChart({
+    servings: 1,
+    products: [{ name: "bread", amount: "2 slices" }],
+    steps: [{ id: "a", name: "Toast", startMinute: 0, durationMinutes: 3 }],
+    assumptions: [
+      "Check that you have bread.",
+      "Make sure the cook has a thermometer.",
+    ],
+  });
+  const text = require("./plan-text").planText(chart, "https://chomptron.com/");
+  assert(
+    chart.assumptions.join("|") === "Make sure you have a thermometer." &&
+      text.includes("1 serving ·") &&
+      !text.includes("1 servings"),
+    "a check that only repeats an ingredient is dropped, a tool check stays, and one serving isn't plural",
+  );
+}
+
 // The page's scripts share one global scope, so a second top-level function with the same
 // name silently replaces the first. backup.js's base64Of(bytes) once replaced guide.js's
 // base64Of(blob), and every photo of a recipe card went to the server empty.

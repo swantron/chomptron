@@ -68,7 +68,7 @@ function planText(chart, link) {
       ? scale.factor && scale.factor !== 1
         ? `${scale.factor} times the recipe's batch`
         : "The recipe's own batch"
-      : `${chart.servings} servings${chart.ask.people ? " (assumed)" : ""}`;
+      : `${chart.servings} ${chart.servings === 1 ? "serving" : "servings"}${chart.ask.people ? " (assumed)" : ""}`;
   lines.push(`${amount} · ${formatDuration(span)} of cooking`);
   if (mealMs !== null) {
     lines.push(

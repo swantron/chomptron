@@ -333,9 +333,8 @@
           <div class="start-hero">
             <h1>Keep the recipe. Notate it. Share it. Make it.</h1>
             <p class="start-sub">
-              The original stays as printed, with your notes beside it and a log
-              of every time you've made it. Share it with its source, or cook it
-              step by step on a clock.
+              The original stays as printed. Your notes go beside it, and the
+              clock runs the cook.
             </p>
           </div>
           <div class="bot-say">
@@ -353,7 +352,7 @@
             hidden
             aria-label="Photos or screenshots of a recipe"
           />
-          <label for="ingredients" class="visually-hidden"
+          <label for="ingredients" id="ingredientsLabel" class="visually-hidden"
             >A pasted recipe or a recipe link</label
           >
           <!-- After a photo is read: the photo beside the text, to check before it's saved. -->
@@ -379,18 +378,41 @@
             aria-label="Dishes on the menu"
             hidden
           ></ol>
-          <textarea
-            id="ingredients"
-            aria-describedby="sourceLabel"
-            placeholder="Paste a recipe, or a link to one"
-            rows="4"
-          ></textarea>
-          <!-- Pasting or typing needs no button: the box reads a link or a recipe by itself.
-               A photo is the one way in that isn't typing. -->
+          <!-- One control for every way in: paste or type a link in the box, or take a photo.
+               The box reads a link or a recipe by itself; Save shows once there's something
+               to save. -->
+          <div class="entry">
+            <textarea
+              id="ingredients"
+              aria-describedby="sourceLabel"
+              placeholder="Paste a recipe, or a link to one"
+              rows="3"
+            ></textarea>
+            <div class="entry-bar">
+              <button
+                type="button"
+                class="kind-pill entry-photo"
+                data-kind="photo"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"
+                  />
+                  <circle cx="12" cy="13" r="3" />
+                </svg>
+                Photo of a recipe
+              </button>
+              <button
+                id="generateBtn"
+                type="button"
+                onclick="submitGuide()"
+                hidden
+              >
+                Save the recipe
+              </button>
+            </div>
+          </div>
           <div class="box-links">
-            <button type="button" class="kind-pill" data-kind="photo">
-              Photo of the recipe
-            </button>
             <button
               type="button"
               id="draftBtn"
@@ -410,9 +432,6 @@
             </button>
           </div>
           <p id="shelfPick" class="shelf-pick" hidden></p>
-          <button id="generateBtn" type="button" onclick="submitGuide()">
-            Save the recipe
-          </button>
           <div id="errorMessage" class="error hidden" role="alert"></div>
           <div
             id="loadingIndicator"
@@ -444,8 +463,8 @@
             </button>
           </div>
           <!-- One holiday at most, in its season (guide.js shows it); the rest are on /plans. -->
+          <p class="example-kicker">Whole meals, drafted and timed</p>
           <p class="example-links">
-            <span class="example-kicker">Whole meals, drafted and timed</span>
             <button
               type="button"
               class="link-btn"
@@ -463,13 +482,6 @@
               onclick="openExample('new-years-eve')"
             >
               New Year's Eve for two
-            </button>
-            <button
-              type="button"
-              class="link-btn"
-              onclick="openExample('roast-chicken')"
-            >
-              Roast chicken
             </button>
             <button
               type="button"
@@ -536,7 +548,12 @@
               >
                 ☆ Favorite
               </button>
-              <button type="button" class="share-btn" onclick="shareRecipe()">
+              <button
+                type="button"
+                id="recipeShareBtn"
+                class="share-btn"
+                onclick="shareRecipe()"
+              >
                 Share
               </button>
             </div>
@@ -544,6 +561,42 @@
           <p id="bookSource" class="book-source"></p>
           <p id="shelfLine" class="shelf-line" hidden></p>
           <p id="nextTime" class="next-time" hidden></p>
+          <!-- Cook it is the point of the page, so it's in view before the recipe. A change
+               for this cook folds away until it's wanted. -->
+          <div class="cook-it">
+            <button id="cookItBtn" type="button" onclick="cookIt()">
+              Cook it
+            </button>
+            <p id="bookPlanned" class="book-planned" hidden></p>
+            <button
+              type="button"
+              id="tweaksToggle"
+              class="link-btn"
+              onclick="openTweaks()"
+            >
+              + A change for this cook
+            </button>
+            <label id="tweaksRow" class="tweaks-row" for="tweaksInput" hidden>
+              <span class="tweaks-label">For this cook</span>
+              <input
+                id="tweaksInput"
+                type="text"
+                maxlength="300"
+                autocomplete="off"
+                enterkeyhint="go"
+                placeholder="Optional: what changes this time"
+              />
+            </label>
+            <div
+              id="cookItLoading"
+              class="loading hidden"
+              role="status"
+              aria-live="polite"
+            >
+              <img src="/chomptron_192x192.png" alt="" class="loading-bot" />
+              <p>Timing every step.</p>
+            </div>
+          </div>
           <div id="recipeGlance" class="recipe-glance" hidden>
             <p id="glanceMade" class="glance-made"></p>
             <div class="glance-batch">
@@ -600,8 +653,8 @@
                 Just the numbers
               </button>
               <p class="book-hint">
-                Tap a time, a temperature or an amount to write yours beside it.
-                The printed one stays. ✎ adds a note to a line.
+                Tap a highlighted number to write yours beside it. ✎ adds a
+                note.
               </p>
             </div>
             <figure id="bookOriginal" class="book-original" hidden>
@@ -620,32 +673,6 @@
               >
                 + A step of your own
               </button>
-            </div>
-          </div>
-          <div class="cook-it">
-            <label id="tweaksRow" class="tweaks-row" for="tweaksInput">
-              <span class="tweaks-label">For this cook</span>
-              <input
-                id="tweaksInput"
-                type="text"
-                maxlength="300"
-                autocomplete="off"
-                enterkeyhint="go"
-                placeholder="Optional: spicy, vegan, tofu for chicken"
-              />
-            </label>
-            <p id="bookPlanned" class="book-planned" hidden></p>
-            <button id="cookItBtn" type="button" onclick="cookIt()">
-              Cook it
-            </button>
-            <div
-              id="cookItLoading"
-              class="loading hidden"
-              role="status"
-              aria-live="polite"
-            >
-              <img src="/chomptron_192x192.png" alt="" class="loading-bot" />
-              <p>Timing every step.</p>
             </div>
           </div>
           <section class="cook-log" aria-labelledby="cookLogHead">
