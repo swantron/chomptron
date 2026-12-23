@@ -755,12 +755,32 @@ function renderHistory(searchQuery = "") {
     filtered = recipes.filter((r) => r.favorite);
   }
 
+  renderShelfFilter();
+  if (shelfFilter) {
+    filtered = filtered.filter((r) =>
+      shelfFilter === NO_SHELF
+        ? !cleanShelf(r.shelf)
+        : cleanShelf(r.shelf) === shelfFilter,
+    );
+    // A cookbook's shelf reads in the book's order; recipes with no page go after, by name.
+    if (shelfFilter !== NO_SHELF) {
+      filtered = [...filtered].sort(
+        (a, b) =>
+          (bookPage(a) ?? Infinity) - (bookPage(b) ?? Infinity) ||
+          cleanRecipeName(a.recipeName).localeCompare(
+            cleanRecipeName(b.recipeName),
+          ),
+      );
+    }
+  }
+
   // Apply search filter
   if (searchQuery) {
     const query = searchQuery.toLowerCase();
     filtered = filtered.filter(
       (r) =>
         r.recipeName.toLowerCase().includes(query) ||
+        cleanShelf(r.shelf).toLowerCase().includes(query) ||
         r.ingredients.toLowerCase().includes(query) ||
         r.recipe.toLowerCase().includes(query) ||
         // A word from the book finds it ("buttermilk", "Aunt Jo").
@@ -874,14 +894,177 @@ function renderHistory(searchQuery = "") {
 
     const preview = document.createElement("div");
     preview.className = "recipe-ingredients-preview";
-    // A recipe says where it's from; a draft or a menu shows what was asked for.
-    const source = r.book ? recipeOrigin(r.book) : r.ingredients || "";
+    // A recipe says where it's kept, or where it's from; a draft or a menu shows what was
+    // asked for.
+    const page = bookPage(r);
+    const source = cleanShelf(r.shelf)
+      ? `${cleanShelf(r.shelf)}${page ? `, page ${page}` : ""}`
+      : r.book
+        ? recipeOrigin(r.book)
+        : r.ingredients || "";
     preview.textContent =
       source.length > 60 ? source.substring(0, 60) + "..." : source;
 
     item.append(header, time, preview);
     historyList.append(item);
   });
+}
+
+// ---------- Shelves ----------
+// A shelf is where a recipe is kept, like the cookbook it came from ("Mom's cookbook"). It's a
+// field of the recipe, apart from its text, so the recipe stays as printed. A shelf is there
+// while a recipe is on it, or while it's picked for saving.
+const SHELF_KEY = "chomptron_shelf";
+const NEW_SHELF = "\u0000new";
+const NO_SHELF = "\u0000none";
+let shelfFilter = "";
+
+function cleanShelf(name) {
+  return String(name || "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 60);
+}
+
+function savingShelf() {
+  try {
+    return cleanShelf(localStorage.getItem(SHELF_KEY));
+  } catch {
+    return "";
+  }
+}
+
+function setSavingShelf(name) {
+  try {
+    if (name) localStorage.setItem(SHELF_KEY, name);
+    else localStorage.removeItem(SHELF_KEY);
+  } catch {
+    // Private browsing: the pick lasts until the page reloads.
+  }
+}
+
+function allShelves() {
+  const names = new Set(
+    RecipeManager.getRecipes()
+      .map((r) => cleanShelf(r.shelf))
+      .filter(Boolean),
+  );
+  if (savingShelf()) names.add(savingShelf());
+  return [...names].sort((a, b) => a.localeCompare(b));
+}
+
+// The page a recipe is on in its book, from the photo reader's "Page 112" or "Pages 112-113".
+function bookPage(record) {
+  const text = record && record.book ? String(record.book.text || "") : "";
+  const found = text.match(/^\s*(?:pages?|p\.)\s*(\d{1,4})\b/im);
+  return found ? Number(found[1]) : null;
+}
+
+// Pick a shelf, or start a new one typed in place (no browser prompt, which blocks the page).
+function shelfPicker(current, onPick, label) {
+  const wrap = document.createElement("span");
+  wrap.className = "shelf-picker";
+  const option = (value, text) => {
+    const entry = document.createElement("option");
+    entry.value = value;
+    entry.textContent = text;
+    return entry;
+  };
+  const shelves = allShelves();
+  if (current && !shelves.includes(current)) shelves.push(current);
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", label);
+  select.append(
+    option("", "No shelf"),
+    ...shelves.map((name) => option(name, name)),
+    option(NEW_SHELF, "New shelf…"),
+  );
+  select.value = current || "";
+  const form = document.createElement("span");
+  form.className = "shelf-new";
+  form.hidden = true;
+  const input = document.createElement("input");
+  input.type = "text";
+  input.maxLength = 60;
+  input.placeholder = "Like Mom's cookbook";
+  input.setAttribute("aria-label", "New shelf name");
+  const add = document.createElement("button");
+  add.type = "button";
+  add.className = "btn-secondary";
+  add.textContent = "Add";
+  const cancel = document.createElement("button");
+  cancel.type = "button";
+  cancel.className = "link-btn";
+  cancel.textContent = "Cancel";
+  const close = () => {
+    form.hidden = true;
+    select.hidden = false;
+    select.value = current || "";
+    select.focus();
+  };
+  const finish = () => {
+    const name = cleanShelf(input.value);
+    if (!name) {
+      input.focus();
+      return;
+    }
+    onPick(name);
+  };
+  add.addEventListener("click", finish);
+  cancel.addEventListener("click", close);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      finish();
+    } else if (event.key === "Escape") {
+      close();
+    }
+  });
+  select.addEventListener("change", () => {
+    if (select.value === NEW_SHELF) {
+      select.hidden = true;
+      form.hidden = false;
+      input.focus();
+      return;
+    }
+    onPick(select.value);
+  });
+  form.append(input, " ", add, " ", cancel);
+  wrap.append(select, form);
+  return wrap;
+}
+
+// The list's shelf switch: every recipe, one shelf (in page order), or those on none.
+function renderShelfFilter() {
+  const select = document.getElementById("shelfFilter");
+  const shelves = allShelves().filter((name) =>
+    RecipeManager.getRecipes().some((r) => cleanShelf(r.shelf) === name),
+  );
+  if (
+    shelfFilter &&
+    shelfFilter !== NO_SHELF &&
+    !shelves.includes(shelfFilter)
+  ) {
+    shelfFilter = "";
+  }
+  select.hidden = !shelves.length;
+  const option = (value, text) => {
+    const entry = document.createElement("option");
+    entry.value = value;
+    entry.textContent = text;
+    return entry;
+  };
+  select.replaceChildren(
+    option("", "Every shelf"),
+    ...shelves.map((name) => option(name, name)),
+    option(NO_SHELF, "Not on a shelf"),
+  );
+  select.value = shelfFilter;
+}
+
+function pickShelfFilter(select) {
+  shelfFilter = select.value;
+  renderHistory(document.getElementById("historySearch").value);
 }
 
 function recipeOrigin(book) {
@@ -894,7 +1077,7 @@ function recipeOrigin(book) {
   const from = site
     ? `From ${site}`
     : book.kind === "photo"
-      ? "From a photo of the card"
+      ? "From a photo"
       : book.kind === "example"
         ? "The example"
         : "Pasted in";

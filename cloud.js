@@ -108,6 +108,9 @@ const CloudModel = (() => {
       have: Array.isArray(record.have) ? record.have : [],
       // A star is personal, even in a shared box.
       starredBy: record.favorite ? { [uid]: true } : {},
+      // Where it's kept, like the cookbook it came from. Apart from the text, which stays
+      // as printed.
+      shelf: String(record.shelf || "").slice(0, 60),
       batch: record.batch || 1,
       stats: {
         cooks: cooks.length,
@@ -188,6 +191,7 @@ const CloudModel = (() => {
       recipeName: doc.name || "Untitled Recipe",
       timestamp: new Date(doc.createdAt || Number(id) || 0).toISOString(),
       favorite: Boolean(doc.starredBy && doc.starredBy[uid]),
+      shelf: typeof doc.shelf === "string" ? doc.shelf : "",
       rating: extra.rating || 0,
       servingSize: extra.servingSize || null,
       dietaryPreferences: extra.dietaryPreferences || {},

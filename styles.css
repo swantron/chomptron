@@ -5303,3 +5303,51 @@ button.account-delete {
   font-size: 0.88em;
   color: var(--secondary-text);
 }
+
+/* Shelves: a picker above Save, on a recipe's page, and in Your recipes. */
+.shelf-pick,
+.shelf-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 0.92rem;
+  color: var(--secondary-text);
+}
+
+.shelf-picker {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.shelf-picker select,
+.shelf-filter,
+.shelf-new input {
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--control-bg);
+  color: var(--primary-text);
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.shelf-new input {
+  width: 14em;
+  max-width: 100%;
+}
+
+.shelf-new .btn-secondary {
+  width: auto;
+  margin: 0;
+  padding: 6px 12px;
+}
+
+.shelf-filter {
+  width: 100%;
+  margin-top: 8px;
+}

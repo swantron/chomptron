@@ -51,6 +51,11 @@ module.exports = [
         refreshOpenRecord: "readonly",
         resumeLiveCook: "readonly",
         receiveSettings: "readonly",
+        cleanShelf: "readonly",
+        savingShelf: "readonly",
+        setSavingShelf: "readonly",
+        allShelves: "readonly",
+        shelfPicker: "readonly",
       },
     },
     rules: {

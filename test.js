@@ -1519,6 +1519,47 @@ console.log("\nAccount storage tests:");
   const doc = CloudModel.recipeDoc(record, "ann");
   const plan = { state: CloudModel.planState(record) };
   const back = CloudModel.toRecord(record.id, doc, plan, "ann");
+  // Shelves: kept with the recipe, apart from its text, and left alone by older copies of
+  // the app, which send their changes field by field and never name it.
+  const shelved = CloudModel.recipeDoc(
+    { ...record, shelf: "Mom's cookbook" },
+    "ann",
+  );
+  const olderCopy = { ...CloudModel.liveFields(record, "ann") };
+  delete olderCopy.shelf;
+  const shelfMoves = CloudModel.diff(olderCopy, {
+    ...olderCopy,
+    batch: 2,
+  }).map(([path]) => path.join("."));
+  assert(
+    shelved.shelf === "Mom's cookbook" &&
+      CloudModel.toRecord(record.id, shelved, null, "ann").shelf ===
+        "Mom's cookbook" &&
+      CloudModel.toRecord(
+        record.id,
+        { ...shelved, shelf: undefined },
+        null,
+        "ann",
+      ).shelf === "" &&
+      !shelfMoves.some((path) => path.startsWith("shelf")) &&
+      require("./backup.js").cleanRecord({ ...record, shelf: "Mom's cookbook" })
+        .shelf === "Mom's cookbook",
+    "a recipe's shelf is stored, read back and backed up, and an older copy of the app never clears it",
+  );
+  const appForShelves = fs.readFileSync("./app.js", "utf8");
+  const bookPage = new Function(
+    `${appForShelves.match(/function bookPage\(record\) \{[\s\S]*?\n\}/)[0]}; return bookPage;`,
+  )();
+  const atPage = (text) => bookPage({ book: { text } });
+  assert(
+    atPage("Cake\nSteps\n1. Bake.\nNotes\nPages 112-113") === 112 &&
+      atPage("Bars\nNotes\nHandwritten: Dad's favorite\nPage 58") === 58 &&
+      atPage("Cake\nSteps\n1. Bake 2 pages of cookies.") === null &&
+      atPage("Bread\nIngredients\n- 3 cups flour") === null &&
+      /cleanShelf\(r\.shelf\) === shelfFilter/.test(appForShelves) &&
+      /bookPage\(a\) \?\? Infinity/.test(appForShelves),
+    "a shelf lists its recipes in the book's page order, from the photo reader's page note",
+  );
   // Same content, whatever order the keys come back in.
   const canon = (value) =>
     JSON.stringify(value, (key, v) =>

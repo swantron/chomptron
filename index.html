@@ -223,6 +223,13 @@
           aria-label="Search recipes"
           oninput="filterHistory()"
         />
+        <select
+          id="shelfFilter"
+          class="shelf-filter"
+          aria-label="Shelf"
+          onchange="pickShelfFilter(this)"
+          hidden
+        ></select>
         <div class="history-buttons">
           <button
             type="button"
@@ -402,6 +409,7 @@
               + Add a second dish
             </button>
           </div>
+          <p id="shelfPick" class="shelf-pick" hidden></p>
           <button id="generateBtn" type="button" onclick="submitGuide()">
             Save the recipe
           </button>
@@ -534,6 +542,7 @@
             </div>
           </div>
           <p id="bookSource" class="book-source"></p>
+          <p id="shelfLine" class="shelf-line" hidden></p>
           <p id="nextTime" class="next-time" hidden></p>
           <div id="recipeGlance" class="recipe-glance" hidden>
             <p id="glanceMade" class="glance-made"></p>

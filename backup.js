@@ -432,6 +432,7 @@ function cleanRecord(raw) {
       ? new Date().toISOString()
       : stamp.toISOString(),
     favorite: raw.favorite === true,
+    shelf: text(raw.shelf, 60),
     rating: Number(raw.rating) || 0,
     servingSize: Number(raw.servingSize) || null,
     dietaryPreferences: object(raw.dietaryPreferences),

@@ -124,6 +124,39 @@ let pickedKind = null;
 // The pill the person tapped, which settles a box that could be either a short card or a meal.
 let pickedPill = null;
 
+// "Saving to: Mom's cookbook" above Save: picked once, it holds for every recipe saved after,
+// so a cookbook photographed page by page lands on its shelf. Shown to someone with recipes
+// already, or with one in the box; not for a draft or a menu.
+let savePickKey = "";
+
+function renderSavePick(kind) {
+  const box = $("shelfPick");
+  const show =
+    !session.dishes.length &&
+    kind !== "describe" &&
+    !(kind === "empty" && pickedKind === "describe") &&
+    (kind !== "empty" || RecipeManager.getRecipes().length > 0);
+  const key = JSON.stringify([show, savingShelf(), allShelves()]);
+  if (key === savePickKey) return;
+  savePickKey = key;
+  box.hidden = !show;
+  box.replaceChildren();
+  if (!show) return;
+  box.append(
+    "Saving to ",
+    shelfPicker(
+      savingShelf(),
+      (name) => {
+        setSavingShelf(name);
+        savePickKey = "";
+        renderSavePick(kind);
+        box.querySelector("select").focus();
+      },
+      "Shelf to save to",
+    ),
+  );
+}
+
 function renderInputKind() {
   if (!$("ingredients").value.trim()) {
     session.fromPhoto = false;
@@ -163,6 +196,7 @@ function renderInputKind() {
   } else if (pickedKind === "paste") {
     line = "Paste the ingredients and the steps.";
   }
+  renderSavePick(input.kind);
   // A menu in progress: the count matters more than the kind of the dish in the box.
   const queued = session.dishes.length;
   if (queued) {
@@ -906,6 +940,18 @@ function rememberChart() {
   const text = `**Recipe Name:** ${name}\n\n${(chart && chart.summary) || ""}\n`;
   if (!session.id) {
     session.id = RecipeManager.saveRecipe(session.sourceText || name, text, {});
+    // A recipe saved with a shelf picked goes on it; a shared one or the example doesn't.
+    const shelf = savingShelf();
+    const record = RecipeManager.getRecipes().find((r) => r.id === session.id);
+    if (
+      shelf &&
+      record &&
+      session.book &&
+      !session.book.sharedAt &&
+      session.book.kind !== "example"
+    ) {
+      record.shelf = shelf;
+    }
   }
   RecipeManager.updateRecipe(session.id, {
     chart: chart || null,
@@ -1312,12 +1358,15 @@ function keepBook(book, marks, adds, source, photos = null) {
     PhotoStore.put(session.id, photos);
   }
   showRecipe();
+  const shelf = currentShelf();
   showToast(
     !RecipeManager.signedIn()
       ? "Ready. Sign in to keep it."
       : book.sharedAt
         ? "Saved to Your recipes."
-        : "Saved. It's in Your recipes.",
+        : shelf
+          ? `Saved to ${shelf}.`
+          : "Saved. It's in Your recipes.",
   );
 }
 
@@ -2188,6 +2237,39 @@ function plannedTweaks() {
   );
 }
 
+function currentShelf() {
+  const record = RecipeManager.getRecipes().find((r) => r.id === session.id);
+  return record ? cleanShelf(record.shelf) : "";
+}
+
+// The recipe's shelf, changed from its page: a recipe saved before shelves, or on the wrong one.
+let shelfLineKey = "";
+
+function renderShelfLine() {
+  const line = $("shelfLine");
+  const show = Boolean(session.id && session.book);
+  const key = JSON.stringify([show, session.id, currentShelf(), allShelves()]);
+  if (key === shelfLineKey) return;
+  shelfLineKey = key;
+  line.hidden = !show;
+  line.replaceChildren();
+  if (!show) return;
+  line.append(
+    "Shelf ",
+    shelfPicker(
+      currentShelf(),
+      (name) => {
+        RecipeManager.updateRecipe(session.id, { shelf: name });
+        shelfLineKey = "";
+        renderShelfLine();
+        line.querySelector("select").focus();
+        showToast(name ? `On ${name}.` : "Off the shelf.");
+      },
+      "Shelf for this recipe",
+    ),
+  );
+}
+
 // Where the recipe came from, with the page linked: the cite that travels with it.
 function renderBookSource(book) {
   const line = $("bookSource");
@@ -2289,6 +2371,7 @@ function renderBook() {
   $("recipeTitle").textContent = title;
   document.title = `${title} - Chomptron`;
   renderBookSource(book);
+  renderShelfLine();
   const glance = glanceShown(lines);
   $("recipeGlance").hidden = !glance;
   $("bookSheet").hidden = glance;
