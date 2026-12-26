@@ -4933,13 +4933,27 @@ function renderExampleCard() {
 
 // Dated so it reads like a real plan: far enough out that the first job before the day
 // (tonight's dry brine, a two-day salt) hasn't already passed.
-function dateExample(chart) {
+// A holiday plan is for its holiday: New Year's Eve opens on Dec 31 while there's still time
+// for its prep, and only after that on the soonest day, like the rest.
+const EXAMPLE_HOLIDAYS = {
+  "christmas-dinner": [12, 25],
+  "christmas-ham": [12, 25],
+  "christmas-morning": [12, 25],
+  "new-years-eve": [12, 31],
+};
+
+function dateExample(chart, name, now = new Date()) {
   const lead = Math.max(0, ...chart.prep.map((item) => item.daysBefore));
   const first = chart.prep.find((item) => item.daysBefore === lead);
-  const day = new Date();
+  const day = new Date(now);
   const late =
     first && day.getHours() * 60 + day.getMinutes() >= toMinutes(first.time);
   day.setDate(day.getDate() + lead + (late || !first ? 1 : 0));
+  const holiday = EXAMPLE_HOLIDAYS[name];
+  if (holiday) {
+    const date = new Date(now.getFullYear(), holiday[0] - 1, holiday[1]);
+    if (localDay(date) >= localDay(day)) day.setTime(date.getTime());
+  }
   chart.mealAt = `${localDay(day)}T${chart.serveAt}`;
   return chart;
 }
@@ -4998,7 +5012,7 @@ async function openExample(name = "roast-chicken") {
   try {
     const response = await fetch(`/examples/${name}.json`);
     if (!response.ok) throw new Error("missing");
-    const chart = dateExample(await response.json());
+    const chart = dateExample(await response.json(), name);
     session.id = null;
     session.request = null;
     session.sourceText = EXAMPLES[name];

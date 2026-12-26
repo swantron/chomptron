@@ -989,7 +989,8 @@ body.dark-mode .recipe-item:hover {
 .recipe-item-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  gap: 8px;
   margin-bottom: 5px;
 }
 
@@ -1007,9 +1008,9 @@ button.recipe-name {
   font-size: 1em;
   font-family: inherit;
   text-align: left;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* A whole title, wrapped: on a phone "Grandma's Buttermilk ..." hid which recipe it was. */
+  overflow-wrap: anywhere;
+  line-height: 1.3;
 }
 
 button.recipe-name:hover {
@@ -5749,4 +5750,25 @@ body.dark-mode button.item-delete:focus-visible {
   button.account-send {
     width: 100%;
   }
+}
+
+/* Home example: say which card is which, since on a phone they stack and look alike. */
+#exampleOriginal::before,
+#exampleCopy::before {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-main);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--secondary-text);
+}
+
+#exampleOriginal::before {
+  content: "As printed";
+}
+
+#exampleCopy::before {
+  content: "Your copy";
 }

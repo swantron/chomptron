@@ -109,6 +109,36 @@ const appCodeForUpdate = fs.readFileSync("./app.js", "utf8");
   );
 }
 
+// Live UX pass (26 Dec 2026): the New Year's Eve example opened on Mon Dec 28. A holiday
+// plan opens on its holiday while its prep still fits, and on the soonest day after that.
+{
+  const guideSrc = fs.readFileSync("./guide.js", "utf8");
+  const from = guideSrc.indexOf("const EXAMPLE_HOLIDAYS");
+  const to =
+    guideSrc.indexOf("\n}\n", guideSrc.indexOf("function dateExample(")) + 2;
+  const dateExample = new Function(
+    `const pad = (n) => String(n).padStart(2, "0");
+     const localDay = (d) => \`\${d.getFullYear()}-\${pad(d.getMonth() + 1)}-\${pad(d.getDate())}\`;
+     const toMinutes = (c) => { const [h, m] = c.split(":").map(Number); return h * 60 + m; };
+     ${guideSrc.slice(from, to)}
+     return dateExample;`,
+  )();
+  const nye = () => ({
+    serveAt: "19:30",
+    prep: [{ daysBefore: 1, time: "17:00" }],
+  });
+  const at = (y, m, d, h = 10) => new Date(y, m - 1, d, h);
+  assert(
+    dateExample(nye(), "new-years-eve", at(2026, 12, 26)).mealAt ===
+      "2026-12-31T19:30" &&
+      dateExample(nye(), "new-years-eve", at(2026, 12, 31)).mealAt ===
+        "2027-01-01T19:30" &&
+      dateExample(nye(), "enchiladas", at(2026, 12, 26)).mealAt ===
+        "2026-12-27T19:30",
+    "a holiday example opens on its holiday while its prep still fits, and on the soonest day after",
+  );
+}
+
 // The page's scripts share one global scope, so a second top-level function with the same
 // name silently replaces the first. backup.js's base64Of(bytes) once replaced guide.js's
 // base64Of(blob), and every photo of a recipe card went to the server empty.

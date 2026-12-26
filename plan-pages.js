@@ -14,6 +14,7 @@ const PAGES = {
   "christmas-dinner": {
     updated: "2026-12-16",
     group: "holiday",
+    on: [12, 25],
     heading: "Christmas prime rib dinner: a timeline for one oven",
     description:
       "A minute-by-minute timeline for prime rib, roast potatoes and Brussels sprouts on Christmas, built for a single home oven. Start at 1 PM, eat at 6.",
@@ -62,6 +63,7 @@ const PAGES = {
   "christmas-ham": {
     updated: "2026-12-16",
     group: "holiday",
+    on: [12, 25],
     heading: "Christmas ham dinner: a timeline for one oven",
     description:
       "A glazed spiral ham, scalloped potatoes, green beans with toasted almonds and warm rolls, timed for one home oven. Start a little after 2, eat at 5.",
@@ -74,6 +76,7 @@ const PAGES = {
   "christmas-morning": {
     updated: "2026-12-16",
     group: "holiday",
+    on: [12, 25],
     heading:
       "Christmas morning breakfast timeline: cinnamon rolls, egg casserole and bacon",
     description:
@@ -87,6 +90,7 @@ const PAGES = {
   "new-years-eve": {
     updated: "2026-12-16",
     group: "holiday",
+    on: [12, 31],
     heading: "New Year's Eve dinner for two: steak and lobster, timed together",
     description:
       "Pan-seared filet mignon, broiled lobster tails with garlic butter, twice-baked potatoes and asparagus, all on the plate at once. Start at 6:26, eat at 7:30.",
@@ -219,6 +223,7 @@ a { color: var(--accent); }
 .brand { display: flex; align-items: center; gap: 10px; font-family: "Newsreader", Georgia, serif; font-weight: 600; text-decoration: none; font-size: 1.35rem; color: var(--text); }
 .brand i { width: 36px; height: 36px; background: url("/favicon.svg") center / contain no-repeat; }
 h1 { font-family: "Newsreader", Georgia, serif; font-weight: 600; font-size: 2.15rem; line-height: 1.15; margin: 28px 0 12px; letter-spacing: -0.03em; }
+@media (max-width: 600px) { h1 { font-size: 1.65rem; } }
 h2 { margin: 36px 0 12px; font-family: "Newsreader", Georgia, serif; font-weight: 600; font-size: 1.4rem; }
 .facts { color: var(--muted); font-weight: 600; }
 .cta { display: inline-block; margin: 14px 0 4px; padding: 12px 20px; border-radius: 8px; background: var(--accent); color: #1a0f08; font-weight: 700; text-decoration: none; }
@@ -241,16 +246,16 @@ footer { margin-top: 40px; color: var(--muted); font-size: 0.9rem; }
 <h1>${escape(page.heading)}</h1>
 <p class="facts">${escape(chart.servings)} servings · ${escape(formatDuration(span))} of cooking · start ${escape(clock(start))}, eat ${escape(clock(serve))}</p>
 ${page.intro.map((line) => `<p>${escape(line)}</p>`).join("\n")}
-<a class="cta" href="${open}">Open this plan in chomptron</a>
+<a class="cta" href="${open}">${slug === "roast-chicken" ? "Open the recipe and its plan" : "Open this plan in chomptron"}</a>
 <p class="facts">Change the day, the time or the headcount, then cook it with a timer and a chime for every step.</p>
 ${menu}
+<h2>Ingredients</h2>
+<ul>${products}</ul>
 ${prep ? `<h2>Before the day</h2>\n<ul class="prep">${prep}</ul>` : ""}
 <h2>The cooking day</h2>
 <ol class="steps">
 ${steps}
 </ol>
-<h2>Ingredients</h2>
-<ul>${products}</ul>
 ${related(slug)}
 <p class="note">Have a different menu, or a second oven? <a href="/">Plan your own</a>: paste the recipes or name the dishes, and chomptron fits them into your kitchen.</p>
 <footer>chomptron plans the cook, then calls every step. <a href="/plans">More example plans</a></footer>
@@ -272,20 +277,34 @@ function related(slug) {
 <ul>${others.map(([other, page]) => `<li><a href="/plans/${other}">${escape(page.heading)}</a></li>`).join("")}</ul>`;
 }
 
-function plansIndex() {
+// Days until a holiday's next date, counting today as 0.
+function daysUntil([month, day], now) {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let date = new Date(now.getFullYear(), month - 1, day);
+  if (date < today) date = new Date(now.getFullYear() + 1, month - 1, day);
+  return Math.round((date - today) / 86400000);
+}
+
+// The holiday that's coming leads, and the holidays lead the page only in their season: on
+// Dec 26 New Year's Eve is first and Christmas is last, and in March the weeknights come first.
+function plansIndex(now = new Date()) {
   const item = ([slug, page]) =>
     `<li><a href="/plans/${slug}">${escape(page.heading)}</a><p>${escape(page.description)}</p></li>`;
   const entries = Object.entries(PAGES);
-  const holiday = entries.filter(([, page]) => page.group === "holiday");
+  const holiday = entries
+    .filter(([, page]) => page.group === "holiday")
+    .sort(([, a], [, b]) => daysUntil(a.on, now) - daysUntil(b.on, now));
   const everyday = entries.filter(([, page]) => page.group !== "holiday");
-  const items = `<h2>Holidays</h2>
+  const holidays = `<h2>Holidays</h2>
 <ul>
 ${holiday.map(item).join("\n")}
-</ul>
-<h2>Any night</h2>
+</ul>`;
+  const nights = `<h2>Any night</h2>
 <ul>
 ${everyday.map(item).join("\n")}
 </ul>`;
+  const soon = holiday.length && daysUntil(holiday[0][1].on, now) <= 45;
+  const items = soon ? `${holidays}\n${nights}` : `${nights}\n${holidays}`;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
