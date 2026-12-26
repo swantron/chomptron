@@ -204,14 +204,6 @@
               Sign out
             </button>
           </p>
-          <button
-            type="button"
-            id="deleteAccountBtn"
-            class="link-btn account-delete"
-            onclick="deleteAccount(this)"
-          >
-            Delete my account
-          </button>
         </div>
       </section>
       <div class="history-controls">
@@ -295,6 +287,16 @@
         </button>
         <p id="backupNote" class="backup-note"></p>
       </div>
+      <p id="accountFoot" class="account-foot" hidden>
+        <button
+          type="button"
+          id="deleteAccountBtn"
+          class="link-btn account-delete"
+          onclick="deleteAccount(this)"
+        >
+          Delete my account
+        </button>
+      </p>
     </div>
 
     <div class="container">

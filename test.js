@@ -245,6 +245,31 @@ assert(
 }
 const guide = fs.readFileSync("./guide.js", "utf8");
 {
+  // Live QA (25 Dec 2026): "Check the ingredients" on the example saved a copy to Your
+  // recipes. Opening the checklist keeps nothing, so it never saves.
+  const at = guide.indexOf("function toggleChecking(");
+  const src = guide.slice(at, guide.indexOf("\n}\n", at) + 2);
+  let saves = 0;
+  let rendered = 0;
+  const session = { checking: false, id: null };
+  const toggleChecking = new Function(
+    "session",
+    "rememberChart",
+    "renderBook",
+    `let bookEditing = 1;\n${src}\nreturn toggleChecking;`,
+  )(
+    session,
+    () => saves++,
+    () => rendered++,
+  );
+  toggleChecking();
+  toggleChecking();
+  assert(
+    saves === 0 && rendered === 2 && session.checking === false,
+    "opening and closing the ingredient checklist saves nothing, so the example stays unsaved",
+  );
+}
+{
   // From the UX critique (8 Dec 2026). The first line names the next job before the day,
   // not the cooking-day start three days off.
   const fn = (name) => {

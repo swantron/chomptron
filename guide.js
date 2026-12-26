@@ -958,6 +958,10 @@ function rememberChart() {
     ) {
       record.shelf = shelf;
     }
+    // The first change to the example makes it yours: say so, since nothing else moved.
+    if (session.book && session.book.kind === "example") {
+      showToast("I put your copy in Your recipes.");
+    }
   }
   RecipeManager.updateRecipe(session.id, {
     chart: chart || null,
@@ -2317,7 +2321,9 @@ function renderBookSource(book) {
     );
   } else if (book.kind === "example") {
     line.append(
-      "An example. Mark it up, check the ingredients, or cook it with the clock.",
+      session.id
+        ? "Your copy of the example. The card stays as printed; your marks go on this one."
+        : "An example. Mark it up, check the ingredients, or cook it with the clock.",
     );
   } else if (!book.sharedAt) {
     line.append(`As you pasted it${when}.`);
@@ -3273,10 +3279,11 @@ function shopLine(text) {
   return text.replace(/^[-•*]\s*/, "");
 }
 
+// Opening the checklist changes nothing that's kept, so it never saves: on the example (not
+// saved yet) it put a copy in Your recipes. Ticking what you have does save (setHave).
 function toggleChecking() {
   session.checking = !session.checking;
   bookEditing = null;
-  rememberChart();
   renderBook();
 }
 

@@ -5711,3 +5711,42 @@ body:not(.dark-mode) .flow-link,
 body:not(.dark-mode) .flow-dot {
   opacity: 0.7;
 }
+
+/* ---------- Your recipes: the list first, quiet controls ---------- */
+
+/* Delete reads as a control, not an alarm: red only when you reach for it. */
+button.item-delete,
+body.dark-mode button.item-delete {
+  color: var(--secondary-text);
+  font-weight: 500;
+}
+
+button.item-delete:hover,
+button.item-delete:focus-visible,
+body.dark-mode button.item-delete:hover,
+body.dark-mode button.item-delete:focus-visible {
+  color: var(--error-color);
+}
+
+/* Signed out, the sign-in sits under the recipes it would keep. */
+.account-box.is-below {
+  margin: 20px 0 8px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-color);
+}
+
+.account-foot {
+  margin: 28px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color);
+}
+
+@media (max-width: 480px) {
+  .account-email-row {
+    flex-direction: column;
+  }
+
+  button.account-send {
+    width: 100%;
+  }
+}

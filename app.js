@@ -743,6 +743,7 @@ function renderHistory(searchQuery = "") {
   const recipes = RecipeManager.getRecipes();
   const historyList = document.getElementById("historyList");
   renderAccount();
+  placeAccountBox(recipes.length);
   if (historyFilter === "trash") {
     renderTrash(historyList);
     return;
@@ -1661,10 +1662,24 @@ function renderAccount() {
   const user = window.Cloud && Cloud.user;
   document.getElementById("signedOutBox").hidden = Boolean(user);
   document.getElementById("signedInBox").hidden = !user;
+  document.getElementById("accountFoot").hidden = !user;
   if (user) {
     document.getElementById("accountName").textContent =
       user.email || user.displayName || "you";
   }
+}
+
+// Signed out with recipes on screen, the recipes come first and the sign-in after them;
+// with nothing yet, or signed in, the account line is on top.
+function placeAccountBox(count) {
+  const box = document.getElementById("accountBox");
+  const signedOut = !(window.Cloud && Cloud.user);
+  const below = signedOut && count > 0;
+  const anchor = below
+    ? document.querySelector(".history-footer")
+    : document.querySelector(".history-controls");
+  if (box.nextElementSibling !== anchor) anchor.before(box);
+  box.classList.toggle("is-below", below);
 }
 
 function accountMessage(text, isError = false) {
