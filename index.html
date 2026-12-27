@@ -435,6 +435,14 @@
           </div>
           <p id="shelfPick" class="shelf-pick" hidden></p>
           <div id="errorMessage" class="error hidden" role="alert"></div>
+          <!-- Signed in with recipes: the shelves and the latest, before anything else (app.js
+               renderHome). The example card below is for a first visit. -->
+          <section
+            id="homeRecipes"
+            class="home-recipes"
+            aria-labelledby="homeRecipesTitle"
+            hidden
+          ></section>
           <div
             id="loadingIndicator"
             class="loading hidden"
@@ -520,7 +528,7 @@
               <span class="kitchen-edit">Change</span>
               <span class="kitchen-why"
                 >I only plan with this gear, so the method fits your kitchen.
-                Signed in, every device you use remembers it.</span
+                Your account keeps it for every device you sign in on.</span
               >
             </summary>
             <div id="kitchenList" class="kitchen-list"></div>

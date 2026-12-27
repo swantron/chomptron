@@ -5772,3 +5772,114 @@ body.dark-mode button.item-delete:focus-visible {
 #exampleCopy::before {
   content: "Your copy";
 }
+
+/* ---------- Your recipes, on the start screen ---------- */
+
+.home-recipes {
+  margin: 22px 0 10px;
+  padding: 14px 16px 10px;
+  border: 1px solid var(--card-edge);
+  border-radius: 10px;
+  background: var(--secondary-bg);
+}
+
+.home-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.home-head h2 {
+  margin: 0;
+  color: var(--primary-text);
+  font-size: 1.15rem;
+}
+
+button.home-all {
+  font-size: 0.92rem;
+}
+
+.home-shelves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 2px;
+}
+
+button.home-shelf {
+  width: auto;
+  min-height: 36px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--card-edge);
+  border-radius: 999px;
+  background: var(--control-bg);
+  color: var(--primary-text);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+button.home-shelf:hover:not(:disabled) {
+  background: var(--control-hover);
+  border-color: var(--accent-color);
+  transform: none;
+}
+
+.home-shelf-count {
+  color: var(--secondary-text);
+  font-weight: 500;
+}
+
+.home-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-list li + li {
+  border-top: 1px solid var(--border-color);
+}
+
+button.home-recipe {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--primary-text);
+  font: inherit;
+  text-align: left;
+  box-shadow: none;
+}
+
+button.home-recipe:hover:not(:disabled) {
+  background: none;
+  transform: none;
+}
+
+button.home-recipe:hover .home-recipe-name {
+  color: var(--accent-text);
+}
+
+.home-recipe-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.home-recipe-meta {
+  color: var(--secondary-text);
+  font-size: 0.9rem;
+}
+
+.home-recipe-meta.is-news {
+  color: var(--accent-text);
+  font-weight: 600;
+}

@@ -139,6 +139,27 @@ const appCodeForUpdate = fs.readFileSync("./app.js", "utf8");
   );
 }
 
+// Live UX pass (27 Dec 2026): the plan pages told the day in words only. They draw it as
+// bars too, one per step, in the app's dish colors, with the start labeled.
+{
+  const { planPage } = require("./plan-pages");
+  const html = planPage("christmas-dinner");
+  const figure = (html.match(/<figure class="gantt"[\s\S]*?<\/figure>/) || [
+    "",
+  ])[0];
+  assert(
+    (figure.match(/<li>/g) || []).length ===
+      (html.match(/<ol class="steps">[\s\S]*?<\/ol>/)[0].match(/<li>/g) || [])
+        .length &&
+      figure.includes('aria-hidden="true"') &&
+      figure.includes("background:#f06a1d") &&
+      figure.includes(">1 PM<") &&
+      html.indexOf("<h2>Ingredients</h2>") <
+        html.indexOf("<h2>The cooking day</h2>"),
+    "a plan page draws the cooking day as bars, one per step, and lists the ingredients before it",
+  );
+}
+
 // The page's scripts share one global scope, so a second top-level function with the same
 // name silently replaces the first. backup.js's base64Of(bytes) once replaced guide.js's
 // base64Of(blob), and every photo of a recipe card went to the server empty.
@@ -1635,6 +1656,39 @@ console.log("\nAccount storage tests:");
       /cleanShelf\(r\.shelf\) === shelfFilter/.test(appForShelves) &&
       /bookPage\(a\) \?\? Infinity/.test(appForShelves),
     "a shelf lists its recipes in the book's page order, from the photo reader's page note",
+  );
+  // Home, signed in: the cook under way, then the next meal, then the newest saved, five at most.
+  const homeRecipes = new Function(
+    `const HOME_RECENT = 5;\n${appForShelves.match(/function homeRecipes\([\s\S]*?\n\}/)[0]}; return homeRecipes;`,
+  )();
+  const labels = {
+    cook: "Cooking now",
+    soon: "Planned for Sat 6:00 PM",
+    later: "Planned for Mon 6:00 PM",
+  };
+  const homeRow = (id, timestamp, kind, meal) => ({
+    id,
+    timestamp,
+    kind,
+    chart: meal ? { meal } : null,
+  });
+  const homeOrder = homeRecipes(
+    [
+      homeRow("new", "2026-12-27T10:00:00Z"),
+      homeRow("later", "2026-12-01T10:00:00Z", "later", 300),
+      homeRow("old", "2026-12-02T10:00:00Z"),
+      homeRow("cook", "2026-11-01T10:00:00Z", "cook"),
+      homeRow("soon", "2026-11-02T10:00:00Z", "soon", 200),
+      homeRow("mid", "2026-12-10T10:00:00Z"),
+      homeRow("oldest", "2026-10-10T10:00:00Z"),
+    ],
+    (r) => ({ label: labels[r.kind] || "Recipe" }),
+    (chart) => chart.meal,
+  ).map((r) => r.id);
+  assert(
+    homeOrder.join() === "cook,soon,later,new,mid" &&
+      /renderAccount\(\);\n\s*renderHome\(\);/.test(appForShelves),
+    "home shows the cook under way, the next meals soonest first, then the newest saved, five at most",
   );
   // Same content, whatever order the keys come back in.
   const canon = (value) =>
@@ -4789,7 +4843,7 @@ setTimeout(() => {
               xml.includes(
                 "<loc>https://chomptron.com/plans/new-years-eve</loc>",
               ) &&
-              xml.includes("<lastmod>2026-12-16</lastmod>"),
+              xml.includes("<lastmod>2026-12-27</lastmod>"),
             "/sitemap.xml is built from the example pages, with their dates",
           );
           const noToken = await fetch(`${base}/api/account/delete`, {

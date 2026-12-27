@@ -743,6 +743,7 @@ function renderHistory(searchQuery = "") {
   const recipes = RecipeManager.getRecipes();
   const historyList = document.getElementById("historyList");
   renderAccount();
+  renderHome();
   placeAccountBox(recipes.length);
   if (historyFilter === "trash") {
     renderTrash(historyList);
@@ -895,14 +896,7 @@ function renderHistory(searchQuery = "") {
 
     const preview = document.createElement("div");
     preview.className = "recipe-ingredients-preview";
-    // A recipe says where it's kept, or where it's from; a draft or a menu shows what was
-    // asked for.
-    const page = bookPage(r);
-    const source = cleanShelf(r.shelf)
-      ? `${cleanShelf(r.shelf)}${page ? `, page ${page}` : ""}`
-      : r.book
-        ? recipeOrigin(r.book)
-        : r.ingredients || "";
+    const source = recipeWhere(r);
     preview.textContent =
       source.length > 60 ? source.substring(0, 60) + "..." : source;
 
@@ -1066,6 +1060,136 @@ function renderShelfFilter() {
 function pickShelfFilter(select) {
   shelfFilter = select.value;
   renderHistory(document.getElementById("historySearch").value);
+}
+
+// A recipe says where it's kept, or where it's from; a draft or a menu shows what was asked for.
+function recipeWhere(r) {
+  const shelf = cleanShelf(r.shelf);
+  const page = bookPage(r);
+  if (shelf) return `${shelf}${page ? `, page ${page}` : ""}`;
+  return r.book ? recipeOrigin(r.book) : r.ingredients || "";
+}
+
+// ---------- Your recipes, on the start screen ----------
+// Signed in with recipes, home leads with them: what's cooking or planned next, then the
+// latest saved, and the shelves. The example card is for people with nothing here yet.
+const HOME_RECENT = 5;
+
+// Cooking now first, then the next planned meal, then the newest saved.
+function homeRecipes(
+  recipes,
+  status = planStatus,
+  mealAt = ChompPlan.mealDate,
+) {
+  const rank = (r) => {
+    const label = status(r).label;
+    return label === "Cooking now"
+      ? 0
+      : label.startsWith("Planned for")
+        ? 1
+        : 2;
+  };
+  const meal = (r) => (r.chart ? Number(mealAt(r.chart)) || 0 : 0);
+  return [...recipes]
+    .sort(
+      (a, b) =>
+        rank(a) - rank(b) ||
+        (rank(a) === 1 ? meal(a) - meal(b) : 0) ||
+        String(b.timestamp).localeCompare(String(a.timestamp)),
+    )
+    .slice(0, HOME_RECENT);
+}
+
+function openRecipesPanel(shelf = "") {
+  shelfFilter = shelf;
+  historyFilter = "all";
+  document.getElementById("historySearch").value = "";
+  setHistoryOpen(true);
+}
+
+function renderHome() {
+  const box = document.getElementById("homeRecipes");
+  if (!box) return;
+  const recipes = RecipeManager.getRecipes();
+  const show = RecipeManager.signedIn() && recipes.length > 0;
+  box.hidden = !show;
+  document.getElementById("exampleCard").hidden = show;
+  if (!show) {
+    box.replaceChildren();
+    return;
+  }
+
+  const head = document.createElement("div");
+  head.className = "home-head";
+  const title = document.createElement("h2");
+  title.id = "homeRecipesTitle";
+  title.textContent = "Your recipes";
+  head.append(title);
+  const recent = homeRecipes(recipes);
+  if (recipes.length > recent.length) {
+    const all = document.createElement("button");
+    all.type = "button";
+    all.className = "link-btn home-all";
+    all.textContent = `All ${recipes.length}`;
+    all.addEventListener("click", () => openRecipesPanel());
+    head.append(all);
+  }
+
+  const shelves = allShelves()
+    .map((name) => ({
+      name,
+      count: recipes.filter((r) => cleanShelf(r.shelf) === name).length,
+    }))
+    .filter((shelf) => shelf.count);
+  const parts = [head];
+  if (shelves.length) {
+    const row = document.createElement("div");
+    row.className = "home-shelves";
+    row.setAttribute("aria-label", "Shelves");
+    for (const shelf of shelves) {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "home-shelf";
+      const count = document.createElement("span");
+      count.className = "home-shelf-count";
+      count.textContent = shelf.count;
+      chip.append(shelf.name, " ", count);
+      chip.setAttribute(
+        "aria-label",
+        `${shelf.name}, ${shelf.count} recipe${shelf.count > 1 ? "s" : ""}`,
+      );
+      chip.addEventListener("click", () => openRecipesPanel(shelf.name));
+      row.append(chip);
+    }
+    parts.push(row);
+  }
+
+  const list = document.createElement("ul");
+  list.className = "home-list";
+  for (const r of recent) {
+    const item = document.createElement("li");
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "home-recipe";
+    const name = document.createElement("span");
+    name.className = "home-recipe-name";
+    name.textContent = cleanRecipeName(r.recipeName);
+    const meta = document.createElement("span");
+    meta.className = "home-recipe-meta";
+    const status = planStatus(r);
+    // A cook under way or a meal ahead is the news; otherwise, where the recipe is kept.
+    meta.textContent =
+      status.kind === "cooking" || status.label.startsWith("Planned for")
+        ? status.label
+        : recipeWhere(r);
+    meta.classList.toggle("is-news", meta.textContent === status.label);
+    open.append(name, meta);
+    open.addEventListener("click", () => loadRecipe(r.id));
+    item.append(open);
+    list.append(item);
+  }
+  parts.push(list);
+  box.replaceChildren(...parts);
 }
 
 function recipeOrigin(book) {

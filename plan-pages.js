@@ -12,7 +12,7 @@ const SITE = "https://chomptron.com";
 // day the plan or its words last changed: it's the page's lastmod in the sitemap.
 const PAGES = {
   "christmas-dinner": {
-    updated: "2026-12-16",
+    updated: "2026-12-27",
     group: "holiday",
     on: [12, 25],
     heading: "Christmas prime rib dinner: a timeline for one oven",
@@ -25,7 +25,7 @@ const PAGES = {
     ],
   },
   enchiladas: {
-    updated: "2026-12-08",
+    updated: "2026-12-27",
     heading:
       "Chicken enchiladas, Mexican rice and a chopped salad: a weeknight timeline",
     description:
@@ -37,7 +37,7 @@ const PAGES = {
     ],
   },
   "spaghetti-and-meatballs": {
-    updated: "2026-12-08",
+    updated: "2026-12-27",
     heading:
       "Spaghetti and meatballs with garlic bread and Caesar salad: a dinner timeline",
     description:
@@ -49,7 +49,7 @@ const PAGES = {
     ],
   },
   "pancake-breakfast": {
-    updated: "2026-12-08",
+    updated: "2026-12-27",
     heading:
       "Pancake breakfast timeline: pancakes, bacon, eggs and fruit, all hot at once",
     description:
@@ -61,7 +61,7 @@ const PAGES = {
     ],
   },
   "christmas-ham": {
-    updated: "2026-12-16",
+    updated: "2026-12-27",
     group: "holiday",
     on: [12, 25],
     heading: "Christmas ham dinner: a timeline for one oven",
@@ -74,7 +74,7 @@ const PAGES = {
     ],
   },
   "christmas-morning": {
-    updated: "2026-12-16",
+    updated: "2026-12-27",
     group: "holiday",
     on: [12, 25],
     heading:
@@ -88,7 +88,7 @@ const PAGES = {
     ],
   },
   "new-years-eve": {
-    updated: "2026-12-16",
+    updated: "2026-12-27",
     group: "holiday",
     on: [12, 31],
     heading: "New Year's Eve dinner for two: steak and lobster, timed together",
@@ -101,7 +101,7 @@ const PAGES = {
     ],
   },
   "roast-chicken": {
-    updated: "2026-12-05",
+    updated: "2026-12-27",
     heading:
       "Roast chicken dinner timeline: chicken, potatoes, green beans and gravy",
     description:
@@ -126,6 +126,62 @@ function clock(totalMinutes) {
   const minutes = ((Math.round(totalMinutes) % 1440) + 1440) % 1440;
   const hours = Math.floor(minutes / 60);
   return `${hours % 12 || 12}:${String(minutes % 60).padStart(2, "0")} ${hours < 12 ? "AM" : "PM"}`;
+}
+
+// The same colors as the app's chart: one per dish, and a stone gray for a step two dishes share.
+const DISH_COLORS = ["#f06a1d", "#2f7dd1", "#2e9b5f", "#9b59b6", "#c99412"];
+const SHARED_COLOR = "#9a8a7e";
+
+// The cooking day as bars, the picture the app opens with: each step where it falls between
+// the start and dinner, colored by its dish. The list under it says the same in words, so
+// screen readers skip the picture.
+function timelineFigure(chart, start, span) {
+  if (!span) return "";
+  const percent = (minutes) => ((minutes / span) * 100).toFixed(2);
+  const step = [15, 30, 60, 120].find((each) => span / each <= 6) || 180;
+  // The start is always labeled; a round time too close to it is left off.
+  const ticks = [
+    `<span style="left:0%">${escape(clock(start).replace(":00", ""))}</span>`,
+  ];
+  for (
+    let at = Math.ceil(start / step) * step;
+    at <= start + span;
+    at += step
+  ) {
+    if (at - start < span * 0.12) continue;
+    // Close to the start it fits a laptop's width but not a phone's.
+    const near = at - start < span * 0.25 ? ' class="g-near"' : "";
+    ticks.push(
+      `<span${near} style="left:${percent(at - start)}%">${escape(clock(at).replace(":00", ""))}</span>`,
+    );
+  }
+  const color = (dishId) => {
+    if (!chart.dishes.length) return DISH_COLORS[0];
+    const index = chart.dishes.findIndex((dish) => dish.id === dishId);
+    return index < 0 ? SHARED_COLOR : DISH_COLORS[index % DISH_COLORS.length];
+  };
+  const rows = [...chart.steps]
+    .sort((a, b) => a.startMinute - b.startMinute)
+    .map(
+      (item) =>
+        `<li><span class="g-name">${escape(item.name)}</span><span class="g-track"><i style="left:${percent(item.startMinute)}%;width:max(6px, ${percent(item.durationMinutes)}%);background:${color(item.dish)}"></i></span></li>`,
+    )
+    .join("\n");
+  const legend = chart.dishes.length
+    ? `<p class="g-legend">${chart.dishes
+        .map(
+          (dish, index) =>
+            `<span><i style="background:${DISH_COLORS[index % DISH_COLORS.length]}"></i>${escape(dish.name)}</span>`,
+        )
+        .join("")}</p>`
+    : "";
+  return `<figure class="gantt" aria-hidden="true">
+${legend}
+<div class="g-axis">${ticks.join("")}</div>
+<ol>
+${rows}
+</ol>
+</figure>`;
 }
 
 function dayLabel(daysBefore) {
@@ -215,8 +271,8 @@ function planPage(slug) {
 <style>
 @font-face { font-family: "Newsreader"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/newsreader-latin.woff2") format("woff2"); }
 @font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/source-sans-3-latin.woff2") format("woff2"); }
-:root { color-scheme: dark; --text: #f7f2eb; --muted: #c4bbb1; --line: #3a332c; --accent: #f97316; --card: #1a1714; --paper: #0c0b0a; }
-@media (prefers-color-scheme: light) { :root { color-scheme: light; --text: #1c1712; --muted: #5a5047; --line: #d9cfc1; --accent: #c2410c; --card: #fffdf9; --paper: #f7f3ec; } a.cta { background: #f97316; } }
+:root { color-scheme: dark; --text: #f7f2eb; --muted: #c4bbb1; --line: #3a332c; --accent: #f97316; --card: #1a1714; --paper: #0c0b0a; --track: #2a2520; }
+@media (prefers-color-scheme: light) { :root { color-scheme: light; --text: #1c1712; --muted: #5a5047; --line: #d9cfc1; --accent: #c2410c; --card: #fffdf9; --paper: #f7f3ec; --track: #ebe3d6; } a.cta { background: #f97316; } }
 body { margin: 0; font: 17px/1.55 "Source Sans 3", system-ui, sans-serif; color: var(--text); background: var(--paper); }
 main { max-width: 760px; margin: 0 auto; padding: 24px 20px 60px; }
 a { color: var(--accent); }
@@ -238,6 +294,24 @@ h2 { margin: 36px 0 12px; font-family: "Newsreader", Georgia, serif; font-weight
 .prep li, .menu li { margin-bottom: 8px; }
 .note { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
 footer { margin-top: 40px; color: var(--muted); font-size: 0.9rem; }
+.gantt { margin: 0 0 24px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.gantt ol { list-style: none; margin: 0; padding: 0; }
+.gantt li { display: grid; grid-template-columns: minmax(0, 15rem) 1fr; gap: 12px; align-items: center; padding: 3px 0; }
+.g-name { font-size: 0.85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-track { position: relative; height: 16px; background: var(--track); border-radius: 4px; }
+.g-track i { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+.g-axis { position: relative; height: 18px; margin-left: calc(min(15rem, 40%) + 12px); font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.g-axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.g-axis span:first-child { transform: none; }
+.g-axis span:last-child { transform: translateX(-100%); }
+.g-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 10px; font-size: 0.85rem; }
+.g-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; }
+@media (max-width: 600px) {
+  .gantt { padding: 12px; }
+  .gantt li { grid-template-columns: 1fr; gap: 2px; padding: 4px 0; }
+  .g-axis { margin-left: 0; }
+  .g-axis .g-near { display: none; }
+}
 </style>
 </head>
 <body>
@@ -253,6 +327,7 @@ ${menu}
 <ul>${products}</ul>
 ${prep ? `<h2>Before the day</h2>\n<ul class="prep">${prep}</ul>` : ""}
 <h2>The cooking day</h2>
+${timelineFigure(chart, start, span)}
 <ol class="steps">
 ${steps}
 </ol>
@@ -344,7 +419,7 @@ ${items}
 // The sitemap, built from PAGES so a new example can't be left out. The fixed pages keep
 // their own dates; bump one when that page changes.
 const FIXED_PAGES = [
-  { path: "", updated: "2026-12-16", changefreq: "weekly", priority: "1.0" },
+  { path: "", updated: "2026-12-27", changefreq: "weekly", priority: "1.0" },
   {
     path: "/privacy",
     updated: "2026-12-21",
