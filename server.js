@@ -1812,8 +1812,6 @@ app.post(READ_PATH, express.json({ limit: "17mb" }), async (req, res) => {
   }
 });
 
-const mcpServer = new McpServer({ name: "chomptron", version: "3.1.0" });
-
 const STEP_USES = [
   "oven",
   "burner",
@@ -1831,356 +1829,372 @@ const STEP_USES = [
   "stand-mixer",
 ];
 
-// An assistant hands chomptron a recipe (text, or a page to copy) and gets back a link that
-// saves it to the person's chomptron recipes with its source cited and their own steps on it.
-// No model call and no daily budget: a page fetch counts like the website's.
-mcpServer.registerTool(
-  "save_recipe",
-  {
-    title: "Save a recipe",
-    description:
-      'Save a recipe to the person\'s chomptron recipes, kept as written with where it came from. Give recipe (the full text: ingredients and steps, as the source writes them) or url (a recipe page chomptron copies). With recipe, give source as the page or book it came from, so it stays cited. addedSteps are the person\'s own steps the recipe leaves out ("sear the chicken on the Blackstone", "rice in the rice cooker"). Returns a chomptron.com link: opening it saves the recipe in that browser, where the person can mark the printed times and amounts, check the ingredients they have, share it on, and time a cook from it. The recipe travels in the link; nothing is stored on chomptron\'s server. Free, no model call. To time a cook as well, call plan_cook.',
-    inputSchema: {
-      recipe: z
-        .string()
-        .max(24000)
-        .optional()
-        .describe(
-          "The full recipe text, as the source writes it: title, yield, ingredients and steps.",
-        ),
-      url: z
-        .string()
-        .max(2000)
-        .optional()
-        .describe(
-          "A recipe page for chomptron to copy. Some sites (Allrecipes, Serious Eats, Simply Recipes, Budget Bytes) block apps: for those, read the page yourself and pass its text as recipe with the page as source.",
-        ),
-      source: z
-        .string()
-        .max(2000)
-        .optional()
-        .describe(
-          "With recipe: the web page it came from, so the saved recipe cites it.",
-        ),
-      addedSteps: z
-        .array(z.string().max(300))
-        .max(20)
-        .optional()
-        .describe(
-          "The person's own steps that the recipe leaves out, in their words.",
-        ),
-    },
-    annotations: { readOnlyHint: true, openWorldHint: true },
-  },
-  async (args, extra) => {
-    const req = {
-      headers: (extra && extra.requestInfo && extra.requestInfo.headers) || {},
-    };
-    const text = String(args.recipe || "").trim();
-    const link = String(args.url || "").trim();
-    if (Boolean(text) === Boolean(link)) {
-      return {
-        isError: true,
-        content: [{ type: "text", text: "Give exactly one of recipe or url." }],
-      };
-    }
-    try {
-      let book;
-      if (link) {
-        checkRestBudget(req);
-        const page = await fetchRecipePage(link);
-        book = { text: page.text, url: page.url, kind: "link" };
-      } else {
-        const source = /^https?:\/\//i.test(String(args.source || "").trim())
-          ? String(args.source).trim()
-          : null;
-        book = { text, url: source, kind: source ? "link" : "paste" };
-      }
-      const adds = (args.addedSteps || []).slice(0, 20);
-      const title =
-        book.text
-          .split("\n")
-          .map((line) => line.replace(/^[#*\s]+|[*\s]+$/g, ""))
-          .find(Boolean) || "The recipe";
-      logEvent(req, "recipe_read", {
-        input: link ? "link" : "paste",
-        via: "mcp",
-      });
-      return {
-        content: [
-          {
-            type: "text",
-            text: `${title.slice(0, 80)}${book.url ? `, from ${book.url}` : ""}.\n\nOpen this link to save it to chomptron, cited, ${adds.length ? `with ${adds.length} step${adds.length > 1 ? "s" : ""} of your own, ` : ""}ready to mark up, check the ingredients, share, or time a cook: ${recipeLink({ ...book, adds })}`,
-          },
-        ],
-      };
-    } catch (error) {
-      logEvent(req, "plan_failed", {
-        input: link ? "link" : "paste",
-        via: "mcp",
-        status: error.status || 500,
-        reason: failureReason(error),
-      });
-      return {
-        isError: true,
-        content: [{ type: "text", text: assistantError(error) }],
-      };
-    }
-  },
-);
+// The SDK allows one connection per server, so each /mcp request gets its own. Sharing one makes
+// overlapping requests fail.
+function createMcpServer() {
+  const mcpServer = new McpServer({ name: "chomptron", version: "3.1.0" });
 
-// An assistant hands chomptron a recipe, a link or a meal, and gets back a timed plan plus a
-// chomptron.com link that opens it ready to cook. Same planner, kitchen rules and schedule
-// check as the website; the MCP daily budget pays for it. Or it hands over steps it worked
-// out itself, and chomptron only times them: no model call, no budget. A recipe also comes
-// back as a link that saves it, cited, to the person's recipes.
-mcpServer.registerTool(
-  "plan_cook",
-  {
-    title: "Plan a cook",
-    description:
-      "Turn a recipe, a meal, or a whole menu into a timed cooking plan: work for earlier days (thaws, brines, make-ahead), then a schedule for the cooking day that fits a home kitchen (one oven holds one temperature, a set number of burners, one cook's hands), with what goes in at each step and how to tell it's done. Give exactly one of recipe (pasted text), url (a recipe page), meal (plain words), dishes (2 to 5 of those for a menu cooked together, such as a holiday dinner), or steps (steps you already worked out: chomptron decides when each starts so they fit the kitchen, and says what can't fit). Tweaks change the food: a diet, a spice level, a swap. Returns the plan and a chomptron.com link that opens it in cook mode, where chomptron times each step, chimes when the next one is due, and re-plans the rest if a step runs long. A recipe or url also returns a link that saves the recipe, as written and cited, to the person's chomptron recipes (save_recipe does only that, free).",
-    inputSchema: {
-      recipe: z
-        .string()
-        .max(24000)
-        .optional()
-        .describe("The full recipe text: the ingredient list and the steps."),
-      url: z
-        .string()
-        .max(2000)
-        .optional()
-        .describe(
-          "A link to a recipe page. Some sites (Allrecipes, Serious Eats, Simply Recipes, Budget Bytes) block apps: for those, read the page yourself and pass its ingredients and steps as recipe instead.",
-        ),
-      meal: z
-        .string()
-        .max(4000)
-        .optional()
-        .describe(
-          "The meal in plain words when there is no recipe, such as 'pulled pork sandwiches with tater tots' or 'roast chicken with potatoes and green beans'.",
-        ),
-      dishes: z
-        .array(
-          z.object({
-            recipe: z.string().max(12000).optional(),
-            url: z.string().max(2000).optional(),
-            meal: z.string().max(400).optional(),
-          }),
-        )
-        .min(2)
-        .max(5)
-        .optional()
-        .describe(
-          "A menu cooked for one meal: each dish is one of recipe, url or meal. chomptron fits them into one kitchen so the oven, burners and hands are shared.",
-        ),
-      steps: z
-        .array(
-          z.object({
-            id: z
-              .string()
-              .max(40)
-              .describe("A short slug, unique in the plan."),
-            name: z
-              .string()
-              .max(80)
-              .describe("What the step does, to which food."),
-            durationMinutes: z.number().int().min(1).max(1440),
-            uses: z
-              .enum(STEP_USES)
-              .describe(
-                "What the step occupies: oven, burner, hands (the cook is busy), none (resting, chilling), or a piece of gear.",
-              ),
-            ovenF: z.number().int().min(150).max(600).optional(),
-            after: z
-              .array(z.string().max(40))
-              .max(4)
-              .optional()
-              .describe(
-                "Ids of steps that must finish first because this one uses their food or pan. Leave steps of different dishes unlinked.",
-              ),
-            dish: z
-              .string()
-              .max(40)
-              .optional()
-              .describe("For a menu: a short id of the dish this step cooks."),
-            attended: z
-              .boolean()
-              .optional()
-              .describe(
-                "A stove, griddle or grill step the cook must stay at (searing, sautéing).",
-              ),
-            holdMinutes: z
-              .number()
-              .int()
-              .min(0)
-              .max(240)
-              .optional()
-              .describe(
-                "How long its food can wait once done: 0 for fries or risotto, 30 to 45 for a resting roast.",
-              ),
-            adds: z.array(z.string().max(80)).max(12).optional(),
-            doneTest: z.string().max(120).optional(),
-            nudge: z.string().max(180).optional(),
-            tip: z.string().max(180).optional(),
-          }),
-        )
-        .min(2)
-        .max(24)
-        .optional()
-        .describe(
-          "Steps you worked out yourself, in order, without start times. chomptron schedules them backward from the meal time to fit one oven, the burners and one cook's hands, adding oven heats.",
-        ),
-      title: z
-        .string()
-        .max(80)
-        .optional()
-        .describe("A title for a plan sent as steps."),
-      tweaks: z
-        .string()
-        .max(300)
-        .optional()
-        .describe(
-          "Changes to make, such as 'spicy, vegetarian', 'chicken breasts instead of thighs', 'kosher', 'no mushrooms'.",
-        ),
-      people: z
-        .number()
-        .int()
-        .min(1)
-        .max(40)
-        .optional()
-        .describe("How many people are eating."),
-      mealAt: z
-        .string()
-        .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
-        .optional()
-        .describe("When they eat, in their local time: YYYY-MM-DDTHH:MM."),
-      now: z
-        .string()
-        .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
-        .optional()
-        .describe(
-          "The person's local date and time right now, YYYY-MM-DDTHH:MM. Lets 'Sunday' or 'tonight' in their words resolve to a date.",
-        ),
-      kitchen: z
-        .array(z.enum(KITCHEN.map((item) => item.id)))
-        .optional()
-        .describe(
-          "The equipment they have. Leave out to assume one oven and a 4-burner stove.",
-        ),
-      burners: z
-        .number()
-        .int()
-        .min(1)
-        .max(8)
-        .optional()
-        .describe("Stovetop burners, when kitchen includes stovetop."),
+  // An assistant hands chomptron a recipe (text, or a page to copy) and gets back a link that
+  // saves it to the person's chomptron recipes with its source cited and their own steps on it.
+  // No model call and no daily budget: a page fetch counts like the website's.
+  mcpServer.registerTool(
+    "save_recipe",
+    {
+      title: "Save a recipe",
+      description:
+        'Save a recipe to the person\'s chomptron recipes, kept as written with where it came from. Give recipe (the full text: ingredients and steps, as the source writes them) or url (a recipe page chomptron copies). With recipe, give source as the page or book it came from, so it stays cited. addedSteps are the person\'s own steps the recipe leaves out ("sear the chicken on the Blackstone", "rice in the rice cooker"). Returns a chomptron.com link: opening it saves the recipe in that browser, where the person can mark the printed times and amounts, check the ingredients they have, share it on, and time a cook from it. The recipe travels in the link; nothing is stored on chomptron\'s server. Free, no model call. To time a cook as well, call plan_cook.',
+      inputSchema: {
+        recipe: z
+          .string()
+          .max(24000)
+          .optional()
+          .describe(
+            "The full recipe text, as the source writes it: title, yield, ingredients and steps.",
+          ),
+        url: z
+          .string()
+          .max(2000)
+          .optional()
+          .describe(
+            "A recipe page for chomptron to copy. Some sites (Allrecipes, Serious Eats, Simply Recipes, Budget Bytes) block apps: for those, read the page yourself and pass its text as recipe with the page as source.",
+          ),
+        source: z
+          .string()
+          .max(2000)
+          .optional()
+          .describe(
+            "With recipe: the web page it came from, so the saved recipe cites it.",
+          ),
+        addedSteps: z
+          .array(z.string().max(300))
+          .max(20)
+          .optional()
+          .describe(
+            "The person's own steps that the recipe leaves out, in their words.",
+          ),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: true },
     },
-    annotations: { readOnlyHint: true, openWorldHint: true },
-  },
-  async (args, extra) => {
-    const req = {
-      headers: (extra && extra.requestInfo && extra.requestInfo.headers) || {},
-    };
-    const given = ["recipe", "url", "meal", "dishes", "steps"].filter((key) =>
-      key === "dishes" || key === "steps"
-        ? Array.isArray(args[key]) && args[key].length
-        : args[key] && String(args[key]).trim(),
-    );
-    if (given.length !== 1) {
-      return {
-        isError: true,
-        content: [
-          {
-            type: "text",
-            text: "Give exactly one of recipe, url, meal, dishes or steps.",
-          },
-        ],
+    async (args, extra) => {
+      const req = {
+        headers:
+          (extra && extra.requestInfo && extra.requestInfo.headers) || {},
       };
-    }
-    const body = {
-      now: args.now,
-      mealAt: args.mealAt,
-      people: args.people,
-      tweaks: args.tweaks,
-      kitchen: args.kitchen
-        ? {
-            items: args.kitchen,
-            burners: args.burners || 4,
-          }
-        : undefined,
-    };
-    const options = { req, spend: checkMcpBudget, via: "mcp" };
-    try {
-      if (args.steps) {
-        const { chart, problems } = planFromSteps(
-          { ...body, steps: args.steps, title: args.title },
-          options,
-        );
-        const unfit = problems.length
-          ? `\n\nWhat still doesn't fit (change the steps and call again):\n${problems.map((line) => `- ${line}`).join("\n")}`
-          : "";
+      const text = String(args.recipe || "").trim();
+      const link = String(args.url || "").trim();
+      if (Boolean(text) === Boolean(link)) {
         return {
+          isError: true,
           content: [
-            { type: "text", text: planText(chart, shareLink(chart)) + unfit },
+            { type: "text", text: "Give exactly one of recipe or url." },
           ],
         };
       }
-      const out = {};
-      const chart = args.dishes
-        ? await planFromMenu({ ...body, dishes: args.dishes }, options)
-        : args.meal
-          ? await planFromGoal({ ...body, goal: args.meal }, options)
-          : await planFromRecipe(
-              { ...body, recipe: args.recipe, url: args.url },
-              { ...options, out },
-            );
-      const original = out.original && out.original.text ? out.original : null;
-      const keep = original
-        ? `\n\nKeep the recipe as written, cited, in chomptron (no plan in it, so it lasts past this cook): ${recipeLink({ text: original.text, url: original.url, kind: original.url ? "link" : "paste" })}`
-        : "";
-      return {
-        content: [
-          { type: "text", text: planText(chart, shareLink(chart)) + keep },
-        ],
+      try {
+        let book;
+        if (link) {
+          checkRestBudget(req);
+          const page = await fetchRecipePage(link);
+          book = { text: page.text, url: page.url, kind: "link" };
+        } else {
+          const source = /^https?:\/\//i.test(String(args.source || "").trim())
+            ? String(args.source).trim()
+            : null;
+          book = { text, url: source, kind: source ? "link" : "paste" };
+        }
+        const adds = (args.addedSteps || []).slice(0, 20);
+        const title =
+          book.text
+            .split("\n")
+            .map((line) => line.replace(/^[#*\s]+|[*\s]+$/g, ""))
+            .find(Boolean) || "The recipe";
+        logEvent(req, "recipe_read", {
+          input: link ? "link" : "paste",
+          via: "mcp",
+        });
+        return {
+          content: [
+            {
+              type: "text",
+              text: `${title.slice(0, 80)}${book.url ? `, from ${book.url}` : ""}.\n\nOpen this link to save it to chomptron, cited, ${adds.length ? `with ${adds.length} step${adds.length > 1 ? "s" : ""} of your own, ` : ""}ready to mark up, check the ingredients, share, or time a cook: ${recipeLink({ ...book, adds })}`,
+            },
+          ],
+        };
+      } catch (error) {
+        logEvent(req, "plan_failed", {
+          input: link ? "link" : "paste",
+          via: "mcp",
+          status: error.status || 500,
+          reason: failureReason(error),
+        });
+        return {
+          isError: true,
+          content: [{ type: "text", text: assistantError(error) }],
+        };
+      }
+    },
+  );
+
+  // An assistant hands chomptron a recipe, a link or a meal, and gets back a timed plan plus a
+  // chomptron.com link that opens it ready to cook. Same planner, kitchen rules and schedule
+  // check as the website; the MCP daily budget pays for it. Or it hands over steps it worked
+  // out itself, and chomptron only times them: no model call, no budget. A recipe also comes
+  // back as a link that saves it, cited, to the person's recipes.
+  mcpServer.registerTool(
+    "plan_cook",
+    {
+      title: "Plan a cook",
+      description:
+        "Turn a recipe, a meal, or a whole menu into a timed cooking plan: work for earlier days (thaws, brines, make-ahead), then a schedule for the cooking day that fits a home kitchen (one oven holds one temperature, a set number of burners, one cook's hands), with what goes in at each step and how to tell it's done. Give exactly one of recipe (pasted text), url (a recipe page), meal (plain words), dishes (2 to 5 of those for a menu cooked together, such as a holiday dinner), or steps (steps you already worked out: chomptron decides when each starts so they fit the kitchen, and says what can't fit). Tweaks change the food: a diet, a spice level, a swap. Returns the plan and a chomptron.com link that opens it in cook mode, where chomptron times each step, chimes when the next one is due, and re-plans the rest if a step runs long. A recipe or url also returns a link that saves the recipe, as written and cited, to the person's chomptron recipes (save_recipe does only that, free).",
+      inputSchema: {
+        recipe: z
+          .string()
+          .max(24000)
+          .optional()
+          .describe("The full recipe text: the ingredient list and the steps."),
+        url: z
+          .string()
+          .max(2000)
+          .optional()
+          .describe(
+            "A link to a recipe page. Some sites (Allrecipes, Serious Eats, Simply Recipes, Budget Bytes) block apps: for those, read the page yourself and pass its ingredients and steps as recipe instead.",
+          ),
+        meal: z
+          .string()
+          .max(4000)
+          .optional()
+          .describe(
+            "The meal in plain words when there is no recipe, such as 'pulled pork sandwiches with tater tots' or 'roast chicken with potatoes and green beans'.",
+          ),
+        dishes: z
+          .array(
+            z.object({
+              recipe: z.string().max(12000).optional(),
+              url: z.string().max(2000).optional(),
+              meal: z.string().max(400).optional(),
+            }),
+          )
+          .min(2)
+          .max(5)
+          .optional()
+          .describe(
+            "A menu cooked for one meal: each dish is one of recipe, url or meal. chomptron fits them into one kitchen so the oven, burners and hands are shared.",
+          ),
+        steps: z
+          .array(
+            z.object({
+              id: z
+                .string()
+                .max(40)
+                .describe("A short slug, unique in the plan."),
+              name: z
+                .string()
+                .max(80)
+                .describe("What the step does, to which food."),
+              durationMinutes: z.number().int().min(1).max(1440),
+              uses: z
+                .enum(STEP_USES)
+                .describe(
+                  "What the step occupies: oven, burner, hands (the cook is busy), none (resting, chilling), or a piece of gear.",
+                ),
+              ovenF: z.number().int().min(150).max(600).optional(),
+              after: z
+                .array(z.string().max(40))
+                .max(4)
+                .optional()
+                .describe(
+                  "Ids of steps that must finish first because this one uses their food or pan. Leave steps of different dishes unlinked.",
+                ),
+              dish: z
+                .string()
+                .max(40)
+                .optional()
+                .describe(
+                  "For a menu: a short id of the dish this step cooks.",
+                ),
+              attended: z
+                .boolean()
+                .optional()
+                .describe(
+                  "A stove, griddle or grill step the cook must stay at (searing, sautéing).",
+                ),
+              holdMinutes: z
+                .number()
+                .int()
+                .min(0)
+                .max(240)
+                .optional()
+                .describe(
+                  "How long its food can wait once done: 0 for fries or risotto, 30 to 45 for a resting roast.",
+                ),
+              adds: z.array(z.string().max(80)).max(12).optional(),
+              doneTest: z.string().max(120).optional(),
+              nudge: z.string().max(180).optional(),
+              tip: z.string().max(180).optional(),
+            }),
+          )
+          .min(2)
+          .max(24)
+          .optional()
+          .describe(
+            "Steps you worked out yourself, in order, without start times. chomptron schedules them backward from the meal time to fit one oven, the burners and one cook's hands, adding oven heats.",
+          ),
+        title: z
+          .string()
+          .max(80)
+          .optional()
+          .describe("A title for a plan sent as steps."),
+        tweaks: z
+          .string()
+          .max(300)
+          .optional()
+          .describe(
+            "Changes to make, such as 'spicy, vegetarian', 'chicken breasts instead of thighs', 'kosher', 'no mushrooms'.",
+          ),
+        people: z
+          .number()
+          .int()
+          .min(1)
+          .max(40)
+          .optional()
+          .describe("How many people are eating."),
+        mealAt: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
+          .optional()
+          .describe("When they eat, in their local time: YYYY-MM-DDTHH:MM."),
+        now: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
+          .optional()
+          .describe(
+            "The person's local date and time right now, YYYY-MM-DDTHH:MM. Lets 'Sunday' or 'tonight' in their words resolve to a date.",
+          ),
+        kitchen: z
+          .array(z.enum(KITCHEN.map((item) => item.id)))
+          .optional()
+          .describe(
+            "The equipment they have. Leave out to assume one oven and a 4-burner stove.",
+          ),
+        burners: z
+          .number()
+          .int()
+          .min(1)
+          .max(8)
+          .optional()
+          .describe("Stovetop burners, when kitchen includes stovetop."),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: true },
+    },
+    async (args, extra) => {
+      const req = {
+        headers:
+          (extra && extra.requestInfo && extra.requestInfo.headers) || {},
       };
-    } catch (error) {
-      logEvent(req, "plan_failed", {
-        input: args.steps
-          ? "steps"
-          : args.dishes
-            ? "menu"
-            : args.meal
-              ? "describe"
-              : args.url
-                ? "link"
-                : "paste",
-        via: "mcp",
-        status: error.status || 500,
-        reason: failureReason(error),
-      });
-      return {
-        isError: true,
-        content: [
-          {
-            type: "text",
-            text: assistantError(error),
-          },
-        ],
+      const given = ["recipe", "url", "meal", "dishes", "steps"].filter(
+        (key) =>
+          key === "dishes" || key === "steps"
+            ? Array.isArray(args[key]) && args[key].length
+            : args[key] && String(args[key]).trim(),
+      );
+      if (given.length !== 1) {
+        return {
+          isError: true,
+          content: [
+            {
+              type: "text",
+              text: "Give exactly one of recipe, url, meal, dishes or steps.",
+            },
+          ],
+        };
+      }
+      const body = {
+        now: args.now,
+        mealAt: args.mealAt,
+        people: args.people,
+        tweaks: args.tweaks,
+        kitchen: args.kitchen
+          ? {
+              items: args.kitchen,
+              burners: args.burners || 4,
+            }
+          : undefined,
       };
-    }
-  },
-);
+      const options = { req, spend: checkMcpBudget, via: "mcp" };
+      try {
+        if (args.steps) {
+          const { chart, problems } = planFromSteps(
+            { ...body, steps: args.steps, title: args.title },
+            options,
+          );
+          const unfit = problems.length
+            ? `\n\nWhat still doesn't fit (change the steps and call again):\n${problems.map((line) => `- ${line}`).join("\n")}`
+            : "";
+          return {
+            content: [
+              { type: "text", text: planText(chart, shareLink(chart)) + unfit },
+            ],
+          };
+        }
+        const out = {};
+        const chart = args.dishes
+          ? await planFromMenu({ ...body, dishes: args.dishes }, options)
+          : args.meal
+            ? await planFromGoal({ ...body, goal: args.meal }, options)
+            : await planFromRecipe(
+                { ...body, recipe: args.recipe, url: args.url },
+                { ...options, out },
+              );
+        const original =
+          out.original && out.original.text ? out.original : null;
+        const keep = original
+          ? `\n\nKeep the recipe as written, cited, in chomptron (no plan in it, so it lasts past this cook): ${recipeLink({ text: original.text, url: original.url, kind: original.url ? "link" : "paste" })}`
+          : "";
+        return {
+          content: [
+            { type: "text", text: planText(chart, shareLink(chart)) + keep },
+          ],
+        };
+      } catch (error) {
+        logEvent(req, "plan_failed", {
+          input: args.steps
+            ? "steps"
+            : args.dishes
+              ? "menu"
+              : args.meal
+                ? "describe"
+                : args.url
+                  ? "link"
+                  : "paste",
+          via: "mcp",
+          status: error.status || 500,
+          reason: failureReason(error),
+        });
+        return {
+          isError: true,
+          content: [
+            {
+              type: "text",
+              text: assistantError(error),
+            },
+          ],
+        };
+      }
+    },
+  );
+
+  return mcpServer;
+}
 
 app.post("/mcp", async (req, res) => {
   const transport = new NodeStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
   });
+  const mcpServer = createMcpServer();
   await mcpServer.connect(transport);
   try {
     await transport.handleRequest(req, res, req.body);
   } finally {
-    // SDK 2.6 refuses a second connect() on the same server instance.
     await mcpServer.close();
   }
 });

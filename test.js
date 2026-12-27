@@ -4996,6 +4996,27 @@ setTimeout(() => {
               addedSteps: ["Rice in the rice cooker, white rice setting"],
             },
           });
+          // Hold each request open so they overlap: a server shared between them answers one and 500s the rest.
+          const {
+            NodeStreamableHTTPServerTransport: McpTransport,
+          } = require("@modelcontextprotocol/node");
+          const handleRequest = McpTransport.prototype.handleRequest;
+          McpTransport.prototype.handleRequest = async function (...args) {
+            await new Promise((resolve) => setTimeout(resolve, 100));
+            return handleRequest.apply(this, args);
+          };
+          const overlapping = await Promise.all(
+            [11, 12, 13].map((id) =>
+              mcpCall(id, "tools/list", {}).catch(() => null),
+            ),
+          );
+          McpTransport.prototype.handleRequest = handleRequest;
+          assert(
+            overlapping.every(
+              (reply, i) => reply?.id === 11 + i && reply.result?.tools.length,
+            ),
+            "overlapping MCP requests each get their own answer",
+          );
           const both = await mcpCall(4, "tools/call", {
             name: "save_recipe",
             arguments: { recipe: "x", url: "https://example.com/" },
