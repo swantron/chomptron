@@ -578,7 +578,7 @@
       (related(step, other) &&
         other.startMinute + other.durationMinutes <= step.startMinute + 1);
     const moving = new Set(late.map((step) => step.id));
-    for (let changed = true; changed; ) {
+    for (let changed = true; changed;) {
       changed = false;
       chart.steps.forEach((step) => {
         if (status.get(step.id) !== "due" || moving.has(step.id)) return;
