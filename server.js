@@ -2177,7 +2177,12 @@ app.post("/mcp", async (req, res) => {
     sessionIdGenerator: undefined,
   });
   await mcpServer.connect(transport);
-  await transport.handleRequest(req, res, req.body);
+  try {
+    await transport.handleRequest(req, res, req.body);
+  } finally {
+    // SDK 2.6 refuses a second connect() on the same server instance.
+    await mcpServer.close();
+  }
 });
 
 const server = app.listen(port, () => {
