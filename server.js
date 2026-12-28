@@ -311,7 +311,8 @@ app.get("/ready", (req, res) => {
 // Product events, one structured log line each. Cloud Run sends JSON lines on stdout to
 // Cloud Logging, which keeps them 30 days: scripts/usage.sh counts them. Only the kind of
 // event and a few flags are logged, never what anyone typed. Watchtron's synthetic probes
-// are left out so they don't count as cooks.
+// are left out so they don't count as cooks. A browser that opened /?own=1 is the owner's
+// (app.js sets the cookie): its events are marked, and usage.sh leaves them out.
 const eventCounts = {};
 function logEvent(req, event, fields = {}, severity = "INFO") {
   if (req.headers["x-synthetic-run-id"]) return;
@@ -322,6 +323,9 @@ function logEvent(req, event, fields = {}, severity = "INFO") {
       message: `chomptron event ${event}`,
       event,
       ...fields,
+      ...(/(?:^|;\s*)chomptron_own=1(?:;|$)/.test(req.headers.cookie || "")
+        ? { own: true }
+        : {}),
     }),
   );
 }
@@ -454,6 +458,7 @@ const CLIENT_EVENTS = new Set([
   "cook_started",
   "cook_finished",
   "cook_left",
+  "recipe_cooked",
   "plan_shared",
   "example_opened",
   "recipe_saved",
@@ -462,6 +467,8 @@ const CLIENT_EVENTS = new Set([
 ]);
 // How far a cook got before it was left, in quarters of its steps.
 const LEFT_PROGRESS = new Set(["0-25", "25-50", "50-75", "75-99"]);
+// Which time this recipe was cooked, counted in days: whether people come back to one.
+const COOK_TIMES = new Set(["1", "2", "3+"]);
 // A save the account refused (cloud.js): what was being saved and Firebase's error code. It's
 // logged at WARNING, which the "chomptron: saves failing" alert policy watches.
 const SAVE_PARTS = new Set(["recipe", "plan", "trash", "setting", "photo"]);
@@ -490,11 +497,13 @@ app.post("/api/event", (req, res) => {
     return res.status(204).end();
   }
   const progress = String((req.body && req.body.progress) || "");
-  logEvent(
-    req,
-    type,
-    type === "cook_left" && LEFT_PROGRESS.has(progress) ? { progress } : {},
-  );
+  const times = String((req.body && req.body.times) || "");
+  logEvent(req, type, {
+    ...(type === "cook_left" && LEFT_PROGRESS.has(progress)
+      ? { progress }
+      : {}),
+    ...(type === "recipe_cooked" && COOK_TIMES.has(times) ? { times } : {}),
+  });
   res.status(204).end();
 });
 

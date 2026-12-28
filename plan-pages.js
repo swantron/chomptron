@@ -320,7 +320,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: 0.9rem; }
 <h1>${escape(page.heading)}</h1>
 <p class="facts">${escape(chart.servings)} servings · ${escape(formatDuration(span))} of cooking · start ${escape(clock(start))}, eat ${escape(clock(serve))}</p>
 ${page.intro.map((line) => `<p>${escape(line)}</p>`).join("\n")}
-<a class="cta" href="${open}">${slug === "roast-chicken" ? "Open the recipe and its plan" : "Open this plan in chomptron"}</a>
+<a class="cta" href="${open}">Open this plan in chomptron</a>
 <p class="facts">Change the day, the time or the headcount, then cook it with a timer and a chime for every step.</p>
 ${menu}
 <h2>Ingredients</h2>
@@ -333,7 +333,7 @@ ${steps}
 </ol>
 ${related(slug)}
 <p class="note">Have a different menu, or a second oven? <a href="/">Plan your own</a>: paste the recipes or name the dishes, and chomptron fits them into your kitchen.</p>
-<footer>chomptron plans the cook, then calls every step. <a href="/plans">More example plans</a></footer>
+<footer>Cook it once. Next time, chomptron knows your kitchen. <a href="/plans">More example plans</a></footer>
 </main>
 </body>
 </html>`;

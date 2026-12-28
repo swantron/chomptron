@@ -103,6 +103,26 @@ function readInput(text) {
   return { kind: lines.length >= 3 && amounts >= 2 ? "paste" : "describe" };
 }
 
+// Recipe sites that refuse every app. Saying so while the link is still in the box beats a
+// failed save. The server names the same ones to assistants.
+const BLOCKING_SITES = [
+  "allrecipes.com",
+  "seriouseats.com",
+  "simplyrecipes.com",
+  "budgetbytes.com",
+];
+
+function blocksApps(url) {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return BLOCKING_SITES.some(
+      (site) => host === site || host.endsWith(`.${site}`),
+    );
+  } catch {
+    return false;
+  }
+}
+
 function siteOf(url) {
   try {
     return new URL(url).hostname.replace(/^www\./, "");
@@ -169,8 +189,11 @@ function renderInputKind() {
     pill.setAttribute("aria-pressed", on ? "true" : "false");
   });
   let line = "Start with one you already cook.";
+  const blocked = input.kind === "link" && blocksApps(input.url);
   let action = "Save the recipe";
-  if (input.kind === "link") {
+  if (blocked) {
+    line = `${siteOf(input.url)} doesn't let apps read its recipes. Copy the recipe's text and paste it here, or take a photo or screenshot.`;
+  } else if (input.kind === "link") {
     line = `Recipe on ${siteOf(input.url)}. I'll copy it here and keep the link to it.`;
   } else if (input.kind === "paste") {
     line = session.fromPhoto
@@ -960,7 +983,12 @@ function rememberChart() {
     }
     // The first change to the example makes it yours: say so, since nothing else moved.
     if (session.book && session.book.kind === "example") {
-      showToast("I put your copy in Your recipes.");
+      const signedOut = window.Cloud && Cloud.known && !Cloud.user;
+      showToast(
+        signedOut
+          ? "This copy is yours. Sign in to keep it."
+          : "I put your copy in Your recipes.",
+      );
     }
   }
   RecipeManager.updateRecipe(session.id, {
@@ -2832,15 +2860,26 @@ function renderVerdict(boxId) {
     return;
   }
   if (!verdictDraft || verdictDraft.at !== cook.at) {
-    verdictDraft = { at: cook.at, verdict: null, choices: {}, next: "" };
+    verdictDraft = {
+      at: cook.at,
+      verdict: null,
+      choices: {},
+      took: {},
+      next: "",
+    };
   }
   const draft = verdictDraft;
   const pencils = ChompBook.pencilMarks(session.bookMarks);
+  // The clock already knows how a timed cook ran; one made without it has to be asked.
+  const asks = cook.timed
+    ? []
+    : ChompBook.timesToAsk(bookLines(), session.bookMarks);
   const key = JSON.stringify([
     cook.at,
     draft.verdict,
     draft.choices,
     pencils.map((mark) => `${mark.id}:${mark.value}`),
+    asks.map((ask) => ask.id),
   ]);
   if (verdictKeys[boxId] === key && !box.hidden) return;
   verdictKeys[boxId] = key;
@@ -2921,6 +2960,7 @@ function renderVerdict(boxId) {
     });
     parts.push(lead, list);
   }
+  if (asks.length) parts.push(...tookFields(asks, draft));
   const label = document.createElement("label");
   label.className = "verdict-next";
   label.append("Next time");
@@ -2969,6 +3009,47 @@ function renderVerdict(boxId) {
   box.replaceChildren(...parts);
 }
 
+// "Did anything run long or short?": the recipe's times, each with a box for the real minutes.
+function tookFields(asks, draft) {
+  const lead = document.createElement("p");
+  lead.className = "verdict-lead";
+  lead.textContent =
+    "Did anything run long or short? Fill in only what did. The next plan uses it.";
+  const list = document.createElement("ul");
+  list.className = "verdict-times";
+  asks.forEach((ask) => {
+    const item = document.createElement("li");
+    const label = document.createElement("label");
+    const step = document.createElement("span");
+    const printed = document.createElement("strong");
+    printed.textContent = ask.printed;
+    step.append(ask.before, printed);
+    const took = document.createElement("span");
+    took.className = "verdict-took";
+    const input = document.createElement("input");
+    input.type = "number";
+    input.inputMode = "numeric";
+    input.min = "1";
+    input.max = "1440";
+    input.placeholder = String(Math.round(ask.range.high));
+    input.value = draft.took[ask.id] || "";
+    input.addEventListener("input", () => {
+      draft.took[ask.id] = input.value;
+    });
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        saveVerdict();
+      }
+    });
+    took.append(input, "min");
+    label.append(step, took);
+    item.append(label);
+    list.append(item);
+  });
+  return [lead, list];
+}
+
 function saveVerdict() {
   const draft = verdictDraft;
   if (!draft) return;
@@ -2979,8 +3060,19 @@ function saveVerdict() {
     (id) => draft.choices[id] === "erase",
   );
   const next = draft.next.trim();
-  if (!draft.verdict && !next && !keep.length && !drop.length) {
-    showToast("Pick how it went, or tap Not now.");
+  const cook = session.cooks.find((item) => item.at === draft.at);
+  const ran =
+    cook && !cook.timed
+      ? ChompBook.tookMarks(
+          bookLines(),
+          session.bookMarks,
+          draft.took,
+          cook.day,
+          bookDate(cook.day),
+        )
+      : [];
+  if (!draft.verdict && !next && !keep.length && !drop.length && !ran.length) {
+    showToast("Say how it went, or tap Not now.");
     return;
   }
   const result = ChompBook.rateCook(
@@ -2995,7 +3087,10 @@ function saveVerdict() {
     },
   );
   session.cooks = result.cooks;
-  session.bookMarks = ChompBook.normalizeMarks(result.marks, bookLines());
+  session.bookMarks = ChompBook.normalizeMarks(
+    [...result.marks, ...ran],
+    bookLines(),
+  );
   verdictDraft = null;
   const said = ["Saved to the cook log."];
   if (keep.length) {
@@ -3006,6 +3101,10 @@ function saveVerdict() {
   if (drop.length)
     said.push(
       `${drop.length === 1 ? "A mark" : `${drop.length} marks`} erased.`,
+    );
+  if (ran.length)
+    said.push(
+      `${ran.length === 1 ? "Your time is" : `${ran.length} of your times are`} in pencil. The next plan uses ${ran.length === 1 ? "it" : "them"}.`,
     );
   if (next) said.push("Your note shows on the recipe next time.");
   afterVerdict();
@@ -3043,14 +3142,21 @@ function logCook(entry) {
   if (!session.book) return;
   const at = entry.at || Date.now();
   if (session.cooks.some((cook) => cook.at === at)) return;
+  const days = new Set(session.cooks.map((cook) => cook.day));
   session.cooks = [{ ...entry, at }, ...session.cooks].slice(0, 50);
   rememberChart();
+  // Whether people come back to a recipe: its first, second or later day. Not which recipe.
+  if (!days.has(entry.day) && session.book.kind !== "example") {
+    track("recipe_cooked", {
+      times: days.size >= 2 ? "3+" : String(days.size + 1),
+    });
+  }
 }
 
 function madeItToday() {
   logCook({ day: localDay(new Date()), timed: false });
   renderBook();
-  showToast("Logged. Your notes are on the recipe for next time.");
+  showToast("Logged. How did it go?");
 }
 
 const VERDICT_WORDS = { keeper: "A keeper.", fine: "Fine.", miss: "A miss." };
@@ -4960,7 +5066,7 @@ function dateExample(chart, name, now = new Date()) {
 
 // The example recipe, on its page, with the plan it makes already there. Nothing is saved
 // until the cook marks it or cooks it.
-async function openRecipeExample() {
+async function openRecipeExample(view = "recipe") {
   try {
     const response = await fetch("/examples/roast-chicken.json");
     if (!response.ok) throw new Error("missing");
@@ -4985,7 +5091,8 @@ async function openRecipeExample() {
     RecipeManager.currentRecipeId = null;
     openPlan(chart, "plan");
     session.marksPlanned = recipeSignature();
-    showRecipe();
+    if (view === "recipe") showRecipe();
+    else render();
     track("example_opened");
   } catch {
     showError("The example didn't load. Check your connection.");
@@ -5131,10 +5238,10 @@ document.addEventListener("DOMContentLoaded", () => {
   showSeasonal();
   const params = new URLSearchParams(location.search);
   const example = params.get("example");
-  // The roast chicken is also the recipe on the home page: a link to it opens that recipe,
-  // the same as "Open the example", with its plan behind Cook it.
+  // The roast chicken is also the recipe on the home page: a link to it opens its plan, like
+  // every other example, with that recipe a tap behind it.
   if (example && !location.hash) {
-    if (example === "roast-chicken") openRecipeExample();
+    if (example === "roast-chicken") openRecipeExample("plan");
     else openExample(example);
   } else if (
     !location.hash &&

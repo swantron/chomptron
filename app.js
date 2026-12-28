@@ -1909,6 +1909,21 @@ function deleteAccount(button) {
   );
 }
 
+// The owner's own browsers: /?own=1 marks this one so its use isn't counted as anyone else's,
+// /?own=0 undoes it. server.js reads the cookie.
+function markOwn() {
+  const own = new URLSearchParams(location.search).get("own");
+  if (own !== "1" && own !== "0") return;
+  document.cookie = `chomptron_own=${own}; path=/; max-age=${own === "1" ? 34560000 : 0}; SameSite=Lax`;
+  history.replaceState(null, "", location.pathname + location.hash);
+  showToast(
+    own === "1"
+      ? "This browser's use isn't counted now."
+      : "This browser's use is counted again.",
+  );
+}
+window.addEventListener("DOMContentLoaded", markOwn);
+
 function openSignIn() {
   if (!document.getElementById("historyPanel").classList.contains("open")) {
     toggleHistory();

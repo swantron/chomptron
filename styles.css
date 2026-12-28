@@ -2436,6 +2436,10 @@ button.page-ask-yes {
   font-weight: 700;
 }
 
+.example-next {
+  margin: 12px 0 0;
+}
+
 .example-card .btn-secondary {
   width: auto;
   margin: 12px 0 0;
@@ -4643,6 +4647,43 @@ button.verdict-choice[aria-pressed="true"] {
   text-underline-offset: 3px;
 }
 
+.verdict-times {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.verdict-times li + li {
+  margin-top: 8px;
+}
+
+.verdict-times label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.95rem;
+}
+
+/* The box sits beside its words, not across the page from them. */
+.verdict-took {
+  order: -1;
+  flex: none;
+  white-space: nowrap;
+}
+
+.verdict-took input {
+  box-sizing: border-box;
+  width: 5rem;
+  min-height: 40px;
+  margin-right: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--field-edge);
+  background: var(--field-bg);
+  color: var(--primary-text);
+  font: inherit;
+}
+
 .verdict-next {
   display: block;
   margin: 6px 0 10px;
@@ -5004,7 +5045,7 @@ body.dark-mode button.favorite-btn:hover,
 body.dark-mode button.strip-bar:hover:not(:disabled),
 body.dark-mode button.glance-amount:hover:not(:disabled),
 body.dark-mode button.glance-batch-pick:hover:not(:disabled),
-body.dark-mode button.verdict-pick:hover:not(:disabled) {
+body.dark-mode button.verdict-pick:hover:not(:disabled, [aria-pressed="true"]) {
   background: none;
 }
 

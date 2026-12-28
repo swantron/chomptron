@@ -801,6 +801,75 @@ function proposePencils(lines, chart, review, marks, day, label) {
   return proposals;
 }
 
+// The words that say what a time is for: its own sentence up to it, or the end of a long one.
+// "Roast 1 hr 10 min. Rest it 15 min" gives "Rest it " for the 15 minutes.
+function leadIn(text) {
+  const own = text
+    .split(/[.;!?]\s+/)
+    .pop()
+    .replace(/^\s*\d+[.)]\s*/, "");
+  if (own.length <= 50) return own;
+  return `…${own.slice(-50).replace(/^\S*\s+/, "")}`;
+}
+
+// A cook made without the clock: the printed times worth asking about, so the cook can say what
+// ran long or short. A time that's already marked is left out: the cook's own mark wins.
+function timesToAsk(lines, marks) {
+  const asks = [];
+  lines.forEach((line, index) => {
+    if (line.kind !== "step") return;
+    spansOf(line)
+      .filter((span) => span.kind === "time")
+      .forEach((span) => {
+        const range = minutesOf(span.text);
+        // Seconds and overnight waits aren't something a cook corrects from memory.
+        if (!range || /sec/i.test(span.text)) return;
+        if (range.high < 3 || range.high > 720) return;
+        const taken = (marks || []).some(
+          (mark) =>
+            mark.line === index &&
+            mark.start < span.end &&
+            mark.end > span.start,
+        );
+        if (taken) return;
+        asks.push({
+          id: `p${index}-${span.start}`,
+          line: index,
+          start: span.start,
+          end: span.end,
+          printed: span.text,
+          before: leadIn(line.text.slice(0, span.start)),
+          range,
+        });
+      });
+  });
+  return asks;
+}
+
+// took: { ask id: minutes }. Pencil marks for the times that fell outside the printed ones.
+function tookMarks(lines, marks, took, day, label) {
+  return timesToAsk(lines, marks).flatMap((ask) => {
+    const minutes = Math.round(Number((took || {})[ask.id]));
+    if (!(minutes >= 1 && minutes <= 1440)) return [];
+    if (minutes >= ask.range.low && minutes <= ask.range.high) return [];
+    return [
+      {
+        id: ask.id,
+        line: ask.line,
+        start: ask.start,
+        end: ask.end,
+        printed: ask.printed,
+        value: durationText(minutes),
+        note: `Took ${durationText(minutes)}${label || day ? ` on ${label || day}` : ""}.`,
+        ink: "pencil",
+        kind: "book",
+        from: "cook",
+        at: day || null,
+      },
+    ];
+  });
+}
+
 // ---------- At a glance ----------
 
 // What a measure is in its own family: teaspoons for volume, grams for weight. Things counted
@@ -1269,6 +1338,8 @@ const ChompBook = {
   segmentsOf,
   markedText,
   proposePencils,
+  timesToAsk,
+  tookMarks,
   cookChanges,
   keepCookChanges,
   cookToRate,

@@ -2770,6 +2770,66 @@ assert(
     guide.includes('track("cook_finished")'),
   "plans, cooks started and cooks finished are counted, without synthetic probes",
 );
+{
+  const Book = require("./book.js");
+  const lines = Book.parseBook(
+    "Bread\n2 cups flour\nMix for 30 seconds.\nKnead 10 minutes.\nBake 55 to 60 minutes, then rest 15 minutes.",
+  );
+  const asks = Book.timesToAsk(lines, []);
+  const [knead, bake, rest] = asks;
+  const marks = Book.normalizeMarks(
+    Book.tookMarks(
+      lines,
+      [],
+      { [knead.id]: "10", [bake.id]: "70", [rest.id]: "" },
+      "2026-12-27",
+      "Dec 27",
+    ),
+    lines,
+  );
+  assert(
+    asks.length === 3 &&
+      asks.map((ask) => ask.before).join("|") ===
+        "Knead |Bake |Bake 55 to 60 minutes, then rest " &&
+      Book.timesToAsk(
+        Book.parseBook("Pie\n1 cup flour\n2. Bake 40 min. Rest it 15 min."),
+        [],
+      )[1].before === "Rest it " &&
+      marks.length === 1 &&
+      marks[0].value === "70 minutes" &&
+      marks[0].ink === "pencil" &&
+      marks[0].note === "Took 70 minutes on Dec 27." &&
+      Book.markedText(lines, marks).includes("Bake 70 minutes, then rest") &&
+      Book.timesToAsk(lines, marks)
+        .map((ask) => ask.printed)
+        .join() === `${knead.printed},${rest.printed}` &&
+      Book.tookMarks(lines, [], { [bake.id]: "57" }).length === 0 &&
+      Book.tookMarks(lines, [], { [bake.id]: "-5", [knead.id]: "x" }).length ===
+        0,
+    "a cook made without the clock can say what ran long, and the next plan reads it",
+  );
+}
+{
+  const roast = JSON.parse(
+    fs.readFileSync("./examples/roast-chicken.json", "utf8"),
+  ).steps.find((step) => step.name === "Roast the chicken");
+  assert(
+    roast.startMinute === 15 &&
+      roast.durationMinutes === 75 &&
+      html.includes("chicken in at 4:25, out at 5:40") &&
+      guide.includes('openRecipeExample("plan")'),
+    "the home page's next-plan line is the example's own plan, and its page opens that plan",
+  );
+}
+assert(
+  serverCode.includes('"recipe_cooked"') &&
+    serverCode.includes("chomptron_own=1") &&
+    fs
+      .readFileSync("./scripts/usage.sh", "utf8")
+      .includes("NOT jsonPayload.own=true") &&
+    guide.includes('track("recipe_cooked"'),
+  "repeat cooks are counted, and the owner's own browsers are left out",
+);
 assert(
   guide.includes('window.addEventListener("pagehide", trackLeft)') &&
     guide.includes('track("cook_left", { progress })') &&
@@ -4088,7 +4148,7 @@ assert(
 assert(
   html.includes("Start with one you already cook.") &&
     guide.includes('"Start with one you already cook."') &&
-    html.includes("<h1>Keep the recipe. Notate it. Share it. Make it.</h1>") &&
+    html.includes("<h1>Cook it once. Next time, it knows your kitchen.</h1>") &&
     !/language model|solver/i.test(
       html.slice(
         html.indexOf('class="start-hero"'),
@@ -4672,9 +4732,12 @@ assert(
   );
 }
 {
-  const privacy = fs.readFileSync("./privacy.html", "utf8");
+  // Line breaks move when the words around them change; the sentences are what's checked.
+  const privacy = fs
+    .readFileSync("./privacy.html", "utf8")
+    .replace(/\s+/g, " ");
   assert(
-    privacy.includes("Only you can read them") &&
+    privacy.includes("No other user can read them") &&
       privacy.includes("Without an account nothing is") &&
       privacy.includes("Delete my account") &&
       privacy.includes("reCAPTCHA") &&
