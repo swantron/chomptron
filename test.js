@@ -2801,12 +2801,50 @@ assert(
       marks[0].note === "Took 70 minutes on Dec 27." &&
       Book.markedText(lines, marks).includes("Bake 70 minutes, then rest") &&
       Book.timesToAsk(lines, marks)
-        .map((ask) => ask.printed)
-        .join() === `${knead.printed},${rest.printed}` &&
+        .map((ask) => ask.says)
+        .join() === `${knead.printed},70 minutes,${rest.printed}` &&
       Book.tookMarks(lines, [], { [bake.id]: "57" }).length === 0 &&
       Book.tookMarks(lines, [], { [bake.id]: "-5", [knead.id]: "x" }).length ===
         0,
     "a cook made without the clock can say what ran long, and the next plan reads it",
+  );
+  const pen = marks.map((mark) => ({ ...mark, ink: "pen" }));
+  const again = (from, minutes) =>
+    Book.normalizeMarks(
+      [
+        ...from,
+        ...Book.tookMarks(lines, from, { [bake.id]: minutes }, "2026-12-30"),
+      ],
+      lines,
+    );
+  const shorter = again(pen, "62");
+  const third = again(shorter, "64");
+  const cooks = [{ day: "2026-12-30", at: 1, timed: false }];
+  const id = third[0].id;
+  const back = Book.rateCook(cooks, third, 1, { drop: [id] }).marks;
+  const kept = Book.rateCook(cooks, third, 1, { keep: [id] }).marks;
+  const reading = marks.map((mark) => ({ ...mark, kind: "reading" }));
+  const note = Book.normalizeMarks(
+    [{ line: lines.length - 1, start: 0, end: 4, note: "Use the steel" }],
+    lines,
+  );
+  assert(
+    again(pen, "70")[0].ink === "pen" &&
+      shorter.length === 1 &&
+      shorter[0].value === "62 minutes" &&
+      shorter[0].ink === "pencil" &&
+      shorter[0].prev.value === "70 minutes" &&
+      third[0].value === "64 minutes" &&
+      third[0].prev.value === "70 minutes" &&
+      back[0].value === "70 minutes" &&
+      back[0].ink === "pen" &&
+      !back[0].prev &&
+      kept[0].value === "64 minutes" &&
+      kept[0].ink === "pen" &&
+      !kept[0].prev &&
+      Book.timesToAsk(lines, reading).length === 2 &&
+      Book.timesToAsk(lines, note).length === 3,
+    "a marked time is asked about again, and turning the new one down brings the pen mark back",
   );
 }
 {
@@ -2821,6 +2859,15 @@ assert(
     "the home page's next-plan line is the example's own plan, and its page opens that plan",
   );
 }
+assert(
+  serverCode.includes("if (!hasFood(drafted)) throw notFoodError(") &&
+    serverCode.includes('"notFood": false,') &&
+    serverCode.includes("Never copy its turkey") &&
+    serverCode.includes('error.reason = "not_food";') &&
+    serverCode.includes("app.use((error, req, res, next) => {") &&
+    serverCode.includes("!/GoogleGenerativeAI/i.test(error.message)"),
+  "words with nothing to cook in them are turned away, and no error page shows the stack",
+);
 assert(
   serverCode.includes('"recipe_cooked"') &&
     serverCode.includes("chomptron_own=1") &&

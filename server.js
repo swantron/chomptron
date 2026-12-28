@@ -942,6 +942,7 @@ function checkRestBudget(req) {
 
 const CHART_SHAPE = `Return one JSON object and nothing else:
 {
+  "notFood": false,
   "title": "short name",
   "summary": "one sentence",
   "serveAt": "16:00 or null if the cook is not pinned to a clock time",
@@ -988,6 +989,8 @@ const CHART_SHAPE = `Return one JSON object and nothing else:
     }
   ]
 }
+The values above only show the shape. Never copy its turkey, or any of its food, into a plan.
+notFood is true only when the words name nothing a person could cook or eat: random letters, a greeting on its own, meeting notes. Then steps and products are empty lists; never make up a meal to fill them. A dish you don't recognize, a misspelling, a dish in another language, a single ingredient, or a vague wish such as "something quick" or "leftovers" is food: notFood is false, and you plan it.
 Never invent a day, a time or a headcount. When the person names no day or time, mealAt and serveAt are null; when they don't say how many are eating, plan for 4, or for the recipe's own yield when you are given a recipe (chomptron asks them afterward). Don't write assumptions about either.
 Read the details from the person's own words: when they eat, how many people, allergies or diets, and what they already have. Resolve a day such as "Sunday", "tomorrow", or "tonight" against the current date and time given below and write it as mealAt; leave mealAt null when they name no day. Set serveAt to the time they eat. Set servings to the number of people. Copy allergies and diets into diet. Mark what they already have as have true.
 A step's name says what it makes or does to which food ("Mix the glaze", "Roll the meatballs", "Mince the garlic and ginger"), never a catch-all like "Prepare ingredients" or "Prep". Its nudge and tip talk only about that step's own food and adds; work on another step's ingredients belongs to that step. startMinute is minutes after the cook starts. Steps that run together share a startMinute. durationMinutes is a positive integer. doneTest is a check a person can make. nudge is one imperative sentence for the moment the step comes due. tip is one sentence for while their hands are on the step, or an empty string if it only sits. cues are moments inside the step, each with afterMinutes from that step's start and one short sentence. handsOn is false only when nobody has to act. attended is true for a stove, griddle or grill step the cook has to stay at the whole time (searing, sautéing, stirring a risotto) and false when the food cooks on its own (boiling, simmering, braising) even if it needs a stir: put those moments in cues. holdMinutes is how long this step's food can wait, once the step is done, before the next step uses it or it's served, without getting worse: 0 for food that goes straight on (fries, risotto, seared fish), 15 for most hot sides, 30 to 45 for a roast resting under foil, 60 or more for a casserole held in a low oven or a dish served cold or at room temperature. When it's more than 15, say how it holds in the tip. after lists the ids of earlier steps that must be finished before this one can start because it uses their food or their pan, such as cutting before roasting; leave it empty when nothing has to come first. Never link steps of two different dishes unless one uses the other's food: chomptron fits the dishes into the kitchen and sets the final times. Lanes are short stations such as Oven, Pot, Pan, Hands. uses is what the step occupies while it runs: oven, burner, hands (the cook is busy), none (resting, chilling, marinating), or one of grill, griddle, smoker, air-fryer, rice-cooker, sous-vide, slow-cooker, pressure-cooker, microwave, stand-mixer. ovenF is the oven temperature in F for an oven step, otherwise null. There is one cook: their hands steps never overlap, so start their next hands step when the last one ends. Dishes share an oven only at the same temperature. Use 4 to 12 steps for one dish. A menu of several dishes needs 3 to 6 steps for each dish (a menu of 4 dishes is usually 14 to 22 steps), up to 24.
@@ -1046,6 +1049,21 @@ function sendModelError(res, error) {
       error: error.message,
       retryAfter: error.retryAfter || null,
     });
+  }
+  // Something the person can fix (an empty box, a site that blocks apps) isn't an error here:
+  // one line, no stack, so real failures stand out in the log. The model turning us down (a bad
+  // key) has a 4xx status too, and that one is.
+  if (
+    error &&
+    error.status >= 400 &&
+    error.status < 500 &&
+    error.status !== 429 &&
+    !/GoogleGenerativeAI/i.test(error.message)
+  ) {
+    console.warn("Turned away:", failureReason(error));
+    return res
+      .status(error.status)
+      .json({ success: false, error: friendlyError(error) });
   }
   console.error("Error:", error);
   if (isQuotaError(error)) {
@@ -1269,6 +1287,25 @@ function cleanChanges(raw) {
 // never go in. A plan that fails goes back once with the exact problems; the fix is kept only
 // if it is better. The cook's marks are set in code before timing, and an own step the model
 // leaves out is one of the problems; still missing after the repair, it's added in code.
+// Words with nothing to cook in them ("asdf") come back marked, or with no steps. That's an
+// answer, not a failed plan, so it isn't sent back for repair.
+function hasFood(raw) {
+  return Boolean(
+    raw && raw.notFood !== true && Array.isArray(raw.steps) && raw.steps.length,
+  );
+}
+
+function notFoodError(pasted) {
+  const error = new Error(
+    pasted
+      ? "I couldn't find a recipe in that. Paste its ingredients and steps."
+      : 'I couldn\'t find anything to cook in that. Name the meal, like "roast chicken with potatoes".',
+  );
+  error.status = 422;
+  error.reason = "not_food";
+  return error;
+}
+
 async function checkedPlan(
   prompt,
   kitchen,
@@ -1281,7 +1318,9 @@ async function checkedPlan(
     missing.length
       ? timed(keepCookChanges(raw, changes, true).raw, kitchen)
       : null;
-  const first = kept(parseModelJson(await generateJson(prompt)));
+  const drafted = parseModelJson(await generateJson(prompt));
+  if (!hasFood(drafted)) throw notFoodError(Boolean(source));
+  const first = kept(drafted);
   const draft = timed(first.raw, kitchen);
   const problems = [...checkSchedule(draft, kitchen, source), ...first.missing];
   outcome.schedule = "clean";
@@ -2206,6 +2245,23 @@ app.post("/mcp", async (req, res) => {
   } finally {
     await mcpServer.close();
   }
+});
+
+// Anything a route didn't handle, above all a body that isn't JSON or is too big. Express's own
+// page prints the stack and the server's file paths.
+app.use((error, req, res, next) => {
+  if (res.headersSent) return next(error);
+  const status = error.status >= 400 && error.status < 500 ? error.status : 500;
+  if (status === 500) console.error("Error:", error);
+  res.status(status).json({
+    success: false,
+    error:
+      status === 413
+        ? "That's too much to send at once."
+        : status === 500
+          ? "Something went wrong on my end. Try that again."
+          : "I couldn't read that request.",
+  });
 });
 
 const server = app.listen(port, () => {

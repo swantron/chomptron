@@ -2879,7 +2879,7 @@ function renderVerdict(boxId) {
     draft.verdict,
     draft.choices,
     pencils.map((mark) => `${mark.id}:${mark.value}`),
-    asks.map((ask) => ask.id),
+    asks.map((ask) => `${ask.id}:${ask.says}`),
   ]);
   if (verdictKeys[boxId] === key && !box.hidden) return;
   verdictKeys[boxId] = key;
@@ -2938,7 +2938,7 @@ function renderVerdict(boxId) {
       choose.className = "verdict-choose";
       [
         ["pen", "Keep it, in pen"],
-        ["erase", "Erase it"],
+        ["erase", mark.prev ? `Go back to ${mark.prev.value}` : "Erase it"],
       ].forEach(([value, label]) => {
         const pick = document.createElement("button");
         pick.type = "button";
@@ -3022,12 +3022,16 @@ function tookFields(asks, draft) {
     const label = document.createElement("label");
     const step = document.createElement("span");
     const printed = document.createElement("strong");
-    printed.textContent = ask.printed;
+    printed.textContent = ask.says;
     step.append(ask.before, printed);
     const took = document.createElement("span");
     took.className = "verdict-took";
     const input = document.createElement("input");
     input.type = "number";
+    input.setAttribute(
+      "aria-label",
+      `${ask.before}${ask.says}: minutes it took`,
+    );
     input.inputMode = "numeric";
     input.min = "1";
     input.max = "1440";
@@ -3053,12 +3057,6 @@ function tookFields(asks, draft) {
 function saveVerdict() {
   const draft = verdictDraft;
   if (!draft) return;
-  const keep = Object.keys(draft.choices).filter(
-    (id) => draft.choices[id] === "pen",
-  );
-  const drop = Object.keys(draft.choices).filter(
-    (id) => draft.choices[id] === "erase",
-  );
   const next = draft.next.trim();
   const cook = session.cooks.find((item) => item.at === draft.at);
   const ran =
@@ -3071,6 +3069,29 @@ function saveVerdict() {
           bookDate(cook.day),
         )
       : [];
+  // A new time for a mark settles it: today's number goes in pencil in its place.
+  const replaced = new Set(
+    session.bookMarks
+      .filter((mark) =>
+        ran.some(
+          (time) =>
+            time.line === mark.line &&
+            time.start === mark.start &&
+            time.end === mark.end,
+        ),
+      )
+      .map((mark) => mark.id),
+  );
+  const chose = (choice) =>
+    Object.keys(draft.choices).filter(
+      (id) => draft.choices[id] === choice && !replaced.has(id),
+    );
+  const keep = chose("pen");
+  const drop = chose("erase");
+  const back = session.bookMarks.filter(
+    (mark) => drop.includes(mark.id) && mark.prev,
+  ).length;
+  const erased = drop.length - back;
   if (!draft.verdict && !next && !keep.length && !drop.length && !ran.length) {
     showToast("Say how it went, or tap Not now.");
     return;
@@ -3098,9 +3119,11 @@ function saveVerdict() {
       `${keep.length === 1 ? "The mark is" : `${keep.length} marks are`} in pen now.`,
     );
   }
-  if (drop.length)
+  if (erased)
+    said.push(`${erased === 1 ? "A mark" : `${erased} marks`} erased.`);
+  if (back)
     said.push(
-      `${drop.length === 1 ? "A mark" : `${drop.length} marks`} erased.`,
+      `${back === 1 ? "Your earlier time is" : `${back} earlier times are`} back.`,
     );
   if (ran.length)
     said.push(

@@ -643,7 +643,14 @@ function normalizeMark(raw, lines) {
     .trim()
     .slice(0, 200);
   if (!value && !note) return null;
+  // The pen mark a new pencil time stands in for, so erasing the pencil brings it back.
+  const before = raw.prev && typeof raw.prev === "object" ? raw.prev : {};
+  const prev = {
+    value: String(before.value || "").slice(0, 80),
+    note: String(before.note || "").slice(0, 200),
+  };
   return {
+    ...(prev.value ? { prev } : {}),
     id: String(raw.id || `m${line}-${start}-${end}`).slice(0, 40),
     line,
     start,
@@ -813,7 +820,8 @@ function leadIn(text) {
 }
 
 // A cook made without the clock: the printed times worth asking about, so the cook can say what
-// ran long or short. A time that's already marked is left out: the cook's own mark wins.
+// ran long or short. A time already marked is asked about as marked: kitchens and cooks change,
+// so a mark is where the next answer starts, not the last word.
 function timesToAsk(lines, marks) {
   const asks = [];
   lines.forEach((line, index) => {
@@ -821,23 +829,34 @@ function timesToAsk(lines, marks) {
     spansOf(line)
       .filter((span) => span.kind === "time")
       .forEach((span) => {
-        const range = minutesOf(span.text);
-        // Seconds and overnight waits aren't something a cook corrects from memory.
-        if (!range || /sec/i.test(span.text)) return;
-        if (range.high < 3 || range.high > 720) return;
-        const taken = (marks || []).some(
+        const over = (marks || []).filter(
           (mark) =>
             mark.line === index &&
+            mark.value &&
             mark.start < span.end &&
             mark.end > span.start,
         );
-        if (taken) return;
+        const own = over.find(
+          (mark) =>
+            mark.kind !== "reading" &&
+            mark.start === span.start &&
+            mark.end === span.end,
+        );
+        // A fix to how a photo was read, or a mark over part of the time: leave it be.
+        if (over.length && !own) return;
+        const says = own ? own.value : span.text;
+        const range = minutesOf(says);
+        // Seconds and overnight waits aren't something a cook corrects from memory.
+        if (!range || /sec/i.test(says)) return;
+        if (range.high < 3 || range.high > 720) return;
         asks.push({
           id: `p${index}-${span.start}`,
           line: index,
           start: span.start,
           end: span.end,
           printed: span.text,
+          says,
+          mark: own || null,
           before: leadIn(line.text.slice(0, span.start)),
           range,
         });
@@ -846,12 +865,17 @@ function timesToAsk(lines, marks) {
   return asks;
 }
 
-// took: { ask id: minutes }. Pencil marks for the times that fell outside the printed ones.
+// took: { ask id: minutes }. Pencil marks for the times that fell outside what the recipe, or
+// the cook's mark on it, says. One that stands in for a pen mark carries it in prev.
 function tookMarks(lines, marks, took, day, label) {
   return timesToAsk(lines, marks).flatMap((ask) => {
     const minutes = Math.round(Number((took || {})[ask.id]));
     if (!(minutes >= 1 && minutes <= 1440)) return [];
     if (minutes >= ask.range.low && minutes <= ask.range.high) return [];
+    const own = ask.mark;
+    const prev =
+      own &&
+      (own.ink === "pen" ? { value: own.value, note: own.note } : own.prev);
     return [
       {
         id: ask.id,
@@ -861,6 +885,7 @@ function tookMarks(lines, marks, took, day, label) {
         printed: ask.printed,
         value: durationText(minutes),
         note: `Took ${durationText(minutes)}${label || day ? ` on ${label || day}` : ""}.`,
+        ...(prev ? { prev } : {}),
         ink: "pencil",
         kind: "book",
         from: "cook",
@@ -1109,13 +1134,14 @@ function rateCook(cooks, marks, at, rating) {
       rated: true,
     };
   });
-  const nextMarks = (marks || [])
-    .filter((mark) => !(drop.has(mark.id) && !keep.has(mark.id)))
-    .map((mark) =>
-      keep.has(mark.id) && mark.ink === "pencil"
-        ? { ...mark, ink: "pen" }
-        : mark,
-    );
+  const nextMarks = (marks || []).flatMap((mark) => {
+    const { prev, ...rest } = mark;
+    if (keep.has(mark.id)) {
+      return [mark.ink === "pencil" ? { ...rest, ink: "pen" } : mark];
+    }
+    if (!drop.has(mark.id)) return [mark];
+    return prev ? [{ ...rest, ...prev, ink: "pen", from: "you" }] : [];
+  });
   return { cooks: nextCooks, marks: nextMarks };
 }
 
