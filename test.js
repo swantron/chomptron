@@ -2862,11 +2862,25 @@ assert(
 assert(
   serverCode.includes("if (!hasFood(drafted)) throw notFoodError(") &&
     serverCode.includes('"notFood": false,') &&
-    serverCode.includes("Never copy its turkey") &&
+    !/turkey|chicken|<[a-z]/i.test(
+      serverCode.slice(
+        serverCode.indexOf("const CHART_SHAPE"),
+        serverCode.indexOf("The strings above describe"),
+      ),
+    ) &&
+    serverCode.includes("parseModelJson(answer).food !== false") &&
+    serverCode.includes("if (!food) throw notFoodError(") &&
     serverCode.includes('error.reason = "not_food";') &&
     serverCode.includes("app.use((error, req, res, next) => {") &&
     serverCode.includes("!/GoogleGenerativeAI/i.test(error.message)"),
   "words with nothing to cook in them are turned away, and no error page shows the stack",
+);
+assert(
+  serverCode.includes(": MAIN_TIMEOUT_MS * 2,") &&
+    serverCode.indexOf("if (onFallback && isQuotaError(error)") > 0 &&
+    serverCode.indexOf("if (onFallback && isQuotaError(error)") <
+      serverCode.indexOf("if (onFallback && !isBusyError(error)"),
+  "every model call has a time limit, and a rate-limited fallback isn't turned off for good",
 );
 assert(
   serverCode.includes('"recipe_cooked"') &&
@@ -3330,9 +3344,9 @@ assert(
     "the cook sees chomptron's words for a model failure, never the SDK's error text",
   );
   assert(
-    /timeout: MAIN_TIMEOUT_MS/.test(serverCode) &&
+    /\? MAIN_TIMEOUT_MS\s*: MAIN_TIMEOUT_MS \* 2/.test(serverCode) &&
       /current === model && fallbackModel/.test(serverCode),
-    "a slow main model hands the call to the fallback; without one it just waits",
+    "a slow main model hands the call to the fallback; without one it gets twice as long",
   );
   {
     // The chart's clock: marks on round times, short labels, one row per step with its time.
