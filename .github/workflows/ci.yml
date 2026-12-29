@@ -48,22 +48,27 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
+      # Keyless. chomptron-deploy can push images and deploy the service, but can't read
+      # secrets or recipes directly. The trust only accepts this repo (by numeric id) on main.
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: projects/774854504205/locations/global/workloadIdentityPools/github/providers/github-oidc
-          service_account: github-actions@chomptron.iam.gserviceaccount.com
+          service_account: chomptron-deploy@chomptron.iam.gserviceaccount.com
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v3
 
-      # Build + push a fresh image from this commit. Without this, deploy.sh only
-      # ships the pre-existing :latest tag (the Cloud Build trigger isn't wired),
-      # so code changes never reached production.
+      # Built here, not in Cloud Build, so nothing in the deploy needs a broader account.
       - name: Build and push image
-        run: gcloud builds submit --config cloudbuild.yaml --substitutions SHORT_SHA=${GITHUB_SHA::7} .
+        env:
+          IMAGE: us-central1-docker.pkg.dev/chomptron/chomptron-repo/chomptron
+        run: |
+          gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+          docker build -t "$IMAGE:${GITHUB_SHA::7}" -t "$IMAGE:latest" .
+          docker push --all-tags "$IMAGE"
 
       - name: Deploy to Cloud Run
-        run: ./deploy.sh
+        run: ./deploy.sh "${GITHUB_SHA::7}"
 
   # Post-deploy gate: drive synthetic traffic at the live URL and fail if the
   # white-box telemetry didn't land in the watchtron control plane. The generous

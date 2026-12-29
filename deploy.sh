@@ -1,5 +1,12 @@
 #!/bin/bash
-# Deploy script - run this after Cloud Build completes
+# Deploy script - CI runs this after it pushes the image.
+#
+# The app runs as chomptron-run. It can use the `recipes` database, the photo bucket, look up
+# and delete a user (account deletion), and read the two secrets below. Anything new the server
+# reaches for (a secret, a bucket, a database) needs its own grant first.
+#
+# The service is already public (allUsers has run.invoker), and that survives deploys. Setting
+# it here would need a role that can change who has access.
 
 set -e
 
@@ -19,13 +26,14 @@ echo "Deploying chomptron to Cloud Run..."
 # watchtron's verify can prove THIS build is actually serving (not a stale revision).
 # Falls back to "dev" when run outside CI (GITHUB_SHA unset).
 VERSION="${GITHUB_SHA:-dev}"
+TAG="${1:-latest}"
 
 gcloud run deploy chomptron \
-  --image us-central1-docker.pkg.dev/chomptron/chomptron-repo/chomptron:latest \
+  --image "us-central1-docker.pkg.dev/chomptron/chomptron-repo/chomptron:${TAG}" \
   --region us-central1 \
   --platform managed \
-  --allow-unauthenticated \
-  --service-account 774854504205-compute@developer.gserviceaccount.com \
+  --service-account chomptron-run@chomptron.iam.gserviceaccount.com \
+  --max-instances 20 \
   --update-secrets GEMINI_API_KEY=gemini-api-key:latest,WATCHTRON_TOKEN=watchtron-token:latest \
   --update-env-vars WATCHTRON_OTLP_ENDPOINT=https://watch.swantron.com,WATCHTRON_SERVICE_NAME=chomptron-web,WATCHTRON_SERVICE_VERSION="${VERSION}" \
   --quiet
