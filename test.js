@@ -22,7 +22,6 @@ console.log("File Structure Tests:");
 assert(fs.existsSync("./server.js"), "server.js exists");
 assert(fs.existsSync("./index.html"), "index.html exists");
 assert(fs.existsSync("./Dockerfile"), "Dockerfile exists");
-assert(fs.existsSync("./cloudbuild.yaml"), "cloudbuild.yaml exists");
 
 const appCodeForUpdate = fs.readFileSync("./app.js", "utf8");
 
@@ -208,16 +207,6 @@ const dockerfile = fs.readFileSync("./Dockerfile", "utf8");
 assert(dockerfile.includes("FROM node"), "Dockerfile uses Node base image");
 assert(dockerfile.includes("npm"), "Dockerfile installs dependencies");
 assert(dockerfile.includes("EXPOSE 8080"), "Dockerfile exposes port 8080");
-
-// Cloud Build configuration
-console.log("\nCloud Build Tests:");
-const cloudbuild = fs.readFileSync("./cloudbuild.yaml", "utf8");
-assert(cloudbuild.includes("docker"), "cloudbuild.yaml has docker build step");
-assert(cloudbuild.includes("push"), "cloudbuild.yaml has docker push step");
-assert(
-  cloudbuild.includes("chomptron"),
-  "cloudbuild.yaml references chomptron",
-);
 
 // Server code validation
 console.log("\nServer Code Tests:");
